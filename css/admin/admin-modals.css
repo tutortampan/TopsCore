@@ -11,8 +11,8 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,7 +61,7 @@ table td .grade-circle.grade-circle-s,
 .live-monitor-table td .grade-circle.grade-circle-s,
 .datagrid-table td *,
 .datagrid-table td .grade-circle {
-  text-shadow: none !important;
+  text-shadow:none!important;
   box-shadow: none !important;
   filter: none !important;
 }
@@ -88,7 +88,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .live-filter-btn.active {
-  background: rgba(56, 189, 248, 0.18) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18) !important;
   border: 1.5px solid var(--primary-tactical) !important;
   color: #cccccc !important;
 }
@@ -614,8 +614,8 @@ table td .grade-circle.grade-circle-s,
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
   z-index: 1040;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition: opacity 0.3s ease;
 }
 
@@ -684,7 +684,7 @@ table td .grade-circle.grade-circle-s,
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(4px);
+  backdrop-filter: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -764,8 +764,8 @@ table td .grade-circle.grade-circle-s,
   width: 100vw;
   height: 100vh;
   background: rgba(9, 13, 22, 0.88);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   z-index: 99999 !important;
   display: flex !important;
   align-items: center;
@@ -1305,9 +1305,9 @@ table td .grade-circle.grade-circle-s,
   font-size: 12px !important;
   padding: 2px 6px !important;
   font-weight: var(--fw-strong) !important;
-  background: rgba(56, 189, 248, 0.12) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12) !important;
   color: #38bdf8 !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25) !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
@@ -1467,7 +1467,7 @@ table td .grade-circle.grade-circle-s,
   position: fixed !important;
   inset: 0 !important;
   background: rgba(0, 0, 0, 0.65) !important;
-  backdrop-filter: blur(4px) !important;
+  backdrop-filter: none !important;
   z-index: 9998 !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -1482,7 +1482,7 @@ table td .grade-circle.grade-circle-s,
   width: 780px !important;
   max-width: 92vw !important;
   height: 100vh !important;
-  background: var(--admin-canvas-bg, #0b1120) !important;
+  background: var(--admin-canvas-bg, #141414) !important;
   border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: -12px 0 40px rgba(0, 0, 0, 0.22) !important;
   z-index: 9999 !important;
@@ -1751,7 +1751,7 @@ table td .grade-circle.grade-circle-s,
 
 .asm-rep-badge.rep-complete {
   color: var(--grade-a) !important;
-  text-shadow: none;
+  text-shadow:none;
 }
 
 /* Student Topic Attempts Inspector Modal */

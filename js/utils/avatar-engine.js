@@ -353,10 +353,10 @@ export async function mountPhotoCropper(stageEl, imageSource, opts = {}) {
   viewImg.style.cssText = 'position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;max-width:none;max-height:none;will-change:transform;';
 
   const gridOverlay = document.createElement('div');
-  gridOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(56,189,248,0.35);background-image:linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);background-size:33.333% 33.333%;background-position:0 0;display:flex;align-items:center;justify-content:center;';
+  gridOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);background-image:linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);background-size:33.333% 33.333%;background-position:0 0;display:flex;align-items:center;justify-content:center;';
 
   const centerGuide = document.createElement('div');
-  centerGuide.style.cssText = 'width:54%;height:50%;border-radius:50%;border:1.5px dashed rgba(56,189,248,0.6);pointer-events:none;';
+  centerGuide.style.cssText = 'width:54%;height:50%;border-radius:50%;border:1.5px dashed rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6);pointer-events:none;';
   gridOverlay.appendChild(centerGuide);
 
   stageEl.appendChild(viewImg);

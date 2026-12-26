@@ -71,7 +71,7 @@ function diagnoseErrorReason(targetWord, mistakesList, isSpokenMode = false) {
     return { label: 'Timeout / Blank', color: 'var(--grade-e)', icon: getSvgIcon('clock', 12), bg: 'rgba(var(--grade-e-rgb, 255, 0, 0),0.15)', border: 'rgba(var(--grade-e-rgb, 255, 0, 0),0.35)' };
   }
   if (isSpokenMode) {
-    return { label: 'STT / Audio Homophone', color: 'var(--primary-tactical, #38bdf8)', icon: getSvgIcon('mic', 12), bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.35)' };
+    return { label: 'STT / Audio Homophone', color: 'var(--primary-tactical, #38bdf8)', icon: getSvgIcon('mic', 12), bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)' };
   }
   if (spellingTypoCount / totalMistakes >= 0.35) {
     return { label: 'Spelling Typo', color: 'var(--grade-c)', icon: getSvgIcon('edit', 12), bg: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.15)', border: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.35)' };
@@ -312,7 +312,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:var(--fw-strong);">
+          <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:#38bdf8; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); font-size:12px; font-weight:var(--fw-strong);">
             4-COLUMN MATRIX ACTIVE
           </span>
         </div>
@@ -521,7 +521,7 @@ function openVocabErrorDetailModal(item) {
   const backdrop = document.createElement('div');
   backdrop.id = 'vocab-error-details-modal';
   backdrop.className = 'topscore-modal-overlay';
-  backdrop.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px; box-sizing:border-box; animation:fadeIn 0.15s ease-out;';
+  backdrop.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter: none; display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px; box-sizing:border-box; animation:fadeIn 0.15s ease-out;';
 
   const mistakes = item.mistakesList || [];
 
@@ -552,7 +552,7 @@ function openVocabErrorDetailModal(item) {
       #vocab-error-details-modal .cta-area {
         height: 60px !important; min-height: 60px !important; max-height: 60px !important;
         border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-        background: rgba(30, 41, 59, 0.5); display: flex !important; justify-content: flex-start !important;
+        background: var(--dark-chrome); display: flex !important; justify-content: flex-start !important;
         align-items: center !important; gap: 10px; padding: 0 10px !important; box-sizing: border-box;
       }
       #vocab-error-details-modal .btn-cta-close {

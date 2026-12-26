@@ -302,7 +302,7 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
 
   const overlay = document.createElement('div');
   overlay.id = 'tutor-photo-zoom-modal';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.82);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:10px;';
 
   let isReplaceMode = false;
   let pendingSource = null;
@@ -321,10 +321,10 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
     const objPos = curPhoto ? getAvatarObjectPosition(curPhoto, '50% 0%') : '50% 0%';
 
     overlay.innerHTML = `
-      <div style="width:100%;max-width:440px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:flex;flex-direction:column;">
-        <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="width:100%;max-width:440px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:flex;flex-direction:column;">
+        <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#141414);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span style="font-size:12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;background:rgba(56,189,248,0.15);color:#38bdf8;flex-shrink:0;">${esc(tutor.code)}</span>
+            <span style="font-size:12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15);color:#38bdf8;flex-shrink:0;">${esc(tutor.code)}</span>
             <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tutor.full_name)}</span>
           </div>
           <button type="button" id="tpzm-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#94a3b8;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
@@ -332,14 +332,14 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
 
         <div style="padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center;">
           ${!isReplaceMode ? `
-            <div style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(56,189,248,0.4);background:#020617;">
+            <div style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4);background:#020617;">
               <img id="tpzm-preview-img" src="${esc(displaySrc)}" referrerpolicy="no-referrer" alt="${esc(tutor.full_name)}" style="width:100%;height:100%;object-fit:cover;object-position:${objPos};display:block;" />
             </div>
             <div style="font-size:12px;color:#94a3b8;text-align:center;">
               Synced to <strong style="color:#38bdf8;">Google Drive (Tutor Photos)</strong> &amp; <strong style="color:var(--quad-c);">${esc(inst)}</strong>
             </div>
           ` : `
-            <div id="tpzm-crop-stage" style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(56,189,248,0.55);background:#020617;position:relative;"></div>
+            <div id="tpzm-crop-stage" style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.55);background:#020617;position:relative;"></div>
             <div style="width:100%;display:flex;align-items:center;gap:10px;padding:0 10px;">
               <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;">Zoom</span>
               <input id="tpzm-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#38bdf8;" />
@@ -349,10 +349,10 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
           `}
         </div>
 
-        <div style="height:60px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="height:60px;padding:0 10px;background:var(--admin-header-bg,#141414);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <input type="file" id="tpzm-file-input" accept="image/*" style="display:none;" />
           ${!isReplaceMode ? `
-            <button type="button" id="tpzm-btn-choose" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.14);color:#38bdf8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">Replace / Upload Photo</button>
+            <button type="button" id="tpzm-btn-choose" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);color:#38bdf8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">Replace / Upload Photo</button>
             <button type="button" id="tpzm-btn-done" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Close</button>
           ` : `
             <button type="button" id="tpzm-btn-cancel" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
@@ -662,7 +662,7 @@ export async function renderBoardTutorsView(area, ctx) {
       return `
         <tr style="height:40px;min-height:40px;border-bottom:1px solid rgba(255,255,255,0.05);background:${rowBg};">
           <td style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
-            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;object-fit:cover;object-position:${objPos};border:1px solid rgba(56,189,248,0.45);cursor:pointer;display:block;margin:0 auto;" />
+            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;object-fit:cover;object-position:${objPos};border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);cursor:pointer;display:block;margin:0 auto;" />
           </td>
           <td style="text-align:left;padding:0 10px;font-weight:var(--fw-strong);color:var(--admin-text-main,#f8fafc);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `<input type="text" size="1" value="${esc(t.full_name)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','full_name',this.value)" style="${inpStyle}" />` : esc(t.full_name)}
@@ -674,15 +674,15 @@ export async function renderBoardTutorsView(area, ctx) {
           <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `
               <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','gender',this.value)" style="${inpStyle}">
-                <option value="male" ${t.gender === 'male' ? 'selected' : ''} style="background:#0f172a;">Male</option>
-                <option value="female" ${t.gender === 'female' ? 'selected' : ''} style="background:#0f172a;">Female</option>
+                <option value="male" ${t.gender === 'male' ? 'selected' : ''} style="background:var(--hdr-dark);">Male</option>
+                <option value="female" ${t.gender === 'female' ? 'selected' : ''} style="background:var(--hdr-dark);">Female</option>
               </select>
             ` : (t.gender === 'female' ? 'Female' : 'Male')}
           </td>
           <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `
               <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','religion',this.value)" style="${inpStyle}">
-                ${RELIGION_OPTIONS.map(r => `<option value="${r}" ${t.religion === r ? 'selected' : ''} style="background:#0f172a;">${r}</option>`).join('')}
+                ${RELIGION_OPTIONS.map(r => `<option value="${r}" ${t.religion === r ? 'selected' : ''} style="background:var(--hdr-dark);">${r}</option>`).join('')}
               </select>
             ` : esc(t.religion)}
           </td>
@@ -713,7 +713,7 @@ export async function renderBoardTutorsView(area, ctx) {
           <td style="text-align:center;padding:0 10px;white-space:nowrap;">
             ${isEditMode ? `
               <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','teaching_status',this.value)" style="${inpStyle}color:${stOpt.color};font-weight:var(--fw-strong);">
-                ${STATUS_OPTIONS.map(o => `<option value="${o.value}" ${t.teaching_status === o.value ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">${o.label}</option>`).join('')}
+                ${STATUS_OPTIONS.map(o => `<option value="${o.value}" ${t.teaching_status === o.value ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${o.label}</option>`).join('')}
               </select>
             ` : `<span style="font-weight:var(--fw-strong);color:${stOpt.color};">${stOpt.label}</span>`}
           </td>
@@ -782,7 +782,7 @@ export async function renderBoardTutorsView(area, ctx) {
     if (pop) pop.remove();
     pop = document.createElement('div');
     pop.id = 'board-tutor-addr-popover';
-    pop.style.cssText = 'position:fixed;z-index:99998;display:none;background:#0f172a;border:1.5px solid rgba(56,189,248,0.55);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,0.7);max-height:240px;overflow-y:auto;padding:4px;';
+    pop.style.cssText = 'position:fixed;z-index:99998;display:none;background:var(--hdr-dark);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.55);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,0.7);max-height:240px;overflow-y:auto;padding:4px;';
     document.body.appendChild(pop);
 
     const hidePop = () => { pop.style.display = 'none'; pop.innerHTML = ''; };

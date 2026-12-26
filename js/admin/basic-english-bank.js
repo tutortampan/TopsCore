@@ -407,7 +407,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     modal.id = 'be-q-editor-modal';
     modal.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.78); display:flex; align-items:center; justify-content:center; padding:10px;';
     modal.innerHTML = `
-      <div style="width:100%; max-width:560px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="width:100%; max-width:560px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
         <div style="display:flex; justify-content:flex-start; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
           <h3 style="margin:0; font-size:16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); text-transform:uppercase;">${isNew ? 'Add Question Material' : `Edit Question #${qObj.no}`}</h3>
         </div>
@@ -541,7 +541,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     wiz.id = 'be-test-gen-wizard';
     wiz.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.82); display:flex; align-items:center; justify-content:center; padding:10px;';
     wiz.innerHTML = `
-      <div style="width:100%; max-width:680px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.4); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+      <div style="width:100%; max-width:680px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
             <span style="color:#38bdf8;">${getSvgIcon('zap', 18)}</span>
@@ -594,7 +594,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.22); border-radius:6px; padding:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border-radius:6px; padding:10px;">
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong); cursor:pointer; margin:0;">
             <input id="be-wiz-live" type="checkbox" checked style="accent-color:#38bdf8;" /> + ${liveAvail} Live Questions (Pinned 1–3, excluded from 100)
           </label>

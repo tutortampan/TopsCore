@@ -218,7 +218,7 @@ async function openCrudModal(section, record) {
       if ((section === 'tests' || section === 'Tests') && record) {
         const infoCard = document.createElement('div');
         infoCard.className = 'test-settings-card';
-        infoCard.style.cssText = 'background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
+        infoCard.style.cssText = 'background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius: 10px; padding: 10px 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
         infoCard.innerHTML = `
           <div style="font-size: 16px; font-weight:var(--fw-strong); color: #38bdf8; line-height: 1.35;">
             ${escapeHtml(record.title || record.display_name || 'Test Settings')}

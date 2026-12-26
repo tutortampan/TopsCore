@@ -1084,20 +1084,20 @@ if (typeof window !== 'undefined') {
 
         const modal = document.createElement('div');
         modal.id = 'admin-nick-picker-modal';
-        modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:10px;';
         modal.innerHTML = `
-          <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
-            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
+            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#141414);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
               <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
             </div>
             <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
               ${candidates.map(c => {
                 const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
-                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(56,189,248,0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">${escapeHtml(c.word)}</button>`;
+                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
-            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#141414);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Clear Nickname</button>
               <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#f8fafc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
             </div>
@@ -1824,7 +1824,7 @@ if (typeof window !== 'undefined') {
                   const tuTot = fe.tutor_total != null && Number(fe.tutor_total) > 0 ? Math.round(fe.tutor_total) : null;
                   const avg = fe.practice_score != null ? Math.round(Number(fe.practice_score) * 10) / 10 : null;
                   const prd = fe.practice_predicate || (avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null);
-                  const inpStyle = 'width:44px;height:20px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:var(--fw-strong);font-size:12px;';
+                  const inpStyle = 'width:44px;height:20px;text-align:center;background:var(--hdr-dark);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:var(--fw-strong);font-size:12px;';
                   const isRecNow = feActiveRec?.student_id === st.id;
                   const recBadge = isRecNow
                     ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
@@ -3317,7 +3317,7 @@ if (typeof window !== 'undefined') {
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
             const speechReevalBtnHtml = isStorytellingClass
-              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); color: #38bdf8; transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
+              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: #38bdf8; transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
               : '';
 
             const rightHtml = `
@@ -3339,13 +3339,13 @@ if (typeof window !== 'undefined') {
 
             const leftHtml = `
               <div style="display:inline-flex; align-items:center; position:relative;">
-                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
+                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
               </div>
             `;
             const centerHtml = `
               <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
                 <span>Total Tests: <strong style="color:var(--admin-text-main, #f8fafc);">${classTests.length}</strong></span>
-                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:var(--fw-strong);">EDIT MODE</span>' : ''}
+                ${isEditOn ? '<span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18); color:#38bdf8; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); font-size: 12px; font-weight:var(--fw-strong);">EDIT MODE</span>' : ''}
               </div>
             `;
             const safeClsId = escapeHtml(classId || cid || '');
@@ -3383,7 +3383,7 @@ if (typeof window !== 'undefined') {
             `;
             const rightHtml = `
               <div style="display:inline-flex; align-items:center; gap:8px;">
-                <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.25); font-size: 12px; font-weight:var(--fw-strong);">● SESSIONS READY</span>
+                <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); color:#38bdf8; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); font-size: 12px; font-weight:var(--fw-strong);">● SESSIONS READY</span>
               </div>
             `;
             setBottomInfobar(leftHtml, rightHtml);
@@ -3611,7 +3611,7 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>
                     <button type="button" onclick="window._refreshStoryQb && window._refreshStoryQb()"
-                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8);">
+                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14); color:var(--primary-tactical, #38bdf8);">
                       Sync Questions
                     </button>
                   </div>
@@ -3674,7 +3674,7 @@ if (typeof window !== 'undefined') {
                 const st = String(row.status || 'draft').toLowerCase();
                 const isPub = st === 'published';
                 return isEditOn
-                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
+                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
                       <option value="published" ${isPub ? 'selected' : ''}>Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''}>Draft</option>
                     </select>`
@@ -3682,7 +3682,7 @@ if (typeof window !== 'undefined') {
               };
 
               const renderTitleCell = (row) => isEditOn
-                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
+                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
                 : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>`;
 
               const descRows = testsGridData.filter(r => String(r.answerType || '').toLowerCase() === 'description');
@@ -3921,7 +3921,7 @@ if (typeof window !== 'undefined') {
                     : String(row.title || '');
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
+                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
                   }
                   return `<div class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:240px;" title="${escapeHtml(dispTitle)}">${escapeHtml(dispTitle)}</div>`;
                 }
@@ -3967,7 +3967,7 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
-                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:var(--fw-strong); color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
+                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:var(--fw-strong); color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
                       <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">%</span>
                     </div>`;
                   }
@@ -3999,7 +3999,7 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   const isRand = String(row.questionOrder || '').toLowerCase().includes('rand');
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
                       <option value="random" ${isRand ? 'selected' : ''}>Random</option>
                       <option value="sequential" ${!isRand ? 'selected' : ''}>Sequential</option>
                     </select>`;
@@ -4323,12 +4323,12 @@ if (typeof window !== 'undefined') {
                         const rawLabel = t.shell_code || t.title || 'Test';
                         const dispLabel = isVocabClassTable ? String(rawLabel).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-') : String(rawLabel);
                         const isDraft = String(t.status || '').toUpperCase() !== 'PUBLISHED';
-                        return `<option value="${t.id}" ${currentSelectVal === t.id ? 'selected' : ''} style="color:${isDraft ? 'var(--grade-c)' : '#eeeeee'}; background:#0f172a;">${escapeHtml(dispLabel)}${isDraft ? ' [Draft]' : ''}</option>`;
+                        return `<option value="${t.id}" ${currentSelectVal === t.id ? 'selected' : ''} style="color:${isDraft ? 'var(--grade-c)' : '#eeeeee'}; background:var(--hdr-dark);">${escapeHtml(dispLabel)}${isDraft ? ' [Draft]' : ''}</option>`;
                       }).join('');
 
                     return `<select class="form-control form-control-sm select-test-prereq" data-test-id="${row.id}" data-original-val="${escapeHtml(currentSelectVal)}" style="height:20px !important; font-size:12px; font-weight:var(--fw-body); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:var(--admin-text-main, var(--clr-text-1)); padding:0 4px; width:100%; box-sizing:border-box;">
-                      <option value="__auto__" ${currentSelectVal === '__auto__' ? 'selected' : ''} style="color:#38bdf8; background:#0f172a;">Auto (${escapeHtml(autoPreviewDisplay)})</option>
-                      <option value="__none__" ${currentSelectVal === '__none__' ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">None</option>
+                      <option value="__auto__" ${currentSelectVal === '__auto__' ? 'selected' : ''} style="color:#38bdf8; background:var(--hdr-dark);">Auto (${escapeHtml(autoPreviewDisplay)})</option>
+                      <option value="__none__" ${currentSelectVal === '__none__' ? 'selected' : ''} style="color:#94a3b8; background:var(--hdr-dark);">None</option>
                       ${candidateOptions}
                     </select>`;
                   }
@@ -4355,9 +4355,9 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'}; padding:0 4px; width:100%; box-sizing:border-box;">
-                      <option value="published" ${isPub ? 'selected' : ''} style="color:#eeeeee; background:#0f172a;">Published</option>
-                      <option value="draft" ${!isPub ? 'selected' : ''} style="color:var(--grade-c); background:#0f172a;">Draft</option>
-                      <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:var(--fw-strong);">Delete</option>
+                      <option value="published" ${isPub ? 'selected' : ''} style="color:#eeeeee; background:var(--hdr-dark);">Published</option>
+                      <option value="draft" ${!isPub ? 'selected' : ''} style="color:var(--grade-c); background:var(--hdr-dark);">Draft</option>
+                      <option value="delete" style="color:var(--grade-e, #ff0000); background:var(--hdr-dark); font-weight:var(--fw-strong);">Delete</option>
                     </select>`;
                   }
                   const displayStatus = st.charAt(0).toUpperCase() + st.slice(1);
@@ -5243,14 +5243,14 @@ if (typeof window !== 'undefined') {
             overlay.id = 'manual-score-save-prompt-overlay';
             overlay.className = 'topscore-modal-overlay';
             overlay.style.cssText = `
-              position: fixed; inset: 0; background: var(--admin-surface-subtle, #0d1424); backdrop-filter: blur(6px);
+              position: fixed; inset: 0; background: var(--admin-surface-subtle, #0d1424); backdrop-filter: none;
               z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;
             `;
 
             overlay.innerHTML = `
               <div class="modal-card" style="
-                background: var(--admin-bg-card, #0f172a); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 12px;
-                width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 24px rgba(56,189,248,0.25);
+                background: var(--admin-bg-card, #0f172a); border: 1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius: 12px;
+                width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 24px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25);
                 overflow: hidden; display: flex; flex-direction: column;
               ">
                 <!-- Title Area (60px Strict Invariant & Centered Title § 1.5.1) -->
@@ -5258,8 +5258,8 @@ if (typeof window !== 'undefined') {
                   height: 40px !important; min-height: 40px !important; max-height: 40px !important;
                   box-sizing: border-box !important; display: flex !important; align-items: center !important;
                   justify-content: center !important; text-align: center !important; margin-bottom: 0 !important;
-                  padding: 0 20px !important; background: rgba(56, 189, 248, 0.18) !important;
-                  border-bottom: 1.5px solid rgba(56, 189, 248, 0.4) !important; flex-shrink: 0 !important;
+                  padding: 0 20px !important; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18) !important;
+                  border-bottom: 1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4) !important; flex-shrink: 0 !important;
                 ">
                   <h3 style="
                     margin: 0 !important; font-size: 16px !important; font-weight:var(--fw-strong) !important;
@@ -8377,12 +8377,12 @@ if (typeof window !== 'undefined') {
           const backdrop = document.createElement('div');
           backdrop.id = 'student-topic-attempts-modal-backdrop';
           backdrop.className = 'modal-backdrop-custom';
-          backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
+          backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
           backdrop.innerHTML = `
             <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.16); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
               <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
-              <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
+              <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:var(--dark-chrome) !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
                   <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow: none !important; flex-shrink:0;"></span>
                   <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#cccccc !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
@@ -8493,7 +8493,7 @@ if (typeof window !== 'undefined') {
                                   ${getSvgIcon('check-circle', 13)} ${pctVal === 0 ? 'PENDING AI' : 'COMPLETED'}
                                 </span>
                                 ${isStorytellingModal ? `
-                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
+                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
                                     Speech re-Evaluation
                                   </button>
                                 ` : ''}

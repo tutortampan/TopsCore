@@ -1014,7 +1014,7 @@ body.admin-body[data-theme="light"] .board-workspace-matrix tbody td:nth-child(5
 
 /* Board Docked Footers */
 body.admin-body[data-theme="light"] .board-workspace-matrix tfoot {
-  background: #090d16 !important;
+  background: var(--hdr-dark) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -1367,7 +1367,7 @@ body.admin-body .glass-card,
 body.admin-body .deck-card,
 body.admin-body .card {
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* In Light Mode, cards and tables have clean micro-shadow for soft paper depth */
@@ -1823,7 +1823,7 @@ body.admin-body[data-theme="light"] #class-attendance-grid tbody tr:nth-child(ev
 body.admin-body[data-theme="light"] tbody tr:hover td,
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:hover td,
 body.admin-body[data-theme="light"] #class-attendance-grid tbody tr:hover td {
-  background: var(--admin-row-hover, #e6e9f0) !important;
+  background: var(--admin-row-hover, var(--tier-inset)) !important;
 }
 /* Light Mode Title Area Contrast Lock (Fixes White-on-Light in Class Sessions & Modals) */
 body.admin-body[data-theme="light"] .title-area,
@@ -1943,7 +1943,7 @@ body.admin-body[data-theme="light"] .exam-unified-footer .btn-wireframe-edit-mod
   background: transparent !important;
   transform: none !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* NORMAL button: Institution dark-bg brand accent (CEC Durian Yellow | TOP Dusty Rose) — ZERO Cyan on CEC */
@@ -2349,7 +2349,7 @@ body.admin-body[data-theme="light"] .inline-wiz-cell-status.is-neutral,
   box-sizing: border-box !important;
   transform: none !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 .inline-wiz-btn--close {

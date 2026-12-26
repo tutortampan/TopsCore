@@ -4,7 +4,8 @@ import path from 'path';
 console.log('=== TEST: UNIVERSAL BOTTOM BANNER "TopsCore by Mr. Top" ===\n');
 
 const htmlPages = [
-  'gate.html',
+  'cec-gate.html',
+  'top-gate.html',
   'room.html',
   'lobby.html',
   'test.html',

@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261226_v383';
+const SW_VERSION = '20261226_v384';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
@@ -551,7 +551,7 @@ function mountBrowserCompatibilityGuard() {
 
     const overlay = document.createElement('div');
     overlay.id = 'topscore-browser-compat-modal';
-    overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(9,13,22,0.88); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; font-family:var(--font-sans,"Inter",sans-serif);';
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(9,13,22,0.88); backdrop-filter: none; display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; font-family:var(--font-sans,"Inter",sans-serif);';
 
     const titleText = compat.isIOS ? 'OPEN IN SAFARI' : 'OPEN IN CHROME';
     const bodyDesc = compat.isIOS
@@ -561,7 +561,7 @@ function mountBrowserCompatibilityGuard() {
     const androidIntentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
 
     const card = document.createElement('div');
-    card.style.cssText = 'width:100%; max-width:400px; background:#131c31; border:1.5px solid rgba(56,189,248,0.45); border-radius:12px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
+    card.style.cssText = 'width:100%; max-width:400px; background:#131c31; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); border-radius:12px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
 
     card.innerHTML = `
       <div style="height:40px; min-height:40px; padding:0 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">

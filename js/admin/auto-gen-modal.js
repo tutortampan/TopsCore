@@ -226,7 +226,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       }
       return `
         <div style="display:inline-flex; align-items:center; justify-content:center; gap:3px;">
-          <input type="${type}" class="form-control form-control-sm matrix-input" data-class-id="${c.id}" data-field="${field}" value="${escapeHtml(String(val))}" style="height:30px !important; width:${width}; font-size:12px; font-weight:var(--fw-strong, 700); text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(56,189,248,0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 3px;" ${extra} />
+          <input type="${type}" class="form-control form-control-sm matrix-input" data-class-id="${c.id}" data-field="${field}" value="${escapeHtml(String(val))}" style="height:30px !important; width:${width}; font-size:12px; font-weight:var(--fw-strong, 700); text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 3px;" ${extra} />
           ${suffix ? `<span style="font-size:12px; font-weight:var(--fw-strong, 700); color:var(--admin-text-muted, #94a3b8);">${suffix}</span>` : ''}
         </div>
       `;
@@ -239,7 +239,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         return `<span style="font-size:12px; font-weight:var(--fw-strong, 600); color:var(--admin-text-main, #cbd5e1); white-space:nowrap;">${escapeHtml(label)}</span>`;
       }
       return `
-        <select class="form-control form-control-sm matrix-select" data-class-id="${c.id}" data-field="${field}" style="height:30px !important; width:${width}; min-width:max-content; font-size:12px; font-weight:var(--fw-strong, 600); background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(56,189,248,0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 20px 0 8px; white-space:nowrap;">
+        <select class="form-control form-control-sm matrix-select" data-class-id="${c.id}" data-field="${field}" style="height:30px !important; width:${width}; min-width:max-content; font-size:12px; font-weight:var(--fw-strong, 600); background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 20px 0 8px; white-space:nowrap;">
           ${options.map(o => `<option value="${o.value}" ${o.value === currentVal ? 'selected' : ''} style="background:var(--admin-bg-card, #0f172a); color:var(--admin-text-main, #f8fafc);">${escapeHtml(o.label)}</option>`).join('')}
         </select>
       `;
@@ -600,7 +600,7 @@ export async function renderVocabularySystemPage(container, options = {}) {
       const tenantPillHtml = curGlobalTenant === 'ALL' ? `
         <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
           <button type="button" onclick="window._switchVocabSystemTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'CEC' ? 'rgba(239, 68, 68,0.2)' : 'transparent'}; color:${activeVocabTenant === 'CEC' ? '#ef4444' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecVocabClasses.length})</button>
-          <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
+          <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
         </div>
       ` : '';
       const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; transition:all 0.15s ease;';
@@ -777,7 +777,7 @@ export async function openVocabularySystemModal(options = {}) {
 
   // Show canonical centered loading indicator while preparing modal data
   const loading = document.createElement('div');
-  loading.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;color:#cccccc;';
+  loading.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-card, #0f172a);backdrop-filter: none;z-index:9999;display:flex;align-items:center;justify-content:center;color:#cccccc;';
   loading.innerHTML = `
     <div class="topscore-loading-center" style="min-height: 140px !important;">
       <div class="spinner"></div>
@@ -797,7 +797,7 @@ export async function openVocabularySystemModal(options = {}) {
     const overlay = document.createElement('div');
     overlay.className = 'topscore-modal-overlay';
     overlay.id = 'vocabulary-system-modal-overlay';
-    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-main, #090d16);z-index:10000;display:flex;align-items:stretch;justify-content:stretch;padding:0;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-main, #141414);z-index:10000;display:flex;align-items:stretch;justify-content:stretch;padding:0;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
     let currentScope = 'this';
     let selectedThemes = null; // null = ALL THEMES, Set<string> = specific theme codes
@@ -823,13 +823,13 @@ export async function openVocabularySystemModal(options = {}) {
       const availableThemes = getAvailableThemesForScope(activeClass);
       const isAllMode = !selectedThemes || selectedThemes.size === 0;
       const allBtnStyle = isAllMode
-        ? 'background:rgba(56,189,248,0.25); border:1px solid #38bdf8; color:#38bdf8; font-weight:var(--fw-strong);'
+        ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border:1px solid #38bdf8; color:#38bdf8; font-weight:var(--fw-strong);'
         : 'background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);';
 
       const themePillsHtml = availableThemes.map(t => {
         const isSelected = !isAllMode && selectedThemes.has(t.code);
         const pillStyle = isSelected
-          ? 'background:rgba(56,189,248,0.22); border:1px solid #38bdf8; color:#cccccc; font-weight:var(--fw-strong);'
+          ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border:1px solid #38bdf8; color:#cccccc; font-weight:var(--fw-strong);'
           : 'background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong);';
         return `
           <button type="button" class="wiz-theme-pill-btn ${isSelected ? 'active' : ''}" data-theme-code="${escapeHtml(t.code)}" style="height:30px; padding:0 8px; border-radius:4px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${pillStyle}" title="Toggle Theme ${escapeHtml(t.displayCode)} — ${escapeHtml(t.name)}">
@@ -882,7 +882,7 @@ export async function openVocabularySystemModal(options = {}) {
           <option value="6"><option value="12"><option value="24"><option value="48">
         </datalist>
         <!-- Wizard Scope, Target Class & Themes (Single Compact Row) -->
-        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#131c31; border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
+        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#131c31; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:8px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             <span style="color:#38bdf8; display:inline-flex;">${getSvgIcon('book-open', 15)}</span>
             <select id="wiz-active-class-select" style="height:30px; width:${longestClassLabel + 4}ch; min-width:280px; max-width:440px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1.5px solid #38bdf8; border-radius:6px; color:#cccccc; padding:0 8px; cursor:pointer;">
@@ -899,11 +899,11 @@ export async function openVocabularySystemModal(options = {}) {
           </div>
 
           <!-- Segmented Scope Control -->
-          <div class="wiz-scope-segmented" style="display:inline-flex; flex-shrink:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.35); border-radius:6px; overflow:hidden; height:30px;">
-            <button type="button" class="wiz-scope-btn ${currentScope === 'this' ? 'active' : ''}" data-scope="this" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'this' ? 'rgba(56,189,248,0.25)' : 'transparent'}; color:${currentScope === 'this' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
+          <div class="wiz-scope-segmented" style="display:inline-flex; flex-shrink:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:6px; overflow:hidden; height:30px;">
+            <button type="button" class="wiz-scope-btn ${currentScope === 'this' ? 'active' : ''}" data-scope="this" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'this' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'this' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
               Active Class
             </button>
-            <button type="button" class="wiz-scope-btn ${currentScope === 'all' ? 'active' : ''}" data-scope="all" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'all' ? 'rgba(56,189,248,0.25)' : 'transparent'}; color:${currentScope === 'all' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
+            <button type="button" class="wiz-scope-btn ${currentScope === 'all' ? 'active' : ''}" data-scope="all" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'all' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'all' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
               All 6 Classes
             </button>
           </div>
@@ -1268,7 +1268,7 @@ export async function openVocabularySystemModal(options = {}) {
         </div>
 
         <!-- Panel 3: Live Synchronized Master Matrix Preview -->
-        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#131c31; border:1.5px solid rgba(56,189,248,0.35); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#131c31; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
           <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; flex-shrink:0; background:#0369a1; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="color:#cccccc; display:inline-flex;">${getSvgIcon('grid', 15)}</span>
@@ -1277,13 +1277,13 @@ export async function openVocabularySystemModal(options = {}) {
 
             <div style="display:flex; align-items:center; gap:8px;">
               <!-- Toggle Preview Scope: Active Class Only vs All Classes -->
-              <div style="display:inline-flex; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.28); border-radius:4px; overflow:hidden; height:30px;">
+              <div style="display:inline-flex; background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.28); border-radius:4px; overflow:hidden; height:30px;">
                 <button type="button" id="wiz-btn-filter-active" class="btn-preview-filter ${previewFilterMode === 'active' ? 'active' : ''}" style="border:none; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:${previewFilterMode === 'active' ? 'rgba(255,255,255,0.22)' : 'transparent'}; color:${previewFilterMode === 'active' ? '#cccccc' : 'rgba(255,255,255,0.75)'}; cursor:pointer;">Active Class (${activeClass.hasPhrases ? '6' : '3'} Rows)</button>
                 <button type="button" id="wiz-btn-filter-all" class="btn-preview-filter ${previewFilterMode === 'all' ? 'active' : ''}" style="border:none; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:${previewFilterMode === 'all' ? 'rgba(255,255,255,0.22)' : 'transparent'}; color:${previewFilterMode === 'all' ? '#cccccc' : 'rgba(255,255,255,0.75)'}; cursor:pointer;">All 6 Classes</button>
               </div>
 
               <!-- Toggle Collapse/Expand -->
-              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:4px; background:rgba(15,23,42,0.55); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer;">
+              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:4px; background:var(--hdr-dark); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer;">
                 ${isPreviewVisible ? '▾ Hide Preview' : '▸ Show Preview'}
               </button>
             </div>
@@ -1742,7 +1742,7 @@ export async function openVocabularySystemModal(options = {}) {
           overlay.querySelectorAll('.wiz-scope-btn').forEach(b => {
             const isActive = b.dataset.scope === currentScope;
             b.classList.toggle('active', isActive);
-            b.style.background = isActive ? 'rgba(56,189,248,0.25)' : 'transparent';
+            b.style.background = isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent';
             b.style.color = isActive ? '#38bdf8' : '#94a3b8';
             b.style.fontWeight = isActive ? 'var(--fw-strong)' : 'var(--fw-body)';
           });
@@ -1902,7 +1902,7 @@ export async function openVocabularySystemModal(options = {}) {
       if (btnFilterActive && btnFilterAll) {
         btnFilterActive.onclick = () => {
           previewFilterMode = 'active';
-          btnFilterActive.style.background = 'rgba(56,189,248,0.25)';
+          btnFilterActive.style.background = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)';
           btnFilterActive.style.color = '#38bdf8';
           btnFilterActive.style.fontWeight = 'var(--fw-strong)';
           btnFilterAll.style.background = 'transparent';
@@ -1917,7 +1917,7 @@ export async function openVocabularySystemModal(options = {}) {
         };
         btnFilterAll.onclick = () => {
           previewFilterMode = 'all';
-          btnFilterAll.style.background = 'rgba(56,189,248,0.25)';
+          btnFilterAll.style.background = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)';
           btnFilterAll.style.color = '#38bdf8';
           btnFilterAll.style.fontWeight = 'var(--fw-strong)';
           btnFilterActive.style.background = 'transparent';

@@ -137,7 +137,7 @@
 .section-tab.active {
   background: var(--fm-bg-panel-elevated, #1E293B) !important;
   border: 2px solid var(--fm-accent-tactical, #38bdf8) !important;
-  transform: translateY(-2px);
+  transform: none;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -327,7 +327,7 @@
 .upload-zone:hover,
 .upload-zone.dragover {
   border-color: var(--fm-accent-tactical);
-  background: rgba(56, 189, 248, 0.04);
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.04);
   color: var(--fm-text-primary);
 }
 
@@ -361,15 +361,15 @@
    ============================================================ */
 
 .antigravity-panel {
-  background: var(--admin-canvas-bg, #090d16);
+  background: var(--admin-canvas-bg, #141414);
   color: #f1f5f9;
   min-height: 100%;
 }
 
 .antigravity-card {
   background: rgba(15, 23, 42, 0.75);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   border-radius: 12px;
@@ -430,8 +430,8 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.85);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1302,7 +1302,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   min-width: 140px;
   max-width: 220px;
   border-radius: 6px;
-  background: var(--fm-bg-input, #090D16);
+  background: var(--fm-bg-input, #141414);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.12));
   color: var(--fm-text-primary, #f8fafc);
   cursor: pointer;
@@ -1313,7 +1313,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .students-filter-bar-slim select.form-input-slim:focus,
 .students-filter-bar-slim select.form-input-slim:hover {
   border-color: var(--fm-accent-tactical, #38bdf8);
-  background: #111827;
+  background: var(--hdr-dark);
 }
 
 .students-filter-bar-slim select.form-input-slim option {
@@ -1410,7 +1410,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 /* Outer frame and card layout - Modern Compact Glassmorphism */
 .theme-test-card-frame {
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25) !important;
   background: rgba(11, 19, 41, 0.85) !important;
   padding: 10px !important;
   border-radius: 10px !important;
@@ -1420,9 +1420,9 @@ body.global-edit-mode-on .vault-edit-input:focus {
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 .theme-test-card-frame:hover {
-  border-color: rgba(56, 189, 248, 0.5) !important;
+  border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5) !important;
   transform: none !important;
-  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25) !important;
+  box-shadow: 0 12px 30px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25) !important;
 }
 
 .theme-test-card-inner {
@@ -1579,8 +1579,8 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 .btn-wireframe-edit-mode,
 .btn-wireframe-beacon {
-  background: rgba(56, 189, 248, 0.06) !important;
-  border: 1px solid rgba(56, 189, 248, 0.75) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06) !important;
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.75) !important;
   color: #38bdf8 !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
@@ -1602,7 +1602,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-wireframe-edit-mode:active,
 .btn-wireframe-beacon:hover,
 .btn-wireframe-beacon:active {
-  background: rgba(56, 189, 248, 0.16) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16) !important;
   border-color: #38bdf8 !important;
   color: #38bdf8 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -1724,7 +1724,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 .btn-wireframe-live-view:hover,
 .btn-wireframe-live-view:active {
-  background: rgba(56, 189, 248, 0.14) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14) !important;
   border-color: #38bdf8 !important;
   color: #38bdf8 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -1811,7 +1811,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
 }
 .live-monitor-table thead th.sortable-th:hover {
   color: #38bdf8;
-  background: rgba(56, 189, 248, 0.06);
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06);
 }
 
 .live-monitor-table thead th.sortable-th.active-sort {
@@ -2148,7 +2148,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table tbody td.col-sticky {
   position: sticky !important;
   z-index: 5 !important;
-  background: var(--admin-surface-card, #0b1120) !important;
+  background: var(--admin-surface-card, #141414) !important;
 }
 
 .attendance-grid-table tbody tr:hover td.col-sticky {
@@ -2230,8 +2230,8 @@ body.role-tutor .col-manual-input {
 }
 
 .att-cell-badge:hover {
-  transform: scale(1.12) !important;
-  filter: brightness(1.2) !important;
+  transform: none !important;
+  filter: brightness(1.15) !important;
 }
 
 .att-cell-badge.badge-p {

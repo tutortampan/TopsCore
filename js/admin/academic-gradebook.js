@@ -639,19 +639,19 @@ export async function renderAcademicGradebook({ container, currentClass, student
       <table class="topscore-table gradebook-table datagrid-table" id="academic-gradebook-grid" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:12px !important; text-align:left;">
         <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
-          <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
-            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
+          <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #141414);">
+            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #141414);">
               STUDENTS DATA
             </th>
             ${schema.groups.map(g => {
               const gSpan = g.cols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
               return `
-                <th colspan="${gSpan}" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:var(--admin-header-bg, #0b1120);">
+                <th colspan="${gSpan}" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:var(--admin-header-bg, #141414);">
                   ${escapeHtml(g.title)}
                 </th>
               `;
             }).join('')}
-            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:#cccccc; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:#cccccc; text-align:center; background:var(--admin-header-bg, #141414);">
               CLASS COMPOSITE
             </th>
           </tr>
@@ -678,11 +678,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
           </tr>
 
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:30px) -->
-          <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #111827);">
+          <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #141414);">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">EXP</th>
-              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
-              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #141414); white-space:nowrap;">EXP</th>
+              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:#64748b; background:var(--admin-header-bg, #141414); white-space:nowrap;">MIN</th>` : ''}
+              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:#64748b; background:var(--admin-header-bg, #141414); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -731,9 +731,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                data-target="${col.target}"
                                value="${raw}"
                                placeholder="—"
-                               onfocus="this.style.borderColor='#38bdf8'; this.style.background='rgba(56, 189, 248, 0.18)';"
-                               onblur="this.style.borderColor='rgba(56, 189, 248, 0.45)'; this.style.background='rgba(56, 189, 248, 0.08)';"
-                               style="width:100%; height:20px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;" />
+                               onfocus="this.style.borderColor='#38bdf8'; this.style.background='rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18)';"
+                               onblur="this.style.borderColor='rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45)'; this.style.background='rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08)';"
+                               style="width:100%; height:20px; text-align:center; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); border-radius:3px; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;" />
                       </td>
                       ${minCell}
                       ${maxCell}
@@ -809,7 +809,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     `;
 
     const speechReevalBtn = discipline === 'STORYTELLING'
-      ? `<button type="button" class="btn btn-sm" id="btn-gb-speech-reeval" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;transition:all 0.15s ease;">${getSvgIcon('mic', 12)} Speech re-Evaluation</button>`
+      ? `<button type="button" class="btn btn-sm" id="btn-gb-speech-reeval" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:#38bdf8;transition:all 0.15s ease;">${getSvgIcon('mic', 12)} Speech re-Evaluation</button>`
       : '';
 
     const rightHtml = `
@@ -1002,8 +1002,8 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       } catch (_) {}
 
       setTimeout(() => {
-        el.style.borderColor = saveRes && saveRes.ok !== false ? 'rgba(56, 189, 248, 0.45)' : 'var(--grade-e)';
-        el.style.background = saveRes && saveRes.ok !== false ? 'rgba(56, 189, 248, 0.08)' : 'rgba(239, 68, 68, 0.12)';
+        el.style.borderColor = saveRes && saveRes.ok !== false ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45)' : 'var(--grade-e)';
+        el.style.background = saveRes && saveRes.ok !== false ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08)' : 'rgba(239, 68, 68, 0.12)';
       }, 800);
 
       if (saveRes && saveRes.ok !== false) {

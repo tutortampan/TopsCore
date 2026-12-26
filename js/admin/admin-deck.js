@@ -580,12 +580,12 @@ function renderQuarterHourTimeSelect(selectedValue, onchangeCode, customStyle = 
   const optionsHtml = QUARTER_HOUR_TIME_SLOTS.map(t => {
     const sel = (t === currentVal) ? 'selected' : '';
     if (sel) found = true;
-    return `<option value="${t}" ${sel} style="background:#0f172a;color:#f8fafc;">${t}</option>`;
+    return `<option value="${t}" ${sel} style="background:var(--hdr-dark);color:#f8fafc;">${t}</option>`;
   }).join('');
 
   // If current value is custom/not in 15-min slots, preserve it seamlessly
   const extraOpt = (!found && currentVal && currentVal !== '—')
-    ? `<option value="${escHtml(currentVal)}" selected style="background:#0f172a;color:#f8fafc;">${escHtml(currentVal)}</option>`
+    ? `<option value="${escHtml(currentVal)}" selected style="background:var(--hdr-dark);color:#f8fafc;">${escHtml(currentVal)}</option>`
     : '';
 
   const borderStyle = isWarning
@@ -594,7 +594,7 @@ function renderQuarterHourTimeSelect(selectedValue, onchangeCode, customStyle = 
 
   return `
     <select onchange="${onchangeCode}" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);outline:none;box-sizing:border-box;text-align:center;cursor:pointer;${borderStyle}${customStyle}">
-      <option value="—" style="background:#0f172a;color:#94a3b8;">—</option>
+      <option value="—" style="background:var(--hdr-dark);color:#94a3b8;">—</option>
       ${extraOpt}
       ${optionsHtml}
     </select>
@@ -1067,7 +1067,7 @@ window._openEditTutorModal = (tutorId) => {
   if (existing) existing.remove();
 
   const modalHtml = `
-    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);">
+    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
       <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:8px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">EDIT TUTOR · ${escHtml(tutor.nickname)}</h4>
@@ -1178,7 +1178,7 @@ window._openAddTutorModal = () => {
   if (existing) existing.remove();
 
   const modalHtml = `
-    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);">
+    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
       <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:8px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">ADD NEW TUTOR (${tab})</h4>
@@ -1307,7 +1307,7 @@ window._openEditRoomModal = (roomCode) => {
   if (existing) existing.remove();
 
   const modalHtml = `
-    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);">
+    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
       <div style="background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">EDIT ROOM · ${escHtml(room.code)}</h4>
@@ -1386,7 +1386,7 @@ window._openAddRoomModal = () => {
   if (existing) existing.remove();
 
   const modalHtml = `
-    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);">
+    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
       <div style="background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">ADD NEW ROOM (${tab})</h4>
@@ -2123,7 +2123,7 @@ export async function renderDashboard(container) {
                       <td style="text-align:center;font-weight:var(--fw-body);font-size:12px;color:var(--admin-text-main, #f8fafc);white-space:nowrap;">
                         ${isEditOn ? `
                           <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'day', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:none;outline:none;color:var(--admin-text-main, #f8fafc);box-sizing:border-box;text-align:center;cursor:pointer;">
-                            ${CLASS_DAY_OPTIONS.map(d => `<option value="${d}" ${(sched.day || 'Mon–Fri') === d ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">${d}</option>`).join('')}
+                            ${CLASS_DAY_OPTIONS.map(d => `<option value="${d}" ${(sched.day || 'Mon–Fri') === d ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${d}</option>`).join('')}
                           </select>
                         ` : `
                           <span style="font-size:12px;font-weight:var(--fw-body);color:var(--admin-text-main, #f8fafc);">${escHtml(sched.day || 'Mon–Fri')}</span>
@@ -2152,12 +2152,12 @@ export async function renderDashboard(container) {
                       <td style="text-align:center;white-space:nowrap;">
                         ${isEditOn ? `
                           <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'duration', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:var(--admin-text-main, #f8fafc);cursor:pointer;box-sizing:border-box;text-align:center;" title="Select Duration (60–180 min)">
-                            <option value="60" ${schedDur === 60 ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">60m</option>
-                            <option value="90" ${schedDur === 90 ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">90m</option>
-                            <option value="120" ${schedDur === 120 ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">120m</option>
-                            <option value="150" ${schedDur === 150 ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">150m</option>
-                            <option value="180" ${schedDur === 180 ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">180m</option>
-                            ${![60, 90, 120, 150, 180].includes(schedDur) && schedDur > 0 ? `<option value="${schedDur}" selected style="background:#0f172a;color:#f8fafc;">${schedDur}m</option>` : ''}
+                            <option value="60" ${schedDur === 60 ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">60m</option>
+                            <option value="90" ${schedDur === 90 ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">90m</option>
+                            <option value="120" ${schedDur === 120 ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">120m</option>
+                            <option value="150" ${schedDur === 150 ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">150m</option>
+                            <option value="180" ${schedDur === 180 ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">180m</option>
+                            ${![60, 90, 120, 150, 180].includes(schedDur) && schedDur > 0 ? `<option value="${schedDur}" selected style="background:var(--hdr-dark);color:#f8fafc;">${schedDur}m</option>` : ''}
                           </select>
                         ` : `
                           <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);font-variant-numeric:tabular-nums;cursor:pointer;" onclick="window._toggleDashboardEditMode()" title="Duration: ${schedDur} minutes (Click Edit Mode to modify)">${schedDur}m</span>
@@ -2168,8 +2168,8 @@ export async function renderDashboard(container) {
                       <td style="text-align:left;font-weight:var(--fw-body);font-size:12px;color:var(--admin-text-main, #f8fafc);white-space:nowrap;">
                         ${isEditOn ? `
                           <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'room', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:${hasRoomClash ? '1px solid var(--grade-e, #ff0000) !important' : hasCapIssue ? '1px solid var(--grade-c, #facc15) !important' : 'none'};outline:none;color:${hasRoomClash ? 'var(--grade-e, #ff0000)' : hasCapIssue ? 'var(--grade-c, #facc15)' : 'var(--admin-text-main, #f8fafc)'};box-sizing:border-box;text-align:left;cursor:pointer;" title="${hasRoomClash ? `⚠ Room Clash: ${schedRoomName} double-booked at this time!` : hasCapIssue ? `⚠ Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)` : 'Select Room'}">
-                            <option value="—" style="background:#0f172a;color:#f8fafc;">— None —</option>
-                            ${activeRooms.map(r => `<option value="${escHtml(r.code)}" ${schedRoomCode === r.code ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">${escHtml(r.name || r.code)} (${r.capacity || '—'})</option>`).join('')}
+                            <option value="—" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
+                            ${activeRooms.map(r => `<option value="${escHtml(r.code)}" ${schedRoomCode === r.code ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${escHtml(r.name || r.code)} (${r.capacity || '—'})</option>`).join('')}
                           </select>
                         ` : `
                           ${hasRoomClash ? `
@@ -2192,8 +2192,8 @@ export async function renderDashboard(container) {
                       <td style="text-align:left;white-space:nowrap;">
                         ${isEditOn ? `
                           <select class="dashboard-tutor-select" onchange="window._onDashboardTutorChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:${hasTutorClash ? '1px solid var(--grade-e, #ff0000) !important' : 'none'};outline:none;color:${hasTutorClash ? 'var(--grade-e, #ff0000)' : 'var(--admin-text-main, #f8fafc)'};cursor:pointer;box-sizing:border-box;" title="${hasTutorClash ? `⚠ Tutor Clash: ${assignedTutor ? assignedTutor.nickname : 'Tutor'} double-booked at this time!` : 'Select Tutor'}">
-                            <option value="" style="background:#0f172a;color:#f8fafc;">— None —</option>
-                            ${activeTutors.map(t => `<option value="${t.id}" ${assignedTutorId === t.id ? 'selected' : ''} style="background:#0f172a;color:#f8fafc;">${t.nickname}</option>`).join('')}
+                            <option value="" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
+                            ${activeTutors.map(t => `<option value="${t.id}" ${assignedTutorId === t.id ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${t.nickname}</option>`).join('')}
                           </select>
                         ` : `
                           ${hasTutorClash ? `
@@ -2243,8 +2243,8 @@ export async function renderDashboard(container) {
                       <td style="text-align:center;white-space:nowrap;">
                         ${isEditOn ? `
                           <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};box-sizing:border-box;text-align:center;cursor:pointer;">
-                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:#0f172a;color:var(--quad-b);">Manual</option>
-                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:#0f172a;color:#38bdf8;">System</option>
+                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:var(--hdr-dark);color:var(--quad-b);">Manual</option>
+                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:var(--hdr-dark);color:#38bdf8;">System</option>
                           </select>
                         ` : `
                           <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};">${clsMode}</span>
@@ -2270,7 +2270,7 @@ export async function renderDashboard(container) {
                 <span>${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(56,189,248,0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
               ` : ''}
             </div>
 
@@ -2365,7 +2365,7 @@ export async function renderDashboard(container) {
                 <span>${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(56,189,248,0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
               ` : ''}
             </div>
 
@@ -2537,7 +2537,7 @@ export async function renderDashboard(container) {
           }
         });
         tRow.style.outline = '2px solid #38bdf8';
-        tRow.style.boxShadow = '0 4px 12px rgba(56, 189, 248, 0.35)';
+        tRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
         tRow.style.transform = 'translateY(-1px)';
       });
 
@@ -2570,7 +2570,7 @@ export async function renderDashboard(container) {
           }
         });
         rRow.style.outline = '2px solid #38bdf8';
-        rRow.style.boxShadow = '0 4px 12px rgba(56, 189, 248, 0.35)';
+        rRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
         rRow.style.transform = 'translateY(-1px)';
       });
 
@@ -2597,7 +2597,7 @@ export async function renderDashboard(container) {
           const assignedList = assignedStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
           if (assignedList.some(code => rowCode.includes(code) || code.includes(rowCode))) {
             tRow.style.outline = '2px solid #38bdf8';
-            tRow.style.boxShadow = '0 4px 12px rgba(56, 189, 248, 0.35)';
+            tRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
             tRow.style.transform = 'translateY(-1px)';
           } else {
             tRow.style.opacity = '0.35';
@@ -2608,7 +2608,7 @@ export async function renderDashboard(container) {
           const rName = (rRow.dataset.roomName || '').toUpperCase();
           if (curRoom && (rCode === curRoom || rName === curRoom)) {
             rRow.style.outline = '2px solid #38bdf8';
-            rRow.style.boxShadow = '0 4px 12px rgba(56, 189, 248, 0.35)';
+            rRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
             rRow.style.transform = 'translateY(-1px)';
           } else {
             rRow.style.opacity = '0.35';

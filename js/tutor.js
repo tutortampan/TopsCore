@@ -3072,9 +3072,9 @@ function openExamSelectionModal() {
         : 'rgba(var(--grade-e-rgb), 0.15)';
 
     container.innerHTML = `
-      <div class="theme-test-card-frame" style="border:1px solid rgba(239, 68, 68,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+      <div class="theme-test-card-frame" style="border:1px solid rgba(239, 68, 68,0.4); background:var(--hdr-dark); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         ${availableExams.length > 1 ? `
-          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:#1e293b; color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
+          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:var(--dark-chrome); color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
             ${availableExams.map(ex => `<option value="${ex.id}" ${ex.id === activeTest.id ? 'selected' : ''}>${ex.title || `${_selectedClass.name} Exam`}</option>`).join('')}
           </select>
         ` : ''}
@@ -5128,7 +5128,7 @@ function renderFinesTable() {
       ? formatCompactAmount(paid)
       : (debt > 0 && paid === 0 ? 'PAY' : formatCompactAmount(paid));
     const payBtnStyle = (!isPaidFull && debt > 0 && paid === 0)
-      ? 'background:rgba(56,189,248,0.16); color:#38bdf8; border-color:rgba(56,189,248,0.5);'
+      ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:#38bdf8; border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);'
       : '';
 
     const tr = document.createElement('tr');
@@ -5476,7 +5476,7 @@ function openTutorNicknamePicker(studentId) {
 
   const chipsHtml = candidates.map(c => {
     const isActive = currentNick.toLowerCase() === c.word.toLowerCase();
-    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:6px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,700);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
+    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:6px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,700);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
   }).join('');
 
   const modal = document.createElement('div');
@@ -5532,7 +5532,7 @@ async function openStudentProfileDossier(studentId) {
 
   const isLight = document.body.classList.contains('theme-light');
   const isCec = _currentTenant === 'CEC';
-  const canvasBg = isLight ? (isCec ? '#d5d5d5' : '#e1e3e8') : (isCec ? '#141414' : '#0b1222');
+  const canvasBg = isLight ? (isCec ? 'var(--tier-canvas)' : '#e1e3e8') : (isCec ? '#141414' : '#0b1222');
   const hdrBg = isCec ? '#141414' : '#131c31';
   const insetBg = isLight ? '#eeeeee' : (isCec ? '#222222' : '#1b2845');
   const textClr = isLight ? '#141414' : '#eeeeee';

@@ -9,6 +9,7 @@ import { TOPSCORE_COLORS } from './grading.js';
 import { applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
 import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js';
 
 const FINAL_EXAM_TOPICS = [
   'Internet',
@@ -77,9 +78,8 @@ class DialogueRoomApp {
     this._lastAudioPayload = null;
     this._questionAudioPayloads = {};
     this.isTopicMode = false;
-    this.isSoloMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('solo') === '1';
-    this.minTurnSeconds = this.isSoloMode ? 30 : 15;
-    this.maxTurnSeconds = 0;
+    this.minTurnSeconds = 15;
+    this.maxTurnSeconds = 60;
     this.minTurnActiveVoiceMs = 1500;
     this.questionMetrics = {};
     this._turnStartedAt = null;
@@ -106,12 +106,13 @@ class DialogueRoomApp {
       applyInstitutionTheme(this.student.institution_name);
     }
     this._parseUrlParams();
+    this._bindDomEvents();
     await this._hydrateStudentProfile();
     await this._loadTestDetails();
     const canEnter = await this._verifySessionAccessOnLoad();
     if (!canEnter) return;
 
-    this._bindDomEvents();
+    this._initAntiDimAndAntiCheat();
     this.initWaveformVisualizer();
     this.setAvatarState('idle');
 
@@ -320,7 +321,7 @@ class DialogueRoomApp {
       // Determine wave amplitude and color based on avatarState and current volume
       const state = this.avatarState || 'idle';
       let amp = 3;
-      let strokeColor = 'rgba(56, 189, 248, 0.4)'; // idle blue
+      let strokeColor = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)'; // idle blue
 
       if (state === 'listening') {
         amp = Math.max(8, (this.currentVolume || 0) * 0.4);
@@ -349,6 +350,92 @@ class DialogueRoomApp {
     };
 
     render();
+  }
+
+  _initAntiDimAndAntiCheat() {
+    if (this._antiCheatBound) return;
+    this._antiCheatBound = true;
+    this._antiCheatViolations = 0;
+    this._lastAntiCheatAt = 0;
+    this._blurGraceTimer = null;
+
+    try {
+      bindWakeLockGestures();
+      requestScreenWakeLock();
+    } catch (_) {}
+
+    const isTestLive = () => Boolean(this.hasStarted && !this.isSessionCompleted && !this._hasFinished);
+
+    const playWarningBeep = () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 350);
+      } catch (_) {}
+    };
+
+    const recordViolation = (reason) => {
+      if (!isTestLive()) return;
+      const now = Date.now();
+      if (now - this._lastAntiCheatAt < 4000) return;
+      this._lastAntiCheatAt = now;
+      this._antiCheatViolations += 1;
+      playWarningBeep();
+      this._showTurnSignal(`Focus warning (${this._antiCheatViolations}): Stay on the test screen (${reason}).`);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        if (this._blurGraceTimer) {
+          clearTimeout(this._blurGraceTimer);
+          this._blurGraceTimer = null;
+        }
+        try { requestScreenWakeLock(); } catch (_) {}
+      } else if (isTestLive()) {
+        recordViolation('tab switched');
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (this._blurGraceTimer) {
+        clearTimeout(this._blurGraceTimer);
+        this._blurGraceTimer = null;
+      }
+      if (isTestLive()) {
+        try { requestScreenWakeLock(); } catch (_) {}
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (!isTestLive()) return;
+      if (this._blurGraceTimer) clearTimeout(this._blurGraceTimer);
+      this._blurGraceTimer = setTimeout(() => {
+        this._blurGraceTimer = null;
+        if (isTestLive() && !document.hasFocus()) {
+          recordViolation('window lost focus');
+        }
+      }, 2500);
+    });
+
+    const promptsCard = document.getElementById('conv-card-prompts');
+    if (promptsCard) {
+      ['contextmenu', 'copy', 'cut'].forEach(evt => {
+        promptsCard.addEventListener(evt, (e) => {
+          if (isTestLive()) e.preventDefault();
+        });
+      });
+    }
   }
 
   _loadStudentSession() {
@@ -445,25 +532,22 @@ class DialogueRoomApp {
         if (Array.isArray(testData.payload?.target_vocab) && testData.payload.target_vocab.length > 0) {
           this.topicData.targetVocab = testData.payload.target_vocab;
         }
-        if (String(testData.payload?.test_session?.answering_mode || '').toLowerCase() === 'monologue') {
-          this.isSoloMode = true;
-        }
         const isExamTest = /final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || String(testData.test_type || '').toLowerCase() === 'exam' || String(testData.category || '').toUpperCase() === 'EXAM';
-        if (this.isSoloMode) {
-          this.minTurnSeconds = isExamTest ? 180 : 30;
-          this.maxTurnSeconds = isExamTest ? 180 : 120;
-        } else {
-          this.minTurnSeconds = 15;
-        }
+        this.minTurnSeconds = 15;
+        this.maxTurnSeconds = 60;
         if (Array.isArray(testData.payload?.dialogue_topics) && testData.payload.dialogue_topics.length > 0) {
           this.enableTopicMode(testData.payload.dialogue_topics);
         } else if (Array.isArray(testData.payload?.guided_questions) && testData.payload.guided_questions.length > 0) {
           this.topicData.guidedQuestions = testData.payload.guided_questions;
-          if (/final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || (this.isSoloMode && isExamTest)) {
+          if (/final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics') {
             this.enableTopicMode(FINAL_EXAM_TOPICS);
           }
         } else if (isExamTest) {
           this.enableTopicMode(FINAL_EXAM_TOPICS);
+        } else if (Array.isArray(testData.payload?.questions) && testData.payload.questions.length > 0) {
+          this.topicData.guidedQuestions = testData.payload.questions
+            .map(q => (typeof q === 'string' ? q : (q?.question_text || q?.question_text_snapshot || q?.question || q?.prompt || q?.text || q?.title || '')))
+            .filter(Boolean);
         }
         if (!this.isTopicMode && Array.isArray(testData.payload?.topic_options) && testData.payload.topic_options.length > 0) {
           this.topicOptions = testData.payload.topic_options;
@@ -571,8 +655,8 @@ class DialogueRoomApp {
     const descEl = document.getElementById('conv-topic-desc');
     const titleTextEl = document.getElementById('conv-theme-title-text');
     if (titleTextEl) {
-      const tTitle = this.topicData?.title || this.testTitle || 'DIALOGUE';
-      titleTextEl.textContent = tTitle;
+      const tTitle = this.testTitle || this.topicData?.title || 'DIALOGUE';
+      titleTextEl.textContent = String(tTitle).toUpperCase();
     }
     const chipsEl = document.getElementById('conv-vocab-chips');
     const brandBadge = document.querySelector('.conv-brand-badge');
@@ -638,7 +722,7 @@ class DialogueRoomApp {
     const isFinished = this.isSessionCompleted === true;
     const speakers = (this.participants && this.participants.length >= 2)
       ? this.participants
-      : (this.isSoloMode ? [this.student].filter(Boolean) : [this.student, this.peer].filter(Boolean));
+      : [this.student, this.peer].filter(Boolean);
     const spCount = Math.max(1, speakers.length);
     const qTurns = (this.questionSpeakerTurns && this.questionSpeakerTurns[activeIdx]) || {};
     const spColors = spCount >= 3
@@ -706,6 +790,9 @@ class DialogueRoomApp {
       : ['var(--grade-b)', 'var(--grade-d)'];
     const speakerSubHdrCells = speakers.map((sp, sIdx) => {
       const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
+      if (spCount === 1) {
+        return `<th style="width:60px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0 4px; vertical-align:middle;" title="${esc(spName)}">STATUS</th>`;
+      }
       const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
       return `<th style="width:30px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:4px 2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
     }).join('');
@@ -722,9 +809,9 @@ class DialogueRoomApp {
       </style>
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:var(--clr-surface-2);">
         <thead>
-          <tr style="background:#131c31 !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
-            <th style="width:40px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#f8fafc !important; letter-spacing:0.3px; padding:0; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#f8fafc !important; letter-spacing:0.3px; padding:0 10px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">${this.isTopicMode ? 'TOPICS' : 'QUESTIONS'}</th>
+          <tr style="background:var(--hdr-dark, #141414) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
+            <th style="width:40px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0 10px; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">${this.isTopicMode ? 'TOPICS' : 'QUESTIONS'}</th>
             ${speakerSubHdrCells}
           </tr>
         </thead>
@@ -796,9 +883,10 @@ class DialogueRoomApp {
 
   enableTopicMode(topicsList = FINAL_EXAM_TOPICS) {
     this.isTopicMode = true;
-    const isExamTest = !this._testMeta || /final\s*exam/i.test(this._testMeta?.title || '') || this._testMeta?.payload?.exam_mode === 'final_11_topics' || String(this._testMeta?.test_type || '').toLowerCase() === 'exam' || String(this._testMeta?.category || '').toUpperCase() === 'EXAM';
-    this.minTurnSeconds = this.isSoloMode ? (isExamTest ? 180 : 30) : 15;
-    this.maxTurnSeconds = this.isSoloMode ? (isExamTest ? 180 : 120) : 60;
+    this.minTurnSeconds = 15;
+    this.maxTurnSeconds = 60;
+    this.topicData.title = this.testTitle || 'FINAL EXAM (11 TOPICS)';
+    this.topicData.targetVocab = [];
     this.topicData.guidedQuestions = Array.isArray(topicsList) && topicsList.length > 0
       ? topicsList.slice()
       : FINAL_EXAM_TOPICS.slice();
@@ -809,26 +897,14 @@ class DialogueRoomApp {
   }
 
   _getTopicDurationSec() {
-    if (this.isSoloMode) return 180;
     const count = (this.participants && this.participants.length >= 3) ? 3 : 2;
     return count >= 3 ? 270 : 180; // 4m30s for Trio, 3m00s for Pair
   }
 
   _updateTopicTimerUi() {
     const pill = document.getElementById('conv-topic-timer-pill');
-    if (!pill) return;
-    if (!this.isTopicMode) {
-      pill.style.display = 'none';
-      return;
-    }
-    pill.style.display = 'inline-flex';
-    const sec = Math.max(0, Math.floor(Number(this._topicTimeLeftSec || 0)));
-    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-    const ss = String(sec % 60).padStart(2, '0');
-    pill.textContent = `${mm}:${ss}`;
-    pill.classList.remove('is-warning', 'is-urgent');
-    if (sec <= 15) pill.classList.add('is-urgent');
-    else if (sec <= 30) pill.classList.add('is-warning');
+    if (pill) pill.style.display = 'none';
+    return;
   }
 
   _stopTopicTimer() {
@@ -905,13 +981,13 @@ class DialogueRoomApp {
       return;
     }
     this.hasStarted = true;
-    if (this.isSoloMode) this.topicLocked = true;
     this.isQuestionCompleted = false;
     this._turnSeq = Math.max(this._turnSeq || 0, 1);
     if (this.pacing && !this.pacing.isRunning) {
       this.pacing.start();
     }
     this._ensureMicAndRecorder();
+    try { requestScreenWakeLock(); } catch (_) {}
     this._applyTurnState(firstSpeaker);
     this._renderTopicData();
     this._saveRoomState();
@@ -982,7 +1058,7 @@ class DialogueRoomApp {
     if (pct >= 100) return { grade: 'A', color: '#0284c7', isBlue: true };
     if (pct >= 80) return { grade: 'A', color: '#0284c7', isBlue: false };
     if (pct >= 60) return { grade: 'B', color: '#0d9488', isBlue: false };
-    if (pct >= 40) return { grade: 'C', color: '#facc15', isBlue: false };
+    if (pct >= 40) return { grade: 'C', color: '#b58900', isBlue: false };
     if (pct >= 20) return { grade: 'D', color: '#f47c2d', isBlue: false };
     return { grade: 'E', color: '#ef4444', isBlue: false };
   }
@@ -993,7 +1069,6 @@ class DialogueRoomApp {
     const pct = Math.min(100, Math.round((elapsed / minSec) * 100));
     const isReady = elapsed >= minSec;
     const stage = this._getGradeStage(pct);
-    const remSec = Math.max(0, Math.ceil(minSec - elapsed));
 
     const timerEl = document.getElementById('conv-turn-timer');
     if (timerEl) timerEl.textContent = this._formatTurnElapsed();
@@ -1003,10 +1078,10 @@ class DialogueRoomApp {
     if (barBtn && fillEl && this.hasStarted && !this.isQuestionCompleted && !this.isSessionCompleted) {
       fillEl.style.width = `${pct}%`;
       fillEl.style.background = stage.color;
-      fillEl.style.opacity = isReady ? '0.92' : '0.32';
-      barBtn.style.borderColor = stage.color;
-      barBtn.style.background = isReady ? '#0284c7' : 'rgba(220, 38, 38, 0.06)';
-      barBtn.style.color = isReady ? '#ffffff' : 'var(--clr-text-1, #141414)';
+      fillEl.style.opacity = '1';
+      barBtn.style.borderColor = 'transparent';
+      barBtn.style.background = isReady ? '#0284c7' : '#475569';
+      barBtn.style.color = '#ffffff';
       barBtn.classList.toggle('is-ready-blue', isReady);
 
       const lblEl = barBtn.querySelector('.conv-unified-lbl');
@@ -1014,15 +1089,10 @@ class DialogueRoomApp {
       if (timeEl) timeEl.textContent = this._formatTurnElapsed();
       if (lblEl) {
         if (isReady) {
-          const actionTxt = this.isSoloMode
-            ? (this.isTopicMode ? 'NEXT TOPIC' : 'NEXT QUESTION')
-            : 'PASS TURN';
-          lblEl.textContent = `⏹ STOP & ${actionTxt}`;
+          const actionTxt = this.isTopicMode ? 'NEXT TOPIC' : 'PASS TURN';
+          lblEl.textContent = `STOP & ${actionTxt}`;
         } else {
-          const remMm = String(Math.floor(remSec / 60)).padStart(2, '0');
-          const remSs = String(remSec % 60).padStart(2, '0');
-          const remTxt = remSec >= 60 ? `${remMm}:${remSs}` : `${remSec}s`;
-          lblEl.textContent = `🎙 RECORDING · GRADE ${stage.grade} (${remTxt} left)`;
+          lblEl.textContent = 'RECORDING';
         }
       }
     }
@@ -1108,8 +1178,7 @@ class DialogueRoomApp {
 
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
-      : (this.isSoloMode ? [this.student].filter(Boolean) : [this.student, this.peer].filter(Boolean));
-    const isSolo = list.length === 1;
+      : [this.student, this.peer].filter(Boolean);
     const isTrio = list.length >= 3;
     const hasActiveTurn = Boolean(this.hasStarted && !this.isSessionCompleted && this.topicLocked && this.activeTurnId);
     const activePerson = list.find(p => p.id === this.activeTurnId) || list[0];
@@ -1144,7 +1213,7 @@ class DialogueRoomApp {
     let unifiedBarHtml = '';
     if (!this.hasStarted) {
       const starterName = activePerson ? this._formatNickname(activePerson, activePerson.id === this.student?.id ? 'You' : 'Partner') : 'Start';
-      const startLbl = isSolo ? '▶ START RECORDING' : `▶ START (${starterName.toUpperCase()})`;
+      const startLbl = `▶ START (${starterName.toUpperCase()})`;
       unifiedBarHtml = `
         <button type="button" id="btn-start-dialogue" class="conv-unified-bar is-standby-red">
           <span class="conv-turn-fill" id="conv-turn-fill" style="width:0%;"></span>
@@ -1162,12 +1231,12 @@ class DialogueRoomApp {
         </button>
       `;
     } else if (!this.isSessionCompleted) {
-      const isMyTurn = isSolo || this.activeTurnId === this.student?.id;
+      const isMyTurn = this.activeTurnId === this.student?.id;
       if (isMyTurn) {
         unifiedBarHtml = `
           <button type="button" id="btn-unified-speak-bar" class="conv-unified-bar is-recording-stage">
-            <span class="conv-turn-fill" id="conv-turn-fill" style="width:0%; background:#ef4444; opacity:0.32;"></span>
-            <span class="conv-unified-lbl">🎙 RECORDING · GRADE E</span>
+            <span class="conv-turn-fill" id="conv-turn-fill" style="width:0%; background:#ef4444; opacity:1;"></span>
+            <span class="conv-unified-lbl">RECORDING</span>
             <span class="conv-unified-time">${this._formatTurnElapsed()}</span>
           </button>
         `;
@@ -1182,7 +1251,7 @@ class DialogueRoomApp {
       }
     }
 
-    wrap.className = `conv-speaker-buttons${isSolo ? ' is-solo' : (isTrio ? ' is-trio' : '')}`;
+    wrap.className = `conv-speaker-buttons${isTrio ? ' is-trio' : ''}`;
     wrap.innerHTML = cardsHtml + (unifiedBarHtml ? `<div class="conv-flow-cta-row">${unifiedBarHtml}</div>` : '');
 
     if (panelRight) {
@@ -1190,11 +1259,7 @@ class DialogueRoomApp {
     }
 
     const startBtn = document.getElementById('btn-start-dialogue');
-    if (startBtn) startBtn.onclick = () => this.startDialogueSession(true);
-    const nextBtn = document.getElementById('btn-next-question');
-    if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
-    const speakBarBtn = document.getElementById('btn-unified-speak-bar');
-    if (speakBarBtn && !speakBarBtn.disabled) speakBarBtn.onclick = () => this.passTurnToPeer();
+    if (startBtn) startBtn.onclick = null;
     this._updateTurnProgressVisuals();
   }
 
@@ -1416,12 +1481,10 @@ class DialogueRoomApp {
     if (this.activeTurnId && this.activeTurnId !== this.student.id) return false;
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
-      : (this.isSoloMode ? [this.student].filter(Boolean) : [this.student, this.peer].filter(Boolean));
-    if (list.length < 1) return false;
-    const isSolo = this.isSoloMode || list.length === 1;
-    if (!isSolo && list.length < 2) return false;
+      : [this.student, this.peer].filter(Boolean);
+    if (list.length < 2) return false;
     const curIdx = list.findIndex(p => p.id === this.student.id);
-    const nextPerson = isSolo ? this.student : list[(curIdx + 1) % list.length];
+    const nextPerson = list[(curIdx + 1) % list.length];
     if (!nextPerson?.id) return false;
 
     const elapsedSec = this._turnStartedAt ? (Date.now() - this._turnStartedAt) / 1000 : 0;
@@ -1456,20 +1519,13 @@ class DialogueRoomApp {
 
     this.questionTurnCount = (this.questionTurnCount || 0) + 1;
     this._turnSeq = (this._turnSeq || 0) + 1;
-    const allDoneForQuestion = isSolo
-      ? true
-      : (this.isTopicMode
-          ? false
-          : list.every(p => (this.questionSpeakerTurns[qIdx][p.id] || 0) >= 3));
+    const allDoneForQuestion = this.isTopicMode
+      ? false
+      : list.every(p => (this.questionSpeakerTurns[qIdx][p.id] || 0) >= 3);
     const totalQs = (this.topicData?.guidedQuestions || []).length || 10;
 
     if (allDoneForQuestion) {
       this._finalizeQuestionAudio(qIdx);
-      if (isSolo && qIdx < totalQs - 1) {
-        this.hasStarted = false;
-        this.advanceToNextQuestion(true);
-        return true;
-      }
       if (qIdx < totalQs - 1) {
         this.isQuestionCompleted = true;
         this._applyTurnState(null);
@@ -1557,6 +1613,20 @@ class DialogueRoomApp {
       btnTurnAction.onclick = () => this.passTurnToPeer();
     }
 
+    // Delegated click handler on speaker bar container (immune to innerHTML re-renders)
+    const speakerWrap = document.getElementById('conv-speaker-buttons');
+    if (speakerWrap && !speakerWrap._delegatedBound) {
+      speakerWrap._delegatedBound = true;
+      speakerWrap.addEventListener('click', (e) => {
+        const startEl = e.target.closest('#btn-start-dialogue');
+        if (startEl) { this.startDialogueSession(true); return; }
+        const nextEl = e.target.closest('#btn-next-question');
+        if (nextEl) { this.advanceToNextQuestion(true); return; }
+        const speakEl = e.target.closest('#btn-unified-speak-bar');
+        if (speakEl && !speakEl.disabled) { this.passTurnToPeer(); }
+      });
+    }
+
     // STT toggle
     const btnStt = document.getElementById('btn-toggle-stt');
     if (btnStt) {
@@ -1635,16 +1705,6 @@ class DialogueRoomApp {
   }
 
   _showLobbyModal() {
-    if (this.isSoloMode) {
-      this.participants = [this.student].filter(Boolean);
-      this.peer = null;
-      this.topicLocked = true;
-      this.hasStarted = false;
-      this.enableTopicMode(this.topicData?.guidedQuestions || FINAL_EXAM_TOPICS);
-      const soloCode = `SOLO-${String(this.student?.id || '1').slice(0, 6)}`;
-      this.joinRoom(soloCode);
-      return;
-    }
     const modal = document.getElementById('lobby-modal');
     if (modal) {
       modal.style.display = 'flex';
@@ -2547,13 +2607,14 @@ class DialogueRoomApp {
     }
 
     this._clearRoomState();
+    try { releaseScreenWakeLock(); } catch (_) {}
     if (this.webrtc) this.webrtc.close();
     this._finalPayload = finalPayload;
     const questionBreakdown = this._buildQuestionBreakdown(finalPayload.chatLog);
 
     // Individual evaluation: each student is evaluated on their own local recording & speech
     const evalData = await evaluateAndSaveSpeech({
-      mode: this.isSoloMode ? 'monologue' : 'dialogue',
+      mode: 'dialogue',
       attemptId: this.attemptId || undefined,
       studentId: this.student.id,
       studentName: this.student.name,

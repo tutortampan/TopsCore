@@ -69,7 +69,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                       <strong>Exam</strong> <span class="text-muted text-xs">(Comprehensive formal examination)</span>
                     </label>
                   </div>
-                  <div class="mt-2 p-2 rounded" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.2);">
+                  <div class="mt-2 p-2 rounded" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2);">
                     <label style="cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:0;">
                       <input type="checkbox" id="wiz-standalone" style="accent-color:#38bdf8;" />
                       <span style="font-size:12px;font-weight:var(--fw-strong);color:#38bdf8;">Placement / Standalone Test</span>

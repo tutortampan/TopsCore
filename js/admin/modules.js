@@ -13,7 +13,7 @@ export const OFFICIAL_MODULES = [
 ];
 
 export const CLASS_DISCIPLINES = [
-  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: '#0369a1', darkColor: '#38bdf8', bg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.45)', desc: 'Words, Phrases & Vocabulary Vault' },
+  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: '#0369a1', darkColor: '#38bdf8', bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45)', desc: 'Words, Phrases & Vocabulary Vault' },
   { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: '#c2410c', darkColor: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.45)', desc: 'Daily Narrative & Pair Stories' },
   { key: 'speaking', label: 'Speaking', shortLabel: 'Speaking', color: '#7c5800', darkColor: '#facc15', bg: 'rgba(250, 204, 21, 0.14)', border: 'rgba(250, 204, 21, 0.45)', desc: 'Public Speaking & Speech Projects' },
   { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: '#7e22ce', darkColor: '#c084fc', bg: 'rgba(192, 132, 252, 0.14)', border: 'rgba(192, 132, 252, 0.45)', desc: 'Sentence Structures & Fundamentals' }

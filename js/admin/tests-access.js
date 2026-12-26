@@ -801,7 +801,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
             ? `<button type="button" class="btn-inline-add-time" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Adjust Time (±mins) for ${escapeHtml(item.student.name)}" style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.45); color:#facc15; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">&plusmn;Time</button>`
             : '';
           const reopenBtnHtml = (attId && isSubmitted)
-            ? `<button type="button" class="btn-inline-reopen-attempt" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Reopen Exam (+30m) for ${escapeHtml(item.student.name)}" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Reopen</button>`
+            ? `<button type="button" class="btn-inline-reopen-attempt" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Reopen Exam (+30m) for ${escapeHtml(item.student.name)}" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:#38bdf8; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Reopen</button>`
             : '';
           const expelBtnHtml = `<button type="button" class="btn-inline-expel-student" data-student-id="${escapeHtml(item.student.id)}" data-student-name="${escapeHtml(item.student.name)}" data-theme="${escapeHtml(theme?.code || '')}" data-exam-key="${escapeHtml(cardExamKey)}" title="Expel ${escapeHtml(item.student.name)} from Exam" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); color:#ef4444; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Expel</button>`;
           actionCellHtml = `<div style="display:inline-flex; align-items:center; justify-content:center; gap:5px;">${timeBtnHtml}${reopenBtnHtml}${expelBtnHtml}</div>`;
@@ -1260,7 +1260,7 @@ export async function renderClassTestSessions(container, context = {}) {
             <!-- Row 0: Exam Selector (Shown when class has multiple exams) -->
             <div id="open-modal-exam-select-row" style="${themesData.length > 1 ? 'display:block;' : 'display:none;'}">
               <label for="open-modal-exam-select" class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:#38bdf8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:block;">1. Select Exam</label>
-              <select id="open-modal-exam-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.4); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px; cursor:pointer;">
+              <select id="open-modal-exam-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px; cursor:pointer;">
                 ${themesData.map((t, idx) => {
                   const key = getExamItemKey(t, idx);
                   const label = t.isNonVocab
@@ -1277,7 +1277,7 @@ export async function renderClassTestSessions(container, context = {}) {
               <div>
                 <label class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:#cccccc; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:block;">${themesData.length > 1 ? '2. Target Batch' : '1. Target Batch'}</label>
                 ${isSingleBatch ? `
-                  <div style="height:30px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); border-radius:5px; padding:0 10px; display:flex; align-items:center; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">
+                  <div style="height:30px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); border-radius:5px; padding:0 10px; display:flex; align-items:center; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">
                     Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')}
                   </div>
                   <select id="open-modal-batch-select" class="form-control" style="display:none;">
@@ -1319,7 +1319,7 @@ export async function renderClassTestSessions(container, context = {}) {
             </div>
 
             <!-- Row 2B: Non-Vocab Class Exam Details (Dedicated for Basic English, Speaking, Storytelling, etc.) -->
-            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.25); border-radius:6px; padding:8px 10px; display:none; flex-direction:column; gap:4px;">
+            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:6px; padding:8px 10px; display:none; flex-direction:column; gap:4px;">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                 <span style="color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform:uppercase;">Exam:</span>
                 <span id="open-modal-nonvocab-exam-title" style="color:#cccccc; font-weight:var(--fw-strong); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px;">—</span>
@@ -1676,7 +1676,7 @@ export async function renderClassTestSessions(container, context = {}) {
     </div>
 
     <!-- Modal 5: Student Alarm Detail & Forgive Modal -->
-    <div id="modal-student-alarm-detail" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:10010; padding:20px;">
+    <div id="modal-student-alarm-detail" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter: none; display:flex; align-items:center; justify-content:center; z-index:10010; padding:20px;">
       <div class="modal-box card" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(var(--grade-e-rgb),0.35); border-radius:12px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <div style="height:60px; min-height:60px; max-height:60px; padding:0 20px; background:var(--admin-bg-card, #0f172a); border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-sizing:border-box;">
           <h4 id="alarm-detail-student-name" style="margin:0; font-family:'Inter',sans-serif; font-size:16px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.5px;">STUDENT INTEGRITY &amp; TAB-SWITCH ALARMS</h4>
@@ -2315,7 +2315,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
           <button type="button" class="btn btn-wireframe-edit-mode btn-card-edit-mode" data-theme="${code}" style="padding:4px 6px;" title="Live Modality Switch (Written / Selection / Spoken)">
             MODE
           </button>
-          <div id="card-edit-mode-menu-${code}" class="card-edit-mode-menu" style="display:none; position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); background:var(--admin-bg-card, #0f172a); border:2px solid #38bdf8; border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92), 0 0 14px rgba(56, 189, 248, 0.25); z-index:99999; width:230px; padding:8px; flex-direction:column; gap:6px;">
+          <div id="card-edit-mode-menu-${code}" class="card-edit-mode-menu" style="display:none; position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); background:var(--admin-bg-card, #0f172a); border:2px solid #38bdf8; border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92), 0 0 14px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); z-index:99999; width:230px; padding:8px; flex-direction:column; gap:6px;">
             <div style="background:#38bdf8; color:#0f172a; font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
               <span>LIVE MODALITY &bull; THEME ${code}</span>
               <span style="font-size:12px; background:rgba(0,0,0,0.25); color:#0f172a; padding:1px 5px; border-radius:3px; font-weight:var(--fw-strong);">AUTO NEXT</span>
@@ -2328,9 +2328,9 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 <span id="label-live-words-${code}" style="color:#cccccc; font-weight:var(--fw-strong);">${curWordsMode}</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? '#38bdf8' : 'rgba(56, 189, 248, 0.1)'}; color:${curWordsMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? '#38bdf8' : 'rgba(56, 189, 248, 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? '#38bdf8' : 'rgba(56, 189, 248, 0.1)'}; color:${curWordsMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? '#38bdf8' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? '#38bdf8' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? '#38bdf8' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid #38bdf8; padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
               </div>
             </div>
 
@@ -4920,7 +4920,7 @@ async function openThemeLiveMonitorModal(container, theme, context) {
           <td style="padding:6px 4px; text-align:center; white-space:nowrap; border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
               ${item.targetAtt?.id && item.status === 'submitted' ? `
-                <button type="button" class="btn btn-xs btn-student-reopen-attempt" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; border:1px solid #38bdf8; background:rgba(56,189,248,0.12); color:#38bdf8; cursor:pointer;" title="Reopen submitted/auto-submitted exam (+30m)">
+                <button type="button" class="btn btn-xs btn-student-reopen-attempt" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; border:1px solid #38bdf8; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); color:#38bdf8; cursor:pointer;" title="Reopen submitted/auto-submitted exam (+30m)">
                   Reopen
                 </button>
               ` : ''}

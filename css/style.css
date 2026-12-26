@@ -260,7 +260,7 @@ body {
   font-family: var(--font-body);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   font-variant-numeric: tabular-nums;
-  background: #070b19;
+  background: var(--hdr-dark);
   color: var(--clr-text-1);
   line-height: 1.6;
   min-height: 100vh;
@@ -1338,7 +1338,7 @@ thead th,
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--clr-text-1);
-  background: var(--clr-bg-3, #1a2540) !important;
+  background: var(--clr-bg-3, #141414) !important;
   border-bottom: 1px solid var(--clr-border-strong);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
   position: sticky;
@@ -1507,7 +1507,7 @@ tbody tr:last-child td {
 .text-grade-A {
   color: var(--grade-a) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* B: Grade B (Editorial / Fruit SSOT) */
@@ -1521,7 +1521,7 @@ tbody tr:last-child td {
 .text-grade-B {
   color: var(--grade-b) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* C: Grade C (Editorial / Fruit SSOT) */
@@ -1535,7 +1535,7 @@ tbody tr:last-child td {
 .text-grade-C {
   color: var(--grade-c) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* D: Grade D (30-59%) - Dark Orange #f47c2d */
@@ -1549,7 +1549,7 @@ tbody tr:last-child td {
 .text-grade-D {
   color: var(--grade-d) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* E: Grade E (0-29%) - Pure Red #FF0000 */
@@ -1563,7 +1563,7 @@ tbody tr:last-child td {
 .text-grade-E {
   color: var(--grade-e) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* R: Grade R (Remedial - matches Grade C SSOT) */
@@ -1577,7 +1577,7 @@ tbody tr:last-child td {
 .text-grade-R {
   color: var(--grade-c) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* F: Grade F (Forgiven) - Pure Red identical to Grade E #FF0000 */
@@ -1591,7 +1591,7 @@ tbody tr:last-child td {
 .text-grade-F {
   color: var(--grade-e) !important;
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 /* Score text colors - Glow ONLY on Grade S / Star */
@@ -1684,7 +1684,7 @@ table td .grade-circle.grade-circle-s,
 .live-monitor-table td .grade-circle.grade-circle-s,
 .datagrid-table td *,
 .datagrid-table td .grade-circle {
-  text-shadow: none !important;
+  text-shadow:none!important;
   box-shadow: none !important;
   filter: none !important;
 }
@@ -2191,7 +2191,7 @@ body.dashboard-page {
   font-weight: var(--fw-strong) !important;
   color: #eeeeee !important;
   letter-spacing: 0.04em !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 .topscore-locked-banner .banner-sep,
@@ -2335,8 +2335,8 @@ button:hover .tc-icon,
   font-weight: var(--fw-strong);
   letter-spacing: 0.01em;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: opacity 0.3s ease, transform 0.3s ease;
   pointer-events: none;
   max-width: calc(100vw - 20px);
@@ -2416,7 +2416,7 @@ table td *,
 .table-wrap td *,
 .datagrid-table td,
 .datagrid-table td * {
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 table td .badge:not(.badge-grade-symbol):not(.grade-circle):not(.grid-grade-star):not(.grid-grade-val),
@@ -2436,7 +2436,7 @@ table td .pill-empty,
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
   padding: 0 !important;
   border-radius: 0 !important;
   font-weight: var(--fw-strong) !important;
@@ -2448,7 +2448,7 @@ table td .pill-empty,
    ============================================================ */
 
 
-/* CEC Hybrid Light Mode: 4-Layer Contrast Scale (#F5F5F7 -> #FFFFFF -> #EBECEE | Anchor #141414 | Accent Durian) */
+/* CEC Hybrid Light Mode: 4-Layer Contrast Scale (#F5F5F7 -> #FFFFFF -> var(--tier-inset) | Anchor #141414 | Accent Durian) */
 html[data-institution="CEC"][data-theme="light"],
 body[data-institution="CEC"][data-theme="light"] {
   --bg-canvas: #141414;
@@ -2518,7 +2518,7 @@ body[data-institution="CEC"][data-theme="light"] {
 /* TOP Dark Mode: Smooth Deep Slate Navy (#0F172A -> #EEEEEE) */
 
 
-/* TOP Hybrid Light Mode: 4-Layer Contrast Scale (#F4F5F8 -> #FFFFFF -> #E6E9F0 | Anchor #131C31 | Accent Dusty Rose) */
+/* TOP Hybrid Light Mode: 4-Layer Contrast Scale (#F4F5F8 -> #FFFFFF -> var(--tier-inset) | Anchor #131C31 | Accent Dusty Rose) */
 html[data-institution="TOP"][data-theme="light"],
 body[data-institution="TOP"][data-theme="light"] {
   --bg-canvas: #131c31;
@@ -2714,7 +2714,7 @@ body.tutor-desk-page .tutor-modal-footer button,
 body.tutor-desk-page .component-selector-modal-footer button {
   border-radius: 10px !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 
 .person-bento-head {
@@ -2896,12 +2896,12 @@ html[data-theme="light"] .person-bento-card--graded:not([data-tier]) .person-ben
 html[data-theme="light"] .person-bento-avatar,
 body.theme-light .person-bento-avatar {
   background: #f4f5f8 !important;
-  border-color: #e6e9f0 !important;
+  border-color: var(--tier-hairline) !important;
 }
 html[data-institution="CEC"][data-theme="light"] .person-bento-avatar,
 body[data-institution="CEC"].theme-light .person-bento-avatar {
   background: #f5f5f7 !important;
-  border-color: #ebecee !important;
+  border-color: var(--tier-hairline) !important;
 }
 
 .person-bento-grid {

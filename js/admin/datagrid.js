@@ -1151,7 +1151,7 @@ export class DataGrid {
           if (lastCell) {
             lastCell.style.position = 'sticky';
             lastCell.style.right = '0';
-            lastCell.style.background = '#0f172a';
+            lastCell.style.background = 'var(--hdr-dark)';
             lastCell.style.zIndex = '5';
             lastCell.style.borderLeft = '2px solid rgba(255, 255, 255, 0.22)';
           }

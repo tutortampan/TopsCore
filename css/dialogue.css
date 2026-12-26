@@ -119,7 +119,7 @@
   font-size: 16px;
   font-weight: var(--fw-strong);
   color: #f8fafc;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--hdr-dark);
   border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 4px 10px;
   border-radius: 6px;
@@ -478,7 +478,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 1.5px solid rgba(56, 189, 248, 0.4);
+  border: 1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4);
   opacity: 0;
   pointer-events: none;
   box-sizing: border-box;
@@ -576,9 +576,9 @@
 }
 
 .avatar-state-pill.state-idle {
-  border-color: rgba(56, 189, 248, 0.3);
+  border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);
   color: #38bdf8;
-  background: rgba(56, 189, 248, 0.08);
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08);
 }
 .avatar-state-pill.state-idle .state-dot {
   background: #38bdf8;
@@ -948,7 +948,7 @@
   right: 0;
   bottom: 40px;
   background: rgba(6, 11, 24, 0.85);
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -1029,8 +1029,8 @@ html[data-institution="TOP"] .conv-modal-header {
   gap: 6px !important;
   padding: 6px 10px !important;
   border-radius: 20px !important;
-  background: rgba(56, 189, 248, 0.1) !important;
-  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1) !important;
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3) !important;
   color: #38BDF8 !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -1052,7 +1052,7 @@ html[data-institution="TOP"] .conv-modal-header {
   align-items: center !important;
   gap: 10px !important;
   padding: 0 10px !important;
-  background: rgba(15, 23, 42, 0.85) !important;
+  background: var(--hdr-dark) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   flex-shrink: 0 !important;
 }
@@ -1163,7 +1163,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-pillar-card {
-  background: rgba(15, 23, 42, 0.6) !important;
+  background: var(--hdr-dark) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   padding: 10px 8px !important;
@@ -1193,7 +1193,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-feedback-box {
-  background: rgba(15, 23, 42, 0.5) !important;
+  background: var(--hdr-dark) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 8px !important;
   padding: 10px 10px !important;
@@ -1272,7 +1272,7 @@ html[data-institution="TOP"] .conv-modal-header {
   border-radius: 0;
   background: var(--clr-bg-1, #0d1424);
   border: none;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  border-bottom: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25);
   flex-wrap: nowrap;
   flex: 0 0 50px;
   box-sizing: border-box;
@@ -1322,7 +1322,7 @@ html[data-institution="TOP"] .conv-modal-header {
   padding: 0 !important;
   border-radius: 6px !important;
   white-space: nowrap;
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16);
   border: 1px solid var(--primary-tactical, #38bdf8);
   color: #38bdf8;
 }
@@ -1515,8 +1515,8 @@ html[data-institution="TOP"] .conv-modal-header {
   font-size: 12px;
   font-weight: var(--fw-title);
   color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
   border-radius: 6px;
   padding: 4px 10px;
   white-space: nowrap;
@@ -1554,7 +1554,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-btn-mic-on {
-  background: rgba(56, 189, 248, 0.16) !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16) !important;
   border: 1px solid var(--primary-tactical, #38bdf8) !important;
   color: #38bdf8 !important;
 }
@@ -1635,7 +1635,7 @@ html[data-institution="TOP"] .conv-modal-header {
   color: #cccccc;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--hdr-dark);
   box-sizing: border-box;
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
@@ -1721,7 +1721,7 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 80px;
   padding: 10px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.65);
+  background: var(--hdr-dark);
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
@@ -1810,7 +1810,7 @@ html[data-institution="TOP"] .conv-modal-header {
   padding: 0;
   border-radius: 10px;
   background: #131c31;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
   color: #38bdf8;
   display: inline-flex;
   align-items: center;
@@ -1838,7 +1838,7 @@ html[data-institution="TOP"] .conv-modal-header {
   justify-content: center;
   padding: 0 10px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--hdr-dark);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12px;
   font-weight: var(--fw-title);
@@ -1932,7 +1932,7 @@ html[data-institution="TOP"] .conv-modal-header {
   }
 
   .conv-mobile-tab.active {
-    background: rgba(56, 189, 248, 0.14);
+    background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);
     border-color: var(--primary-tactical, #38bdf8);
     color: #cccccc;
   }
@@ -2188,7 +2188,7 @@ html[data-institution="TOP"] .conv-modal-header {
   font-size: 16px;
   font-weight: var(--fw-title);
   color: #f8fafc;
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--hdr-dark);
   border: 2px solid rgba(148, 163, 184, 0.35);
   overflow: hidden;
   box-sizing: border-box;
@@ -2649,27 +2649,26 @@ html[data-institution="TOP"] .conv-modal-header {
    ============================================================ */
 
 html[data-institution="CEC"][data-theme="light"] .conv-room-layout {
-  background-color: #ebecee !important;
-  color: #141414 !important;
+  background-color: var(--tier-canvas, #333333) !important;
+  color: #ffffff !important;
 }
 html[data-institution="TOP"][data-theme="light"] .conv-room-layout {
-  background-color: #e6e9f0 !important;
-  color: #141414 !important;
+  background-color: var(--tier-canvas, #273657) !important;
+  color: #ffffff !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-card,
-html[data-theme="light"] .conv-room-layout .modal-box,
-html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
-  background: #eeeeee !important;
+html[data-theme="light"] .conv-room-layout .modal-box {
+  background: #ffffff !important;
   color: #141414 !important;
-  border-color: #e6e9f0 !important;
+  border-color: var(--tier-hairline-strong, #e4e4e4) !important;
 }
-html[data-institution="CEC"][data-theme="light"] .conv-room-layout .conv-card,
-html[data-institution="CEC"][data-theme="light"] .conv-room-layout .modal-box,
-html[data-institution="CEC"][data-theme="light"] .conv-room-layout #conv-theme-title-bar {
-  border-color: #ebecee !important;
+html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
+  background: var(--hdr-dark, #141414) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
 }
 html[data-theme="light"] .conv-room-layout #conv-theme-title-text {
-  color: #141414 !important;
+  color: #ffffff !important;
 }
 html[data-institution="CEC"] .conv-room-layout #bottom-app-banner,
 html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
@@ -2719,23 +2718,19 @@ html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
    Card 10px + Borderless Tonal Surfaces + Pill CTAs/Chips/Badges
    ============================================================ */
 html[data-theme="light"][data-institution="CEC"] .conv-room-layout {
-  background-color: #ebecee !important;
-  color: #141414 !important;
+  background-color: var(--tier-canvas, #333333) !important;
+  color: #ffffff !important;
 }
 html[data-theme="light"][data-institution="TOP"] .conv-room-layout {
-  background-color: #e6e9f0 !important;
-  color: #141414 !important;
+  background-color: var(--tier-canvas, #273657) !important;
+  color: #ffffff !important;
 }
 
 /* Top Topic Bar: Institution Dark Header + Clean Round Pill */
-html[data-institution="CEC"] .conv-room-layout .conv-topic-bar {
-  background: #141414 !important;
-  color: #eeeeee !important;
-  border-bottom: none !important;
-}
+html[data-institution="CEC"] .conv-room-layout .conv-topic-bar,
 html[data-institution="TOP"] .conv-room-layout .conv-topic-bar {
-  background: #131c31 !important;
-  color: #eeeeee !important;
+  background: var(--hdr-dark, #141414) !important;
+  color: #ffffff !important;
   border-bottom: none !important;
 }
 .conv-room-layout .conv-deadline-pill {
@@ -2759,12 +2754,16 @@ html[data-institution="TOP"] .conv-room-layout .conv-topic-bar {
   border-radius: 10px !important;
   box-shadow: none !important;
 }
-html[data-theme="light"] .conv-room-layout #conv-theme-title-bar,
+html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
+  background: var(--hdr-dark, #141414) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
 html[data-theme="light"] .conv-room-layout .conv-transcript-wrap,
 html[data-theme="light"] .conv-room-layout .conv-card {
-  background: #eeeeee !important;
+  background: #ffffff !important;
   color: #141414 !important;
-  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-vocab-cloud {
   background: #e2e4ea !important;
@@ -2777,6 +2776,12 @@ html[data-institution="CEC"][data-theme="light"] .conv-room-layout .conv-vocab-c
 html[data-theme="light"] .conv-room-layout .conv-vocab-title {
   color: #475569 !important;
 }
+/* Hide duplicate active-topic box & Target Vocab bar on Dialogue Exam (matches Monologue clean layout) */
+.conv-room-layout #conv-locked-prompts-area,
+.conv-room-layout .conv-vocab-cloud {
+  display: none !important;
+}
+
 .conv-room-layout .conv-vocab-chip {
   border-radius: 10px !important;
   border: none !important;
@@ -2786,7 +2791,13 @@ html[data-theme="light"] .conv-room-layout .conv-vocab-title {
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
 }
-html[data-theme="light"] .conv-room-layout .conv-vocab-chip {
+html[data-theme="light"] /* Hide duplicate active-topic box & Target Vocab bar on Dialogue Exam (matches Monologue clean layout) */
+.conv-room-layout #conv-locked-prompts-area,
+.conv-room-layout .conv-vocab-cloud {
+  display: none !important;
+}
+
+.conv-room-layout .conv-vocab-chip {
   background: #ffffff !important;
   color: #141414 !important;
 }
@@ -2798,21 +2809,18 @@ html[data-theme="light"] .conv-room-layout .conv-vocab-chip {
   border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  text-shadow:none!important;
 }
 .conv-room-layout .conv-btn-primary,
 .conv-room-layout .conv-btn-submit-modern,
-.conv-room-layout .conv-flow-next {
-  background: #131c31 !important;
-  color: #eeeeee !important;
-  border: none !important;
-  box-shadow: none !important;
-}
+.conv-room-layout .conv-flow-next,
 html[data-institution="CEC"] .conv-room-layout .conv-btn-primary,
 html[data-institution="CEC"] .conv-room-layout .conv-btn-submit-modern,
 html[data-institution="CEC"] .conv-room-layout .conv-flow-next {
-  background: #141414 !important;
-  color: #eeeeee !important;
+  background: var(--hdr-dark, #141414) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 html[data-theme="light"] .conv-room-layout {
   --clr-text-1: #141414;
@@ -2820,7 +2828,11 @@ html[data-theme="light"] .conv-room-layout {
   --clr-text-3: #64748b;
   --clr-surface-1: #ffffff;
   --clr-surface-2: #f8fafc;
-  --clr-surface-3: #131c31;
+  --clr-surface-3: var(--hdr-dark, #141414);
+}
+html[data-institution="CEC"] .conv-room-layout #conv-questions-table thead tr,
+html[data-institution="TOP"] .conv-room-layout #conv-questions-table thead tr {
+  background: var(--hdr-dark, #141414) !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-card-name {
   color: #141414 !important;
@@ -2837,8 +2849,11 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
 
 /* Turn Recording Progress Fill Bar & Always-Clickable Next Button States */
 .conv-neutral-member-card {
-  background: #ffffff !important;
-  border: 1px solid rgba(20, 20, 20, 0.12) !important;
+  background-color: #eeeeee !important;
+  background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
   cursor: default !important;
 }
 .conv-neutral-member-card.is-monochrome .conv-card-avatar,
@@ -2847,7 +2862,7 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   opacity: 0.45;
 }
 .conv-neutral-member-card.is-active-neutral {
-  border: 1.5px solid #0284c7 !important;
+  border: none !important;
 }
 .conv-card-status-txt {
   font-size: 12px;
@@ -2856,18 +2871,19 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   line-height: 1.1;
 }
 .conv-neutral-member-card.is-active-neutral .conv-card-status-txt {
-  color: #0284c7;
+  color: #141414;
 }
 .conv-unified-bar {
   position: relative;
   overflow: hidden;
   width: 100%;
-  height: 50px;
-  min-height: 50px;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
   border-radius: 10px;
-  border: 1.5px solid #ef4444;
-  background: rgba(220, 38, 38, 0.08);
-  color: #141414;
+  border: none;
+  background: var(--hdr-dark, #141414);
+  color: #ffffff;
   padding: 0 10px;
   display: flex;
   align-items: center;
@@ -2888,19 +2904,40 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
 .conv-unified-bar .conv-unified-time {
   font-variant-numeric: tabular-nums;
 }
+.conv-unified-bar.is-recording-stage {
+  border: none !important;
+  background: #475569 !important;
+  color: #ffffff !important;
+}
 .conv-unified-bar.is-standby-red {
-  border-color: #ef4444 !important;
-  background: rgba(220, 38, 38, 0.12) !important;
-  color: #991b1b !important;
+  border: none !important;
+  background: #ef4444 !important;
+  color: #ffffff !important;
 }
 .conv-unified-bar.is-ready-blue {
-  border-color: #0284c7 !important;
-  background: #0284c7 !important;
+  border: none !important;
+  background: #0369a1 !important;
   color: #ffffff !important;
 }
 .conv-unified-bar.is-peer-waiting {
-  border-color: rgba(20, 20, 20, 0.18) !important;
-  background: #e2e8f0 !important;
-  color: #475569 !important;
+  border: none !important;
+  background: var(--dark-chrome, #262626) !important;
+  color: #cbd5e1 !important;
   cursor: not-allowed !important;
+}
+
+/* ============================================================
+   GLOBAL SATIN 3D EMBOSS & BORDERLESS DIALOGUE ROOM (SSOT)
+   ============================================================ */
+html[data-theme="light"] #conv-theme-title-bar,
+html[data-theme="light"] .conv-unified-bar {
+  background-image: var(--satin-sheen-hdr) !important;
+  border: none !important;
+  box-shadow: var(--satin-shadow-btn-dark) !important;
+}
+html[data-theme="light"] .conv-questions-wrap,
+html[data-theme="light"] #conv-questions-feed {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }

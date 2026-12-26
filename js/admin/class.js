@@ -211,7 +211,7 @@ export async function renderResults(area) {
         {
           key: 'tests.title', label: 'TEST', sortable: true, render: (v, r) => {
             const def = r.tests || {};
-            const codeBadge = def.shell_code ? `<span class="badge" style="font-family: 'Inter', sans-serif;font-size: 12px;background:rgba(56,189,248,0.12);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);margin-right:6px;padding:2px 5px;">${escapeHtml(def.shell_code)}</span>` : '';
+            const codeBadge = def.shell_code ? `<span class="badge" style="font-family: 'Inter', sans-serif;font-size: 12px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);color:#38bdf8;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);margin-right:6px;padding:2px 5px;">${escapeHtml(def.shell_code)}</span>` : '';
             return `<div class="d-flex align-items-center flex-wrap gap-1" style="font-size:12px;">${codeBadge}<span class="text-sm fw-600">${def.test_type ? escapeHtml(def.test_type) + ' &mdash; ' : ''}${escapeHtml(def.title || '&mdash;')}</span></div>`;
           }
         },
@@ -258,7 +258,7 @@ export async function renderResults(area) {
           key: 'score', label: 'PTS', sortable: true, render: (v, r) => {
             const sc = r.score != null ? Math.round(Number(r.score)) : '-';
             const total = r.total_questions != null ? Math.round(Number(r.total_questions)) : '-';
-            return `<div class="text-center fw-600"><span class="badge" style="background:rgba(56,189,248,0.12);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);font-size: 12px;padding:2px 8px;">${sc} / ${total}</span></div>`;
+            return `<div class="text-center fw-600"><span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);color:#38bdf8;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);font-size: 12px;padding:2px 8px;">${sc} / ${total}</span></div>`;
           }
         },
         { key: 'submitted_at', label: 'SUBMITTED', sortable: true, render: (v, r) => `<div class="text-center text-muted text-xs">${r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '&mdash;'}</div>` },

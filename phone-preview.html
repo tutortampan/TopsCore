@@ -28,7 +28,7 @@
       padding: 0 10px;
       border-radius: 10px;
       background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25);
       font-size: 14px;
       font-weight: 700;
       flex-shrink: 0;
@@ -41,7 +41,7 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);
     }
     .preview-nav-link,
     .preview-mode-btn {
@@ -65,9 +65,25 @@
     }
     .preview-nav-link.active,
     .preview-mode-btn.active {
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18);
       border-color: #38bdf8;
       color: #38bdf8;
+    }
+    .preview-class-select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      max-width: 230px;
+      cursor: pointer;
+      outline: none;
+    }
+    .preview-class-select:hover,
+    .preview-class-select:focus {
+      border-color: #38bdf8;
     }
     .preview-stage-wrap {
       flex: 1 1 auto;
@@ -102,18 +118,28 @@
       align-items: center;
       gap: 6px;
       height: 20px;
+      max-width: 416px;
       padding: 0 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       flex-shrink: 0;
+    }
+    .phone-theme-badge span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
     .phone-theme-badge--top {
       background: #0f172a;
       color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
     }
     .phone-theme-badge--cec {
       background: #0f172a;
@@ -142,7 +168,7 @@
       border-color: rgba(250, 204, 21, 0.35);
     }
     .phone-bezel--top {
-      border-color: rgba(56, 189, 248, 0.35);
+      border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
     }
     .phone-viewport {
       width: 416px;
@@ -165,7 +191,10 @@
     <a class="preview-nav-link" id="nav-all" href="phone-preview.html?group=all">All (6)</a>
     <a class="preview-nav-link" id="nav-lobby-full" href="phone-preview.html?group=lobby-full">Lobby Full (16)</a>
     <a class="preview-nav-link" id="nav-desk-full" href="phone-preview.html?group=desk-full">Desk Full (16)</a>
-    <a class="preview-nav-link" id="nav-results" href="phone-preview.html?group=results">Results &amp; Tests</a>
+    <a class="preview-nav-link" id="nav-result-cec" href="phone-preview.html?group=result-cec">Result CEC</a>
+    <a class="preview-nav-link" id="nav-result-top" href="phone-preview.html?group=result-top">Result TOP</a>
+    <a class="preview-nav-link" id="nav-tests" href="phone-preview.html?group=tests">Tests</a>
+    <select class="preview-class-select" id="preview-class-select" aria-label="Select Class" style="display:none;"></select>
     <button type="button" class="preview-mode-btn active" id="preview-sync-btn" title="Sync login & auth across sibling frames">Sync Login: ON</button>
     <a class="preview-nav-link" id="preview-open-raw" href="lobby.html" style="display:none;">Full Tab</a>
   </div>
@@ -305,7 +334,10 @@
       const navAll = document.getElementById('nav-all');
       const navLobbyFull = document.getElementById('nav-lobby-full');
       const navDeskFull = document.getElementById('nav-desk-full');
-      const navResults = document.getElementById('nav-results');
+      const navResultCec = document.getElementById('nav-result-cec');
+      const navResultTop = document.getElementById('nav-result-top');
+      const navTests = document.getElementById('nav-tests');
+      const classSelectEl = document.getElementById('preview-class-select');
       const syncBtn = document.getElementById('preview-sync-btn');
       const openRawEl = document.getElementById('preview-open-raw');
 
@@ -999,92 +1031,192 @@
       let visibleCols = 2;
       let visibleRows = 1;
 
-      if (groupKey === 'results') {
-        document.title = 'Results & Tests — All Exams & Tasks';
-        titleEl.textContent = 'Results & Tests — Loading from Supabase...';
+      if (groupKey === 'result-cec' || groupKey === 'result-top' || groupKey === 'test-cec' || groupKey === 'test-top' || groupKey === 'results' || groupKey === 'tests') {
+        const isTestsOnly = groupKey === 'test-cec' || groupKey === 'test-top' || groupKey === 'tests';
+        const targetInst = (groupKey === 'result-top' || groupKey === 'test-top') ? 'top' : 'cec';
+        const instLabel = targetInst.toUpperCase();
+        const modeTitle = isTestsOnly ? 'Tests by Class' : ('Result ' + instLabel);
+        document.title = modeTitle + ' — All Exams & Tasks';
+        titleEl.textContent = modeTitle + ' — Loading from Supabase...';
         sizeEl.textContent = 'Loading...';
-        navResults.classList.add('active');
+        if (navResultCec) navResultCec.classList.toggle('active', !isTestsOnly && targetInst === 'cec');
+        if (navResultTop) navResultTop.classList.toggle('active', !isTestsOnly && targetInst === 'top');
+        if (navTests) navTests.classList.toggle('active', isTestsOnly);
 
-        (async function loadResultsAndTests() {
+        (async function loadSeparatedView() {
           try {
             const mod = await import('./js/supabase.js');
-            const sb = mod.getSupabase();
-            const [attRes, testRes] = await Promise.all([
-              sb.from('attempts')
-                .select('id, test_id, status, tests(id, title, test_type, class_id, classes(name, institution_id, institutions(name)))')
-                .eq('status', 'submitted')
-                .order('submitted_at', { ascending: false })
-                .limit(120),
-              sb.from('tests')
-                .select('id, title, test_type, class_id, is_published, classes(name, institution_id, institutions(name))')
-                .eq('is_published', true)
-                .order('created_at', { ascending: false })
-                .limit(120)
-            ]);
+            const sb = await mod.getSupabase();
 
-            const resultItems = [];
-            const seenResKeys = new Set();
+            function detectInst(t) {
+              const clsName = (t.classes && t.classes.name) || '';
+              const instName = (t.classes && t.classes.institutions && t.classes.institutions.name) || '';
+              return /top|sheraton|tamata|evnikom/i.test(instName + ' ' + clsName + ' ' + (t.title || '')) ? 'top' : 'cec';
+            }
+
+            if (isTestsOnly) {
+              const testRes = await sb.from('tests')
+                .select('id, title, display_name, shell_code, test_type, test_subtype, category, answer_type, module_id, class_id, level_id, status, levels(level_number), classes(id, name, institution_id, institutions(name))')
+                .eq('status', 'PUBLISHED')
+                .is('deleted_at', null)
+                .order('created_at', { ascending: false })
+                .limit(400);
+
+              if (testRes.error) {
+                throw new Error(testRes.error.message || 'Supabase query failed');
+              }
+
+              const classMap = new Map();
+              (testRes.data || []).forEach(function (t) {
+                if (!t.class_id || !t.classes) return;
+                const cid = String(t.class_id);
+                if (!classMap.has(cid)) {
+                  const inst = detectInst(t);
+                  const lvl = Number((t.levels && t.levels.level_number) || 0);
+                  classMap.set(cid, {
+                    id: cid,
+                    name: t.classes.name || 'Class',
+                    inst: inst,
+                    lvl: lvl,
+                    tests: []
+                  });
+                }
+                classMap.get(cid).tests.push(t);
+              });
+
+              const classesList = Array.from(classMap.values()).sort(function (a, b) {
+                if (a.inst !== b.inst) return a.inst === 'cec' ? -1 : 1;
+                if (a.lvl !== b.lvl) return a.lvl - b.lvl;
+                return a.name.localeCompare(b.name);
+              });
+
+              if (!classesList.length) {
+                titleEl.textContent = 'Tests by Class — No published tests found';
+                sizeEl.textContent = '0 × (416 × 840)';
+                return;
+              }
+
+              if (classSelectEl) {
+                classSelectEl.innerHTML = '';
+                classesList.forEach(function (c) {
+                  const opt = document.createElement('option');
+                  opt.value = c.id;
+                  opt.textContent = '[' + c.inst.toUpperCase() + '] ' + c.name + ' (' + c.tests.length + ')';
+                  classSelectEl.appendChild(opt);
+                });
+                classSelectEl.style.display = 'inline-block';
+              }
+
+              function renderClassTests(selectedClassId) {
+                stage.innerHTML = '';
+                pairRegistry.clear();
+                authRegistry.clear();
+                const clsObj = classesList.find(function (c) { return c.id === selectedClassId; }) || classesList[0];
+                if (!clsObj) return;
+                if (classSelectEl) classSelectEl.value = clsObj.id;
+
+                const items = [];
+                const seenKeys = new Set();
+                clsObj.tests.forEach(function (t) {
+                  const rawType = (t.test_type || t.category || '').toUpperCase();
+                  const rawSub = (t.test_subtype || '').toUpperCase();
+                  const kind = /PRETEST/i.test(rawType + ' ' + rawSub)
+                    ? 'PRETEST'
+                    : (/EXAM|FINAL/i.test(rawType + ' ' + rawSub + ' ' + (t.title || '')) ? 'EXAM' : 'DRILL');
+                  const modName = t.module_id ? String(t.module_id).toUpperCase() : '';
+                  const ansType = (t.answer_type || '').toUpperCase();
+                  const dedupKey = [kind, rawSub, modName, ansType].join('|');
+                  if (seenKeys.has(dedupKey) || items.length >= 16) return;
+                  seenKeys.add(dedupKey);
+
+                  const metaTag = ansType || rawSub || kind;
+                  const shortTitle = (t.display_name || t.title || clsObj.name).slice(0, 26);
+                  items.push({
+                    page: 'test.html?test_id=' + encodeURIComponent(t.id) + '&inst=' + clsObj.inst.toUpperCase(),
+                    theme: 'light',
+                    inst: clsObj.inst,
+                    label: kind + ' · ' + metaTag + ' — ' + shortTitle
+                  });
+                });
+
+                const cols = items.length <= 6 ? items.length : Math.ceil(items.length / 2);
+                const rows = items.length <= 6 ? 1 : 2;
+                visibleCols = Math.max(1, cols);
+                visibleRows = rows;
+                stage.style.setProperty('--grid-cols', String(visibleCols));
+                titleEl.textContent = clsObj.name + ' (' + items.length + ' Variants)';
+                sizeEl.textContent = items.length + ' × (416 × 840)';
+                items.forEach(function (item, idx) {
+                  stage.appendChild(createPhoneColumn(item, idx));
+                });
+                updateStageScale();
+              }
+
+              const reqClassId = (params.get('class_id') || '').trim();
+              const initialClass = (reqClassId && classMap.has(reqClassId))
+                ? reqClassId
+                : (groupKey === 'test-top'
+                    ? ((classesList.find(function (c) { return c.inst === 'top'; }) || classesList[0]).id)
+                    : classesList[0].id);
+
+              renderClassTests(initialClass);
+              if (classSelectEl) {
+                classSelectEl.addEventListener('change', function () {
+                  const nextId = classSelectEl.value;
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('group', 'tests');
+                  url.searchParams.set('class_id', nextId);
+                  window.history.replaceState({}, '', url.pathname + url.search);
+                  renderClassTests(nextId);
+                });
+              }
+              return;
+            }
+
+            const items = [];
+            const seenKeys = new Set();
+            const attRes = await sb.from('attempts')
+              .select('id, test_id, status, tests(id, title, test_type, class_id, classes(name, institution_id, institutions(name)))')
+              .eq('status', 'submitted')
+              .order('submitted_at', { ascending: false })
+              .limit(300);
+
             (attRes.data || []).forEach(function (row) {
               const t = row.tests;
               if (!t) return;
+              const inst = detectInst(t);
+              if (inst !== targetInst) return;
               const clsName = (t.classes && t.classes.name) || '';
-              const instName = (t.classes && t.classes.institutions && t.classes.institutions.name) || '';
-              const inst = /top/i.test(instName) ? 'top' : 'cec';
-              const key = inst + '|' + (t.test_type || '') + '|' + clsName;
-              if (seenResKeys.has(key) || resultItems.length >= 8) return;
-              seenResKeys.add(key);
+              const key = (t.test_type || '') + '|' + clsName;
+              if (seenKeys.has(key) || items.length >= 16) return;
+              seenKeys.add(key);
               const shortTitle = (t.title || clsName || t.test_type || 'Result').slice(0, 26);
-              resultItems.push({
-                page: 'result.html?attempt_id=' + encodeURIComponent(row.id) + '&admin=1',
+              items.push({
+                page: 'result.html?attempt_id=' + encodeURIComponent(row.id) + '&admin=1&inst=' + instLabel,
                 theme: 'light',
                 inst: inst,
-                label: 'RESULT · ' + shortTitle
+                label: instLabel + ' RESULT · ' + shortTitle
               });
             });
 
-            const testItems = [];
-            const seenTestKeys = new Set();
-            (testRes.data || []).forEach(function (t) {
-              const clsName = (t.classes && t.classes.name) || '';
-              const instName = (t.classes && t.classes.institutions && t.classes.institutions.name) || '';
-              const inst = /top/i.test(instName) ? 'top' : 'cec';
-              const key = inst + '|' + (t.test_type || '') + '|' + clsName;
-              if (seenTestKeys.has(key) || testItems.length >= 8) return;
-              seenTestKeys.add(key);
-              const shortTitle = (t.title || clsName || t.test_type || 'Test').slice(0, 26);
-              testItems.push({
-                page: 'test.html?test_id=' + encodeURIComponent(t.id),
-                theme: 'light',
-                inst: inst,
-                label: 'TEST · ' + shortTitle
-              });
-            });
-
-            const cols = Math.max(1, Math.max(resultItems.length, testItems.length));
-            while (resultItems.length && resultItems.length < cols) resultItems.push(null);
-            const combined = resultItems.concat(testItems);
-            if (!combined.length) {
-              titleEl.textContent = 'Results & Tests — No submitted attempts or published tests found';
+            if (!items.length) {
+              titleEl.textContent = modeTitle + ' — No records found';
               sizeEl.textContent = '0 × (416 × 840)';
               return;
             }
+            const cols = items.length <= 6 ? items.length : Math.ceil(items.length / 2);
+            const rows = items.length <= 6 ? 1 : 2;
             visibleCols = cols;
-            visibleRows = resultItems.length && testItems.length ? 2 : 1;
+            visibleRows = rows;
             stage.style.setProperty('--grid-cols', String(visibleCols));
-            titleEl.textContent = 'Results (' + resultItems.filter(Boolean).length + ') & Tests (' + testItems.length + ')';
-            sizeEl.textContent = combined.filter(Boolean).length + ' × (416 × 840)';
-            combined.forEach(function (item, idx) {
-              if (!item) {
-                const spacer = document.createElement('div');
-                spacer.className = 'phone-col';
-                stage.appendChild(spacer);
-              } else {
-                stage.appendChild(createPhoneColumn(item, idx));
-              }
+            titleEl.textContent = modeTitle + ' (' + items.length + ')';
+            sizeEl.textContent = items.length + ' × (416 × 840)';
+            items.forEach(function (item, idx) {
+              stage.appendChild(createPhoneColumn(item, idx));
             });
             updateStageScale();
           } catch (err) {
-            titleEl.textContent = 'Results & Tests — Failed to load: ' + (err && err.message ? err.message : err);
+            titleEl.textContent = modeTitle + ' — Failed to load: ' + (err && err.message ? err.message : err);
           }
         })();
       } else if (GROUPS[groupKey]) {
@@ -1099,7 +1231,9 @@
         navAll.classList.toggle('active', groupKey === 'all');
         navLobbyFull.classList.toggle('active', groupKey === 'lobby-full');
         navDeskFull.classList.toggle('active', groupKey === 'desk-full');
-        navResults.classList.toggle('active', false);
+        if (navResultCec) navResultCec.classList.toggle('active', false);
+        if (navResultTop) navResultTop.classList.toggle('active', false);
+        if (navTests) navTests.classList.toggle('active', false);
         visibleCols = group.cols || group.items.length;
         visibleRows = group.rows || 1;
         stage.style.setProperty('--grid-cols', String(visibleCols));

@@ -879,13 +879,13 @@ function renderEvaluationsRubricsViewHtml() {
         </div>
 
         <!-- Panel 2 -->
-        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(56,189,248,0.4); border-radius:6px; padding:10px;">
+        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:6px; padding:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:5px; margin-bottom:6px; gap:8px;">
             <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
               <h3 style="margin:0; font-size:14px; font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); text-transform:uppercase;">${escHtml(p2.title)}</h3>
               <span style="font-size:12px; color:var(--admin-text-muted);">Lead: ${p2.leadExaminers.join(' / ')}</span>
             </div>
-            <span class="badge" style="background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8); border:1px solid var(--primary-tactical, #38bdf8); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
+            <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14); color:var(--primary-tactical, #38bdf8); border:1px solid var(--primary-tactical, #38bdf8); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">

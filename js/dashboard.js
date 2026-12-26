@@ -173,8 +173,10 @@ import {
         const title = encodeURIComponent(test.title || 'Live Dialogue');
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
         const ansMode = String(activeSession?.answering_mode || test?.payload?.test_session?.answering_mode || '').toLowerCase();
-        const soloParam = ansMode === 'monologue' ? '&solo=1' : '';
-        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}${soloParam}`);
+        if (ansMode === 'monologue') {
+          return withInstParam(`test.html?id=${testId}&monologue=1`);
+        }
+        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`);
       }
       return withInstParam(`test.html?id=${testId}`);
     }
@@ -650,7 +652,7 @@ import {
           if (existing) existing.remove();
           const modalEl = document.createElement('div');
           modalEl.id = 'student-nickname-prompt-modal';
-          modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+          modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
             <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
               <div style="font-size:16px;font-weight:var(--fw-strong);margin-bottom:10px;">Choose Your Nickname</div>
@@ -1317,9 +1319,9 @@ import {
       if (!existing) {
         existing = document.createElement('div');
         existing.id = 'mic-permission-gate-modal';
-        existing.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,13,22,0.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
+        existing.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,13,22,0.92);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
         existing.innerHTML = `
-          <div style="width:100%;max-width:420px;background:#0f172a;border:1px solid rgba(239, 68, 68,0.45);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+          <div style="width:100%;max-width:420px;background:var(--hdr-dark);border:1px solid rgba(239, 68, 68,0.45);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
             <div style="display:flex;align-items:center;gap:10px;">
               <div style="width:40px;height:40px;min-width:40px;border-radius:10px;background:rgba(239, 68, 68,0.15);border:1px solid rgba(239, 68, 68,0.4);display:flex;align-items:center;justify-content:center;color:#ef4444;">
                 ${getSvgIcon('mic', 20)}
@@ -7114,7 +7116,7 @@ import {
       if (!lb) {
         lb = document.createElement('div');
         lb.id = 'student-photo-lightbox';
-        lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
+        lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter: none;-webkit-backdrop-filter: none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
           <div style="width:min(84vw,300px);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
             <div style="position:relative;width:100%;aspect-ratio:1/1;background:#141414;display:flex;align-items:center;justify-content:center;overflow:hidden;">

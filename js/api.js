@@ -359,7 +359,7 @@ function ensureSmartStudentNameStyle() {
     + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);}`
     + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#0369a1;font-weight:var(--fw-strong);}`
     + `.smart-student-name.is-nick-editable{cursor:pointer;}`
-    + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(56,189,248,0.65);text-underline-offset:3px;}`
+    + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
   const target = document.head || document.documentElement;
   if (target && typeof target.appendChild === 'function') target.appendChild(style);

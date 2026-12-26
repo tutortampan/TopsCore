@@ -35,7 +35,10 @@ const urlParams = new URLSearchParams(window.location.search);
 const isAdminParam = urlParams.get('admin') === '1' || urlParams.get('is_admin') === 'true' || urlParams.get('from') === 'admin' || urlParams.get('mode') === 'tutor';
 
 let session = getStudentSession();
-if (session?.institution_name) {
+const _explicitUrlInst = String(urlParams.get('inst') || '').trim().toUpperCase();
+if (isAdminParam && (_explicitUrlInst === 'CEC' || _explicitUrlInst === 'TOP')) {
+  applyInstitutionTheme(_explicitUrlInst);
+} else if (session?.institution_name) {
   applyInstitutionTheme(session.institution_name);
 }
 if (!session) {
@@ -279,7 +282,7 @@ setTimeout(purgeExternalBadges, 2000);
       if (!lightbox) {
         lightbox = document.createElement('div');
         lightbox.id = 'photo-lightbox-modal';
-        lightbox.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; animation:modal-pop-in 0.2s ease forwards;';
+        lightbox.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.92); -webkit-backdrop-filter: none; backdrop-filter: none; z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; animation:modal-pop-in 0.2s ease forwards;';
         lightbox.innerHTML = `
           <div style="position:relative; max-width:92vw; max-height:86vh; display:flex; flex-direction:column; align-items:center;">
             <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:12px; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
@@ -637,7 +640,7 @@ setTimeout(purgeExternalBadges, 2000);
                 ${photoUrl ? `
                   <div style="position:relative; width:72px; height:70px; flex-shrink:0;">
                     <img src="${escapeHtml(photoUrl)}" alt="Object #${qNum}" class="desc-photo-thumb" onclick="window.previewPhotoInModal('${escapeHtml(photoUrl)}')" title="Click to enlarge" />
-                    <div style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.85); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; pointer-events:none;">ZOOM</div>
+                    <div style="position:absolute; bottom:3px; right:3px; background:var(--hdr-dark); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; pointer-events:none;">ZOOM</div>
                   </div>
                 ` : `
                   <div class="desc-photo-placeholder" style="width:72px; height:70px; flex-shrink:0; border-radius:8px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
@@ -1032,7 +1035,7 @@ setTimeout(purgeExternalBadges, 2000);
             }
           } else {
             // 3. Current drill completed (or Exam completed): Advance to next sibling task, next topic task, or next exam
-            actionTag = 'ADVANCE TO NEXT TASK:';
+            actionTag = 'NEXT TASK';
 
             if (curThemeCode && !curIsExam && curTopicCode) {
               // Task: Sibling component in same topic (e.g. phrases) needs balancing to target repetitions
@@ -1086,9 +1089,8 @@ setTimeout(purgeExternalBadges, 2000);
             return;
           }
           container.innerHTML = `
-            <div class="result-complete-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-a-rgb, 34, 197, 94),0.12) !important; border:1.5px solid rgba(var(--grade-a-rgb, 34, 197, 94),0.45) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important; box-shadow:0 2px 8px rgba(0,0,0,0.35) !important;">
-              <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--grade-a) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important;">Level Curriculum Complete</div>
-              <div style="font-size:12px !important; font-weight:var(--fw-strong) !important; color:#E2E8F0 !important; margin-top:2px !important; line-height:1.2 !important;">All tests completed!</div>
+            <div class="result-complete-banner">
+              <div class="result-banner-line">ALL TESTS COMPLETED!</div>
             </div>
           `;
           return;
@@ -1108,12 +1110,18 @@ setTimeout(purgeExternalBadges, 2000);
 
         const hasStudentSession = Boolean(getStudentSession()?.student_id);
 
+        const cleanNextName = cleanTitle(nextName);
+        const shortKindLabel = isTest ? 'NEXT EXAM' : (/drill/i.test(cleanNextName) ? 'NEXT DRILL' : 'NEXT TASK');
+        const resolvedActionTag = /^NEXT TASK$/i.test(actionTag)
+          ? `${shortKindLabel}:`
+          : String(actionTag || `${shortKindLabel}:`).replace(/^ADVANCE TO\s+/i, '');
+
         const renderNextMilestoneButton = (extraClass = '') => {
           const cls = extraClass ? `btn-next-milestone ${extraClass}` : 'btn-next-milestone';
           container.innerHTML = `
-            <button class="${cls}" id="btn-next-milestone" type="button" style="--tier-color: ${gradeColor}; border-color: ${gradeColor}; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);">
-              <span class="next-btn-tag">${escapeHtml(actionTag)}</span>
-              <span class="next-btn-title">${escapeHtml(cleanTitle(nextName))} &rarr;</span>
+            <button class="${cls}" id="btn-next-milestone" type="button">
+              <span class="next-btn-tag">${escapeHtml(resolvedActionTag)}</span>
+              <span class="next-btn-title">${escapeHtml(cleanNextName)}</span>
             </button>
           `;
           document.getElementById('btn-next-milestone').onclick = () => {
@@ -1143,13 +1151,9 @@ setTimeout(purgeExternalBadges, 2000);
             renderNextMilestoneButton('btn-next-test');
           } else {
             container.innerHTML = `
-              <div class="result-waiting-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-c-rgb, 255, 255, 0),0.10) !important; border:1.5px solid rgba(var(--grade-c-rgb, 255, 255, 0),0.35) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important;">
-                <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.06em !important; color:var(--grade-c) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
-                  Next Milestone: ${escapeHtml(cleanTitle(nextName))}
-                </div>
-                <div style="font-size:12px !important; color:var(--clr-text-2) !important; margin-top:2px !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
-                  Waiting for Tutor to unlock this test session during class.
-                </div>
+              <div class="result-waiting-banner">
+                <div class="result-banner-title">${escapeHtml(shortKindLabel)}: ${escapeHtml(cleanNextName)}</div>
+                <div class="result-banner-sub">Waiting for Tutor to unlock this test session.</div>
               </div>
             `;
           }
@@ -1184,14 +1188,14 @@ setTimeout(purgeExternalBadges, 2000);
         heroEl.style.setProperty('--tier-rgb', rgbColor);
       }
 
-      // 1. Identity & Metadata Card
+      // 1. Identity & Metadata Card (borderless tonal panel)
       const idCard = document.getElementById('result-identity-card');
       if (idCard) {
         idCard.dataset.tier = currentTier;
         idCard.style.setProperty('--tier-color', gradeColor);
         idCard.style.setProperty('--tier-rgb', rgbColor);
-        idCard.style.borderColor = `rgba(${rgbColor}, 0.75)`;
-        idCard.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        idCard.style.border = 'none';
+        idCard.style.boxShadow = '';
       }
 
       // Divider inside Identity card
@@ -1200,19 +1204,20 @@ setTimeout(purgeExternalBadges, 2000);
         dividerEl.style.background = `linear-gradient(90deg, transparent 0%, rgba(${rgbColor}, 0.7) 20%, rgba(255, 255, 255, 0.9) 50%, rgba(${rgbColor}, 0.7) 80%, transparent 100%)`;
       }
 
-      // 2. Avatar Container Ring
+      // 2. Avatar Container (solid institution dark, borderless, crisp white initial)
       const avatarCont = document.getElementById('result-avatar-container');
       if (avatarCont) {
         avatarCont.style.setProperty('--tier-color', gradeColor);
         if (isGradeSOr100) {
           avatarCont.style.background = TOPSCORE_COLORS.STAR;
-          avatarCont.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
-          avatarCont.style.border = `2.5px solid ${TOPSCORE_COLORS.STAR}`;
+          avatarCont.style.boxShadow = 'none';
+          avatarCont.style.border = 'none';
         } else {
-          avatarCont.style.background = 'rgba(15, 23, 42, 0.9)';
-          avatarCont.style.borderColor = gradeColor;
-          avatarCont.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+          avatarCont.style.background = 'var(--hdr-dark, #141414)';
+          avatarCont.style.border = 'none';
+          avatarCont.style.boxShadow = 'none';
         }
+        avatarCont.style.color = '#ffffff';
       }
 
       // 3. Test Full Title Panel in Top Header
@@ -1228,24 +1233,24 @@ setTimeout(purgeExternalBadges, 2000);
         pageHeader.style.setProperty('--tier-rgb', rgbColor);
       }
 
-      // Topic Row inside Title Panel (Authoritative Tactical Blue SSOT per §5.4)
+      // Topic Row inside Title Panel (high-contrast neutral secondary on light card)
       const topicEl = document.getElementById('result-test-topic-row');
       if (topicEl) {
-        topicEl.style.color = '#38bdf8';
+        topicEl.style.color = '#475569';
         topicEl.style.textShadow = 'none';
       }
 
-      // 4. Metrics Table Card
+      // 4. Metrics Table Card (borderless tonal panel)
       const compositeCard = document.getElementById('result-metrics-bar') || document.getElementById('result-metrics-composite-card');
       if (compositeCard) {
         compositeCard.dataset.tier = currentTier;
         compositeCard.style.setProperty('--tier-color', gradeColor);
         compositeCard.style.setProperty('--tier-rgb', rgbColor);
-        compositeCard.style.borderColor = `rgba(${rgbColor}, 0.75)`;
-        compositeCard.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        compositeCard.style.border = 'none';
+        compositeCard.style.boxShadow = '';
       }
 
-      // Dual Score & Grade Row (Row 5 - 40px)
+      // Dual Score & Grade Row (Row 5 - 40px, borderless)
       const scoreGradeRow = document.getElementById('result-score-grade-card');
       if (scoreGradeRow) {
         scoreGradeRow.dataset.tier = currentTier;
@@ -1254,13 +1259,13 @@ setTimeout(purgeExternalBadges, 2000);
       }
       const scoreBox = document.getElementById('result-score-box');
       if (scoreBox) {
-        scoreBox.style.borderColor = `rgba(${rgbColor}, 0.75)`;
-        scoreBox.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        scoreBox.style.border = 'none';
+        scoreBox.style.boxShadow = '';
       }
       const gradeBox = document.getElementById('result-grade-box');
       if (gradeBox) {
-        gradeBox.style.borderColor = `rgba(${rgbColor}, 0.75)`;
-        gradeBox.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        gradeBox.style.border = 'none';
+        gradeBox.style.boxShadow = '';
       }
 
       // Score % and Points inside composite card
@@ -1288,17 +1293,17 @@ setTimeout(purgeExternalBadges, 2000);
         motEl.dataset.tier = currentTier;
         motEl.style.setProperty('--tier-color', motColor);
         motEl.style.setProperty('--tier-rgb', motRgb);
-        motEl.style.borderColor = `rgba(${motRgb}, 0.85)`;
-        motEl.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        motEl.style.border = 'none';
+        motEl.style.boxShadow = '';
         motEl.style.color = motColor;
         motEl.style.textShadow = 'none';
       }
 
-      // 6. Next Milestone CTA Button
+      // 6. Next Milestone CTA Button (institution-colored, borderless)
       const nextBtn = document.querySelector('.btn-next-milestone');
       if (nextBtn) {
-        nextBtn.style.borderColor = gradeColor;
-        nextBtn.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
+        nextBtn.style.border = 'none';
+        nextBtn.style.boxShadow = 'none';
       }
     }
 
@@ -1514,7 +1519,10 @@ setTimeout(purgeExternalBadges, 2000);
               const metaBatchEl = document.getElementById('meta-batch');
               const metaLvlEl = document.getElementById('meta-lvl');
 
-              if (st.institutions?.name) resolvedInstName = st.institutions.name;
+              if (st.institutions?.name) {
+                resolvedInstName = st.institutions.name;
+                applyInstitutionTheme(/top/i.test(resolvedInstName) ? 'TOP' : 'CEC');
+              }
               if (st.programs?.name) resolvedProgName = st.programs.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
               if (st.batches?.name) resolvedBatchName = st.batches.name.toUpperCase();
               if (asmData?.levels?.name || st.levels?.name) resolvedLvlName = asmData?.levels?.name || st.levels?.name;
@@ -1725,12 +1733,13 @@ setTimeout(purgeExternalBadges, 2000);
             </svg>
           ` : `${grade}`;
 
-        // 1. Initial State for Student Avatar Container Ring: Neutral Slate
+        // 1. Initial State for Student Avatar Container: Solid Institution Dark, Borderless
         const avatarContainer = document.getElementById('result-avatar-container');
         if (avatarContainer) {
-          avatarContainer.style.background = 'rgba(15, 23, 42, 0.9)';
-          avatarContainer.style.border = '2.5px solid rgba(255, 255, 255, 0.25)';
-          avatarContainer.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.35)';
+          avatarContainer.style.background = 'var(--hdr-dark, #141414)';
+          avatarContainer.style.border = 'none';
+          avatarContainer.style.boxShadow = 'none';
+          avatarContainer.style.color = '#ffffff';
         }
 
         // Modern Pure Star Accent (★ Vector Badge for S / Star 100%, Letter for A-E / R)
@@ -1768,21 +1777,21 @@ setTimeout(purgeExternalBadges, 2000);
         const pctEl = document.getElementById('result-percentage');
         pctEl.className = 'result-percentage';
 
-        // 4. Score Box Accent (Neutral border during count-up)
+        // 4. Score Box Accent (Transparent inside unified Satin 3D panel)
         const scoreBox = document.getElementById('result-score-box') || document.querySelector('.score-grade-box.score-box');
         if (scoreBox) {
-          scoreBox.style.border = '1px solid rgba(255, 255, 255, 0.12)';
-          scoreBox.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.25)';
+          scoreBox.style.border = '';
+          scoreBox.style.boxShadow = '';
         }
 
-        pctEl.style.cssText = `font-family:'Inter', sans-serif !important;font-feature-settings:'tnum' on, 'lnum' on !important;letter-spacing:-0.01em !important;font-weight:var(--fw-strong) !important;font-size:40px !important;line-height:1 !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;background:none !important;text-shadow:none !important;`;
+        pctEl.style.cssText = `font-family:'Inter', sans-serif !important;font-feature-settings:'tnum' on, 'lnum' on !important;letter-spacing:-0.02em !important;font-weight:var(--fw-title) !important;font-size:30px !important;line-height:1 !important;color:${gradeColor} !important;-webkit-text-fill-color:${gradeColor} !important;background:none !important;text-shadow:none !important;`;
 
-        // 5. Grade Box & Value Accent (Neutral border during count-up, grade hidden)
+        // 5. Grade Box & Value Accent (Transparent inside unified Satin 3D panel)
         const gradeBox = document.getElementById('result-grade-box') || document.querySelector('.score-grade-box.grade-box');
         if (gradeBox) {
-          gradeBox.style.border = '1px solid rgba(255, 255, 255, 0.12)';
-          gradeBox.style.background = 'rgba(23, 33, 56, 0.8)';
-          gradeBox.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.25)';
+          gradeBox.style.border = '';
+          gradeBox.style.background = '';
+          gradeBox.style.boxShadow = '';
           gradeBox.classList.remove('pure-star-nobox');
           gradeBox.classList.remove('box-stamped');
         }
@@ -1793,7 +1802,7 @@ setTimeout(purgeExternalBadges, 2000);
           if (isGradeSOr100) {
             gradeValEl.style.cssText = `display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;border:none !important;background:none !important;`;
           } else {
-            gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:var(--fw-strong) !important;font-size:40px !important;line-height:1 !important;color:${gradeColor} !important;-webkit-text-fill-color:${gradeColor} !important;text-shadow:none !important;`;
+            gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:var(--fw-title) !important;font-size:30px !important;line-height:1 !important;color:${gradeColor} !important;-webkit-text-fill-color:${gradeColor} !important;text-shadow:none !important;transform:none !important;`;
           }
           // Initial state: Delayed/Hidden until score animation completes
           gradeValEl.classList.add('grade-delayed');
@@ -1833,7 +1842,7 @@ setTimeout(purgeExternalBadges, 2000);
             topicEl.textContent = titleTopic;
             topicEl.setAttribute('title', titleTopic);
             topicEl.style.display = 'block';
-            topicEl.style.color = '#38bdf8';
+            topicEl.style.color = '#475569';
             topicEl.style.textShadow = 'none';
           } else {
             topicEl.style.display = 'none';
@@ -1869,10 +1878,11 @@ setTimeout(purgeExternalBadges, 2000);
           resPointsEl.style.fontWeight = 'var(--fw-strong)';
         }
 
+        const _isCecInst = String(document.documentElement.getAttribute('data-institution') || '').toUpperCase() === 'CEC';
         const correctEl = document.getElementById('res-correct');
         if (correctEl) {
           correctEl.textContent = '0';
-          correctEl.style.color = TOPSCORE_COLORS.CORRECT;
+          correctEl.style.color = _isCecInst ? '#0369a1' : '#2e6f24';
         }
 
         const partialEl = document.getElementById('res-partial');
@@ -1882,7 +1892,7 @@ setTimeout(purgeExternalBadges, 2000);
             partialEl.style.color = '#64748B';
             document.getElementById('card-filter-partial')?.style.setProperty('opacity', '0.65');
           } else {
-            partialEl.style.color = TOPSCORE_COLORS.PARTIAL;
+            partialEl.style.color = '#b58900';
             document.getElementById('card-filter-partial')?.style.setProperty('opacity', '1');
           }
         }
@@ -1894,7 +1904,7 @@ setTimeout(purgeExternalBadges, 2000);
             wrongEl.style.color = '#64748B';
             document.getElementById('card-filter-wrong')?.style.setProperty('opacity', '0.65');
           } else {
-            wrongEl.style.color = TOPSCORE_COLORS.INCORRECT;
+            wrongEl.style.color = '#b91c2e';
             document.getElementById('card-filter-wrong')?.style.setProperty('opacity', '1');
           }
         }
@@ -2031,7 +2041,7 @@ setTimeout(purgeExternalBadges, 2000);
             if (val) {
               val.removeAttribute('id');
               val.textContent = String(attemptTotalQ);
-              val.style.color = 'var(--primary-tactical)';
+              val.style.color = '#141414';
             }
             partialRow.style.opacity = '1';
           }

@@ -674,7 +674,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
   const modal = document.createElement('div');
   modal.id = 'camp-sheet-translator-modal';
   modal.className = 'modal-overlay';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);-webkit-backdrop-filter: none;backdrop-filter: none;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
 
   const titleProgram = String(programName || 'Camp').toUpperCase();
   const titleBatch = String(batchName || 'All Batches').toUpperCase();
@@ -738,8 +738,8 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         background: rgba(168,85,247,0.08);
       }
       #camp-sheet-translator-modal .cst-card-cyan {
-        border: 1px solid rgba(56,189,248,0.40);
-        background: rgba(56,189,248,0.08);
+        border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.40);
+        background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08);
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
@@ -755,7 +755,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         padding: 0 10px;
         border-radius: 4px;
         border: 1px solid var(--admin-input-border, rgba(255,255,255,0.16));
-        background: var(--admin-input-bg, #090d16);
+        background: var(--admin-input-bg, #141414);
         color: var(--admin-text-main, #f8fafc);
         font-size: 12px;
         box-sizing: border-box;
