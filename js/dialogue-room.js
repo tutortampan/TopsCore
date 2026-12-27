@@ -25,7 +25,7 @@ const FINAL_EXAM_TOPICS = [
   'Passion and Future Goals'
 ];
 
-class DialogueRoomApp {
+export class DialogueRoomApp {
   constructor() {
     this.sb = null;
     this.channel = null;
@@ -99,20 +99,30 @@ class DialogueRoomApp {
     this._pendingBroadcasts = [];
   }
 
-  async init() {
+  async init(opts = {}) {
+    this.embeddedInTestRoom = Boolean(opts.embeddedInTestRoom);
+    this.onEmbeddedSubmit = typeof opts.onSubmit === 'function' ? opts.onSubmit : null;
+    this.onCreateOverlay = typeof opts.onCreateOverlay === 'function' ? opts.onCreateOverlay : null;
+    this.onBeforeRedirect = typeof opts.onBeforeRedirect === 'function' ? opts.onBeforeRedirect : null;
+    this.formatResultUrl = typeof opts.formatResultUrl === 'function' ? opts.formatResultUrl : null;
     this.sb = await getSupabase();
-    this._loadStudentSession();
+    this._loadStudentSession(opts.studentSession || null);
     if (this.student && this.student.institution_name) {
       applyInstitutionTheme(this.student.institution_name);
     }
     this._parseUrlParams();
+    if (opts.testId) this.testId = opts.testId;
+    if (opts.attemptId) this.attemptId = opts.attemptId;
+    if (opts.testMeta) this._testMeta = opts.testMeta;
     this._bindDomEvents();
     await this._hydrateStudentProfile();
     await this._loadTestDetails();
     const canEnter = await this._verifySessionAccessOnLoad();
     if (!canEnter) return;
 
-    this._initAntiDimAndAntiCheat();
+    if (!this.embeddedInTestRoom) {
+      this._initAntiDimAndAntiCheat();
+    }
     this.initWaveformVisualizer();
     this.setAvatarState('idle');
 
@@ -438,12 +448,14 @@ class DialogueRoomApp {
     }
   }
 
-  _loadStudentSession() {
-    let session = null;
-    try {
-      const raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
-      if (raw) session = JSON.parse(raw);
-    } catch (_) {}
+  _loadStudentSession(overrideSession = null) {
+    let session = overrideSession || null;
+    if (!session) {
+      try {
+        const raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+        if (raw) session = JSON.parse(raw);
+      } catch (_) {}
+    }
 
     if (session && session.student_id) {
       this.student = {
@@ -469,12 +481,11 @@ class DialogueRoomApp {
   _parseUrlParams() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) this.roomCode = params.get('room').toUpperCase();
-    if (params.get('test_id')) this.testId = params.get('test_id');
+    if (params.get('test_id') || params.get('id')) this.testId = params.get('test_id') || params.get('id');
     if (params.get('attempt_id')) this.attemptId = params.get('attempt_id');
     if (params.get('role')) this.student.role = params.get('role');
     this.classId = params.get('class_id') || null;
     this.testTitle = params.get('title') ? decodeURIComponent(params.get('title')) : null;
-    this._testMeta = null;
     this._initMobileTabs();
   }
 
@@ -497,7 +508,7 @@ class DialogueRoomApp {
   async _loadTestDetails() {
     if (!this.testId || !this.sb) return;
     try {
-      let testData = null;
+      let testData = this._testMeta || null;
       const cacheKey = `conv_test_cache_${this.testId}`;
       try {
         const raw = sessionStorage.getItem(cacheKey);
@@ -657,6 +668,18 @@ class DialogueRoomApp {
     if (titleTextEl) {
       const tTitle = this.testTitle || this.topicData?.title || 'DIALOGUE';
       titleTextEl.textContent = String(tTitle).toUpperCase();
+    }
+    if (this.embeddedInTestRoom) {
+      const hostTitle = document.getElementById('test-main-title');
+      if (hostTitle) {
+        hostTitle.textContent = String(this.testTitle || this.topicData?.title || 'DIALOGUE').toUpperCase();
+      }
+      const hostSub = document.getElementById('test-title-sub');
+      if (hostSub) {
+        const rawTheme = String(this._testMeta?.payload?.theme || this.topicData.category || 'General').replace(/\s+theme$/i, '').trim();
+        const topicClean = String(this.topicData?.title || '').replace(/^\d+\.\s*/, '').trim();
+        hostSub.textContent = topicClean ? `${rawTheme} — ${topicClean}` : rawTheme;
+      }
     }
     const chipsEl = document.getElementById('conv-vocab-chips');
     const brandBadge = document.querySelector('.conv-brand-badge');
@@ -904,6 +927,15 @@ class DialogueRoomApp {
   _updateTopicTimerUi() {
     const pill = document.getElementById('conv-topic-timer-pill');
     if (pill) pill.style.display = 'none';
+    if (this.embeddedInTestRoom && this.isTopicMode) {
+      const timerDisp = document.getElementById('timer-display');
+      if (timerDisp) {
+        const sec = Math.max(0, Number(this._topicTimeLeftSec || 0));
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        timerDisp.textContent = `${mm}:${ss}`;
+      }
+    }
     return;
   }
 
@@ -1054,10 +1086,16 @@ class DialogueRoomApp {
     return `${mm}:${ss} / ${tMm}:${tSs}`;
   }
 
+  _isCecInstitution() {
+    const inst = String(this.student?.institution_name || document.documentElement?.getAttribute('data-institution') || 'CEC').trim().toUpperCase();
+    return inst !== 'TOP';
+  }
+
   _getGradeStage(pct) {
-    if (pct >= 100) return { grade: 'A', color: '#0284c7', isBlue: true };
-    if (pct >= 80) return { grade: 'A', color: '#0284c7', isBlue: false };
-    if (pct >= 60) return { grade: 'B', color: '#0d9488', isBlue: false };
+    const isCec = this._isCecInstitution();
+    if (pct >= 100) return { grade: 'A', color: isCec ? '#2e6f24' : '#0284c7', isBlue: true };
+    if (pct >= 80) return { grade: 'A', color: isCec ? '#2e6f24' : '#0284c7', isBlue: false };
+    if (pct >= 60) return { grade: 'B', color: isCec ? '#16a34a' : '#0d9488', isBlue: false };
     if (pct >= 40) return { grade: 'C', color: '#b58900', isBlue: false };
     if (pct >= 20) return { grade: 'D', color: '#f47c2d', isBlue: false };
     return { grade: 'E', color: '#ef4444', isBlue: false };
@@ -1069,6 +1107,7 @@ class DialogueRoomApp {
     const pct = Math.min(100, Math.round((elapsed / minSec) * 100));
     const isReady = elapsed >= minSec;
     const stage = this._getGradeStage(pct);
+    const isCec = this._isCecInstitution();
 
     const timerEl = document.getElementById('conv-turn-timer');
     if (timerEl) timerEl.textContent = this._formatTurnElapsed();
@@ -1080,7 +1119,7 @@ class DialogueRoomApp {
       fillEl.style.background = stage.color;
       fillEl.style.opacity = '1';
       barBtn.style.borderColor = 'transparent';
-      barBtn.style.background = isReady ? '#0284c7' : '#475569';
+      barBtn.style.background = isReady ? (isCec ? '#2e6f24' : '#0284c7') : '#475569';
       barBtn.style.color = '#ffffff';
       barBtn.classList.toggle('is-ready-blue', isReady);
 
@@ -1663,11 +1702,15 @@ class DialogueRoomApp {
       };
     }
 
-    // End Session (Direct Submit without confirmation)
+    // End Session (Embedded Submit Gate or Direct Submit)
     const btnEnd = document.getElementById('btn-end-session');
     if (btnEnd) {
       btnEnd.onclick = () => {
-        this.finishAndEvaluate();
+        if (this.embeddedInTestRoom && typeof this.onEmbeddedSubmit === 'function') {
+          this.onEmbeddedSubmit();
+        } else {
+          this.finishAndEvaluate();
+        }
       };
     }
 
@@ -2260,6 +2303,13 @@ class DialogueRoomApp {
       timerElem.classList.toggle('warning', tick.totalRemaining < 300);
     }
 
+    if (this.embeddedInTestRoom && !this.isTopicMode) {
+      const timerDisp = document.getElementById('timer-display');
+      if (timerDisp && tick?.formattedTotal) {
+        timerDisp.textContent = tick.formattedTotal;
+      }
+    }
+
     const stageBadge = document.getElementById('stage-timer-badge');
     if (stageBadge) {
       stageBadge.textContent = `Stage ${tick.currentStage} Time: ${tick.formattedStage}`;
@@ -2597,13 +2647,26 @@ class DialogueRoomApp {
     const fallbackQAudio = Object.values(this._questionAudioPayloads || {}).find(p => p?.base64) || null;
     const audioPayload = lastAudio || this._bestAudioPayload || this._lastAudioPayload || fallbackQAudio || null;
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
-    const finalPayload = payload || localSession;
+    let embeddedOverlay = payload?.embeddedOverlay || null;
+    const finalPayload = (payload && !payload.embeddedOverlay) ? payload : localSession;
 
     if (broadcast && !this._skipZeroAudioGuard && !audioPayload?.base64 && (!finalPayload?.chatLog || finalPayload.chatLog.length === 0)) {
       this._hasFinished = false;
+      if (embeddedOverlay) embeddedOverlay.close();
       this._ensureMicAndRecorder();
       this._showTurnSignal('No audio was recorded! Please check your microphone and speak before submitting.');
       return null;
+    }
+
+    if (!embeddedOverlay && this.embeddedInTestRoom && typeof this.onCreateOverlay === 'function') {
+      const qs = Array.isArray(this.topicData?.guidedQuestions) && this.topicData.guidedQuestions.length > 0
+        ? this.topicData.guidedQuestions
+        : ['Topic 1'];
+      const rows = qs.map((qText, i) => ({
+        id: `dlg_${i + 1}`,
+        question_snapshot: { topic_snapshot: String(qText || `Question ${i + 1}`) }
+      }));
+      embeddedOverlay = this.onCreateOverlay(rows, Boolean(this._skipZeroAudioGuard));
     }
 
     this._clearRoomState();
@@ -2611,6 +2674,9 @@ class DialogueRoomApp {
     if (this.webrtc) this.webrtc.close();
     this._finalPayload = finalPayload;
     const questionBreakdown = this._buildQuestionBreakdown(finalPayload.chatLog);
+    if (embeddedOverlay) {
+      embeddedOverlay.setPhase('Evaluating speech & calculating final score...', 55);
+    }
 
     // Individual evaluation: each student is evaluated on their own local recording & speech
     const evalData = await evaluateAndSaveSpeech({
@@ -2638,8 +2704,18 @@ class DialogueRoomApp {
     if (Array.isArray(this._pendingAudioArchives) && this._pendingAudioArchives.length > 0) {
       await Promise.allSettled(this._pendingAudioArchives);
     }
-    if (evalData?.attemptId) {
-      window.location.href = `result.html?attempt_id=${encodeURIComponent(evalData.attemptId)}`;
+    const resolvedAttemptId = evalData?.attemptId || (this.embeddedInTestRoom ? this.attemptId : null);
+    if (embeddedOverlay) {
+      await embeddedOverlay.finish();
+    }
+    if (resolvedAttemptId) {
+      if (typeof this.onBeforeRedirect === 'function') {
+        this.onBeforeRedirect();
+      }
+      const targetUrl = typeof this.formatResultUrl === 'function'
+        ? this.formatResultUrl(resolvedAttemptId)
+        : `result.html?attempt_id=${encodeURIComponent(resolvedAttemptId)}`;
+      window.location.replace(targetUrl);
       return;
     }
     this._showEvaluationModal(evalData);
@@ -2702,9 +2778,11 @@ class DialogueRoomApp {
   }
 }
 
-// Auto-start on load
+// Auto-start on load (only when not hosted inside test.html)
 if (typeof window !== 'undefined') {
   window.addEventListener('DOMContentLoaded', () => {
+    if (window.__testRoomHostsDialogue) return;
+    if (!document.getElementById('conv-speaker-buttons')) return;
     const app = new DialogueRoomApp();
     window.dialogueRoomApp = app;
     window.conversationRoomApp = app;

@@ -3830,9 +3830,17 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       }
 
       const forceZero = Boolean(options?.forceFailZero);
+      let rawMonoScore = holisticMonologue ? Number(holisticMonologue.final_score || 0) : 0;
+      if (holisticMonologue && isMonologueAttempt) {
+        const compQ = Number(holisticMonologue.completed_questions ?? monologueEntries.filter(e => String(e.raw || '').trim().length > 0).length);
+        const totQ = Math.max(1, Number(holisticMonologue.total_questions ?? monologueEntries.length ?? 1));
+        if (compQ < totQ) {
+          rawMonoScore = Math.round(rawMonoScore * (compQ / totQ) * 100) / 100;
+        }
+      }
       const pct = forceZero
         ? 0
-        : (holisticMonologue ? holisticMonologue.final_score : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0));
+        : (holisticMonologue ? rawMonoScore : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0));
       let passThresholdSnapshot = isMonologueAttempt ? 40 : 60;
       let isExMeta = false;
       if (attempt?.test_id) {

@@ -2204,9 +2204,80 @@ setTimeout(purgeExternalBadges, 2000);
           tryAgainBtn.style.display = 'none';
         }
 
-        // Setup complete: Reveal content & hide centered loading overlay smoothly
+        // Setup complete: If arriving from fresh submit (?analyzing=1), show step-by-step analysis before unveiling score
         const loadingEl = document.getElementById('result-loading');
         const contentEl = document.getElementById('result-content');
+        if (urlParams.get('analyzing') === '1' && Array.isArray(answers) && answers.length > 0) {
+          if (loadingEl) loadingEl.classList.add('hidden');
+          await new Promise((resolve) => {
+            const items = answers.map((r, i) => {
+              const s = typeof r?.question_snapshot === 'string'
+                ? (() => { try { return JSON.parse(r.question_snapshot); } catch (_) { return {}; } })()
+                : (r?.question_snapshot || {});
+              const lbl = String(s?.topic_snapshot || r?.topic_snapshot || s?.stage_label || s?.question_text || r?.question_snapshot || `Question ${i + 1}`).trim();
+              return `${i + 1}. ${lbl}`;
+            });
+            const overlay = document.createElement('div');
+            overlay.id = 'submit-analysis-overlay';
+            overlay.className = 'submit-analysis-overlay';
+            overlay.innerHTML = `
+              <div class="submit-analysis-card">
+                <div class="submit-analysis-hdr">
+                  <span>ANALYZING YOUR ANSWERS</span>
+                  <span class="submit-analysis-pct" id="submit-analysis-pct">1%</span>
+                </div>
+                <div class="submit-analysis-track">
+                  <div class="submit-analysis-fill" id="submit-analysis-fill"></div>
+                </div>
+                <div class="submit-analysis-status" id="submit-analysis-status">Checking question responses...</div>
+                <ul class="submit-analysis-list${items.length > 12 ? ' is-two-col' : ''}">
+                  ${items.map((lbl, i) => `<li class="submit-analysis-row" data-step-idx="${i}"><span class="submit-analysis-row-label">${escapeHtml(lbl)}</span><span class="submit-analysis-row-badge">•</span></li>`).join('')}
+                </ul>
+              </div>
+            `;
+            document.body.appendChild(overlay);
+            const pctEl = document.getElementById('submit-analysis-pct');
+            const fillEl = document.getElementById('submit-analysis-fill');
+            const statusEl = document.getElementById('submit-analysis-status');
+            const rowEls = Array.from(overlay.querySelectorAll('.submit-analysis-row'));
+            const stageColorFor = (p) => {
+              if (p >= 80) return 'var(--grade-a, #22c55e)';
+              if (p >= 60) return 'var(--grade-b, #0d9488)';
+              if (p >= 40) return 'var(--grade-c, #b58900)';
+              if (p >= 20) return 'var(--grade-d, #f47c2d)';
+              return 'var(--grade-e, #ef4444)';
+            };
+            let step = 0;
+            const tick = () => {
+              const pct = Math.min(100, Math.round(((step + 1) / items.length) * 100));
+              if (pctEl) pctEl.textContent = `${pct}%`;
+              if (fillEl) {
+                fillEl.style.width = `${pct}%`;
+                fillEl.style.backgroundColor = stageColorFor(pct);
+              }
+              rowEls.forEach((el, idx) => {
+                const badge = el.querySelector('.submit-analysis-row-badge');
+                if (idx < step || pct >= 100) {
+                  el.classList.remove('is-active');
+                  el.classList.add('is-done');
+                  if (badge) badge.textContent = '✓';
+                } else if (idx === step) {
+                  el.classList.add('is-active');
+                  el.classList.remove('is-done');
+                  if (badge) badge.textContent = '⏳';
+                }
+              });
+              if (step >= items.length - 1) {
+                if (statusEl) statusEl.textContent = 'Score ready!';
+                setTimeout(() => { overlay.remove(); resolve(); }, 300);
+                return;
+              }
+              step += 1;
+              setTimeout(tick, Math.max(90, Math.min(180, Math.round(1600 / items.length))));
+            };
+            tick();
+          });
+        }
         if (loadingEl) loadingEl.classList.add('hidden');
         if (contentEl) contentEl.classList.remove('hidden');
 

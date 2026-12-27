@@ -8157,4 +8157,541 @@ html[data-theme="light"] .person-bento-cell {
   border: none !important;
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7) !important;
 }
+html[data-theme="light"] .person-bento-avatar {
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .universal-level-bar .three-level-cards,
+html[data-theme="light"] #level-segmented-bar.three-level-cards {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card {
+  flex: 1 1 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-image: var(--satin-sheen-hdr) !important;
+}
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:first-child {
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
+}
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:last-child {
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+html[data-theme="light"] #tutor-login-select {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: var(--satin-shadow-btn-dark) !important;
+}
+
+/* ============================================================
+   CLAYMORPHISM TRIAL — TUTOR DESK ONLY (Isolated & Easy to Revert)
+   True plush 3D clay volume: deeper putty canvas, plump 16px-20px
+   cards, unmistakable top inner gloss + bottom inner shade + lift
+   ============================================================ */
+html[data-theme="light"] #tutor-app-container,
+html[data-theme="light"] .tutor-desk-body,
+html[data-theme="light"] .tutor-gate-body {
+  background: #dde3ee !important;
+}
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container,
+html[data-institution="CEC"][data-theme="light"] .tutor-desk-body,
+html[data-institution="CEC"][data-theme="light"] .tutor-gate-body {
+  background: #e2dfd9 !important;
+}
+
+/* Plush puffy clay primary cards */
+html[data-theme="light"] .person-bento-card,
+html[data-theme="light"] .desk-exam-card,
+html[data-theme="light"] .desk-wiz-modal-box,
+html[data-theme="light"] .tutor-class-card,
+html[data-theme="light"] .tutor-panel-card,
+html[data-theme="light"] .tutor-gate-card,
+html[data-theme="light"] .tutor-gate-pin-box {
+  background: #f6f8fc !important;
+  border: none !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 12px 24px rgba(19, 28, 49, 0.16),
+    -4px -4px 10px rgba(255, 255, 255, 0.80),
+    inset 0 4px 6px rgba(255, 255, 255, 0.96),
+    inset 0 -7px 14px rgba(19, 28, 49, 0.14) !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-card,
+html[data-institution="CEC"][data-theme="light"] .desk-exam-card,
+html[data-institution="CEC"][data-theme="light"] .desk-wiz-modal-box,
+html[data-institution="CEC"][data-theme="light"] .tutor-class-card,
+html[data-institution="CEC"][data-theme="light"] .tutor-panel-card,
+html[data-institution="CEC"][data-theme="light"] .tutor-gate-card,
+html[data-institution="CEC"][data-theme="light"] .tutor-gate-pin-box {
+  background: #f9f8f5 !important;
+  box-shadow:
+    0 12px 24px rgba(20, 20, 20, 0.15),
+    -4px -4px 10px rgba(255, 255, 255, 0.78),
+    inset 0 4px 6px rgba(255, 255, 255, 0.96),
+    inset 0 -7px 14px rgba(20, 20, 20, 0.13) !important;
+}
+
+/* Schedule matrix container stays clean/flat so INDIVIDUAL .class-panel-card rows pop like clay tiles */
+html[data-theme="light"] #class-schedule-matrix,
+html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix,
+html[data-theme="light"] #class-schedule-matrix .class-panel-grid,
+html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-grid {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] #class-schedule-matrix .class-panel-card,
+html[data-theme="light"] .class-panel-card {
+  background: #f6f8fc !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.12),
+    -2px -2px 6px rgba(255, 255, 255, 0.75),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -5px 9px rgba(19, 28, 49, 0.11) !important;
+  transition: box-shadow 140ms ease, background 140ms ease !important;
+}
+html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-card,
+html[data-institution="CEC"][data-theme="light"] .class-panel-card {
+  background: #f9f8f5 !important;
+  box-shadow:
+    0 6px 14px rgba(20, 20, 20, 0.11),
+    -2px -2px 6px rgba(255, 255, 255, 0.72),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -5px 9px rgba(20, 20, 20, 0.10) !important;
+}
+/* Selected class row: unmistakable plush pressed clay highlight (NO sharp black bracket) */
+html[data-theme="light"] #class-schedule-matrix .class-panel-card.active,
+html[data-theme="light"] .class-panel-card.active,
+html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-card.active,
+html[data-institution="TOP"][data-theme="light"] #class-schedule-matrix .class-panel-card.active {
+  background: var(--hdr-dark) !important;
+  border: none !important;
+  border-left: none !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="light"] #class-schedule-matrix .class-panel-card.active *,
+html[data-theme="light"] .class-panel-card.active * {
+  color: #ffffff !important;
+}
+
+/* Soft clay dark card headers & banners */
+html[data-theme="light"] .person-bento-head,
+html[data-theme="light"] .person-bento-card__header,
+html[data-theme="light"] .desk-wiz-header,
+html[data-theme="light"] .desk-exam-card .title-area.title-area-board {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.44) !important;
+}
+
+/* Plush clay inner biodata cells & exam meta box */
+html[data-theme="light"] .person-bento-cell,
+html[data-theme="light"] .desk-exam-meta-box {
+  background: #e9eef6 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 4px 10px rgba(19, 28, 49, 0.10),
+    inset 0 3px 4px rgba(255, 255, 255, 0.94),
+    inset 0 -4px 8px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-cell,
+html[data-institution="CEC"][data-theme="light"] .desk-exam-meta-box {
+  background: #ece9e3 !important;
+  box-shadow:
+    0 4px 10px rgba(20, 20, 20, 0.10),
+    inset 0 3px 4px rgba(255, 255, 255, 0.94),
+    inset 0 -4px 8px rgba(20, 20, 20, 0.11) !important;
+}
+
+/* Plush clay avatar frame */
+html[data-theme="light"] .person-bento-avatar {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 8px 16px rgba(19, 28, 49, 0.16),
+    inset 0 3px 4px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 8px rgba(19, 28, 49, 0.11) !important;
+}
+
+/* Plush dark-clay primary CTA button (ENTER CLASSROOM) */
+html[data-theme="light"] #btn-start-class-master,
+html[data-theme="light"] .btn-launch-arena {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.28),
+    inset 0 3px 5px rgba(255, 255, 255, 0.26),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.48) !important;
+  transition: box-shadow 120ms ease, filter 120ms ease !important;
+}
+html[data-theme="light"] #btn-start-class-master:active,
+html[data-theme="light"] .btn-launch-arena:active {
+  filter: brightness(1.06) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.22),
+    inset 0 4px 8px rgba(0, 0, 0, 0.48),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Plush joined clay 40px 3-segment dock (1st | 2nd | 3rd / TAMATA | SHERATON | EVNIKOM) */
+html[data-theme="light"] .universal-level-bar,
+html[data-theme="light"] #box-level-selector.universal-level-bar,
+html[data-theme="light"] #box-top-program-selector.universal-level-bar {
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] .universal-level-bar .three-level-cards,
+html[data-theme="light"] #level-segmented-bar.three-level-cards {
+  gap: 0 !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .universal-level-bar .btn-segment.level-card,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card,
+html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card,
+html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 0 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  filter: brightness(0.88) !important;
+  box-shadow:
+    inset 0 4px 5px rgba(255, 255, 255, 0.34),
+    inset 0 -6px 9px rgba(0, 0, 0, 0.30) !important;
+  transition: filter 120ms ease, box-shadow 120ms ease !important;
+}
+html[data-theme="light"] .universal-level-bar .btn-segment.level-card:first-child,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:first-child {
+  border-top-left-radius: 16px !important;
+  border-bottom-left-radius: 16px !important;
+}
+html[data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:last-child,
+html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child,
+html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child {
+  border-right: none !important;
+  border-top-right-radius: 16px !important;
+  border-bottom-right-radius: 16px !important;
+}
+html[data-theme="light"] .universal-level-bar .btn-segment.level-card.active,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card.active,
+html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-1.active,
+html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-2.active,
+html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-3.active,
+html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-tmt.active,
+html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-shr.active,
+html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-evn.active {
+  border-top: none !important;
+  border-bottom: none !important;
+  filter: brightness(1.08) !important;
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.28),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="light"] .universal-level-bar .btn-segment.level-card:active,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:active {
+  filter: brightness(0.98) !important;
+  box-shadow:
+    inset 0 4px 7px rgba(0, 0, 0, 0.30),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Tactile plush clay PIN keypad & digit wells */
+html[data-theme="light"] .tutor-pin-key-btn {
+  background: #f6f8fc !important;
+  border: none !important;
+  border-radius: 14px !important;
+  color: #141414 !important;
+  box-shadow:
+    0 7px 14px rgba(19, 28, 49, 0.15),
+    -2px -2px 5px rgba(255, 255, 255, 0.80),
+    inset 0 3px 4px rgba(255, 255, 255, 0.96),
+    inset 0 -5px 8px rgba(19, 28, 49, 0.12) !important;
+  transition: box-shadow 120ms ease !important;
+}
+html[data-theme="light"] .tutor-pin-key-btn:active {
+  box-shadow:
+    inset 0 4px 8px rgba(19, 28, 49, 0.20),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme="light"] .tutor-pin-row .tutor-pin-digit {
+  background: #e5eaf3 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  color: #141414 !important;
+  box-shadow:
+    inset 0 4px 8px rgba(19, 28, 49, 0.18),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Soft dark-clay TOP & BOTTOM banners (#desk-classroom-header & #bottom-app-banner) */
+html[data-theme="light"] #desk-classroom-header,
+html[data-institution="CEC"][data-theme="light"] #desk-classroom-header,
+html[data-institution="TOP"][data-theme="light"] #desk-classroom-header {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.26),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
+}
+html[data-theme="light"] #bottom-app-banner,
+html[data-institution="CEC"][data-theme="light"] #bottom-app-banner,
+html[data-institution="TOP"][data-theme="light"] #bottom-app-banner {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border-top: none !important;
+  box-shadow:
+    0 -8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* Exam Card table flush edge-to-edge */
+html[data-theme="light"] .desk-exam-roster-wrap {
+  padding: 0 !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html[data-theme="light"] .desk-exam-roster-wrap::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+html[data-theme="light"] .desk-exam-roster-table {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+
+/* Plush dark-clay Exam Card footer & action buttons (NORMAL | REMEDIAL) */
+html[data-theme="light"] .desk-exam-footer {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.18),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
+}
+html[data-theme="light"] .desk-exam-footer button {
+  border-radius: 12px !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.36) !important;
+}
+
+/* Plush clay Exam switcher pills (EX 1 | EX 2 | EX 3 | EX 4) */
+html[data-theme="light"] .desk-exam-swipe-bar {
+  gap: 10px !important;
+  padding: 0 10px !important;
+}
+html[data-theme="light"] .desk-exam-swipe-pill {
+  background: #f6f8fc !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 8px 16px rgba(19, 28, 49, 0.16),
+    -2px -2px 5px rgba(255, 255, 255, 0.80),
+    inset 0 3px 4px rgba(255, 255, 255, 0.96),
+    inset 0 -5px 8px rgba(19, 28, 49, 0.12) !important;
+  transition: box-shadow 120ms ease, background 120ms ease !important;
+}
+html[data-theme="light"] .desk-exam-swipe-pill.is-active {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.26),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
+}
+
+/* Plush dark-clay bottom 3-tab dock (ATTEND | GRADES | EXAMS) */
+html[data-theme="light"] #tutor-app-container > #tutor-master-dock,
+html[data-theme="light"] .tutor-master-dock {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.28),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.46) !important;
+  overflow: hidden !important;
+}
+html[data-theme="light"] .tutor-master-dock .dock-switch-btn.active {
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.42),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Plush raised clay table headers, sticky footer & tactile radio buttons (ATTEND / GRADES / FINES / EXAM ROSTER) */
+html[data-theme="light"] .attendance-4col-table thead,
+html[data-theme="light"] .desk-exam-roster-table thead {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 8 !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24) !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th,
+html[data-theme="light"] .desk-exam-roster-table thead th {
+  box-shadow:
+    inset 0 3px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.34) !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th.th-absent,
+html[data-theme="light"] .attendance-4col-table thead th.th-sick,
+html[data-theme="light"] .attendance-4col-table thead th.th-excused {
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.38),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* Velvet alternating clay rows (keeps full edge-to-edge density & crisp readability) */
+html[data-theme="light"] .attendance-4col-table tbody td,
+html[data-theme="light"] .desk-exam-roster-table tbody td {
+  background: #f6f8fc !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(19, 28, 49, 0.06) !important;
+}
+html[data-theme="light"] .attendance-4col-table tbody tr:nth-child(even) td,
+html[data-theme="light"] .desk-exam-roster-table tbody tr:nth-child(even) td {
+  background: #edf1f8 !important;
+}
+html[data-institution="CEC"][data-theme="light"] .attendance-4col-table tbody td,
+html[data-institution="CEC"][data-theme="light"] .desk-exam-roster-table tbody td {
+  background: #f9f8f5 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(20, 20, 20, 0.06) !important;
+}
+html[data-institution="CEC"][data-theme="light"] .attendance-4col-table tbody tr:nth-child(even) td,
+html[data-institution="CEC"][data-theme="light"] .desk-exam-roster-table tbody tr:nth-child(even) td {
+  background: #f0eee9 !important;
+}
+
+/* Tactile clay attendance radios (sunken well -> raised dot) */
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"] {
+  background: #e5eaf3 !important;
+  border: none !important;
+  box-shadow:
+    inset 0 3px 5px rgba(19, 28, 49, 0.22),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.92) !important;
+}
+html[data-institution="CEC"][data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"] {
+  background: #e8e4dc !important;
+  box-shadow:
+    inset 0 3px 5px rgba(20, 20, 20, 0.20),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.92) !important;
+}
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked {
+  background: var(--hdr-dark) !important;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.24),
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 4px #ffffff !important;
+}
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-absent:checked {
+  background: var(--grade-e, #b91c2e) !important;
+  box-shadow:
+    0 3px 6px rgba(185, 28, 46, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 4px #ffffff !important;
+}
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-sick:checked {
+  background: var(--grade-c, #b58900) !important;
+  box-shadow:
+    0 3px 6px rgba(181, 137, 0, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 4px #ffffff !important;
+}
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-excused:checked {
+  background: var(--grade-a, #0369a1) !important;
+  box-shadow:
+    0 3px 6px rgba(3, 105, 161, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 4px #ffffff !important;
+}
+
+/* Raised sticky clay footer (TOTAL / MIN | MAX) */
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky {
+  box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td {
+  background: var(--hdr-dark) !important;
+  border-top: none !important;
+  box-shadow:
+    inset 0 3px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.44) !important;
+}
+
+/* Tactile clay stepper (- / +) and PAY buttons inside English Area / Fines */
+html[data-theme="light"] #table-fines-matrix .btn-stepper,
+html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 8px rgba(19, 28, 49, 0.14),
+    inset 0 2px 2px rgba(255, 255, 255, 0.90),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
+  transition: box-shadow 120ms ease !important;
+}
+html[data-theme="light"] #table-fines-matrix .btn-stepper:active,
+html[data-theme="light"] #table-fines-matrix .btn-pay-trigger:active {
+  box-shadow:
+    inset 0 3px 5px rgba(19, 28, 49, 0.22),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.78) !important;
+}
 

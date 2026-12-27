@@ -185,12 +185,8 @@
     <span class="preview-title" id="preview-title">TopsCore Mobile</span>
     <span class="preview-size" id="preview-size">416 × 840</span>
     <a class="preview-nav-link" id="nav-room" href="phone-preview.html?group=room">Room (2)</a>
-    <a class="preview-nav-link" id="nav-desk" href="phone-preview.html?group=desk">Desk (2)</a>
-    <a class="preview-nav-link" id="nav-lobby" href="phone-preview.html?group=lobby">Lobby (2)</a>
     <a class="preview-nav-link" id="nav-desk-lobby" href="phone-preview.html?group=desk-lobby">Desk + Lobby (4)</a>
     <a class="preview-nav-link" id="nav-all" href="phone-preview.html?group=all">All (6)</a>
-    <a class="preview-nav-link" id="nav-lobby-full" href="phone-preview.html?group=lobby-full">Lobby Full (16)</a>
-    <a class="preview-nav-link" id="nav-desk-full" href="phone-preview.html?group=desk-full">Desk Full (16)</a>
     <a class="preview-nav-link" id="nav-result-cec" href="phone-preview.html?group=result-cec">Result CEC</a>
     <a class="preview-nav-link" id="nav-result-top" href="phone-preview.html?group=result-top">Result TOP</a>
     <a class="preview-nav-link" id="nav-tests" href="phone-preview.html?group=tests">Tests</a>
@@ -226,24 +222,6 @@
             { page: 'room.html?inst=CEC', theme: 'light', inst: 'cec', label: 'CEC-Room' }
           ]
         },
-        desk: {
-          title: 'Tutor Desk — TOP & CEC',
-          cols: 2,
-          rows: 1,
-          items: [
-            { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', label: 'TOP-Desk' },
-            { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', label: 'CEC-Desk' }
-          ]
-        },
-        lobby: {
-          title: 'Student Lobby — TOP & CEC',
-          cols: 2,
-          rows: 1,
-          items: [
-            { page: 'top-gate.html', theme: 'light', inst: 'top', authGroup: 'lobby-top', label: 'TOP-Lobby' },
-            { page: 'cec-gate.html', theme: 'light', inst: 'cec', authGroup: 'lobby-cec', label: 'CEC-Lobby' }
-          ]
-        },
         'desk-lobby': {
           title: 'Tutor Desk & Student Lobby (4) — TOP & CEC',
           cols: 4,
@@ -256,9 +234,9 @@
           ]
         },
         all: {
-          title: 'All Portals (6) — CEC (Top) & TOP (Bottom)',
-          cols: 3,
-          rows: 2,
+          title: 'All Portals (6) — CEC & TOP',
+          cols: 6,
+          rows: 1,
           items: [
             { page: 'room.html?inst=CEC', theme: 'light', inst: 'cec', label: 'CEC-Room' },
             { page: 'cec-desk.html',      theme: 'light', inst: 'cec', authGroup: 'desk-cec',  label: 'CEC-Desk' },
@@ -275,65 +253,13 @@
       const params = new URLSearchParams(window.location.search || '');
       const groupKey = (params.get('group') || '').trim().toLowerCase();
 
-      GROUPS['lobby-full'] = {
-        title: 'Student Lobby Full (16) — CEC (Top 8) & TOP (Bottom 8)',
-        cols: 8,
-        rows: 2,
-        items: [
-          { page: 'cec-gate.html',       theme: 'light', inst: 'cec', label: 'CEC GATE' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-standings'],     label: 'CEC RANK' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-completed'],     label: 'CEC TESTS' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-attendance'],    label: 'CEC ATTEND' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-dock-final-exam', '#btn-final-sub-cert'],         label: 'CEC REPORT CARD' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-dock-final-exam', '#btn-dock-fines'],             label: 'CEC ENGLISH AREA' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-dock-final-exam', '#btn-final-sub-practice'],     label: 'CEC FINAL PRACTICE' },
-          { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classmates'],                         label: 'CEC CLASSMATES' },
-          { page: 'top-gate.html',       theme: 'light', inst: 'top', label: 'TOP GATE' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-standings'],     label: 'TOP RANK' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-completed'],     label: 'TOP TESTS' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classes', '#btn-dock-attendance'],    label: 'TOP ATTEND' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-dock-final-exam', '#btn-final-sub-cert'],         label: 'TOP REPORT CARD' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-dock-final-exam', '#btn-final-sub-practice'],     label: 'TOP FINAL PRACTICE' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-main-dock-classmates'],                         label: 'TOP CLASSMATES' },
-          { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', autoTabs: ['#btn-edit-profile'],                                 label: 'TOP PROFILE' }
-        ]
-      };
-
-      GROUPS['desk-full'] = {
-        title: 'Tutor Desk Full (16) — CEC (Top 8) & TOP (Bottom 8)',
-        cols: 8,
-        rows: 2,
-        items: [
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'cec-lvl-1',       label: 'CEC LAUNCHER L1' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'cec-lvl-2',       label: 'CEC LAUNCHER L2' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'cec-lvl-3',       label: 'CEC LAUNCHER L3' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'desk-attend',     label: 'CEC ATTEND' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'desk-grades',     label: 'CEC GRADES' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'desk-exams',      label: 'CEC EXAMS' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'cec-english-area', label: 'CEC ENGLISH AREA' },
-          { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', autoAction: 'cec-final-exam',   label: 'CEC FINAL EXAM' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'top-prog-tamata',   label: 'TOP TAMATA' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'top-prog-sheraton', label: 'TOP SHERATON' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'top-prog-evnikom',  label: 'TOP EVNIKOM' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'desk-attend',       label: 'TOP ATTEND' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'desk-grades',       label: 'TOP GRADES' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'desk-exams',        label: 'TOP EXAMS' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'top-exam-select',   label: 'TOP EXAM SELECT' },
-          { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', autoAction: 'top-arena-live',    label: 'TOP ARENA LIVE' }
-        ]
-      };
-
       const stage = document.getElementById('preview-stage');
       const stageWrap = document.getElementById('preview-stage-wrap');
       const titleEl = document.getElementById('preview-title');
       const sizeEl = document.getElementById('preview-size');
       const navRoom = document.getElementById('nav-room');
-      const navDesk = document.getElementById('nav-desk');
-      const navLobby = document.getElementById('nav-lobby');
       const navDeskLobby = document.getElementById('nav-desk-lobby');
       const navAll = document.getElementById('nav-all');
-      const navLobbyFull = document.getElementById('nav-lobby-full');
-      const navDeskFull = document.getElementById('nav-desk-full');
       const navResultCec = document.getElementById('nav-result-cec');
       const navResultTop = document.getElementById('nav-result-top');
       const navTests = document.getElementById('nav-tests');
@@ -1225,12 +1151,8 @@
         titleEl.textContent = group.title;
         sizeEl.textContent = group.items.length + ' × (416 × 840)';
         navRoom.classList.toggle('active', groupKey === 'room');
-        navDesk.classList.toggle('active', groupKey === 'desk');
-        navLobby.classList.toggle('active', groupKey === 'lobby');
         navDeskLobby.classList.toggle('active', groupKey === 'desk-lobby');
         navAll.classList.toggle('active', groupKey === 'all');
-        navLobbyFull.classList.toggle('active', groupKey === 'lobby-full');
-        navDeskFull.classList.toggle('active', groupKey === 'desk-full');
         if (navResultCec) navResultCec.classList.toggle('active', false);
         if (navResultTop) navResultTop.classList.toggle('active', false);
         if (navTests) navTests.classList.toggle('active', false);
@@ -1250,14 +1172,20 @@
         if (basePage === 'room.html') {
           pairItems = GROUPS.room.items;
         } else if (basePage === 'top-desk.html' || basePage === 'cec-desk.html' || basePage === 'desk.html') {
-          pairItems = GROUPS.desk.items;
+          pairItems = [
+            { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', label: 'TOP-Desk' },
+            { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', label: 'CEC-Desk' }
+          ];
         } else if (basePage === 'top-gate.html' || basePage === 'cec-gate.html' || basePage === 'gate.html' || basePage === 'lobby.html') {
           pairItems = basePage === 'lobby.html'
             ? [
                 { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', label: 'TOP-Lobby' },
                 { page: 'lobby.html?inst=CEC', theme: 'light', inst: 'cec', authGroup: 'student-lobby', label: 'CEC-Lobby' }
               ]
-            : GROUPS.lobby.items;
+            : [
+                { page: 'top-gate.html', theme: 'light', inst: 'top', authGroup: 'lobby-top', label: 'TOP-Lobby' },
+                { page: 'cec-gate.html', theme: 'light', inst: 'cec', authGroup: 'lobby-cec', label: 'CEC-Lobby' }
+              ];
         }
 
         if (pairItems) {

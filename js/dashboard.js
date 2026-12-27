@@ -176,7 +176,7 @@ import {
         if (ansMode === 'monologue') {
           return withInstParam(`test.html?id=${testId}&monologue=1`);
         }
-        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`);
+        return withInstParam(`test.html?id=${testId}&dialogue=1&class_id=${classId}&title=${title}${roomCode}`);
       }
       return withInstParam(`test.html?id=${testId}`);
     }

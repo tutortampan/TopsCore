@@ -1015,17 +1015,22 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         window.attemptData = attemptData;
         window.allAnswerRows = allAnswerRows;
 
-        // Module Redirect: If this is a Dialogue test, redirect to live dialogue room
+        // Module Mode Check: If this is a Dialogue test, host Dialogue directly inside test.html
         // unless active test_session or URL (?monologue=1) explicitly selects MONOLOGUE mode
         const activeAnsMode = String(
           testData?.payload?.test_session?.answering_mode ||
-          (new URLSearchParams(window.location.search).get('monologue') === '1' ? 'monologue' : '')
+          (new URLSearchParams(window.location.search).get('monologue') === '1' ? 'monologue' : '') ||
+          (new URLSearchParams(window.location.search).get('dialogue') === '1' ? 'dialogue' : '')
         ).toLowerCase();
         const isMonologueOverride = activeAnsMode === 'monologue';
-        if (!isMonologueOverride && (testData?.answer_type === 'dialogue' || testData?.module === 'dialogue' || testData?.module_type === 'CONVERSATIONAL' || testData?.test_type === 'conversation' || testData?.payload?.is_conversation)) {
-          window.location.replace(`dialogue.html?test_id=${encodeURIComponent(testId)}&attempt_id=${encodeURIComponent(attemptData?.id || '')}`);
-          return;
-        }
+        const isDialogueTestType = !isMonologueOverride && (
+          activeAnsMode === 'dialogue' ||
+          testData?.answer_type === 'dialogue' ||
+          testData?.module === 'dialogue' ||
+          testData?.module_type === 'CONVERSATIONAL' ||
+          testData?.test_type === 'conversation' ||
+          testData?.payload?.is_conversation
+        );
 
         // Status check: do not start if test has been soft-deleted or unpublished/drafted
         const asmStatus = String(testData?.status || 'PUBLISHED').toUpperCase();
@@ -1098,6 +1103,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             `;
           }
           hideLoading();
+          return;
+        }
+
+        if (isDialogueTestType) {
+          await bootDialogueInTestRoom();
           return;
         }
 
@@ -5456,6 +5466,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const total = allAnswerRows.length;
       const unanswered = total - answered;
 
+      if (unanswered > 0) {
+        showToast(`Please answer all ${total} questions before submitting (${unanswered} remaining).`, 'warning');
+        jumpToNextUnanswered();
+        return;
+      }
+
       // Unlock Bonus Round only after all 100 core questions are answered
       if (unanswered === 0 && Array.isArray(window._bonusRoundRows) && window._bonusRoundRows.length > 0 && !window._bonusRoundUnlocked) {
         window._bonusRoundUnlocked = true;
@@ -5633,19 +5649,279 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       }
     }
 
+    function startSubmitAnalysisOverlay(rows, isAuto = false) {
+      document.getElementById('submit-analysis-overlay')?.remove();
+      const items = (rows || []).map((r, i) => {
+        const s = typeof r?.question_snapshot === 'string'
+          ? (() => { try { return JSON.parse(r.question_snapshot); } catch (_) { return {}; } })()
+          : (r?.question_snapshot || {});
+        const label = String(s?.topic_snapshot || r?.topic_snapshot || s?.stage_label || s?.question_text || r?.question_snapshot || `Question ${i + 1}`).trim();
+        return `${i + 1}. ${label}`;
+      });
+      if (items.length === 0) {
+        showLoading(isAuto ? 'Time is up. Auto-submitting the TEST.' : 'Submitting your TEST.');
+        return { setPhase: () => {}, finish: async () => {}, close: () => hideLoading() };
+      }
+
+      const overlay = document.createElement('div');
+      overlay.id = 'submit-analysis-overlay';
+      overlay.className = 'submit-analysis-overlay';
+      const rowsHtml = items.map((lbl, i) => `
+        <li class="submit-analysis-row" data-step-idx="${i}">
+          <span class="submit-analysis-row-label">${escapeHtml(lbl)}</span>
+          <span class="submit-analysis-row-badge">•</span>
+        </li>
+      `).join('');
+      overlay.innerHTML = `
+        <div class="submit-analysis-card">
+          <div class="submit-analysis-hdr">
+            <span>ANALYZING YOUR ANSWERS</span>
+            <span class="submit-analysis-pct" id="submit-analysis-pct">1%</span>
+          </div>
+          <div class="submit-analysis-track">
+            <div class="submit-analysis-fill" id="submit-analysis-fill"></div>
+          </div>
+          <div class="submit-analysis-status" id="submit-analysis-status">${isAuto ? 'Time is up — finalizing answers...' : 'Finalizing your spoken answers...'}</div>
+          <ul class="submit-analysis-list${items.length > 12 ? ' is-two-col' : ''}">${rowsHtml}</ul>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      let curPct = 1;
+      let curIdx = 0;
+      const pctEl = document.getElementById('submit-analysis-pct');
+      const fillEl = document.getElementById('submit-analysis-fill');
+      const statusEl = document.getElementById('submit-analysis-status');
+      const rowEls = Array.from(overlay.querySelectorAll('.submit-analysis-row'));
+
+      const stageColorFor = (p) => {
+        if (p >= 80) return 'var(--grade-a, #22c55e)';
+        if (p >= 60) return 'var(--grade-b, #0d9488)';
+        if (p >= 40) return 'var(--grade-c, #b58900)';
+        if (p >= 20) return 'var(--grade-d, #f47c2d)';
+        return 'var(--grade-e, #ef4444)';
+      };
+
+      const paint = (pct, activeIdx) => {
+        const clamped = Math.max(1, Math.min(100, Math.round(pct)));
+        if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (fillEl) {
+          fillEl.style.width = `${clamped}%`;
+          fillEl.style.backgroundColor = stageColorFor(clamped);
+        }
+        rowEls.forEach((el, idx) => {
+          const badge = el.querySelector('.submit-analysis-row-badge');
+          if (idx < activeIdx) {
+            el.classList.remove('is-active');
+            el.classList.add('is-done');
+            if (badge) badge.textContent = '✓';
+          } else if (idx === activeIdx && clamped < 100) {
+            el.classList.add('is-active');
+            el.classList.remove('is-done');
+            if (badge) badge.textContent = '⏳';
+          } else if (clamped >= 100) {
+            el.classList.remove('is-active');
+            el.classList.add('is-done');
+            if (badge) badge.textContent = '✓';
+          } else {
+            el.classList.remove('is-active', 'is-done');
+            if (badge) badge.textContent = '•';
+          }
+        });
+      };
+
+      paint(1, 0);
+      const timer = setInterval(() => {
+        if (curPct < 94) {
+          const step = curPct < 60 ? 3 : (curPct < 85 ? 2 : 1);
+          curPct = Math.min(94, curPct + step);
+          curIdx = Math.min(items.length - 1, Math.floor((curPct / 95) * items.length));
+          paint(curPct, curIdx);
+        }
+      }, 450);
+
+      return {
+        setPhase(msg, minPct = null) {
+          if (statusEl && msg) statusEl.textContent = msg;
+          if (typeof minPct === 'number' && minPct > curPct) {
+            curPct = Math.min(94, minPct);
+            curIdx = Math.min(items.length - 1, Math.floor((curPct / 95) * items.length));
+            paint(curPct, curIdx);
+          }
+        },
+        async finish() {
+          clearInterval(timer);
+          if (statusEl) statusEl.textContent = 'Score ready! Opening your result...';
+          paint(100, items.length);
+          await new Promise(r => setTimeout(r, 260));
+          overlay.remove();
+        },
+        close() {
+          clearInterval(timer);
+          overlay.remove();
+        }
+      };
+    }
+
+    async function bootDialogueInTestRoom() {
+      window.__testRoomHostsDialogue = true;
+      const loadCssOnce = (href) => {
+        if (document.querySelector(`link[href^="${href.split('?')[0]}"]`)) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+      };
+      loadCssOnce('css/components/avatars.min.css');
+      loadCssOnce('css/dialogue.min.css?v=20261226_v384');
+
+      document.body.classList.add('conv-embedded-mode');
+
+      const titleEl = document.getElementById('test-main-title');
+      if (titleEl) titleEl.textContent = String(testData?.title || 'DIALOGUE').toUpperCase();
+      const subEl = document.getElementById('test-title-sub');
+      if (subEl) subEl.textContent = String(testData?.payload?.theme || testData?.payload?.category || 'DIALOGUE').toUpperCase();
+      const syncEl = document.getElementById('sync-status-text');
+      if (syncEl) syncEl.textContent = 'Live';
+
+      const mainEl = document.getElementById('test-main');
+      if (mainEl) {
+        mainEl.innerHTML = `
+          <section class="conv-prompts-col" id="conv-card-prompts">
+            <div id="conv-waiting-banner" class="conv-waiting-banner" style="display:none;"></div>
+            <div id="conv-locked-prompts-area" style="display:none; flex-direction:column; gap:10px; flex-shrink:0;">
+              <h2 class="conv-topic-title" id="conv-topic-title" style="display:none;">Topic</h2>
+              <p class="conv-topic-desc" id="conv-topic-desc" style="display:none;"></p>
+              <div class="conv-stage-instructions">
+                <span class="conv-stage-badge" id="current-stage-badge" style="display:none;"></span>
+                <h3 class="conv-stage-headline" id="current-stage-title" style="display:none;"></h3>
+                <ul class="conv-stage-guidelines" id="current-stage-guidelines"></ul>
+              </div>
+              <div class="conv-vocab-cloud">
+                <div class="conv-vocab-title" id="conv-vocab-title">Target Vocab:</div>
+                <div class="conv-vocab-chips" id="conv-vocab-chips"></div>
+              </div>
+            </div>
+            <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; border-radius:10px;"></div>
+          </section>
+        `;
+      }
+
+      const bottomContainer = document.querySelector('#fixed-bottom-area .test-bottom-container');
+      if (bottomContainer) {
+        bottomContainer.innerHTML = `
+          <div id="conv-speaker-buttons" class="conv-speaker-buttons"></div>
+          <div class="conv-panel-right" id="conv-panel-right" style="display:none; width:100%;">
+            <button id="btn-end-session" class="conv-btn conv-btn-submit-modern" style="display:none; width:100%;">
+              <span>Submit</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (!document.getElementById('lobby-modal')) {
+        const lobbyModal = document.createElement('div');
+        lobbyModal.id = 'lobby-modal';
+        lobbyModal.className = 'conv-modal-overlay';
+        lobbyModal.style.display = 'none';
+        lobbyModal.innerHTML = `
+          <div class="conv-modal-box">
+            <div class="conv-modal-header title-area">
+              <h2 class="conv-modal-title" id="lobby-modal-title">DIALOGUE</h2>
+            </div>
+            <div class="conv-modal-body" style="gap: 10px;">
+              <div id="conv-pool-panel" class="conv-pool-panel">
+                <div class="conv-pool-header-row">
+                  <span id="pool-status-text" class="conv-pool-status">Waiting Room</span>
+                  <span id="pool-countdown" class="conv-pool-timer">02:00</span>
+                </div>
+                <div id="pool-members-list" class="conv-pool-grid"></div>
+                <div id="pool-pairing-stage" class="conv-pairing-stage" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(lobbyModal);
+      }
+
+      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261226_v381');
+      const dlgApp = new DialogueRoomApp();
+      window.dialogueRoomApp = dlgApp;
+      window.conversationRoomApp = dlgApp;
+      window.convRoomApp = dlgApp;
+
+      isTestActive = true;
+      requestScreenWakeLock();
+      lockHistory();
+
+      await dlgApp.init({
+        embeddedInTestRoom: true,
+        testId,
+        attemptId: attemptData?.id || null,
+        testMeta: testData,
+        studentSession: session,
+        onCreateOverlay: (rows, isAuto) => startSubmitAnalysisOverlay(rows, isAuto),
+        onBeforeRedirect: () => {
+          isTestActive = false;
+          releaseScreenWakeLock();
+          window._testSubmittedLock = true;
+        },
+        formatResultUrl: (resolvedId) => withInstQuery(`result.html?attempt_id=${encodeURIComponent(resolvedId)}&analyzing=1`),
+        onSubmit: async () => {
+          const qs = Array.isArray(dlgApp.topicData?.guidedQuestions) && dlgApp.topicData.guidedQuestions.length > 0
+            ? dlgApp.topicData.guidedQuestions
+            : ['Topic 1'];
+          const total = qs.length;
+          const completed = dlgApp.isSessionCompleted ? total : Math.min(total, dlgApp.currentQuestionIndex || 0);
+          const remaining = Math.max(0, total - completed);
+          if (remaining > 0) {
+            showToast(`Please complete all ${total} ${dlgApp.isTopicMode ? 'topics' : 'questions'} before submitting (${remaining} remaining).`, 'warning');
+            return;
+          }
+          const rows = qs.map((qText, i) => ({
+            id: `dlg_${i + 1}`,
+            question_snapshot: { topic_snapshot: String(qText || `Question ${i + 1}`) }
+          }));
+          const submitProgress = startSubmitAnalysisOverlay(rows, false);
+          await dlgApp.finishAndEvaluate({ embeddedOverlay: submitProgress }, true);
+        }
+      });
+
+      hideLoading();
+    }
+
     async function doSubmit(isAuto = false) {
       window.doSubmit = doSubmit;
       isTestActive = false; // Disable anti-cheat alerts on submission
       releaseScreenWakeLock();
       timerController?.stop();
       clearPerQuestionTimer();
+      if (window.__testRoomHostsDialogue && window.dialogueRoomApp) {
+        const dlgApp = window.dialogueRoomApp;
+        dlgApp._skipZeroAudioGuard = Boolean(isAuto);
+        const qs = Array.isArray(dlgApp.topicData?.guidedQuestions) && dlgApp.topicData.guidedQuestions.length > 0
+          ? dlgApp.topicData.guidedQuestions
+          : ['Topic 1'];
+        const rows = qs.map((qText, i) => ({
+          id: `dlg_${i + 1}`,
+          question_snapshot: { topic_snapshot: String(qText || `Question ${i + 1}`) }
+        }));
+        const submitProgress = startSubmitAnalysisOverlay(rows, isAuto);
+        await dlgApp.finishAndEvaluate({ embeddedOverlay: submitProgress }, true);
+        return;
+      }
       saveCurrentAnswer();
       if (attemptData?.id) {
         sessionStorage.setItem('topscore_attempt_id', attemptData.id);
       }
-      showLoading(isAuto ? 'Time is up. Auto-submitting the TEST.' : 'Finalizing your spoken answers...');
+      const filteredRowsForSubmit = (allAnswerRows || []).filter(row => {
+        const s = typeof row?.question_snapshot === 'string' ? (() => { try { return JSON.parse(row.question_snapshot); } catch(_) { return {}; } })() : (row?.question_snapshot || {});
+        const dyn = String(s?.dynamic_type || row?.dynamic_type || '').toLowerCase();
+        return !(s?.is_bonus_round || row?.is_bonus_round || ['bonus_round', 'live_time', 'live_day', 'live_date'].includes(dyn));
+      });
+      const submitProgress = startSubmitAnalysisOverlay(filteredRowsForSubmit, isAuto);
       await flushPendingMonologueTranscriptions();
-      showLoading(isAuto ? 'Time is up. Auto-submitting the TEST.' : 'Submitting your TEST.');
+      submitProgress.setPhase('Evaluating answers & calculating final score...', 45);
 
       const activeAnswers = window.answeredMap || answeredMap;
       const payload = allAnswerRows
@@ -5798,7 +6074,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               examPassMin = 60;
             }
           }
-          const isCbtExamPassed = (result?.passed === true) || (finalPct >= examPassMin);
+          const resolvedFinalPct = Number(result?.effective_score ?? result?.percentage ?? attemptData?.effective_score ?? attemptData?.percentage ?? 0);
+          const isCbtExamPassed = (result?.passed === true) || (resolvedFinalPct >= examPassMin);
           if (isCbtExamPassed) {
             try {
               localStorage.setItem(`stu_photo_retake_eligible_${session.student_id}`, 'true');
@@ -5818,12 +6095,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           sessionStorage.removeItem(`topscore_fallback_payload_${attemptData.id}`);
         } catch (_) {}
 
+        await submitProgress.finish();
         hideLoading();
         window._testSubmittedLock = true;
         sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-        window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`));
+        window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}&analyzing=1`));
       } catch(e) {
         console.error('Submit error:', e);
+        submitProgress.close();
         hideLoading();
         if (e?.code === 'SESSION_CLOSED_BY_TUTOR') {
           try {
@@ -5855,7 +6134,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (rpcRes.ok) {
               window._testSubmittedLock = true;
               sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-              window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`));
+              window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}&analyzing=1`));
               return;
             }
           } catch (rpcErr) {

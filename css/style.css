@@ -2896,12 +2896,12 @@ html[data-theme="light"] .person-bento-card--graded:not([data-tier]) .person-ben
 html[data-theme="light"] .person-bento-avatar,
 body.theme-light .person-bento-avatar {
   background: #f4f5f8 !important;
-  border-color: var(--tier-hairline) !important;
+  border: none !important;
 }
 html[data-institution="CEC"][data-theme="light"] .person-bento-avatar,
 body[data-institution="CEC"].theme-light .person-bento-avatar {
   background: #f5f5f7 !important;
-  border-color: var(--tier-hairline) !important;
+  border: none !important;
 }
 
 .person-bento-grid {
