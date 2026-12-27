@@ -71,7 +71,7 @@ function diagnoseErrorReason(targetWord, mistakesList, isSpokenMode = false) {
     return { label: 'Timeout / Blank', color: 'var(--grade-e)', icon: getSvgIcon('clock', 12), bg: 'rgba(var(--grade-e-rgb, 255, 0, 0),0.15)', border: 'rgba(var(--grade-e-rgb, 255, 0, 0),0.35)' };
   }
   if (isSpokenMode) {
-    return { label: 'STT / Audio Homophone', color: 'var(--primary-tactical, #38bdf8)', icon: getSvgIcon('mic', 12), bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)' };
+    return { label: 'STT / Audio Homophone', color: 'var(--primary-tactical)', icon: getSvgIcon('mic', 12), bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)' };
   }
   if (spellingTypoCount / totalMistakes >= 0.35) {
     return { label: 'Spelling Typo', color: 'var(--grade-c)', icon: getSvgIcon('edit', 12), bg: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.15)', border: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.35)' };
@@ -312,7 +312,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:#38bdf8; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); font-size:12px; font-weight:var(--fw-strong);">
+          <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--quad-c); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); font-size:12px; font-weight:var(--fw-strong);">
             4-COLUMN MATRIX ACTIVE
           </span>
         </div>
@@ -390,7 +390,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         key: 'topMistakesStr',
         label: 'STUDENT MISTAKES (TOP MISTAKES)',
         render: (row) => `
-          <div style="font-size: 12px; color:var(--grade-e); font-family: 'Inter', sans-serif; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.topMistakesStr)}">
+          <div style="font-size: 12px; color:var(--grade-e); font-family: 'Inter', sans-serif; line-height:1.4; white-space:nowrap; overflow:hidden; " title="${escapeHtml(row.topMistakesStr)}">
             ${escapeHtml(row.topMistakesStr)}
           </div>
         `
@@ -528,7 +528,7 @@ function openVocabErrorDetailModal(item) {
   backdrop.innerHTML = `
     <style>
       #vocab-error-details-modal .modal-card {
-        background: var(--admin-bg-card, #0f172a); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
+        background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
         width: 100%; max-width: 680px; display: flex; flex-direction: column;
         max-height: 80vh !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
         overflow: hidden; color: var(--admin-text-main, #f8fafc);
@@ -537,7 +537,7 @@ function openVocabErrorDetailModal(item) {
         height: 40px !important; min-height: 40px !important; max-height: 40px !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
         display: flex; align-items: center; justify-content: flex-start;
-        background: var(--admin-bg-card, #0f172a) !important; box-sizing: border-box; padding: 0 20px;
+        background: var(--admin-bg-card, #111111) !important; box-sizing: border-box; padding: 0 20px;
       }
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
@@ -580,7 +580,7 @@ function openVocabErrorDetailModal(item) {
         <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
           <div>
             <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Meaning &amp; Translation</div>
-            <div style="font-size:14px; font-weight:var(--fw-strong); color:#38bdf8;">${escapeHtml(item.translation || '—')}</div>
+            <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--quad-c);">${escapeHtml(item.translation || '—')}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Failure Ratio</div>
@@ -594,7 +594,7 @@ function openVocabErrorDetailModal(item) {
           <div style="border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
             <table class="admin-standard-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="height:30px; background:var(--admin-bg-card, #0f172a); color:#cccccc; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
+                <tr style="height:30px; background:var(--admin-bg-card, #111111); color:#cccccc; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT NAME</th>
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT ANSWER</th>
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">PTS</th>

@@ -181,7 +181,7 @@
     position: sticky !important;
     left: 0 !important;
     z-index: 6 !important;
-    background: var(--admin-surface-card, #0f172a) !important;
+    background: var(--admin-surface-card, #111111) !important;
   }
 
   .table-wrap thead .col-name,
@@ -191,7 +191,7 @@
   .sticky-first thead th:first-child,
   .datagrid-table thead .col-name {
     z-index: 14 !important;
-    background: var(--admin-header-bg, #0f172a) !important;
+    background: var(--admin-header-bg, #111111) !important;
   }
 
   .table-wrap th,

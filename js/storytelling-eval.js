@@ -241,7 +241,7 @@ const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your
 
 export const COURSE_STT_GLOSSARY = [
   { term: 'CEC', meaning: 'Cake English Course', sttVariants: ['cc', 'ec', 'tc', 'ghe', 'ghei', 'thei', 'taj', 'csc', 'cac', 'thg', '@g', 'kat'] },
-  { term: 'TOP', meaning: 'Top Occupational Program', sttVariants: ['t o p'] },
+  { term: 'TOP', meaning: 'Top English Class', sttVariants: ['t o p'] },
   { term: 'GFS', meaning: 'Grammar for Speaking', sttVariants: ['g f s'] },
   { term: 'STT', meaning: 'Storytelling / Speech-to-Text', sttVariants: ['s t t'] },
   { term: 'Camp / Step', meaning: 'Program Camp CEC (1st Step, 2nd Step, 3rd Step)', sttVariants: ['kim', 'first step', 'second step', 'third step'] }

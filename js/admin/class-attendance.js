@@ -152,7 +152,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const colSpanW = Math.max(1, endM - startM + 1) + 1;
       const isCurWeek = cfg.currentWeek === w;
       superHeadersHtml += `
-        <th colspan="${colSpanW}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
+        <th colspan="${colSpanW}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #111111); color:var(--quad-c);">
           WEEK ${w} (M${startM}–M${endM})${isCurWeek ? ' <span style="color:var(--quad-c);font-weight:var(--fw-strong);">· NOW</span>' : ''}
         </th>
       `;
@@ -167,9 +167,9 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
     let subHeadersHtml = `<tr class="datagrid-sub-header-row">
       <th rowspan="2" class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
-      <th rowspan="2" class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
+      <th rowspan="2" class="att-col-btc col-sticky" title="Cohort Batch" style="color:#ffffff;">BTC</th>
       <th rowspan="2" class="att-col-nis col-sticky" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#cccccc;">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
     let subSubHeadersHtml = `<tr class="datagrid-sub-sub-header-row">`;
     const scheduleDayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].slice(0, Math.max(1, cfg.weekDays));
@@ -210,11 +210,11 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     }
 
     subHeadersHtml += `
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ffffff; background:var(--hdr-dark, #141414);" title="Present">P</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-c, #38bdf8); background:var(--hdr-dark, #141414);" title="Excused">E</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-b, #facc15); background:var(--hdr-dark, #141414);" title="Sick">S</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-a, #ef4444); background:var(--hdr-dark, #141414);" title="Absent">A</th>
-      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--hdr-dark, #141414);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ffffff; background:var(--hdr-dark, #111111);" title="Present">P</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#facc15; background:var(--hdr-dark, #111111);" title="Excused">E</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#f47c2d; background:var(--hdr-dark, #111111);" title="Sick">S</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ef4444; background:var(--hdr-dark, #111111);" title="Absent">A</th>
+      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--hdr-dark, #111111);" title="Attendance Rate">RATE</th>
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
@@ -259,7 +259,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
       const picHtml = st.photo_url
         ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
-        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let presentCount = 0;
       let excusedCount = 0;
@@ -345,8 +345,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           </td>
           ${cellsHtml}
           <td style="text-align:center; font-size:12px;"><span class="sum-p" style="font-weight:var(--fw-strong); color:var(--clr-text-1, #141414); font-variant-numeric:tabular-nums;">${presentCount}</span></td>
-          <td style="text-align:center; font-size:12px;"><span class="sum-e" style="font-weight:var(--fw-strong); color:var(--grade-a); font-variant-numeric:tabular-nums;">${excusedCount}</span></td>
-          <td style="text-align:center; font-size:12px;"><span class="sum-s" style="font-weight:var(--fw-strong); color:var(--grade-c); font-variant-numeric:tabular-nums;">${sickCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-e" style="font-weight:var(--fw-strong); color:var(--grade-c); font-variant-numeric:tabular-nums;">${excusedCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-s" style="font-weight:var(--fw-strong); color:var(--grade-d); font-variant-numeric:tabular-nums;">${sickCount}</span></td>
           <td style="text-align:center; font-size:12px;"><span class="sum-a" style="font-weight:var(--fw-strong); color:var(--grade-e); font-variant-numeric:tabular-nums;">${absentCount}</span></td>
           <td style="text-align:center; font-size:12px;"><span class="sum-rate" style="font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">${totalRecorded > 0 ? ratePct + '%' : '—'}</span></td>
         </tr>
@@ -366,7 +366,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     container.innerHTML = `
       <div class="attendance-grid-container" style="flex:1 1 0; min-height:0; height:100%; display:flex; flex-direction:column;">
         <!-- Table Viewport (Strict Top Element Invariant & Direct Ceiling Docking SSOT) -->
-        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:var(--admin-bg-card, #0f172a);">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:var(--admin-bg-card, #111111);">
           <table class="attendance-grid-table no-pic" id="class-meetings-attendance-table">
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
@@ -396,8 +396,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1; font-weight:var(--fw-strong);">
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:#ffffff;font-weight:var(--fw-title);">P</span> Present</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-c, #38bdf8);font-weight:var(--fw-title);">E</span> Excused</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-b, #facc15);font-weight:var(--fw-title);">S</span> Sick</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15);font-weight:var(--fw-title);">E</span> Excused</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-d, #f47c2d);font-weight:var(--fw-title);">S</span> Sick</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-a, #ef4444);font-weight:var(--fw-title);">A</span> Absent</span>
         </div>
       `;
@@ -616,7 +616,7 @@ export function formatClassShortHeader(cls, levelNumber = 0) {
   else if (/basic|bsc/i.test(code + ' ' + name)) mod = 'BASIC';
   else if (/gfors|gfs|grammar for speaking/i.test(code + ' ' + name)) mod = 'GFS';
   else if (/pron|prn|pronunciation/i.test(code + ' ' + name)) mod = 'PRON';
-  else if (/story|stt/i.test(code + ' ' + name)) mod = 'STORY';
+  else if (/story|str|stt/i.test(code + ' ' + name)) mod = 'STORY';
   else if (/grammar|grm|gram/i.test(code + ' ' + name)) mod = 'GRAM';
   else if (/speak|spk/i.test(code + ' ' + name)) mod = 'SPEAK';
 
@@ -625,7 +625,7 @@ export function formatClassShortHeader(cls, levelNumber = 0) {
   if (code) {
     const parts = code.split('-');
     if (parts.length >= 2 && !/TASK|EXAM/i.test(parts[1])) return parts[1];
-    if (parts.length >= 3 && /VCB|SPK|STT|BSC|GRM/i.test(parts[1])) return parts[1];
+    if (parts.length >= 3 && /VCB|SPK|STR|STT|BSC|GRM/i.test(parts[1])) return parts[1];
   }
   let short = name.replace(/^Camp\s*/i, '').replace(/Attendance/i, '').trim();
   short = short
@@ -770,7 +770,7 @@ export async function renderBatchAttendance(container, context = {}) {
 
     const availW = Math.max(920, (container.clientWidth || 1200) - 4);
     const lvlW = 42;
-    const btcW = 48;
+    const btcW = 60;
     const nisW = 72;
     let classColW = 42;
     let weekTotW = 40;
@@ -839,23 +839,23 @@ export async function renderBatchAttendance(container, context = {}) {
 
     let superHeadersHtml = `
       <tr class="datagrid-super-header-row" style="height:30px;">
-        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #141414) !important; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           STUDENTS DATA
         </th>
         <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ${stepSuperLabel}
         </th>
-        <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #141414) !important; color:#cccccc !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ATTENDANCE RECAP
         </th>
       </tr>
     `;
 
     let weekHeadersHtml = `<tr class="datagrid-sub-header-row" style="height:30px;">
-      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
-      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
-      <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
+      <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= maxWeeks; w++) {
@@ -866,16 +866,16 @@ export async function renderBatchAttendance(container, context = {}) {
         : '';
       const isBlockEnd = (w === maxWeeks);
       weekHeadersHtml += `
-        <th colspan="${colsPerWeek}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; text-align:center; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="${colsPerWeek}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; text-align:center; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           WEEK ${dispWeek}${curDayTag}
         </th>
       `;
     }
 
     weekHeadersHtml += `
-      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #22c55e) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
-      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-e, #ff0000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Absent Across All Classes">ABS</th>
-      <th rowspan="2" style="padding:0 4px; text-align:center; color:#cccccc !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #22c55e) !important; background:var(--admin-header-bg, #111111) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-e, #ff0000) !important; background:var(--admin-header-bg, #111111) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Absent Across All Classes">ABS</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:#cccccc !important; background:var(--admin-header-bg, #111111) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
     </tr>`;
 
     let subHeadersHtml = `<tr class="datagrid-sub-sub-header-row" style="height:30px;">`;
@@ -885,13 +885,13 @@ export async function renderBatchAttendance(container, context = {}) {
       classesForBatch.forEach(c => {
         const shortName = formatClassShortHeader(c, levelNumber);
         subHeadersHtml += `
-          <th style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${escapeHtml(c.name)} (Week ${dispWeek})">
+          <th style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${escapeHtml(c.name)} (Week ${dispWeek})">
             ${escapeHtml(shortName)}
           </th>
         `;
       });
       subHeadersHtml += `
-        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Week ${dispWeek} Total Accumulation">
+        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Week ${dispWeek} Total Accumulation">
           TOT
         </th>
       `;
@@ -922,7 +922,7 @@ export async function renderBatchAttendance(container, context = {}) {
 
       const picHtml = st.photo_url
         ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
-        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let allWeeksTotalPresent = 0;
       let allWeeksTotalRecorded = 0;
@@ -1003,7 +1003,7 @@ export async function renderBatchAttendance(container, context = {}) {
       rowsHtml += `
         <tr data-student-id="${st.id}" style="height:40px;">
           <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
-          <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
+          <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
           <td class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 10px; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
@@ -1078,10 +1078,10 @@ export async function renderBatchAttendance(container, context = {}) {
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
           ${attendanceSwitcherHtml}
-          <span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
+          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); text-transform:uppercase; letter-spacing:0.04em;">
             ${escapeHtml(batchName)} — ${levelTitle}Weekly Attendance Recap
           </span>
-          <span style="font-size: 12px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--primary-tactical, #38bdf8); padding:2px 8px; border-radius:12px; font-weight:var(--fw-strong);">
+          <span style="font-size: 12px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--primary-tactical); padding:2px 8px; border-radius:12px; font-weight:var(--fw-strong);">
             ${classesForBatch.length} Classes • ${maxWeeks} Weeks Matrix
           </span>
         </div>
@@ -1091,8 +1091,8 @@ export async function renderBatchAttendance(container, context = {}) {
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-a, #22c55e); font-weight:var(--fw-strong);">●</span> Full</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">●</span> Partial</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong);">●</span> Missed</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><strong style="color:#38bdf8;">TOTAL</strong> = Weekly Accumulation</span>
-          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:#38bdf8;cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
+          <span style="display:inline-flex; align-items:center; gap:4px;"><strong style="color:var(--quad-c);">TOTAL</strong> = Weekly Accumulation</span>
+          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
             Sync Attendances
           </button>
         </div>
@@ -1147,14 +1147,14 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
         <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:pointer;font-weight:var(--fw-strong);font-size:14px;line-height:1;">✕</button>
       </div>
       <p style="margin:0 0 10px 0;font-size:12px;color:#475569;line-height:1.5;">
-        Paste the Google Sheets link containing <strong style="color:#0f172a;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#0284c7;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
+        Paste the Google Sheets link containing <strong style="color:#0f172a;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#0369a1;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
         Unchecked (<code style="color:#15803d;font-weight:700;">False</code>) = Present, Checked (<code style="color:#b91c1c;font-weight:700;">True</code> / <code style="color:#b91c1c;">❌</code>) = Absent.
       </p>
       <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
       <div id="att-sync-status" style="font-size:12px;color:#475569;min-height:20px;margin-bottom:10px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
-        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
+        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#0369a1;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
       </div>
     </div>
   `;
@@ -1177,7 +1177,7 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
     localStorage.setItem(STORAGE_KEY, urlVal);
     runBtn.disabled = true;
     runBtn.textContent = 'Syncing...';
-    statusEl.innerHTML = `<span style="color:#38bdf8;">Fetching attendance rows from Google Sheets...</span>`;
+    statusEl.innerHTML = `<span style="color:var(--quad-c);">Fetching attendance rows from Google Sheets...</span>`;
 
     try {
       const { syncToSheets } = await import('../sheets-sync.js');

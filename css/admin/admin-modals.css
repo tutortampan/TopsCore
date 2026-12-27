@@ -34,7 +34,7 @@
   box-shadow: 0 2px 10px rgba(20, 20, 20, 0.14);
   max-height: 80vh;
   overflow-y: auto;
-  color: var(--admin-text-main, #141414);
+  color: var(--admin-text-main, #111111);
 }
 
 /* Universal Floating Window Architecture: Title Area, Toolbar Area & CTA Area (Phase 438, Phase 506 & Phase 601) */
@@ -137,7 +137,7 @@ table td .grade-circle.grade-circle-s,
    ============================================================ */
 
 :root {
-  --theme-hex: #38bdf8;
+  --theme-hex: var(--quad-c);
   --theme-rgb: 56, 189, 248;
   --theme-text: #0f172a;
 }
@@ -160,8 +160,8 @@ table td .grade-circle.grade-circle-s,
   margin-bottom: 0 !important;
   padding: 0 10px !important;
   border-bottom: none !important;
-  border-left: 4px solid var(--theme-hex, #38bdf8) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  border-left: 4px solid var(--theme-hex) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   color: #ffffff !important;
   flex-shrink: 0 !important;
   overflow: hidden !important;
@@ -196,11 +196,11 @@ table td .grade-circle.grade-circle-s,
 
 /* Domain-Themed Modal & Wizard Synchronization (Zero Color Deviation) */
 .title-area-technical, .title-area.accent-cyan, .modal-header.accent-cyan, .modal-header.modal-header-cyan, #crud-modal .modal-header, #bulk-edit-tests-modal .modal-header {
-  --theme-hex: #38bdf8 !important;
+  --theme-hex: var(--quad-c) !important;
   --theme-rgb: 56, 189, 248 !important;
   --theme-text: #0f172a !important;
-  border-left-color: #38bdf8 !important;
-  background: var(--admin-header-bg, #141414) !important;
+  border-left-color: var(--quad-c) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-danger, .title-area.accent-danger, .modal-header.accent-danger, .modal-header.modal-header-danger, .modal-box-delete .modal-header, #delete-modal .modal-header, #modal-kick-student-confirm .modal-header, #modal-student-alarm-detail .modal-header {
@@ -208,7 +208,7 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: var(--grade-e-rgb) !important;
   --theme-text: #eeeeee !important;
   border-left-color: var(--grade-e, #ef4444) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-warning, .title-area.accent-warning, .modal-header.accent-warning, .modal-header.modal-header-warning, #duplicate-students-modal .modal-header, #duplicate-questions-modal .modal-header, #modal-theme-add-late .modal-header {
@@ -216,7 +216,7 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: var(--grade-c-rgb) !important;
   --theme-text: #141414 !important;
   border-left-color: var(--grade-c, #facc15) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-vault, .title-area.accent-purple, .modal-header.accent-purple, .modal-header.modal-header-purple {
@@ -224,15 +224,15 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: 192, 132, 252 !important;
   --theme-text: #0f172a !important;
   border-left-color: var(--grade-star, #a855f7) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-info, .title-area.accent-info, .modal-header.accent-info, .modal-header.modal-header-info {
-  --theme-hex: var(--primary-tactical, #38bdf8) !important;
+  --theme-hex: var(--primary-tactical) !important;
   --theme-rgb: 59, 130, 246 !important;
   --theme-text: #cccccc !important;
-  border-left-color: var(--primary-tactical, #38bdf8) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  border-left-color: var(--primary-tactical) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-board, .title-area.accent-orange, .modal-header.accent-orange, #modal-theme-open-session .modal-header, #modal-theme-live-monitor .modal-header {
@@ -240,7 +240,7 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: var(--grade-d-rgb) !important;
   --theme-text: #141414 !important;
   border-left-color: var(--grade-d, #f47c2d) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {
@@ -248,7 +248,7 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: 239, 68, 68 !important;
   --theme-text: #cccccc !important;
   border-left-color: #ef4444 !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 .title-area-class, .title-area.accent-lime, .modal-header.accent-lime {
@@ -256,7 +256,7 @@ table td .grade-circle.grade-circle-s,
   --theme-rgb: 112, 224, 0 !important;
   --theme-text: #0f172a !important;
   border-left-color: var(--grade-b, #6ce615) !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 /* Title + Right-Anchored Icon Container in Title Area (SSOT §1.5.1) */
@@ -295,7 +295,7 @@ table td .grade-circle.grade-circle-s,
   flex-shrink: 0 !important;
   background: rgba(var(--theme-rgb, 56, 189, 248), 0.18) !important;
   border: 1.5px solid rgba(var(--theme-rgb, 56, 189, 248), 0.5) !important;
-  color: var(--theme-hex, #38bdf8) !important;
+  color: var(--theme-hex) !important;
 }
 
 /* Title Typography: Strictly 16px Inter 800 White ALL CAPS */
@@ -423,8 +423,8 @@ table td .grade-circle.grade-circle-s,
   gap: 8px !important;
   transform: none !important;
   background: transparent !important;
-  color: var(--theme-hex, #38bdf8) !important;
-  border: 1.5px solid var(--theme-hex, #38bdf8) !important;
+  color: var(--theme-hex) !important;
+  border: 1.5px solid var(--theme-hex) !important;
   box-shadow: none !important;
   margin-left: auto !important;
   transition: all 0.15s ease !important;
@@ -438,9 +438,9 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-primary:active,
 .bulk-edit-save-btn:hover,
 .bulk-edit-save-btn:active {
-  background: var(--theme-hex, #38bdf8) !important;
-  color: var(--theme-text, #0f172a) !important;
-  border-color: var(--theme-hex, #38bdf8) !important;
+  background: var(--theme-hex) !important;
+  color: var(--theme-text, #111111) !important;
+  border-color: var(--theme-hex) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -514,7 +514,7 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-warning:hover,
 .modal-footer .btn-warning:active {
   background: var(--grade-c, #facc15) !important;
-  color: #0f172a !important;
+  color: #ffffff !important;
   border-color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -693,7 +693,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .purge-modal-box {
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   border: 2px solid var(--clr-danger);
   box-shadow: 0 25px 50px -12px rgba(var(--grade-e-rgb), 0.35);
   border-radius: 12px;
@@ -776,7 +776,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .student-profile-dialog {
-  background: var(--fm-bg-panel, #0F172A);
+  background: var(--fm-bg-panel, #111111);
   border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
   width: 100%;
@@ -811,7 +811,7 @@ table td .grade-circle.grade-circle-s,
 
 .student-profile-tab-btn.active {
   color: #cccccc;
-  border-bottom-color: var(--fm-accent-tactical, #38bdf8);
+  border-bottom-color: var(--fm-accent-tactical);
   background: rgba(99, 102, 241, 0.08);
 }
 
@@ -844,7 +844,7 @@ table td .grade-circle.grade-circle-s,
 
 /* Dossier Modal Dialog (Portrait CV Architecture) */
 .student-dossier-dialog {
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
   width: 92vw;
@@ -1217,7 +1217,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .topscore-locked-banner .banner-brand {
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -1306,7 +1306,7 @@ table td .grade-circle.grade-circle-s,
   padding: 2px 6px !important;
   font-weight: var(--fw-strong) !important;
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12) !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1439,7 +1439,7 @@ table td .grade-circle.grade-circle-s,
 .btn-override-prereq-matrix:hover,
 .btn-prereq-override-toolbar:hover {
   background: var(--grade-c) !important;
-  color: #0f172a !important;
+  color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -1482,7 +1482,7 @@ table td .grade-circle.grade-circle-s,
   width: 780px !important;
   max-width: 92vw !important;
   height: 100vh !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: -12px 0 40px rgba(0, 0, 0, 0.22) !important;
   z-index: 9999 !important;
@@ -1535,7 +1535,7 @@ table td .grade-circle.grade-circle-s,
 }
 .tac-drawer-search {
   flex: 1 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #f8fafc !important;
   padding: 6px 10px !important;
@@ -1543,7 +1543,7 @@ table td .grade-circle.grade-circle-s,
   font-size: 12px !important;
   outline: none !important;
 }
-.tac-drawer-search:focus { border-color: #38bdf8 !important; }
+.tac-drawer-search:focus { border-color: var(--quad-c) !important; }
 .tac-drawer-filter-pills { display: flex !important; gap: 4px !important; }
 .tac-drawer-filter-btn {
   background: rgba(255, 255, 255, 0.04) !important;
@@ -1555,8 +1555,8 @@ table td .grade-circle.grade-circle-s,
   cursor: pointer !important;
 }
 .tac-drawer-filter-btn.active {
-  background: var(--primary-tactical, #38bdf8) !important;
-  border-color: #38bdf8 !important;
+  background: var(--primary-tactical) !important;
+  border-color: var(--quad-c) !important;
   color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
@@ -1564,7 +1564,7 @@ table td .grade-circle.grade-circle-s,
 .tac-drawer-body { flex: 1 !important; overflow-y: auto !important; padding: 0 !important; }
 .tac-pacing-table { width: 100% !important; border-collapse: collapse !important; font-size: 12px !important; }
 .tac-pacing-table th {
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   color: #94a3b8 !important;
   font-weight: var(--fw-strong) !important;
   text-transform: uppercase !important;
@@ -1609,7 +1609,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 #blueprint-matrix-table thead th {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #f8fafc !important;
   letter-spacing: 0.5px;
   font-weight: var(--fw-title) !important;
@@ -1620,7 +1620,7 @@ table td .grade-circle.grade-circle-s,
   text-align: center !important;
   background: rgba(15, 23, 42, 0.95) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   font-weight: var(--fw-title) !important;
 }
 
@@ -1629,7 +1629,7 @@ table td .grade-circle.grade-circle-s,
   text-align: center !important;
   background: rgba(30, 41, 59, 0.5) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   font-weight: var(--fw-title) !important;
 }
 
@@ -1674,7 +1674,7 @@ table td .grade-circle.grade-circle-s,
 }
 .btn-edit-mode-toggle.mode-on {
   background: var(--grade-a) !important;
-  color: #0f172a !important;
+  color: #ffffff !important;
   border: 1px solid var(--grade-a) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
@@ -1720,7 +1720,7 @@ table td .grade-circle.grade-circle-s,
   display: inline-block;
 }
 .asm-manual-sup {
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   vertical-align: super !important;
@@ -1756,7 +1756,7 @@ table td .grade-circle.grade-circle-s,
 
 /* Student Topic Attempts Inspector Modal */
 .topic-attempts-dialog {
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   border: 1.5px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   width: 94vw;
@@ -1776,7 +1776,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .topic-attempts-table th {
-  background: var(--admin-row-hover, #1e293b);
+  background: var(--admin-row-hover, #222222);
   color: #94a3b8;
   font-weight: var(--fw-strong);
   font-size: 12px;

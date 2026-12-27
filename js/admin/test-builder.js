@@ -71,8 +71,8 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                   </div>
                   <div class="mt-2 p-2 rounded" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2);">
                     <label style="cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:0;">
-                      <input type="checkbox" id="wiz-standalone" style="accent-color:#38bdf8;" />
-                      <span style="font-size:12px;font-weight:var(--fw-strong);color:#38bdf8;">Placement / Standalone Test</span>
+                      <input type="checkbox" id="wiz-standalone" style="accent-color:var(--quad-c);" />
+                      <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);">Placement / Standalone Test</span>
                     </label>
                     <div class="text-muted text-xs mt-1" style="margin-left:20px;line-height:1.4;">
                       Bypasses all prerequisite gating, 7×7 repetitive mastery, and linear topic sequences. Any student can take this test standalone.
@@ -139,7 +139,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                     <option value="dialogue">Dialogue</option>
                     <option value="interview">Interview</option>
                   </select>
-                  <div id="wiz-module-hint" style="font-size: 12px; color: #38bdf8; margin-top: 5px; display: none; line-height: 1.4;"></div>
+                  <div id="wiz-module-hint" style="font-size: 12px; color: var(--quad-c); margin-top: 5px; display: none; line-height: 1.4;"></div>
                 </div>
 
                 <div class="form-group mb-3">
@@ -263,7 +263,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
         </div>
       </div>
-      <div class="modal-footer" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;border-top:1px solid rgba(255,255,255,0.08);background:var(--admin-bg-card, #0f172a);display:flex;justify-content:flex-start;align-items:center;box-sizing:border-box;">
+      <div class="modal-footer" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;border-top:1px solid rgba(255,255,255,0.08);background:var(--admin-bg-card, #111111);display:flex;justify-content:flex-start;align-items:center;box-sizing:border-box;">
         <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="close-test-builder">Close</button>
       </div>
     </div>

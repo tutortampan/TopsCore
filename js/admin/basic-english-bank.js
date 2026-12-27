@@ -77,7 +77,7 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":17,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["under","beside","between","study"],"answer":"study"},
   {"no":18,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["because","although","and","notebook"],"answer":"notebook"},
   {"no":19,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["slowly","carefully","clearly","motorbike"],"answer":"motorbike"},
-  {"no":20,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Miss Elysa teaches Basic English clearly,\" what part of speech is \"teaches\"?","options":["Noun","Verb","Adjective","Adverb"],"answer":"Verb"},
+  {"no":20,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Miss Gelis teaches Basic English clearly,\" what part of speech is \"teaches\"?","options":["Noun","Verb","Adjective","Adverb"],"answer":"Verb"},
   {"no":21,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Mrs. Candra cooks delicious food in Punia,\" what part of speech is \"delicious\"?","options":["Adjective","Verb","Adverb","Pronoun"],"answer":"Adjective"},
   {"no":22,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Pak Mahyun locks the gate carefully,\" what part of speech is \"carefully\"?","options":["Noun","Adjective","Adverb","Preposition"],"answer":"Adverb"},
   {"no":23,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"{MEMBER_1} sits beside {MEMBER_2},\" what part of speech is \"beside\"?","options":["Preposition","Conjunction","Verb","Noun"],"answer":"Preposition"},
@@ -88,11 +88,11 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":28,"topic":"Nouns","subTopic":"Singular & Plural","mode":"MCQ","question":"Both ___ at CEC have whiteboards and projectors.","options":["class","classes","classs","a class"],"answer":"classes"},
   {"no":29,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"{MEMBER_1} needs ___ water after walking from Punia.","options":["many","a few","some","two"],"answer":"some"},
   {"no":30,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"How ___ rice would you like on your plate, {MEMBER_1}?","options":["many","much","few","several"],"answer":"much"},
-  {"no":31,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Miss Elysa gave us useful ___ about tomorrow's exam.","options":["informations","an information","information","many information"],"answer":"information"},
+  {"no":31,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Miss Gelis gave us useful ___ about tomorrow's exam.","options":["informations","an information","information","many information"],"answer":"information"},
   {"no":32,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"How ___ motorbikes are parked in front of CEC?","options":["much","many","little","amount"],"answer":"many"},
   {"no":33,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Pak Mahyun bought new ___ for the CEC garden.","options":["equipments","an equipment","equipment","many equipment"],"answer":"equipment"},
   {"no":34,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"{MEMBER_1} and ___ are going to Epicentrum Mall after class.","options":["me","I","my","mine"],"answer":"I"},
-  {"no":35,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Miss Elysa asked {MEMBER_1} and ___ to clean the whiteboard.","options":["I","me","my","mine"],"answer":"me"},
+  {"no":35,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Miss Gelis asked {MEMBER_1} and ___ to clean the whiteboard.","options":["I","me","my","mine"],"answer":"me"},
   {"no":36,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Mrs. Candra is very friendly. Everyone likes ___.","options":["she","her","hers","herself"],"answer":"her"},
   {"no":37,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Pak Mahyun greeted the students and gave ___ the keys.","options":["they","their","them","theirs"],"answer":"them"},
   {"no":38,"topic":"Pronouns","subTopic":"Possessive","mode":"MCQ","question":"Is this {MEMBER_1}'s helmet, or is it ___?","options":["you","your","yours","yourself"],"answer":"yours"},
@@ -104,17 +104,17 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":44,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} brought ___ umbrella because it looked cloudy in Mataram.","options":["a","an","the","no article"],"answer":"an"},
   {"no":45,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"There is ___ whiteboard at the front of our classroom.","options":["a","an","the","no article"],"answer":"a"},
   {"no":46,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"We have ___ one-hour break before Speaking class.","options":["a","an","the","no article"],"answer":"a"},
-  {"no":47,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} wants to become ___ English tutor like Miss Elysa.","options":["a","an","the","no article"],"answer":"an"},
+  {"no":47,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} wants to become ___ English tutor like Miss Gelis.","options":["a","an","the","no article"],"answer":"an"},
   {"no":48,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"___ Islamic Center is a famous landmark in Mataram.","options":["A","An","The","No article"],"answer":"The"},
   {"no":49,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"{MEMBER_1} usually goes to CEC by ___ motorbike.","options":["a","an","the","no article"],"answer":"no article"},
-  {"no":50,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"Please pass me ___ dictionary on Miss Elysa's table.","options":["a","an","the","no article"],"answer":"the"},
+  {"no":50,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"Please pass me ___ dictionary on Miss Gelis's table.","options":["a","an","the","no article"],"answer":"the"},
   {"no":51,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"___ Mount Rinjani is the highest mountain in Lombok.","options":["A","An","The","No article"],"answer":"No article"},
   {"no":52,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"{MEMBER_1} and {MEMBER_2} ___ in the same Basic English batch.","options":["is","am","are","was"],"answer":"are"},
   {"no":53,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"___ Mrs. Candra open her warung on Sundays?","options":["Do","Does","Is","Are"],"answer":"Does"},
   {"no":54,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"Pak Mahyun ___ a big bunch of keys for all the rooms.","options":["have","has","having","are"],"answer":"has"},
   {"no":55,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"I ___ ready for the 100 Questions Exam today.","options":["is","are","am","be"],"answer":"am"},
   {"no":56,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"We ___ not have class on national holidays.","options":["does","do","is","are"],"answer":"do"},
-  {"no":57,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Miss Elysa ___ to CEC from Mataram every morning.","options":["drive","drives","driving","drove"],"answer":"drives"},
+  {"no":57,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Miss Gelis ___ to CEC from Mataram every morning.","options":["drive","drives","driving","drove"],"answer":"drives"},
   {"no":58,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Every student in this class ___ a personal PIN.","options":["have","has","having","are"],"answer":"has"},
   {"no":59,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"{MEMBER_1} always ___ breakfast at Mrs. Candra's stall.","options":["eat","eats","eating","eaten"],"answer":"eats"},
   {"no":60,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"The students ___ their vocabulary homework every night.","options":["review","reviews","reviewing","reviewed"],"answer":"review"},
@@ -131,9 +131,9 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":71,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a helmet?","options":["an expensive white racing helmet","a white expensive racing helmet","a racing white expensive helmet","an expensive racing white helmet"],"answer":"an expensive white racing helmet"},
   {"no":72,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Taman Mayura?","options":["a peaceful old Balinese temple","an old peaceful Balinese temple","a Balinese old peaceful temple","a peaceful Balinese old temple"],"answer":"a peaceful old Balinese temple"},
   {"no":73,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a cup of coffee?","options":["a ceramic small white cup","a small white ceramic cup","a white small ceramic cup","a small ceramic white cup"],"answer":"a small white ceramic cup"},
-  {"no":74,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Miss Elysa's scarf?","options":["a lovely long silk scarf","a long lovely silk scarf","a silk lovely long scarf","a lovely silk long scarf"],"answer":"a lovely long silk scarf"},
+  {"no":74,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Miss Gelis's scarf?","options":["a lovely long silk scarf","a long lovely silk scarf","a silk lovely long scarf","a lovely silk long scarf"],"answer":"a lovely long silk scarf"},
   {"no":75,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a gift box?","options":["a small beautiful paper box","a beautiful small paper box","a paper small beautiful box","a beautiful paper small box"],"answer":"a beautiful small paper box"},
-  {"no":76,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Miss Elysa explains every grammar rule ___ so all students understand.","options":["clear","clearly","clarity","clearer"],"answer":"clearly"},
+  {"no":76,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Miss Gelis explains every grammar rule ___ so all students understand.","options":["clear","clearly","clarity","clearer"],"answer":"clearly"},
   {"no":77,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Please ride your motorbike ___ along Jalan Pendidikan.","options":["careful","carefully","careless","care"],"answer":"carefully"},
   {"no":78,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"{MEMBER_1} answered the live questions very ___.","options":["good","well","best","better"],"answer":"well"},
   {"no":79,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"The rain fell ___ over Mataram this afternoon.","options":["heavy","heavily","heavier","heaviest"],"answer":"heavily"},
@@ -149,7 +149,7 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":89,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"We have a special ceremony ___ August 17th.","options":["in","on","at","since"],"answer":"on"},
   {"no":90,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Maghrib prayer begins ___ sunset in Lombok.","options":["in","on","at","for"],"answer":"at"},
   {"no":91,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"{MEMBER_1} has studied at CEC ___ two weeks.","options":["since","for","at","on"],"answer":"for"},
-  {"no":92,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Miss Elysa has taught in Mataram ___ 2021.","options":["for","since","during","at"],"answer":"since"},
+  {"no":92,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Miss Gelis has taught in Mataram ___ 2021.","options":["for","since","during","at"],"answer":"since"},
   {"no":93,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Please submit your exam ___ 6:00 p.m. at the latest.","options":["until","by","since","in"],"answer":"by"},
   {"no":94,"topic":"Comparison Degree","subTopic":"Comparative","mode":"MCQ","question":"A Honda Vario (Rp 24M) is ___ than a Honda Beat (Rp 18.5M).","options":["expensive","more expensive","most expensive","expensiver"],"answer":"more expensive"},
   {"no":95,"topic":"Comparison Degree","subTopic":"Comparative","mode":"MCQ","question":"Punia is ___ to Mataram Mall than Senggigi Beach is.","options":["close","closer","closest","more close"],"answer":"closer"},
@@ -362,7 +362,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       const modeBadge = q.mode === 'BONUS'
         ? `<span style="color:#a855f7; font-weight:var(--fw-strong); font-size:12px;">BONUS</span>`
         : (q.mode.startsWith('LIVE_')
-          ? `<span style="color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.mode)}</span>`
+          ? `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.mode)}</span>`
           : `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">SELECTION</span>`);
 
       const optsHtml = q.options.map((opt, idx) => {
@@ -373,7 +373,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       const ansHtml = q.isBonus
         ? `<span style="color:#a855f7; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`
         : (q.dynamicType
-          ? `<span style="color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`
+          ? `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`
           : `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`);
 
       return `
@@ -385,7 +385,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           <td style="min-width:170px;">${ansHtml}</td>
           <td style="text-align:center; white-space:nowrap;">${modeBadge}</td>
           <td style="text-align:center; white-space:nowrap;">
-            <button type="button" class="btn btn-ghost btn-xs be-edit-q-btn" data-no="${q.no}" style="color:#38bdf8; font-size:12px; font-weight:var(--fw-strong); padding:2px 8px;">${getSvgIcon('edit', 12)} Edit</button>
+            <button type="button" class="btn btn-ghost btn-xs be-edit-q-btn" data-no="${q.no}" style="color:var(--quad-c); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px;">${getSvgIcon('edit', 12)} Edit</button>
           </td>
         </tr>
       `;
@@ -407,7 +407,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     modal.id = 'be-q-editor-modal';
     modal.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.78); display:flex; align-items:center; justify-content:center; padding:10px;';
     modal.innerHTML = `
-      <div style="width:100%; max-width:560px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="width:100%; max-width:560px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
         <div style="display:flex; justify-content:flex-start; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
           <h3 style="margin:0; font-size:16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); text-transform:uppercase;">${isNew ? 'Add Question Material' : `Edit Question #${qObj.no}`}</h3>
         </div>
@@ -491,13 +491,13 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       }))
       .join('');
 
-    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
-        <select id="be-bank-topic-filter" class="form-control" style="height:30px; font-size:12px; padding:2px 8px; min-width:170px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);">
+        <select id="be-bank-topic-filter" class="form-control" style="height:30px; font-size:12px; padding:2px 8px; min-width:170px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);">
           ${topicOpts}
         </select>
-        <input type="search" id="be-bank-search" value="${escapeHtml(searchQuery)}" placeholder="Search question or answer..." class="form-control" style="height:30px; font-size:12px; padding:2px 10px; width:190px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);" />
+        <input type="search" id="be-bank-search" value="${escapeHtml(searchQuery)}" placeholder="Search question or answer..." class="form-control" style="height:30px; font-size:12px; padding:2px 10px; width:190px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);" />
       </div>
     `;
 
@@ -510,7 +510,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
         <button type="button" id="be-bank-add-btn" class="btn btn-sm" style="${neutralGhostBtn}">+ Add Material</button>
-        ${ctx.classId ? `<button type="button" id="be-bank-open-wizard-btn" class="btn btn-sm" style="${neutralGhostBtn}">${getSvgIcon('zap', 13)} Test Generator</button>` : `<span style="color:#38bdf8; font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 13)} Selection Module Ready</span>`}
+        ${ctx.classId ? `<button type="button" id="be-bank-open-wizard-btn" class="btn btn-sm" style="${neutralGhostBtn}">${getSvgIcon('zap', 13)} Test Generator</button>` : `<span style="color:var(--quad-c); font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 13)} Selection Module Ready</span>`}
       </div>
     `;
 
@@ -541,10 +541,10 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     wiz.id = 'be-test-gen-wizard';
     wiz.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.82); display:flex; align-items:center; justify-content:center; padding:10px;';
     wiz.innerHTML = `
-      <div style="width:100%; max-width:680px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+      <div style="width:100%; max-width:680px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65);">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span style="color:#38bdf8;">${getSvgIcon('zap', 18)}</span>
+            <span style="color:var(--quad-c);">${getSvgIcon('zap', 18)}</span>
             <div>
               <h3 style="margin:0; font-size:16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); text-transform:uppercase;">Basic English Test Generator</h3>
             </div>
@@ -570,7 +570,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
         <div class="room-be-topic-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
           ${topicItems.map(item => `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
-              <span style="font-size:12px; font-weight:var(--fw-strong); color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.topic}">${item.topic}</span>
+              <span style="font-size:12px; font-weight:var(--fw-strong); color:#e2e8f0; white-space:nowrap; overflow:hidden; " title="${item.topic}">${item.topic}</span>
               <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
                 <input type="number" class="be-wiz-quota form-control" data-topic="${item.topic}" min="0" max="${item.avail}" value="${item.avail}" style="width:48px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
                 <span style="font-size:12px; color:#64748b;">/${item.avail}</span>
@@ -581,7 +581,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
 
         <div class="room-be-timing-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            <span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8;">Warm-Up (s/Q)</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Warm-Up (s/Q)</span>
             <input id="be-wiz-warmup-sec" type="number" min="10" max="300" value="60" class="form-control" style="width:56px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
@@ -595,8 +595,8 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border-radius:6px; padding:10px;">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong); cursor:pointer; margin:0;">
-            <input id="be-wiz-live" type="checkbox" checked style="accent-color:#38bdf8;" /> + ${liveAvail} Live Questions (Pinned 1–3, excluded from 100)
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong); cursor:pointer; margin:0;">
+            <input id="be-wiz-live" type="checkbox" checked style="accent-color:var(--quad-c);" /> + ${liveAvail} Live Questions (Pinned 1–3, excluded from 100)
           </label>
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#a855f7; font-weight:var(--fw-strong); cursor:pointer; margin:0;">
             <input id="be-wiz-bonus" type="checkbox" checked style="accent-color:#a855f7;" /> + ${bonusAvail} Bonus Round (Excluded from 100 &amp; Score)
@@ -687,7 +687,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       <table class="data-table" id="basic-english-bank-table">
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row">
-            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">BANK IDENTITY</th>
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--quad-c);">BANK IDENTITY</th>
             <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">QUESTION CONTENT</th>
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">SETTINGS &amp; ACTION</th>
           </tr>

@@ -103,8 +103,8 @@ Seluruh kode internal sistem — meliputi **kode soal/tes** (`shell_code`, `CMP-
 ### 0.2.7 Row-Numbering Column Guideline (`#` / `NO` Where Helpful & Non-Disruptive)
 Kolom nomor urut baris (`#` / `NO`) **wajib** ada pada **tabel ranking / peringkat** (seperti *Standings / Leaderboard*), serta **boleh dibiarkan/digunakan** pada tabel atau daftar tertentu (seperti tab `TESTS` / `Completed Tests` di Student Lobby) selama **membantu keterbacaan dan tidak mengganggu tata letak maupun mempersempit kolom data utama**. Pada datagrid Admin berkolom padat di mana ruang horizontal terbatas, hindari menambahkan kolom nomor urut yang tidak diperlukan.
 
-### 0.2.8 Priority Student Name Column & Smart Abbreviation Floor Invariant
-Setiap tabel yang memuat kolom nama siswa (`STUDENT NAME` / `.col-name`) **WAJIB memprioritaskan lebar kolom nama siswa** saat rendering maupun auto-resizing (`autoSizeTableColumns`). Kolom nama siswa hanya boleh dipersempit seminimal mungkin jika ruang benar-benar tidak mencukupi, dengan **batas penyempitan maksimal (`min-width` floor)** sebesar lebar **nama terpanjang setelah disingkat sesuai aturan baku** (`formatMatrixStudentName`: gelar awal, nama tengah, nama depan, nama belakang disingkat sesuai urutan prioritas, sedangkan **nama panggilan / minimal 1 kata penuh tidak boleh terpotong atau tersingkatkan**). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §2.8.2](file:///.agents/rules/ui-invariants.md#282-priority-student-name-column--minimum-resize-floor-invariant-zero-name-clipping-ssot).
+### 0.2.8 Locked `STUDENTS DATA` 2-Tier (`20%` / `25%`) Width & Clean Name Display Invariant
+Seluruh tabel di dalam Admin Workstation (`room.html`) yang memiliki grup header **`STUDENTS DATA`** **WAJIB dikunci 2-tier** melalui `autoSizeTableColumns` di `js/admin/datagrid.js`: **`20%`** dari total lebar tabel untuk tabel **`≤ 4` kolom identitas** (mis. Class Hub, Gradebook, Attendance, English Area — memberi `80%` ke kolom data padat), dan **`25%`** untuk tabel **`5` kolom identitas** yang memuat **`PIC`** (mis. Students Roster, Sheraton Grade, Camp Report — memberi `75%` ke kolom data). Kolom identitas pendamping memakai lebar minimum terukur via canvas agar nol terpotong (`LEVEL`: `60px`, `STEP`/`LVL`: `52px`, `BTC`/`BATCH`: `60px`, `NIS`: `88px`, `PIC`: `44px`, padding `0 4px`), sedangkan kolom **`NAME` / `STUDENT NAME`** menerima sisa tepat dari kuota `20%`/`25%` tersebut (safety floor `>= 100px`, zero ellipsis). Tag siswa mengulang (*repeat*) di kolom nama ditampilkan ringkas sebagai **`- 123`** (bukan `(Repeat - 123)`). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §2.8.2](file:///.agents/rules/ui-invariants.md#282-locked-students-data-2-tier-20--25-width--clean-name-display-invariant-ssot).
 
 ---
 
@@ -143,14 +143,14 @@ STUDENT + CLASS
 TopsCore mengelola 2 institusi pendidikan resmi:
 1. **CEC** (Shortcode: `CEC` | Fullname: `Cake English Course` | Tenant Badge: `.tenant-cec`)
    - Menyelenggarakan kurikulum berjenjang: Program **Camp** (Level 1, Level 2, Level 3).
-2. **TOP** (Shortcode: `TOP` | Fullname: `Top Occupational Program` | Tenant Badge: `.tenant-top`)
+2. **TOP** (Shortcode: `TOP` | Fullname: `Top English Class` | Tenant Badge: `.tenant-top`)
    - Menyelenggarakan program pelatihan intensif/vokasi/hospitality non-level (Level 0): Program **Evnikom**, **Sheraton**, dan **Tamata**.
 
 ### 1.5.1 Dual-Tier Display Invariant (Default Singkatan vs Explicit Fullname SSOT)
 - **Aturan Baku Umum (General Default — STRICT)**:
   Secara umum di seluruh sistem TopsCore (database primary name, form, dropdown, filter, kolom tabel, badge, login gate, metadata, dan SKU tes/kelas), nama institusi **SECARA STANDAR DAN DEFAULT TETAP `CEC` DAN `TOP`**.
 - **Institution Full Name (On-Demand / Explicit Only)**:
-  Nama panjang institusi (*Cake English Course* dan *Top Occupational Program*) **HANYA** ditampilkan atau digunakan saat ada instruksi atau kebutuhan eksplisit untuk menggunakan **Institution Full Name** (misal: dokumen resmi kelulusan/sertifikat tertentu, dossier cetak resmi, atau kartu profil legal saat diminta). Di luar permintaan eksplisit tersebut, selalu gunakan **`CEC`** dan **`TOP`**.
+  Nama panjang institusi (*Cake English Course* dan *Top English Class*) **HANYA** ditampilkan atau digunakan saat ada instruksi atau kebutuhan eksplisit untuk menggunakan **Institution Full Name** (misal: dokumen resmi kelulusan/sertifikat tertentu, dossier cetak resmi, atau kartu profil legal saat diminta). Di luar permintaan eksplisit tersebut, selalu gunakan **`CEC`** dan **`TOP`**.
 
 ### 1.5.2 Official Brand Logo SSOT (CEC & TOP — per DECISION-104)
 - **CEC Official Logo**: **`icons/cec-logo.svg`** (`viewBox="0 0 292 152"`, tight crop, 3 upright tightly-aligned `C–E–C` blocks bound to `--grade-e`, `--grade-c`, `--grade-a`; PNG export: `icons/cec-logo.png`).
@@ -194,9 +194,9 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
     1. **Nilai Tertinggi Lintas Periode (`MAX(Nilai Lama, Nilai Baru)`)**: Apabila siswa repeat memiliki nilai lama (dari batch sebelumnya/arsip) dan juga mengerjakan ulang hingga memperoleh nilai baru pada tes yang sama, nilai lama tetap dipertahankan di sistem dan **nilai tertinggi (`is_best_score = true`)** yang menjadi nilai resminya (nilai baru hanya menggantikan nilai lama jika nilainya lebih tinggi).
     2. **Masuk Langsung ke Step Lanjutan (Direct 2nd/3rd-Step Entry)**: Apabila siswa repeat langsung memulai dari **2nd Step** (atau step lebih tinggi) dan tidak mengulang dari **1st Step**, maka nilai **1st Step** lamanya tetap dibiarkan utuh dan sah menjadi nilai Step 1-nya selama program repeat berjalan.
 - **Aturan Format Visual Teks Suffix (Strict Zero-Box & Dual-Category Invariant)**:
-  - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna adaptif institusi via `var(--repeat-tag-color)` (**Durian `#B58900`** di CEC, **Dusty Rose `#9F465C`** di TOP), tebal (`var(--fw-strong)`), font-size 12px baku.
-  - **Siswa Alumni**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Alumni - <Batch>)`** dengan warna **Ungu (`#a855f7` / `var(--grade-star)`)**, tebal (font-weight 600), font-size 12px baku.
-  - **Mutually Exclusive**: Siswa yang berstatus Repeat mutlak menampilkan teks `(Repeat - ...)`; dilarang menampilkan teks `(Alumni - ...)` secara bersamaan.
+  - **Siswa Repeat (Table-Only Clean Tag)**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill dan tanpa kata `Repeat`/kurung: **`Nama Siswa - <Batch Awal>`** (contoh: `Mubarok - 123`), dengan warna **Ube Latte Purple (`#6B21A8` light / `#C084FC` dark)** **HANYA di dalam tabel (`td`)** — di kartu/judul/teks luar tabel tetap netral.
+  - **Siswa Alumni**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Alumni - <Batch>)`** dengan warna **Ube Latte Purple (`#6B21A8` / `var(--grade-star)`)**, tebal (font-weight 600), font-size 12px baku.
+  - **Mutually Exclusive**: Siswa yang berstatus Repeat mutlak menampilkan tag `- <Batch Awal>`; dilarang menampilkan teks `(Alumni - ...)` secara bersamaan.
 - **Unified Duplicate Resolver Modal Invariant**:
   - **Single Unified Workspace**: Menyatukan duplikat satu kelas (*Same Class*) dan lintas angkatan (*Cross-Class*) dalam satu halaman ringkas tanpa tab terpisah untuk menghemat waktu peninjauan admin.
   - **Dimensi Lebar Modal**: Wajib berdimensi `max-width: 1380px !important; width: 96vw !important;` agar 8 kolom datagrid (`RECORD UUID`, `PROGRAM / LEVEL`, `BATCH`, `INSTITUTION`, `ATTEMPTS`, `CREATED AT`, `ACTION`, dan `RESULT PREVIEW`) muat 100% tanpa ada yang terpotong (*Universal Zero-Truncation*) dan bebas dari scrollbar horizontal di dalam kartu.
@@ -249,7 +249,7 @@ Classes are assigned to a **Level**. Students/Batches progress through Levels.
   - **Header Kolom Tabel Rapor & Siswa**: Menggunakan **`STEP`** (isinya: `1st`, `2nd`, `3rd`).
   - **Tombol Promosi Kenaikan Jenjang**: Menggunakan **`STEP UP`** (atau `NEXT STEP`).
   - **Kelulusan Akhir 3rd Step**: Resmi menjadi **`Alumni` (Level X / Grade X)**.
-- **Institusi TOP (Top Occupational Program) — Program Vokasi LEVEL**:
+- **Institusi TOP (Top English Class) — Program Vokasi LEVEL**:
   - Untuk institusi TOP (Evnikom, Sheraton, Tamata), istilah jenjang **TETAP MENGGUNAKAN `LEVEL`**:
     - Entitas database: **`Level 0`** (`level_number = 0`).
     - Header kolom tabel: **`LVL`** (menampilkan angka **`0`** sesuai DECISION-066).
@@ -263,7 +263,7 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
 - **Daftar Singkatan Resmi Kelas (Universal 5-Letter Class Modality Standard)**:
   - Vocabulary: **`VOCAB`** (Kode Tes: **`VCB`**)
   - Speaking: **`SPEAK`** (Kode Tes: **`SPK`**)
-  - Storytelling: **`STORY`** (Kode Tes: **`STT`** — strictly `STT`, dilarang `STY`)
+  - Storytelling: **`STORY`** (Kode Tes: **`STR`** — strictly `STR`, menggantikan kode lama `STT`/`STY`)
   - Grammar: **`GRMMR`** (Kode Tes: **`GRM`**)
   - Basic English: **`BASIC`** (Kode Tes: **`BSC`** — strictly 1st Step only)
   - Grammar for Speaking: **`GFORS`** (Kode Tes: **`GFS`** — 2nd Step)
@@ -272,7 +272,7 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
 - **Separator**: Tanda hubung (`-`).
 - **Segmen 2 (LEVELCLASS)**: Angka level belajar murni langsung digabung dengan singkatan kelas tanpa spasi dan tanpa huruf 'L' (misal `3VOCAB`, `1BASIC`, `1STORY`, `2SPEAK`).
 - **Pengecualian Program Tanpa Jenjang (Level 0 / Zero-Level Omission Invariant)**: Pada program yang tidak memiliki jenjang (seperti seluruh program institusi TOP: Evnikom, Sheraton, Tamata), angka level **wajib ditiadakan (dianggap kosong)** sehingga formulanya murni `PROGRAM-CLASS` (contoh: `EVNK-VOCAB`, `SHRT-VOCAB`, `TPTC-VOCAB`). Dilarang mencantumkan angka 1 (`EVNK-1VOCAB`).
-- **Item Bank Namespace Isolation**: Setiap butir soal di bank soal (*Item Bank*) wajib terikat pada metadata `class_type` / `modality` dan `level` yang bersangkutan. Soal Vocabulary murni berada di bank VCB, soal Storytelling di bank STT, dan soal Speaking di bank SPK; mutlak dilarang mencampur bank soal antar modalitas kelas yang berbeda.
+- **Item Bank Namespace Isolation**: Setiap butir soal di bank soal (*Item Bank*) wajib terikat pada metadata `class_type` / `modality` dan `level` yang bersangkutan. Soal Vocabulary murni berada di bank VCB, soal Storytelling di bank STR, dan soal Speaking di bank SPK; mutlak dilarang mencampur bank soal antar modalitas kelas yang berbeda.
 - **Invarian Format**: Disimpan di database `classes.code` dan ditampilkan seragam pada tabel workstation, modal, dan export.
 
 ### 2.5.2 Class Lobby Cumulative Access & Dashboard Class-Scoped Architecture (SSOT)
@@ -296,7 +296,7 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
 - **Inferensi Class Modality dari Kode Kelas (Code-Based Inference SSOT)**: Karena tabel `classes` tidak memiliki kolom `class_type`, sistem WAJIB menginfer modality dari segmen kode kelas menggunakan pola resmi:
   - Kode mengandung `VCB` atau `VOCAB` → `VOCABULARY`
   - Kode mengandung `SPK` atau `SPEAK` → `SPEAKING`
-  - Kode mengandung `STT` atau `STORY` → `STORYTELLING`
+  - Kode mengandung `STR`, `STT` (legacy), atau `STORY` → `STORYTELLING`
   - Kode mengandung `GRM` atau `GRAM` → `GRAMMAR`
   - Kode mengandung `BSC` atau `BASIC` → `BASIC`
   - Kode mengandung `PRN` atau `PRON` → `PRONUNCIATION`
@@ -321,13 +321,13 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
 - **Invarian Format**: Dilarang menggunakan angka (seperti `T-01`), spasi (`T TOP`), atau huruf kecil (`t-top`).
 - **Daftar Kode Resmi Tutor**:
   - Mr. Top (Taufan Hadi): **`T-TOP`**
-  - Mr. Amrul (Muhammad Amrullah): **`T-AMR`**
-  - Miss Elysa (Elysa Supiani): **`T-ELY`**
-  - Miss Nizan (Nizan): **`T-NIZ`**
+  - Mr. Am (Muhammad Amrullah): **`T-AMR`**
+  - Miss Gelis (Elysa Supiani): **`T-ELY`**
+  - Miss Nizan: **`T-NIZ`**
   - Miss Amel (Amelia): **`T-AME`**
   - Miss Cita (Cita): **`T-CIT`**
-  - Miss Siti (Siti Qori' Atun Hizbaeni - TOP): **`T-QOR`**
-- **Tampilan Antarmuka & Pemilihan Tutor**: Kode tutor secara khusus diperuntukkan bagi sistem dan tabel `FACULTY & TUTORS` (kolom `CODE`, 55px monospace bold `#f8fafc`). Untuk dropdown pemilihan tutor pada jadwal/Academic Classes Matrix, tampilan tetap menggunakan nama/nickname tutor (`Mr. Top`, `Miss Elysa`, `Mr. Amrul`, `Miss Siti`) agar ramah pengguna (*clean & friendly callouts*), serta didukung input field uppercase pada modal Add & Edit Tutor.
+  - Miss Qori' (Siti Qori' Atun Hizbaeni - TOP): **`T-QOR`**
+- **Tampilan Antarmuka & Pemilihan Tutor**: Kode tutor secara khusus diperuntukkan bagi sistem dan tabel `FACULTY & TUTORS` (kolom `CODE`, 55px monospace bold `#f8fafc`). Untuk dropdown pemilihan tutor pada jadwal/Academic Classes Matrix, tampilan tetap menggunakan nama/nickname tutor (`Mr. Top`, `Miss Gelis`, `Mr. Am`, `Miss Qori'`) agar ramah pengguna (*clean & friendly callouts*), serta didukung input field uppercase pada modal Add & Edit Tutor.
 
 ### 2.5.6 Two-Tier Evaluation Architecture: Class-Daily Formative vs Batch-Weekly Report SSOT (DECISION-082)
 - **Lapis 1 — Harian (Daily Formative / Tasks / Repetitions / Practice — Domain C Exclusivity)**:
@@ -349,7 +349,7 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
      - *Camp Rooms & Venues*: `CODE | ROOM NAME | CAP | TYPE | ACT`.
 2. **Zero Header-Repetition in Data Cells (Header/Data Non-Redundancy SSOT)**:
    - Dilarang keras mengulang teks atau kata yang sudah tercantum di judul header kolom ke dalam isi sel data tabel.
-   - **Penerapan Resmi pada Kolom BATCH**: Jika header kolom tabel adalah **`BATCH`**, maka isi sel kolom mutlak hanya menampilkan angka/nama pengenal murni (`135`, `134`, `123`, `EV-07`), DILARANG menambahkan awalan kata "Batch" (`Batch 135`, `Batch 134`) karena menciptakan redundansi visual (*visual clutter*). Seluruh awalan `Batch ` wajib di-strip secara konsisten.
+   - **Penerapan Resmi pada Kolom BATCH**: Jika header kolom tabel adalah **`BATCH`**, maka isi sel kolom mutlak hanya menampilkan angka/nama pengenal murni (`135`, `134`, `123`, `EV07`), DILARANG menambahkan awalan kata "Batch" (`Batch 135`, `Batch 134`) karena menciptakan redundansi visual (*visual clutter*). Seluruh awalan `Batch ` wajib di-strip secara konsisten.
 
 ### 2.5.8 Authoritative Multi-Level Assessment & Exam Regulations (SSOT per DECISION-078)
 Sistem evaluasi akademik TopsCore LMS mengikat pada struktur titik pengujian dan 2 penilaian akhir resmi (dokumentasi lengkap di `docs/EXAM_ASSESSMENT_REGULATIONS.md` dan modul workstation `admin.html#exam-rules`):
@@ -388,7 +388,7 @@ Sistem identitas tes di TopsCore secara resmi HANYA menggunakan 2 identitas baku
 ### 2.6.1 Test Code Formula (`shell_code` — Machine & Admin SKU)
 - **Formula Baku 4-Blok Simetris**: `PROGRAM-LEVEL_CLASS-CODE-TYPE` (SSOT per DECISION-077)
 - **Segmen 1 (PROGRAM)**: Singkatan resmi 4-huruf program belajar (`CAMP` untuk Camp, `EVNK` untuk Evnikom, `SHRT` untuk Sheraton, `TPTC` untuk Tamata).
-- **Segmen 2 (LEVEL_CLASS)**: Angka level belajar langsung digabung dengan 3-huruf singkatan kelas **tanpa huruf 'L'** (misal `3VCB` untuk Level 3 Vocabulary, `2VCB` untuk Level 2 Vocabulary, `2SPK` untuk Speaking, `1STT` untuk Storytelling [strictly `STT`]). Meniadakan huruf 'L' mencegah kerancuan tipografi font (seperti `L1` vs `11` vs `I1`). Pada program Non-Level (Level 0), segmen level pada singkatan kelas ditiadakan sehingga murni 3-huruf (`VCB`, `SPK`), sedangkan nomor level `0` disematkan pada segmen kode (Segmen 3: `0G1`, `0G`, `0A1`).
+- **Segmen 2 (LEVEL_CLASS)**: Angka level belajar langsung digabung dengan 3-huruf singkatan kelas **tanpa huruf 'L'** (misal `3VCB` untuk Level 3 Vocabulary, `2VCB` untuk Level 2 Vocabulary, `2SPK` untuk Speaking, `1STR` untuk Storytelling [strictly `STR`]). Meniadakan huruf 'L' mencegah kerancuan tipografi font (seperti `L1` vs `11` vs `I1`). Pada program Non-Level (Level 0), segmen level pada singkatan kelas ditiadakan sehingga murni 3-huruf (`VCB`, `SPK`), sedangkan nomor level `0` disematkan pada segmen kode (Segmen 3: `0G1`, `0G`, `0A1`).
 - **Segmen 3 (CODE)**:
   - Untuk Task: Kode tema dan nomor topik (misal `A1`, `A2`, `B1`, ..., `D4`, atau `0G1`, `0G2`, `0A1` untuk Level 0).
   - Untuk Exam: Huruf tema tunggal (misal `A`, `B`, `C`, `D`, atau `0G`, `0A` untuk Level 0).
@@ -455,14 +455,14 @@ Average of all Tests that are available/takeable under current rules and complet
 ## 2.10 Grade & Dynamic 5-Color Pass-Anchored SSOT
 Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`; static legacy CEC/TOP percentage tables are superseded and obsolete):
 
-| Symbol | Predicate (Label) | Dynamic Range Formula (Relative to `passMin` & `maxScore`) | Default `%` Range (`passMin = 60`) | TOP Dark / Light (Fruit Palette) | CEC Dark / Light (Fruit Palette) |
+| Symbol | Predicate (Label) | Dynamic Range Formula (Relative to `passMin` & `maxScore`) | Default `%` Range (`passMin = 60`) | TOP Dark / Light (Beverage Palette) | CEC Dark / Light (Beverage Palette) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| ★ | Excellent (Student View / Result: Perfect) | `score >= maxScore` (`100%`) | `100%` | `#22C55E` / `#2E6F24` (Kiwi) *(Result: `#A855F7`)* | `#38BDF8` / `#0369A1` (Blue Java) *(Result: `#A855F7`)* |
-| A | Excellent | Top 1/3 above pass (`[passMin + 2/3 span, maxScore)`) | `87% – 99%` | `#22C55E` / `#2E6F24` (Kiwi) | `#38BDF8` / `#0369A1` (Blue Java) |
-| B | Very Good | Middle 1/3 above pass (`[passMin + 1/3 span, +2/3 span)`) | `74% – 86%` | `#6CE615` / `#65A30D` (Pear) | `#2DD4BF` / `#0E7490` (Juniper Berry) |
-| C | **Good (Passing Standard)** | First 1/3 from pass line (`[passMin, passMin + 1/3 span)`) | **`60% – 73%`** | `#FACC15` / `#B58900` (Durian) | `#FACC15` / `#B58900` (Durian) |
-| D | Enough *(Below Pass)* | Upper 1/2 below pass (`[passMin / 2, passMin)`) | `30% – 59%` | `#F47C2D` / `#EA580C` (Papaya) | `#F47C2D` / `#EA580C` (Papaya) |
-| E | Less *(Below Pass)* | Lower 1/2 below pass (`[0, passMin / 2)`) | `0% – 29%` | `#EF4444` / `#B91C2E` (Pomegranate) | `#EF4444` / `#B91C2E` (Pomegranate) |
+| ★ | Excellent (Student View / Result: Perfect) | `score >= maxScore` (`100%`) | `100%` | `#22C55E` / `#15803D` (Jade Tea) *(Result: `#C084FC` / `#6B21A8`)* | `#38BDF8` / `#0369A1` (Butterfly Pea) *(Result: `#C084FC` / `#6B21A8`)* |
+| A | Excellent | Top 1/3 above pass (`[passMin + 2/3 span, maxScore)`) | `87% – 99%` | `#22C55E` / `#15803D` (Jade Tea) | `#38BDF8` / `#0369A1` (Butterfly Pea) |
+| B | Very Good | Middle 1/3 above pass (`[passMin + 1/3 span, +2/3 span)`) | `74% – 86%` | `#6CE615` / `#65A30D` (Matcha) | `#2DD4BF` / `#0D9488` (Mint Tea) |
+| C | **Good (Passing Standard)** | First 1/3 from pass line (`[passMin, passMin + 1/3 span)`) | **`60% – 73%`** | `#FACC15` / `#B58900` (Honey) | `#FACC15` / `#B58900` (Honey) |
+| D | Enough *(Below Pass)* | Upper 1/2 below pass (`[passMin / 2, passMin)`) | `30% – 59%` | `#F47C2D` / `#EA580C` (Thai Tea) | `#F47C2D` / `#EA580C` (Thai Tea) |
+| E | Less *(Below Pass)* | Lower 1/2 below pass (`[0, passMin / 2)`) | `0% – 29%` | `#EF4444` / `#B91C2E` (Red Wine) | `#EF4444` / `#B91C2E` (Red Wine) |
 
 - **Diagnostic Pre-Test (`passMin = null`)**: Displays neutral text (`var(--admin-text-main)`) so diagnostic baselines are never flagged as failing.
 - **Test-Specific `passMin`**: Raw-point tests (`3/5`, `8/15`, `10/25`, `60/90`, `200/300`) and CBT tests with custom `minimum_required_score` (e.g., `70%` on Vocabulary Tasks) pass their own `(passMin, maxScore)` to `resolveDynamicTier` / `getGradeColorByScore`, guaranteeing that `passMin` always lands on **Yellow (`C` — `GOOD`)**.
@@ -473,20 +473,25 @@ Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynam
   - **Semua Kuning Ikut Grade C**: Seluruh elemen kuning (warning, latency alert, draft/pending) WAJIB merujuk ke Grade C (`--grade-c`, `var(--grade-c)`, `TOPSCORE_COLORS.C`, `.text-warning`).
   - **Semua Hijau Ikut Grade A / Star**: Seluruh elemen hijau (sukses, kelulusan, online, published) WAJIB merujuk ke Grade A / Star (`--grade-a`, `--grade-star`, `TOPSCORE_COLORS.A`, `TOPSCORE_COLORS.STAR`, `.text-success`).
   - **Strict No-Hardcoding**: DILARANG mengetik hex mentah lepas. Semua styling wajib memanggil variabel CSS (`--grade-*`, `--clr-*`) atau `TOPSCORE_COLORS` yang otomatis mengikuti **Single Hybrid Light Theme SSOT** (`.agents/rules/ui-invariants.md` §3.5 — Dark Mode & tombol toggle Sun/Moon telah resmi dihapus).
-  - **System Chrome & Institutional Accents (Single Hybrid Light — 3-Tier Light Surface + Dark Card Header)**: Header kartu (`60px` 2 baris)/Dock/CTA memakai permukaan gelap (**TOP** `#131C31` Navy, **CEC** `#141414` Charcoal, locked banner `#000000`), canvas luar memakai `#D3D6DE` (TOP) / `#D5D5D5` (CEC), kartu utama **`#FFFFFF`**, dan kotak inset memakai `#E1E5EE` (TOP) / `#E4E4E4` (CEC). Aksen institusi **TOP** adalah **Dusty Rose** (`#9F465C` di latar terang / `#E08FA3` di latar gelap / halo `#F7E8EC`) — tanpa cyan leak pada chrome TOP; aksen **CEC** adalah **Durian** (`#B58900` di latar terang / `#FACC15` di latar gelap / halo `#FBF3D5`). Teks pada header Grade C Durian (`#B58900`) wajib **`#141414`** (`6.10:1`).
-- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) mengikuti `var(--grade-a)` (**TOP** `#2E6F24` Kiwi; **CEC** `#0369A1` Blue Java) dengan predikat **EXCELLENT**. Warna **Ungu (`#a855f7` / `--grade-star`)** (`DECISION-086`) dan predikat **PERFECT** digunakan secara eksklusif untuk selebrasi `100% ★` pada Student Test Result Page (`result.html`) serta penanda Alumni (`Level X`).
-- **Universal Cutout Badge Text**: Badge grade padat (`.grade-circle` / `.leaderboard-grade-chip`) memakai teks gelap (`#141414` / `#0F172A`) di atas latar terang/kuning cerah (`#FACC15` / Durian `#B58900` header) dan teks putih lembut (`#EEEEEE`) pada badge gelap Fruit Palette agar rasio kontras selalu ≥ `4.5:1`.
+  - **System Chrome & Institutional Accents (Single Hybrid Light — 4 Dark `D1–D4` + 4 Light `L1–L4` Tiers, 2.5% steps)**:
+    - **CEC Charcoal**: `D1 #000000 · D2 #111111 · D3 #222222 · D4 #333333` | `L1 #FFFFFF · L2 #F9F9F9 · L3 #F2F2F2 · L4 #ECECEC`.
+    - **TOP Deep Petrol Navy / Ice**: `D1 #000000 · D2 #011724 · D3 #022337 · D4 #032F49` | `L1 #FFFFFF · L2 #F6F9FB · L3 #EEF3F6 · L4 #E6EDF1`.
+    - **Shared Accent for BOTH CEC & TOP**: **Honey / Grade C** (`#B58900` light / `#FACC15` dark / halo `#FBF3D5`). Zero TOP Rose (`#9F465C`) and zero cyan leaks on TOP chrome (`var(--quad-c)` / `var(--primary-tactical)`).
+    - **Extra Beverage Colors**: **Purple Ube Latte** (`#6B21A8` light / `#C084FC` dark — Pillar D, Alumni, **table-only nicknames & `- 123` repeat tags**); **Pink Hibiscus** (`#9D174D` light / `#F9A8D4` dark).
+    - **Normal Table Status Text**: Status normal (`Active`, `PIN`, `BTC`) memakai teks netral gelap (`#141414` / `#FFFFFF` di header gelap); hanya status yang butuh perhatian (`Inactive`, `Hold`, `E/D/C`) yang diberi warna semantik.
+- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) mengikuti `var(--grade-a)` (**TOP** `#15803D` Jade Tea; **CEC** `#0369A1` Butterfly Pea) dengan predikat **EXCELLENT**. Warna **Ube Latte Purple (`#6B21A8` / `#C084FC` — `--grade-star`)** (`DECISION-086`) dan predikat **PERFECT** digunakan secara eksklusif untuk selebrasi `100% ★` pada Student Test Result Page (`result.html`), Alumni (`Level X`), serta **table-only nicknames & `- 123` repeat tags**.
+- **Universal Cutout Badge Text (Grade C White Text SSOT)**: Teks di atas **Grade C / Honey (`#B58900` / `#FACC15`)** WAJIB **putih murni (`#FFFFFF`)** di seluruh sistem (satu varian tunggal, dilarang teks gelap di atas Grade C). Badge grade padat (`.grade-circle` / `.leaderboard-grade-chip`) memakai teks putih (`#FFFFFF` / `#EEEEEE`).
 - **Dynamic Points**: Points (PTS) dynamically follow `getGradeColorByScore()`.
 - **Universal Percentage Metrics**:
   - **Positive Metrics (Score, Progress, Pass, Readiness, Accuracy, Attendance, Pacing %)**: Dinamis mengikuti `getGradeColorByScore(percentage)`.
   - **Negative Metrics (Error, Mistake, Fail, Timeout, Retake Rate %)**: Warnanya WAJIB DIBALIK (*Inverted Scale*) via `getInvertedGradeColor(percentage)`.
 - **Special Grades & Action Tokens**:
-  - **Grade R (Remedial)**: Kuning Sistem (`var(--grade-c)` — **Dark**: `#FACC15`, **Light Fruit**: `#B58900` Durian), skor hasil perbaikan capped maksimal 60%.
-  - **Grade F (Forgiven / Waiver)**: Merah Sistem (`var(--grade-e)` — **Dark**: `#EF4444`, **Light Fruit**: `#B91C2E` Pomegranate), dispensasi kelulusan untuk membuka progression.
+  - **Grade R (Remedial)**: Kuning Sistem (`var(--grade-c)` — **Dark**: `#FACC15`, **Light**: `#B58900` Honey), skor hasil perbaikan capped maksimal 60%.
+  - **Grade F (Forgiven / Waiver)**: Merah Sistem (`var(--grade-e)` — **Dark**: `#EF4444`, **Light**: `#B91C2E` Red Wine), dispensasi kelulusan untuk membuka progression.
   - **Grade X / Level X (Alumni Graduation)**: Penanda resmi kelulusan siswa/batch ke status alumni (`level_number = 99`, `program_status = 'ALUMNI'`, simbol `X`). Warna badge `X` di tabel workstation dan dashboard secara dinamis mengikuti nilai kelulusan akhir siswa (Grade Color SSOT). Alumni mutlak dilarang menggunakan angka 0.
 - **Proteksi Kolom Nilai (Score Column Lockdown Invariant)**:
   - Kolom nilai (PROGRESS, SCR, PTS, GRADE) terkunci dari Master Edit Mode inline text inputs default.
-  - Kolom nilai HANYA dapat diakses dan dimutasi melalui 3 tombol aksi resmi di Sub Panel Student Test and Grade: **Edit Mode (Cyan `#38bdf8`)**, **Remedi (Kuning `var(--grade-c)`)**, dan **Forgive (Merah `var(--grade-e)`)**. Hasil pengeditan nilai mendapatkan grade dan warna standar sistem (★, A, B, C, D, E) tanpa token Grade M. Seluruh tombol Edit untuk tabel di seluruh sistem berformat seragam menggunakan warna Tactical Cyan `#38bdf8`.
+  - Kolom nilai HANYA dapat diakses dan dimutasi melalui 3 tombol aksi resmi di Sub Panel Student Test and Grade: **Edit Mode (`var(--quad-c)` / `var(--primary-tactical)`)**, **Remedi (Kuning `var(--grade-c)`)**, dan **Forgive (Merah `var(--grade-e)`)**. Hasil pengeditan nilai mendapatkan grade dan warna standar sistem (★, A, B, C, D, E) tanpa token Grade M.
 - **Remedial Rules**: Capped at 60%. Letter "R" appears beside Score percentage on result and grade pages.
 
 ### 2.10.1 Standar Warna 4-Pillar (ABCD System & ABCD Tema)
@@ -672,11 +677,11 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §1.2](file:///.agents/rules/ui-invariants.md#12-universal-10px-container-gap--4-way-panel-perimeter-invariant-ssot).
 
 ## 2.38 Faculty & Staff Identity Card Standards (Tutor & Staff ID Badge SSOT)
-- Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): CEC (`#B58900` / `#38bdf8`), TOP (`#9F465C` / `#E08FA3`), aksen gender Male (`var(--grade-b)`) & Female (`var(--grade-e)`).
+- Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): aksen institusi bersama **Honey (`#B58900` / `#FACC15`)**, warna kuadran `var(--quad-c)` (CEC Butterfly Pea `#0369A1`/`#38BDF8`, TOP Jade Tea `#15803D`/`#22C55E`), aksen gender Male (`var(--grade-b)`) & Female (`var(--grade-e)`).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §5.5 & §6.6](file:///.agents/rules/ui-invariants.md#55-faculty--staff-identity-card-standards-tutor--staff-id-badge-ssot).
 
 ## 2.39 TopsCore Theme Architecture (`CEC Theme` & `TOP Theme` SSOT)
-- Sistem menggunakan **1 arsitektur tema tunggal: TopsCore Theme** yang hanya memiliki **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`: surface `#D5D5D5` → `#FFFFFF` → `#E4E4E4` + header `#141414`, aksen **Durian `#B58900`**) dan **`TOP Theme`** (`data-institution="TOP"`: surface `#D3D6DE` → `#FFFFFF` → `#E1E5EE` + header `#131C31`, aksen **Dusty Rose `#9F465C`**). Konsep dual light/dark theme, Navy/Charcoal switching, dan tombol Sun/Moon telah dihapus seluruhnya; **Flat Enterprise Precision & Zero Tint/Gradient/Glow SSOT** berlaku penuh.
+- Sistem menggunakan **1 arsitektur tema tunggal: TopsCore Theme** yang hanya memiliki **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`: `D1 #000000 · D2 #111111 · D3 #222222 · D4 #333333` | `L1 #FFFFFF · L2 #F9F9F9 · L3 #F2F2F2 · L4 #ECECEC`) dan **`TOP Theme`** (`data-institution="TOP"`: `D1 #000000 · D2 #011724 · D3 #022337 · D4 #032F49` | `L1 #FFFFFF · L2 #F6F9FB · L3 #EEF3F6 · L4 #E6EDF1`), keduanya memakai aksen **Honey Grade C (`#B58900` / `#FACC15`, teks putih `#FFFFFF`)**. Konsep dual light/dark theme, Navy/Charcoal switching, TOP Rose (`#9F465C`), dan tombol Sun/Moon telah dihapus seluruhnya; **Flat Enterprise Precision & Zero Tint/Gradient/Glow SSOT** berlaku penuh.
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §3.4, §3.5 & §4.13](file:///.agents/rules/ui-invariants.md#35-topscore-theme-architecture-cec-theme--top-theme-ssot).
 
 ## 2.40 Tutor Desk Mobile Layout, 40px Switcher Dock, 30px Bottom Level Bar & Spreadsheet Score Matrix SSOT
@@ -684,7 +689,7 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §6.9](file:///.agents/rules/ui-invariants.md#69-tutor-desk-mobile-navigation-bottom-cluster--spreadsheet-score-matrix-ssot).
 
 ## 2.41 Result Page Unified Student Architecture, Card Ordering & Display Invariants (`result.html` SSOT)
-- Satu tampilan terpadu versi siswa (zero admin variant, zero `R`/`F` badge, zero `BACK TO ROOM`, tanpa `#top-institution-banner`), urutan kartu wajib **`#result-identity-card` (`.person-bento-card` Apple Bento Inset, borderless, `10px` radius/gap, Title Card `40px` warna Grade) di atas `#result-Test-name-container`**, judul 2 baris autentik tanpa truncation, honorific `Mr.`/`Miss` & `King`/`Queen` (scoped ke siswa aktif batch terkait), serta deteksi `CEC Camp` (`3RD STEP`).
+- Satu tampilan terpadu versi siswa (zero admin variant, zero `R`/`F` badge, zero `BACK TO ROOM`, tanpa `#top-institution-banner`), urutan kartu wajib **`#result-identity-card` (`.person-bento-card` Apple Bento Inset, borderless, `10px` radius/gap, `60px` 2-line dark header + `50%` logo) di atas `#result-Test-name-container`**, judul 2 baris autentik tanpa truncation, honorific `Mr.`/`Miss` & `King`/`Queen` (scoped ke siswa aktif batch terkait), serta deteksi `CEC Camp` (`3RD STEP`).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §5.2 & §5.6](file:///.agents/rules/ui-invariants.md#56-result-page-unified-student-architecture--vertical-card-invariants-resulthtml-ssot) & [`DECISION-089` / `DECISION-103`](file:///docs/DECISIONS.md).
 
 ## 2.42 Universal Question Order (`Random` Default) & Cache Purge SSOT (`DECISION-071` & `DECISION-072`)

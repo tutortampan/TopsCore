@@ -682,7 +682,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
   modal.innerHTML = `
     <style>
       #camp-sheet-translator-modal .cst-box {
-        background: var(--admin-surface-card, #0f172a);
+        background: var(--admin-surface-card, #111111);
         border: 1px solid var(--admin-border-perimeter, rgba(255,255,255,0.28));
         border-radius: 8px;
         width: 100%;
@@ -701,7 +701,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         max-height: 40px;
         flex-shrink: 0;
         padding: 0 10px;
-        background: #6d28d9;
+        background: #7e22ce;
         border-bottom: 1.5px solid rgba(255,255,255,0.16);
         display: flex;
         align-items: center;
@@ -746,7 +746,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       }
       #camp-sheet-translator-modal .cst-card-neutral {
         border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));
-        background: var(--admin-surface-card, #0f172a);
+        background: var(--admin-surface-card, #111111);
       }
       #camp-sheet-translator-modal .cst-input {
         flex: 1;
@@ -755,14 +755,14 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         padding: 0 10px;
         border-radius: 4px;
         border: 1px solid var(--admin-input-border, rgba(255,255,255,0.16));
-        background: var(--admin-input-bg, #141414);
+        background: var(--admin-input-bg, #111111);
         color: var(--admin-text-main, #f8fafc);
         font-size: 12px;
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-input:focus {
         outline: none;
-        border-color: var(--admin-input-focus-border, #38bdf8);
+        border-color: var(--admin-input-focus-border);
       }
       #camp-sheet-translator-modal .cst-panel-btn {
         height: 30px;
@@ -798,14 +798,14 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         color: #cccccc;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-solid:hover {
-        background: #6d28d9;
-        border-color: #6d28d9;
+        background: #7e22ce;
+        border-color: #7e22ce;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       #camp-sheet-translator-modal .cst-panel-btn-cyan {
         background: transparent;
-        border: 1.5px solid var(--cyan-adaptive, #38bdf8);
-        color: var(--cyan-adaptive, #38bdf8);
+        border: 1.5px solid var(--cyan-adaptive);
+        color: var(--cyan-adaptive);
       }
       #camp-sheet-translator-modal .cst-panel-btn-cyan:hover {
         background: #0369a1;
@@ -889,8 +889,8 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         border-color: rgba(126,34,206,0.30);
       }
       body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-card-cyan {
-        background: rgba(2,132,199,0.06);
-        border-color: rgba(2,132,199,0.30);
+        background: rgba(3, 105, 161,0.06);
+        border-color: rgba(3, 105, 161,0.30);
       }
     </style>
     <div class="cst-box">
@@ -918,13 +918,13 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         </div>
 
         <div class="cst-card cst-card-neutral">
-          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#0f172a);">Sync Scope (Sheets ↔ System)</div>
-          <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#0f172a);align-items:center;">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#0369a1;font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Student Data (NIS / WA)</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Grammar</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Speaking</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Basic / GFS / Pronunciation</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Final Exam</label>
+          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main, #111111);">Sync Scope (Sheets ↔ System)</div>
+          <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main, #111111);align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#0369a1;font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Student Data (NIS / WA)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Grammar</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Speaking</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Basic / GFS / Pronunciation</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Final Exam</label>
           </div>
           <div id="cst-preview-box" class="cst-preview-box" style="display:grid;gap:10px;">
             <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
@@ -1153,7 +1153,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       });
       if (enriched.length > 0) {
         totalChanges += enriched.length;
-        lines.push(`<div style="color:var(--cyan-adaptive,#38bdf8);"><b>~ ${enriched.length} Student Info Update(s):</b> ${enriched.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--cyan-adaptive);"><b>~ ${enriched.length} Student Info Update(s):</b> ${enriched.join(', ')}</div>`);
       }
     }
 
@@ -1250,7 +1250,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           <div style="color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
           <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:6px;">
             <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <thead style="position:sticky;top:0;background:var(--admin-header-bg,#0f172a);">
+              <thead style="position:sticky;top:0;background:var(--admin-header-bg, #111111);">
                 <tr>
                   <th style="text-align:left;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);border-bottom:1px solid rgba(255,255,255,0.16);">NAME</th>
                   <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">1st</th>
@@ -1299,7 +1299,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     }
     fetchLinkBtn.disabled = true;
     fetchLinkBtn.textContent = 'Fetching...';
-    previewBox.innerHTML = '<span style="color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,600);">Fetching Google Sheet (.xlsx)...</span>';
+    previewBox.innerHTML = '<span style="color:var(--cyan-adaptive);font-weight:var(--fw-strong,600);">Fetching Google Sheet (.xlsx)...</span>';
     const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx`;
     try {
       let arrayBuf = null;

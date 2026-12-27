@@ -338,7 +338,7 @@ export class DialogueRoomApp {
         strokeColor = (typeof TOPSCORE_COLORS !== 'undefined' ? TOPSCORE_COLORS.A : 'var(--grade-a)'); // Grade A Green
       } else if (state === 'thinking') {
         amp = 5 + Math.sin(phase * 2) * 3;
-        strokeColor = '#818cf8'; // Indigo
+        strokeColor = '#a855f7'; // Indigo
       } else if (state === 'speaking') {
         amp = Math.max(12, (this.remoteVolume || 0) * 0.5);
         strokeColor = '#38bdf8'; // Tactical Blue
@@ -670,15 +670,22 @@ export class DialogueRoomApp {
       titleTextEl.textContent = String(tTitle).toUpperCase();
     }
     if (this.embeddedInTestRoom) {
+      const fullRaw = String(this.testTitle || this.topicData?.title || 'DIALOGUE').trim();
+      const dashParts = fullRaw.split(/\s+[-–—]\s+/);
+      const shortTitle = (dashParts[0] || fullRaw).trim();
+      const rightPart = dashParts.length > 1 ? dashParts.slice(1).join(' — ').trim() : '';
       const hostTitle = document.getElementById('test-main-title');
       if (hostTitle) {
-        hostTitle.textContent = String(this.testTitle || this.topicData?.title || 'DIALOGUE').toUpperCase();
+        hostTitle.textContent = shortTitle.toUpperCase();
+        hostTitle.setAttribute('title', fullRaw);
       }
       const hostSub = document.getElementById('test-title-sub');
       if (hostSub) {
-        const rawTheme = String(this._testMeta?.payload?.theme || this.topicData.category || 'General').replace(/\s+theme$/i, '').trim();
+        const rawTheme = String(this._testMeta?.payload?.theme || this.topicData.category || '').replace(/\s+theme$/i, '').trim();
         const topicClean = String(this.topicData?.title || '').replace(/^\d+\.\s*/, '').trim();
-        hostSub.textContent = topicClean ? `${rawTheme} — ${topicClean}` : rawTheme;
+        const subText = rightPart || (topicClean && topicClean.toLowerCase() !== fullRaw.toLowerCase() ? topicClean : rawTheme) || 'DIALOGUE';
+        hostSub.textContent = subText.toUpperCase();
+        hostSub.setAttribute('title', subText);
       }
     }
     const chipsEl = document.getElementById('conv-vocab-chips');
@@ -697,6 +704,10 @@ export class DialogueRoomApp {
 
     if (chipsEl && Array.isArray(this.topicData.targetVocab)) {
       const fullVocab = this.topicData.targetVocab;
+      const vocabCloudEl = chipsEl.closest('.conv-vocab-cloud');
+      if (vocabCloudEl) {
+        vocabCloudEl.style.display = fullVocab.length > 0 ? '' : 'none';
+      }
       const totalQs = Math.max(1, (this.topicData.guidedQuestions || []).length || 10);
       const qIdx = Math.max(0, Math.min(totalQs - 1, this.currentQuestionIndex || 0));
       const perQ = Math.max(4, Math.ceil(fullVocab.length / totalQs));
@@ -774,7 +785,7 @@ export class DialogueRoomApp {
       } else if (isSelected) {
         rowBg = 'var(--clr-surface-1)';
         rowText = 'var(--clr-text-1)';
-        noColor = 'var(--clr-accent, #0284c7)';
+        noColor = 'var(--clr-accent, #0369a1)';
         statusCellsHtml = speakers.map((sp, sIdx) => {
           const rawCnt = Number(qTurns[sp?.id] || 0);
           const cnt = this.isTopicMode ? rawCnt : Math.min(3, rawCnt);
@@ -799,7 +810,7 @@ export class DialogueRoomApp {
       }
 
       return `
-        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #06b6d4)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #06b6d4); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
+        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #38bdf8)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #38bdf8); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
           <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid var(--clr-border-subtle);">${qIdx + 1}</td>
           <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid var(--clr-border-subtle);">${esc(qText)}</td>
           ${statusCellsHtml}
@@ -832,7 +843,7 @@ export class DialogueRoomApp {
       </style>
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:var(--clr-surface-2);">
         <thead>
-          <tr style="background:var(--hdr-dark, #141414) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
+          <tr style="background:var(--hdr-dark, #111111) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
             <th style="width:40px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">NO</th>
             <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0 10px; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">${this.isTopicMode ? 'TOPICS' : 'QUESTIONS'}</th>
             ${speakerSubHdrCells}
@@ -1093,12 +1104,12 @@ export class DialogueRoomApp {
 
   _getGradeStage(pct) {
     const isCec = this._isCecInstitution();
-    if (pct >= 100) return { grade: 'A', color: isCec ? '#2e6f24' : '#0284c7', isBlue: true };
-    if (pct >= 80) return { grade: 'A', color: isCec ? '#2e6f24' : '#0284c7', isBlue: false };
-    if (pct >= 60) return { grade: 'B', color: isCec ? '#16a34a' : '#0d9488', isBlue: false };
+    if (pct >= 100) return { grade: 'A', color: isCec ? '#0369a1' : '#15803d', isBlue: isCec };
+    if (pct >= 80) return { grade: 'A', color: isCec ? '#0369a1' : '#15803d', isBlue: false };
+    if (pct >= 60) return { grade: 'B', color: isCec ? '#0d9488' : '#65a30d', isBlue: false };
     if (pct >= 40) return { grade: 'C', color: '#b58900', isBlue: false };
-    if (pct >= 20) return { grade: 'D', color: '#f47c2d', isBlue: false };
-    return { grade: 'E', color: '#ef4444', isBlue: false };
+    if (pct >= 20) return { grade: 'D', color: '#ea580c', isBlue: false };
+    return { grade: 'E', color: '#b91c2e', isBlue: false };
   }
 
   _updateTurnProgressVisuals() {
@@ -1119,7 +1130,7 @@ export class DialogueRoomApp {
       fillEl.style.background = stage.color;
       fillEl.style.opacity = '1';
       barBtn.style.borderColor = 'transparent';
-      barBtn.style.background = isReady ? (isCec ? '#2e6f24' : '#0284c7') : '#475569';
+      barBtn.style.background = isReady ? (isCec ? '#0369a1' : '#15803d') : '#475569';
       barBtn.style.color = '#ffffff';
       barBtn.classList.toggle('is-ready-blue', isReady);
 
@@ -1264,7 +1275,7 @@ export class DialogueRoomApp {
       const nextLbl = this.isTopicMode ? 'NEXT TOPIC →' : 'NEXT QUESTION →';
       unifiedBarHtml = `
         <button type="button" id="btn-next-question" class="conv-unified-bar is-ready-blue">
-          <span class="conv-turn-fill" id="conv-turn-fill" style="width:100%; background:#0284c7; opacity:0.92;"></span>
+          <span class="conv-turn-fill" id="conv-turn-fill" style="width:100%; background:#0369a1; opacity:0.92;"></span>
           <span class="conv-unified-lbl">${nextLbl}</span>
           <span class="conv-unified-time">READY</span>
         </button>
@@ -1741,7 +1752,7 @@ export class DialogueRoomApp {
         if (inputCode) {
           this.joinRoom(inputCode);
         } else {
-          alert('Please enter a valid room code.');
+          this._showTurnSignal('Please enter a valid room code.');
         }
       };
     }
@@ -2418,7 +2429,7 @@ export class DialogueRoomApp {
     const banner = document.getElementById('bottom-app-banner');
     if (!banner || !text) return;
     if (!this._defaultBannerHtml) this._defaultBannerHtml = banner.innerHTML;
-    banner.innerHTML = `<span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+    banner.innerHTML = `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); white-space:nowrap; overflow:hidden; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
     clearTimeout(this._bannerRestoreTimer);
     this._bannerRestoreTimer = setTimeout(() => {
       if (banner && this._defaultBannerHtml) banner.innerHTML = this._defaultBannerHtml;
@@ -2580,7 +2591,9 @@ export class DialogueRoomApp {
         } catch (_) {}
       }
       const rawTitle = String(this._testMeta?.title || this.testTitle || 'Dialogue').trim();
-      const progLabel = String(session?.program_name || 'Camp').trim();
+      const instCode = String(session?.institution_name || session?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+      const progLabel = String(session?.program_name || 'Camp').replace(new RegExp(`^${instCode}\\s+`, 'i'), '').trim() || 'Camp';
+      const batchLabel = String(session?.batch_name || '').replace(new RegExp(`^(?:${instCode}\\s+)?(?:${progLabel}\\s+)?`, 'i'), '').trim();
       const derivedClassName = String(this.className || this._testMeta?.classes?.name || 'Storytelling')
         .replace(new RegExp(`^${progLabel}\\s+`, 'i'), '')
         .trim();
@@ -2589,9 +2602,9 @@ export class DialogueRoomApp {
         ? `Test ${String(ord).padStart(2, '0')}`
         : (String(this._testMeta?.shell_code || rawTitle).trim() || 'Test');
       await syncToSheets('uploadAudio', {
-        institution: session?.institution_name || session?.institution_code || 'CEC',
+        institution: instCode,
         program: progLabel,
-        batch: session?.batch_name || '',
+        batch: batchLabel,
         className: derivedClassName,
         topicFolder,
         studentNis: stNis,

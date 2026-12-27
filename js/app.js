@@ -351,7 +351,7 @@ export function applyInstitutionTheme(institution, modeOverride = null, scope = 
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', inst === 'TOP' ? '#131c31' : '#000000');
+    metaTheme.setAttribute('content', inst === 'TOP' ? '#011724' : '#000000');
   }
 
   try {

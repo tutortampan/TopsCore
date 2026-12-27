@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v6';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261228_v34';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -64,7 +64,7 @@ import {
       resolveEffectivePrerequisites
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
-    import { getSvgIcon } from './svg-icons.js?v=20261222_v2';
+    import { getSvgIcon } from './svg-icons.js?v=20261228_v8';
     import { getSupabase } from './supabase.js?v=20261121_v161';
     import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 
@@ -89,15 +89,15 @@ import {
       const LIGHT_MAP = {
         '#38bdf8': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
         '#0369a1': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
-        '#2dd4bf': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#cccccc', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
-        '#0e7490': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#cccccc', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
+        '#2dd4bf': { textClr: '#0d9488', badgeBg: '#0d9488', badgeTxt: '#cccccc', tintRgb: '13, 148, 136', tintAlpha: 0.09 },
+        '#0d9488': { textClr: '#0d9488', badgeBg: '#0d9488', badgeTxt: '#cccccc', tintRgb: '13, 148, 136', tintAlpha: 0.09 },
         '#00d2ff': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
-        '#22c55e': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
         '#70e000': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
-        '#00e676': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
-        '#22c55e': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#00e676': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
+        '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
         '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
         '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
         '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
@@ -654,7 +654,7 @@ import {
           modalEl.id = 'student-nickname-prompt-modal';
           modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
-            <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
+            <div style="width:100%;max-width:420px;background:var(--bg-card, #111111);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
               <div style="font-size:16px;font-weight:var(--fw-strong);margin-bottom:10px;">Choose Your Nickname</div>
               <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select the call-name from your name that tutors should use for you in class:</div>
               <div style="display:flex;flex-direction:column;gap:10px;">
@@ -1930,14 +1930,17 @@ import {
       };
 
       const renderUnifiedCapsuleCard = ({ title, subTitle = '', countBox = null, countTitle = '', rightHtml = '', centeredOnly = false }) => {
-        const shortLabel = formatShortTestType(title, subTitle);
+        const cleanTitle = String(title || '').trim();
+        const cleanSub = String(subTitle || '').trim();
+        const fullSingleLine = (cleanSub && !cleanTitle.toLowerCase().includes(cleanSub.toLowerCase()))
+          ? `${cleanTitle} - ${cleanSub}`
+          : (cleanTitle || cleanSub);
         container.classList.remove('is-banner-card', 'is-exam-list-card');
         container.classList.add('is-split-capsule');
         container.innerHTML = `
           <div class="next-test-name-capsule${centeredOnly ? ' is-centered-only' : ''}">
             <div class="next-test-capsule-info">
-              <span class="next-test-primary-name" title="${escapeHtml(title)}">${escapeHtml(shortLabel)}</span>
-              ${subTitle ? `<span class="next-test-topic-sub" title="${escapeHtml(subTitle)}">${escapeHtml(subTitle)}</span>` : ''}
+              <span class="next-test-primary-name" title="${escapeHtml(fullSingleLine)}">${escapeHtml(fullSingleLine)}</span>
             </div>
           </div>
           ${countBox !== null ? `<div class="next-test-rem-box" title="${escapeHtml(countTitle)}">${countBox}</div>` : ''}
@@ -1979,7 +1982,7 @@ import {
       }
 
       // Target repetitions & minimum score threshold
-      const isStoryClass = Boolean(validClass && (/storytelling|story/i.test(validClass.name || '') || /-2?(?:STT|STORY)\b/i.test(validClass.code || '')));
+      const isStoryClass = Boolean(validClass && (/storytelling|story/i.test(validClass.name || '') || /-2?(?:STR|STT|STORY)\b/i.test(validClass.code || '')));
       const progVocabDef = resolveProgramVocabDefaults(validClass?.code || '');
       let targetReps = isStoryClass ? 1 : progVocabDef.taskRepetitions;
       let minScore = 60;
@@ -2347,6 +2350,7 @@ import {
         renderUnifiedCapsuleCard({
           title: validClass?.name || 'Class',
           subTitle: 'No active tests scheduled',
+          centeredOnly: true,
         });
         return;
       }
@@ -2358,6 +2362,7 @@ import {
         renderUnifiedCapsuleCard({
           title: validClass?.name || 'Class',
           subTitle: 'All tests completed (100%)',
+          centeredOnly: true,
         });
         return;
       }
@@ -3047,7 +3052,7 @@ import {
         const n = (c?.name || '').toLowerCase();
         const code = (c?.code || '').toLowerCase();
         if (/\b(vocab|vocabulary)\b/.test(n) || /-(?:[0-9]*vcb|vocab)\b/.test(code)) return 1;
-        if (/\b(storytelling|story)\b/.test(n) || /-(?:[0-9]*stt|story)\b/.test(code)) return 2;
+        if (/\b(storytelling|story)\b/.test(n) || /-(?:[0-9]*(?:str|stt)|story)\b/.test(code)) return 2;
         if (/\bgrammar\s*for\s*speaking\b/.test(n) || /-(?:[0-9]*gfs|gfors)\b/.test(code)) return 5;
         if (/\bgrammar\b/.test(n) || /-(?:[0-9]*grm|gram)\b/.test(code)) return 3;
         if (/\b(speaking|public\s*speaking)\b/.test(n) || /-(?:[0-9]*spk|speak)\b/.test(code)) return 4;
@@ -4339,7 +4344,7 @@ import {
           if (typeof showToast === 'function') {
             showToast(blockMsg, 'warning');
           } else {
-            alert(blockMsg);
+            showToast(blockMsg, 'warning');
           }
           return;
         }
@@ -4354,7 +4359,7 @@ import {
             if (typeof showToast === 'function') {
               showToast(blockMsg, 'warning');
             } else {
-              alert(blockMsg);
+              showToast(blockMsg, 'warning');
             }
             return;
           }
@@ -4404,8 +4409,9 @@ import {
 
         const isUni = resolveTestCapabilities(t, activeClass).isUnified;
 
-        // Unified Exam: Render 2 distinct rows (Words and Phrase) per user requirement
+        // Unified Exam: Merge Words & Phrase into 1 single card (using resolveUnifiedExamAttemptBreakdown for accurate 200Q decomposition)
         if (isEx && isUni) {
+          const currentNum = rowNum++;
           const examAttempts = validAttempts.filter(a => (a.test_id || a.tests?.id) === t.id);
 
           let bestW = null;
@@ -4440,60 +4446,59 @@ import {
             return 'e';
           };
 
-          const renderExamCompRow = (compKey, compLabel, compColor, bestComp) => {
-            const currentNum = rowNum++;
-            const hasAttempt = Boolean(bestComp);
-            const scoreVal = bestComp ? bestComp.effPct : null;
-            let dispGrd = bestComp
-              ? (bestComp.is_forgiven ? 'F' : (typeof calculateGrade === 'function' ? calculateGrade(scoreVal) : (typeof getGrade === 'function' ? getGrade(scoreVal) : bestComp.grade)))
-              : '—';
+          const hasAttempt = Boolean(bestW || bestP);
+          const scoreVal = (bestW && bestP)
+            ? Math.round((bestW.effPct + bestP.effPct) / 2)
+            : (bestW ? Math.round(bestW.effPct) : (bestP ? Math.round(bestP.effPct) : null));
+          const isAllForgiven = Boolean(
+            hasAttempt &&
+            (!bestW || bestW.is_forgiven) &&
+            (!bestP || bestP.is_forgiven) &&
+            (bestW?.is_forgiven || bestP?.is_forgiven)
+          );
+          const isRemAny = Boolean(bestW?.isRem || bestP?.isRem);
 
-            const gKey = hasAttempt ? gradeVarKey(dispGrd) : 'e';
-            const cssClr = hasAttempt ? `var(--grade-${gKey})` : '#64748b';
-            const cssRgb = hasAttempt ? `var(--grade-${gKey}-rgb)` : '100, 116, 139';
-            const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
-            const scoreH = hasAttempt
-              ? `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
-              : `<span style="color:#64748b !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">—</span>`;
+          const dispGrd = hasAttempt
+            ? (isAllForgiven ? 'F' : (typeof calculateGrade === 'function' ? calculateGrade(scoreVal) : (typeof getGrade === 'function' ? getGrade(scoreVal) : 'E')))
+            : '—';
 
-            const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:transparent !important; color:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
-              : `<span class="grade-circle grade-circle-empty" style="background:transparent !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">—</span>`;
+          const gKey = hasAttempt ? gradeVarKey(dispGrd) : 'e';
+          const cssClr = hasAttempt ? `var(--grade-${gKey})` : '#64748b';
+          const remSup = isRemAny ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
+          const scoreH = hasAttempt
+            ? `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+            : `<span style="color:#64748b !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">—</span>`;
 
-            const rStyle = hasAttempt
-              ? `background: linear-gradient(90deg, rgba(${cssRgb}, 0.10) 0%, rgba(${cssRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${cssRgb}, 0.32) !important; border-top: none !important; box-shadow: none !important;`
-              : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
+          const gradeH = hasAttempt
+            ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" data-grade="${dispGrd}">${dispGrd}</span>`
+            : `<span class="grade-circle grade-circle-empty">—</span>`;
 
-            const numH = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${currentNum}</span>`;
-            const fullTitle = `${testTitle} - ${compLabel}`;
+          const rStyle = `--row-clr:${hasAttempt ? cssClr : '#94a3b8'};`;
+          const numH = `<span style="font-weight:var(--fw-title, 800); font-family:'Inter', sans-serif;">${currentNum}</span>`;
 
-            return `
-              <div class="completed-row is-exam-row" style="${rStyle}" onclick="window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
-                <span class="completed-col-num">${numH}</span>
-                <div class="completed-col-name-wrap">
-                  <span class="completed-col-name" style="font-weight:var(--fw-body) !important;" title="${escapeHtml(fullTitle)}">
-                    ${escapeHtml(fullTitle)}
-                  </span>
-                </div>
-                <span class="completed-col-score completed-col-rate">${scoreH}</span>
-                <span class="completed-col-grade">${gradeH}</span>
-                <span class="completed-col-action">
-                  <button type="button"
-                          class="completed-retry-btn"
-                          style="border: 1px solid rgba(${cssRgb}, 0.6) !important; background: rgba(${cssRgb}, 0.12) !important; box-shadow: none !important;"
-                          title="Play / Retry ${escapeHtml(fullTitle)}"
-                          onclick="event.stopPropagation(); window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="${cssClr}" stroke="none">
-                      <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                    </svg>
-                  </button>
+          html += `
+            <div class="completed-row is-exam-row" style="${rStyle}" onclick="window.handleCompletedExamClick('${t.id}')">
+              <span class="completed-col-num">${numH}</span>
+              <div class="completed-col-name-wrap">
+                <span class="completed-col-name" title="${escapeHtml(testTitle)}">
+                  ${escapeHtml(testTitle)}
                 </span>
               </div>
-            `;
-          };
-
-          html += renderExamCompRow('words', 'Words', 'var(--quad-c)', bestW);
-          html += renderExamCompRow('phrases', 'Phrase', 'var(--quad-b)', bestP);
+              <span class="completed-col-score completed-col-rate">${scoreH}</span>
+              <span class="completed-col-grade">${gradeH}</span>
+              <span class="completed-col-action">
+                <button type="button"
+                        class="completed-retry-btn"
+                        style="--retry-clr:${cssClr};"
+                        title="Play / Retry ${escapeHtml(testTitle)}"
+                        onclick="event.stopPropagation(); window.handleCompletedExamClick('${t.id}')">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#ffffff" stroke="none">
+                    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                  </svg>
+                </button>
+              </span>
+            </div>
+          `;
           return;
         }
 
@@ -4587,11 +4592,11 @@ import {
               taskSubRowHtml = `
                 <div class="task-grades-single-row" style="display:flex; flex-direction:row; align-items:center; gap:10px; margin-top:2px; flex-wrap:nowrap;">
                   <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px;">
-                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:var(--fw-title, 800); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">W</span>
                     <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                   </div>
                   <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px;">
-                    <span class="comp-label comp-label-phrases" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <span class="comp-label comp-label-phrases" style="font-size:12px; font-weight:var(--fw-title, 800); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">P</span>
                     <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
                   </div>
                 </div>
@@ -4599,11 +4604,11 @@ import {
             } else {
               taskSubRowHtml = `
                 <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="comp-label comp-label-words" style="display:inline-block; width:16px; min-width:16px; max-width:16px; font-size: 12px; font-weight:var(--fw-title, 800); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">W</span>
                   <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                 </div>
                 <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                  <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <span class="comp-label comp-label-phrases" style="display:inline-block; width:16px; min-width:16px; max-width:16px; font-size: 12px; font-weight:var(--fw-title, 800); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">P</span>
                   <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
                 </div>
               `;
@@ -4681,21 +4686,19 @@ import {
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
         const scoreHtml = `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
-        // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:transparent !important; color:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        // Grade badge styled by CSS as rounded-square 10px Claymorphism icon
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" data-grade="${dispGrade}">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
-        const rowStyle = isEx
-          ? `background: linear-gradient(90deg, rgba(${cssRgb}, 0.10) 0%, rgba(${cssRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${cssRgb}, 0.32) !important; border-top: none !important; box-shadow: none !important;`
-          : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
-        const numHtml = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${num}</span>`;
+        const rowStyle = `--row-clr:${cssClr};`;
+        const numHtml = `<span style="font-weight:var(--fw-title, 800); font-family:'Inter', sans-serif;">${num}</span>`;
 
         html += `
           <div class="${rowClass}" style="${rowStyle}" onclick="window.handleCompletedExamClick('${t.id}')">
             <span class="completed-col-num">${numHtml}</span>
             <div class="completed-col-name-wrap">
-              <span class="completed-col-name" style="font-weight:var(--fw-body) !important;" title="${escapeHtml(testTitle)}">
+              <span class="completed-col-name" title="${escapeHtml(testTitle)}">
                 ${escapeHtml(testTitle)}
               </span>
               ${taskSubRowHtml}
@@ -4705,10 +4708,10 @@ import {
             <span class="completed-col-action">
               <button type="button"
                       class="completed-retry-btn"
-                      style="border: 1px solid rgba(${cssRgb}, 0.6) !important; background: rgba(${cssRgb}, 0.12) !important; box-shadow: none !important;"
+                      style="--retry-clr:${cssClr};"
                       title="Play / Retry ${escapeHtml(testTitle)}"
                       onclick="event.stopPropagation(); window.handleCompletedExamClick('${t.id}')">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="${cssClr}" stroke="none">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="#ffffff" stroke="none">
                   <polygon points="6 3 20 12 6 21 6 3"></polygon>
                 </svg>
               </button>
@@ -4717,7 +4720,16 @@ import {
         `;
       });
 
-      container.innerHTML = html;
+      const testsHeaderHtml = `
+        <div class="completed-tests-hdr" aria-hidden="true">
+          <span class="cth-num">#</span>
+          <span class="cth-name">TEST</span>
+          <span class="cth-score">SCR</span>
+          <span class="cth-grade">GRD</span>
+          <span class="cth-action">PLAY</span>
+        </div>
+      `;
+      container.innerHTML = testsHeaderHtml + html;
       if (countBadge) countBadge.textContent = rowNum - 1;
     }
     window.renderCompletedTestsBottom = renderCompletedTestsBottom;
@@ -4834,10 +4846,12 @@ import {
 
     function openClassmateProfileModal(st) {
       const modal = document.getElementById('classmate-profile-modal');
+      const titleEl = document.getElementById('classmate-modal-title');
       const photoEl = document.getElementById('cm-modal-photo');
       const initEl = document.getElementById('cm-modal-photo-init');
       const detailsEl = document.getElementById('cm-modal-details');
       if (!modal || !detailsEl || !st) return;
+      if (titleEl) titleEl.textContent = 'CLASSMATE PROFILE';
 
       const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
       const gRaw = (st.gender || '').toLowerCase();
@@ -4845,8 +4859,11 @@ import {
       const isBaiq = /^baiq\s+/i.test(rawClean);
       const effG = isLalu ? 'male' : (isBaiq ? 'female' : gRaw);
       const prefix = effG === 'male' ? 'Mr. ' : (effG === 'female' ? 'Miss ' : '');
-      const fullName = `${prefix}${rawClean}`.trim();
-      const nick = st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || '—');
+      const fullName = rawClean;
+      const rawNick = st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || '—');
+      const nick = (rawNick === '—' || /^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i.test(rawNick))
+        ? rawNick
+        : `${prefix}${rawNick}`.trim();
       const dobInfo = formatClassmateDobParts(st.birth_date);
 
       const fVill = st.village ? (typeof formatVillageName === 'function' ? formatVillageName(st.village) : st.village) : '';
@@ -4855,7 +4872,32 @@ import {
       let fProv = st.province || '';
       if (typeof formatProvinceName === 'function') fProv = formatProvinceName(fProv);
       fProv = String(fProv || '').replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara').trim();
-      const fullAddress = [fVill, fDist, fCity, fProv].map(x => String(x || '').trim()).filter(x => x && x !== '—').join(', ') || '—';
+      const formatTwoLineAddressHtml = (parts) => {
+        const clean = parts.map(x => String(x || '')
+          .replace(/\bKab\.?\s*/gi, '')
+          .replace(/\bKabupaten\s+/gi, '')
+          .replace(/\bKota\s+/gi, '')
+          .replace(/\bLombok\s+Barat\b/gi, 'West Lombok')
+          .replace(/\bLombok\s+Tengah\b/gi, 'Central Lombok')
+          .replace(/\bLombok\s+Timur\b/gi, 'East Lombok')
+          .replace(/\bLombok\s+Utara\b/gi, 'North Lombok')
+          .replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara')
+          .replace(/\s+/g, ' ')
+          .trim()
+        ).filter(x => x && x !== '—');
+        if (clean.length === 0) return '—';
+        if (clean.length >= 3) {
+          let village = clean[0];
+          if (village && !/\b(?:village|kelurahan|desa|jl\.|jalan)\b/i.test(village)) {
+            village = `${village} Village`;
+          }
+          const line1 = [village, clean[1]].filter(Boolean).join(', ');
+          const line2 = clean.slice(2).join(', ');
+          return `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+        }
+        return escapeHtml(clean.join(', '));
+      };
+      const fullAddressHtml = formatTwoLineAddressHtml([fVill, fDist, fCity, fProv]);
 
       const eduLabels = {
         kindergarten: 'Kindergarten',
@@ -4867,7 +4909,34 @@ import {
         master: "Master's Degree (S2)",
         doctorate: 'Doctoral Degree (S3)'
       };
-      const eduText = st.education ? (eduLabels[String(st.education).toLowerCase()] || String(st.education)) : '—';
+      const formatEducationDisplay = (eduRaw) => {
+        if (!eduRaw) return '—';
+        let parsed = eduRaw;
+        if (typeof eduRaw === 'string') {
+          const t = eduRaw.trim();
+          if (t.startsWith('[') || t.startsWith('{')) {
+            try { parsed = JSON.parse(t); } catch (_) { parsed = t; }
+          }
+        }
+        if (Array.isArray(parsed)) {
+          const items = parsed
+            .filter(x => x && (x.institution || x.level || x.school || x.degree))
+            .map(x => {
+              const name = String(x.institution || x.school || x.level || x.degree || '').trim();
+              const mapped = eduLabels[name.toLowerCase()] || name;
+              return x.year ? `${mapped} (${x.year})` : mapped;
+            });
+          return items.length > 0 ? items.join(', ') : '—';
+        }
+        if (parsed && typeof parsed === 'object') {
+          const name = String(parsed.institution || parsed.school || parsed.level || parsed.degree || '').trim();
+          const mapped = eduLabels[name.toLowerCase()] || name;
+          return name ? (parsed.year ? `${mapped} (${parsed.year})` : mapped) : '—';
+        }
+        const s = String(parsed || '').trim();
+        return s ? (eduLabels[s.toLowerCase()] || s) : '—';
+      };
+      const eduText = formatEducationDisplay(st.education);
       const genderText = effG === 'male' ? 'Male' : (effG === 'female' ? 'Female' : '—');
 
       const photo = st.photo_url || st.avatar_url || '';
@@ -4887,19 +4956,134 @@ import {
       const rows = [
         { lbl: 'Full Name', val: fullName },
         { lbl: 'Nickname', val: nick },
+        { lbl: 'Gender', val: genderText },
+        { lbl: 'Birthplace', val: st.birthplace ? String(st.birthplace).trim() : '—' },
         { lbl: 'Date of Birth', val: dobInfo.dobText },
         { lbl: 'Age', val: dobInfo.ageText },
-        { lbl: 'Birthplace', val: st.birthplace ? String(st.birthplace).trim() : '—' },
-        { lbl: 'Gender', val: genderText },
         { lbl: 'Religion', val: st.religion ? String(st.religion).trim() : '—' },
         { lbl: 'Education', val: eduText },
-        { lbl: 'Address', val: fullAddress }
+        { lbl: 'Address', val: fullAddressHtml, isHtml: true }
       ];
 
       detailsEl.innerHTML = rows.map(r => `
         <div class="cm-detail-row">
           <span class="cm-detail-lbl">${escapeHtml(r.lbl)}</span>
-          <span class="cm-detail-val">${escapeHtml(r.val)}</span>
+          <span class="cm-detail-colon">:</span>
+          <span class="cm-detail-val">${r.isHtml ? r.val : escapeHtml(r.val)}</span>
+        </div>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      const closeBtn = document.getElementById('btn-close-classmate-modal');
+      if (closeBtn && !closeBtn._bound) {
+        closeBtn._bound = true;
+        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+      }
+      if (!modal._backdropBound) {
+        modal._backdropBound = true;
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      }
+    }
+
+    function openTutorProfileModal(tutorObj, className = '') {
+      const modal = document.getElementById('classmate-profile-modal');
+      const titleEl = document.getElementById('classmate-modal-title');
+      const photoEl = document.getElementById('cm-modal-photo');
+      const initEl = document.getElementById('cm-modal-photo-init');
+      const detailsEl = document.getElementById('cm-modal-details');
+      if (!modal || !detailsEl || !tutorObj) return;
+      if (titleEl) titleEl.textContent = 'TUTOR PROFILE';
+
+      const name = String(tutorObj.name || 'Tutor').trim();
+      const raw = tutorObj.raw || {};
+      const cleanInit = name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').charAt(0).toUpperCase() || 'T';
+      const photo = tutorObj.photo || raw.photo_url || raw.avatar_url || '';
+
+      if (initEl) initEl.textContent = cleanInit;
+      if (photo && photoEl) {
+        photoEl.setAttribute('referrerpolicy', 'no-referrer');
+        photoEl.src = photo;
+        hydrateAvatarFaceFocus(photoEl);
+        photoEl.classList.remove('hidden');
+        if (initEl) initEl.classList.add('hidden');
+      } else if (photoEl) {
+        photoEl.src = '';
+        photoEl.classList.add('hidden');
+        if (initEl) initEl.classList.remove('hidden');
+      }
+
+      const normalizeEnglishAddressPart = (s) => String(s || '')
+        .replace(/\bKab\.?\s*/gi, '')
+        .replace(/\bKabupaten\s+/gi, '')
+        .replace(/\bKota\s+/gi, '')
+        .replace(/\bLombok\s+Barat\b/gi, 'West Lombok')
+        .replace(/\bLombok\s+Tengah\b/gi, 'Central Lombok')
+        .replace(/\bLombok\s+Timur\b/gi, 'East Lombok')
+        .replace(/\bLombok\s+Utara\b/gi, 'North Lombok')
+        .replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const formatRawAddressTwoLineHtml = (addr) => {
+        const s = String(addr || '').trim();
+        if (!s) return '—';
+        const parts = s.split(',').map(normalizeEnglishAddressPart).filter(Boolean);
+        if (parts.length === 0) return '—';
+        if (parts.length >= 3) {
+          let village = parts[0];
+          if (village && !/\b(?:village|kelurahan|desa|jl\.|jalan)\b/i.test(village)) {
+            village = `${village} Village`;
+          }
+          const line1 = [village, parts[1]].filter(Boolean).join(', ');
+          const line2 = parts.slice(2).join(', ');
+          return `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+        }
+        return escapeHtml(parts.join(', '));
+      };
+      const normGender = (g) => {
+        const s = String(g || '').trim().toLowerCase();
+        if (s === 'male' || s === 'm') return 'Male';
+        if (s === 'female' || s === 'f') return 'Female';
+        return String(g || '').trim();
+      };
+      const cleanTutorName = name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').trim();
+      const genderNorm = normGender(raw.gender);
+      const honorific = genderNorm === 'Male' ? 'Mr. ' : (genderNorm === 'Female' ? 'Miss ' : '');
+      const rawNick = raw.nickname ? String(raw.nickname).trim() : (cleanTutorName.split(/\s+/)[0] || '—');
+      const tutorNick = (rawNick === '—' || /^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i.test(rawNick))
+        ? rawNick
+        : `${honorific}${rawNick}`.trim();
+      const tutorDob = raw.birth_date ? formatClassmateDobParts(raw.birth_date) : { dobText: '—', ageText: '—' };
+      const tutorEduLabels = {
+        kindergarten: 'Kindergarten',
+        elementary: 'Elementary School',
+        junior_high: 'Junior High School',
+        senior_high: 'Senior High School',
+        diploma: 'Diploma (D1–D3)',
+        bachelor: "Bachelor's Degree (S1/D4)",
+        master: "Master's Degree (S2)",
+        doctorate: 'Doctoral Degree (S3)'
+      };
+      const tutorEduRaw = raw.education ? String(raw.education).trim() : '';
+      const tutorEdu = tutorEduRaw ? (tutorEduLabels[tutorEduRaw.toLowerCase()] || tutorEduRaw) : '—';
+      const rows = [
+        { lbl: 'Full Name', val: cleanTutorName || name },
+        { lbl: 'Nickname', val: tutorNick },
+        { lbl: 'Gender', val: genderNorm || '—' },
+        { lbl: 'Birthplace', val: raw.birthplace ? String(raw.birthplace).trim() : '—' },
+        { lbl: 'Date of Birth', val: tutorDob.dobText },
+        { lbl: 'Age', val: tutorDob.ageText },
+        { lbl: 'Religion', val: raw.religion ? String(raw.religion).trim() : '—' },
+        { lbl: 'Education', val: tutorEdu },
+        { lbl: 'Address', val: raw.address ? formatRawAddressTwoLineHtml(raw.address) : '—', isHtml: true }
+      ];
+
+      detailsEl.innerHTML = rows.map(r => `
+        <div class="cm-detail-row">
+          <span class="cm-detail-lbl">${escapeHtml(r.lbl)}</span>
+          <span class="cm-detail-colon">:</span>
+          <span class="cm-detail-val">${r.isHtml ? r.val : escapeHtml(r.val)}</span>
         </div>
       `).join('');
 
@@ -4972,11 +5156,14 @@ import {
         </div>
       `;
       container.innerHTML = html;
-      container.querySelectorAll('.classmate-photo').forEach(imgEl => {
-        hydrateAvatarFaceFocus(imgEl);
+      const photoEls = [...container.querySelectorAll('.classmate-photo')];
+      // Priority 1: Scan King & Queen crown anchors first before background face-focus queue
+      photoEls.forEach(imgEl => {
         const crownEl = imgEl.closest('.classmate-photo-wrap')?.querySelector('.classmate-avatar-crown');
         if (crownEl) hydrateAvatarCrown(crownEl, imgEl);
       });
+      // Priority 2: Background face-focus hydration for all classmates
+      photoEls.forEach(imgEl => hydrateAvatarFaceFocus(imgEl));
       container.querySelectorAll('.classmate-card').forEach(card => {
         card.addEventListener('click', () => {
           const sid = card.dataset.sid;
@@ -5042,6 +5229,9 @@ import {
 
         const isClassView = mainTab === 'classes';
         const isInsideClassroomDetail = isClassView && scheduleHome && scheduleHome.classList.contains('hidden');
+        document.body.classList.toggle('in-classroom-detail', !!isInsideClassroomDetail);
+        const mainDockNav = document.querySelector('nav.dock-main-bar.dock-main-bar--bottom');
+        if (mainDockNav) mainDockNav.classList.toggle('hidden', !!isInsideClassroomDetail);
         if (unifiedBar) {
           unifiedBar.classList.toggle('hidden', !isInsideClassroomDetail);
         }
@@ -5124,12 +5314,12 @@ import {
         const gEl = document.getElementById('stat-overall-grade-value');
         const g = (explicitTier || document.body.dataset.tier || gEl?.textContent || '').trim().toUpperCase();
         const isTopInst = !isCEC();
-        let bg = isTopInst ? '#131c31' : '#141414';
+        let bg = isTopInst ? '#011724' : '#141414';
         if (g === 'E' || g === 'F') bg = '#b91c2e';
-        else if (g === 'D') bg = '#c2410c';
+        else if (g === 'D') bg = '#ea580c';
         else if (g === 'C') bg = '#b58900';
-        else if (g === 'B') bg = isTopInst ? '#4d7c0f' : '#0e7490';
-        else if (g === 'A' || g === 'S' || g === '★' || g === '*') bg = isTopInst ? '#2e6f24' : '#0369a1';
+        else if (g === 'B') bg = isTopInst ? '#65a30d' : '#0d9488';
+        else if (g === 'A' || g === 'S' || g === '★' || g === '*') bg = isTopInst ? '#15803d' : '#0369a1';
         unifiedBar.style.setProperty('--unified-grade-bg', bg);
         unifiedBar.style.removeProperty('background');
         unifiedBar.classList.toggle('is-grade-c-ink', g === 'C');
@@ -5139,11 +5329,14 @@ import {
       };
       window.syncUnifiedSplitBarColor = syncUnifiedSplitBarColor;
 
-      // Toggle between Schedule Home (NO bottom CTA bar!) & Classroom Detail View (CTA bar visible!)
+      // Toggle between Schedule Home (3-tab Lobby dock visible, NO CTA bar!) & Classroom Detail View (CTA bar visible, 3-tab Lobby dock hidden!)
       const showScheduleHome = (showHome) => {
         if (scheduleHome) scheduleHome.classList.toggle('hidden', !showHome);
         if (detailView) detailView.classList.toggle('hidden', showHome);
         if (classroomSubtabBar) classroomSubtabBar.classList.toggle('hidden', showHome);
+        document.body.classList.toggle('in-classroom-detail', !showHome);
+        const mainDockNav = document.querySelector('nav.dock-main-bar.dock-main-bar--bottom');
+        if (mainDockNav) mainDockNav.classList.toggle('hidden', !showHome);
         if (unifiedBar) unifiedBar.classList.toggle('hidden', showHome);
         if (nextTestSection) {
           nextTestSection.classList.toggle('hidden', showHome);
@@ -5187,11 +5380,11 @@ import {
             { name: 'Speaking',      time: '20:00 - 21:00', match: /speak/i,  codes: ['CAMP-1SPEAK', 'CMP-1SPEAK'] }
           ],
           2: [
-            { name: 'Vocabulary',           time: '06:00 - 07:00', match: /vocab/i,       codes: ['CAMP-2VOCAB', 'CMP-2VOCAB'] },
-            { name: 'Storytelling',         time: '07:30 - 09:00', match: /story/i,       codes: ['CAMP-2STORY', 'CMP-2STORY'] },
-            { name: 'Grammar for Speaking', time: '10:00 - 11:00', match: /gfs|for\s*speak/i, codes: ['CAMP-2GFS', 'CAMP-2GFORS', 'CMP-2GFS'] },
-            { name: 'Grammar',              time: '15:00 - 16:00', match: /^.*grammar(?!.*speak)/i, codes: ['CAMP-2GRAM', 'CAMP-2GRMMR', 'CMP-2GRAM'] },
-            { name: 'Speaking',             time: '16:00 - 17:00', match: /^.*speaking(?!.*grammar)/i, codes: ['CAMP-2SPEAK', 'CMP-2SPEAK'] }
+            { name: 'Vocabulary',   time: '06:00 - 07:00', match: /vocab/i,                                     codes: ['CAMP-2VOCAB', 'CMP-2VOCAB'] },
+            { name: 'Storytelling', time: '07:30 - 09:00', match: /story/i,                                     codes: ['CAMP-2STORY', 'CMP-2STORY'] },
+            { name: 'GFS',          time: '15:00 - 16:00', match: /gfs|for\s*speak/i,                           codes: ['CAMP-2GFORS', 'CAMP-2GFS', 'CMP-2GFS'] },
+            { name: 'Grammar',      time: '10:00 - 11:00', match: /^(?!.*(?:speak|gfs|gfors)).*grammar/i,       codes: ['CAMP-2GRMMR', 'CAMP-2GRAM', 'CMP-2GRAM'] },
+            { name: 'Speaking',     time: '16:00 - 17:00', match: /^(?!.*(?:grammar|gfs|gfors)).*speaking/i,    codes: ['CAMP-2SPEAK', 'CMP-2SPEAK'] }
           ],
           3: [
             { name: 'Vocabulary',    time: '06:00 - 07:00', match: /vocab/i,  codes: ['CAMP-3VOCAB', 'CMP-3VOCAB'] },
@@ -5204,17 +5397,22 @@ import {
 
         let savedSched = {};
         try {
-          const raw = localStorage.getItem('topscore_class_schedule_map');
-          if (raw) savedSched = JSON.parse(raw) || {};
+          const liveMap = window._cachedReportCardTutors?.scheduleMap;
+          if (liveMap && typeof liveMap === 'object' && Object.keys(liveMap).length > 0) {
+            savedSched = liveMap;
+          } else {
+            const raw = localStorage.getItem('topscore_class_schedule_map');
+            if (raw) savedSched = JSON.parse(raw) || {};
+          }
         } catch (_) {}
 
         const resolveGradeStyle = (grd) => {
           const gKey = String(grd || '').toUpperCase();
           if (gKey === 'E' || gKey === 'F') return '#b91c2e';
-          if (gKey === 'D') return '#c2410c';
+          if (gKey === 'D') return '#ea580c';
           if (gKey === 'C') return '#b58900';
-          if (gKey === 'B') return isTopInst ? '#4d7c0f' : '#0e7490';
-          if (gKey === 'A' || gKey === 'S' || gKey === '★' || gKey === '*') return isTopInst ? '#2e6f24' : '#0369a1';
+          if (gKey === 'B') return isTopInst ? '#65a30d' : '#0d9488';
+          if (gKey === 'A' || gKey === 'S' || gKey === '★' || gKey === '*') return isTopInst ? '#15803d' : '#0369a1';
           return '#94a3b8';
         };
 
@@ -5230,32 +5428,36 @@ import {
           return '';
         };
 
-        const resolveClassGradeAndPredicate = (matched, stepNum, templateName, isAct) => {
-          const gMap = window._classGradeSummaryMap || {};
-          const cached = matched ? (gMap[matched.id] || {}) : {};
-          let grd = cached.grade || (isAct ? (document.getElementById('stat-overall-grade-value')?.textContent || '').trim() : '') || '';
-          let pred = cached.predicate || (isAct ? (document.getElementById('dashboard-achievement-text')?.textContent || '').trim() : '') || '';
+        // ── SINGLE SOURCE OF TRUTH (IDENTICAL to Report Card `getUnifiedPredicate`) ──
+        const getUnifiedPredicate = (avg) => {
+          if (avg >= 100) return { g: '★', p: 'PERFECT' };
+          if (avg >= 87) return { g: 'A', p: 'EXCELLENT' };
+          if (avg >= 74) return { g: 'B', p: 'VERY GOOD' };
+          if (avg >= 60) return { g: 'C', p: 'GOOD' };
+          if (avg >= 40) return { g: 'D', p: 'ENOUGH' };
+          return { g: 'E', p: 'LESS' };
+        };
 
-          // 1. Try CBT exam mastery stats (zero egress, uses window._allTests & window._allAttempts)
-          if ((!grd || grd === '-') && matched && typeof computeClassExamMasteryStats === 'function') {
+        const resolveClassGradeAndPredicate = (matched, stepNum, templateName, isAct) => {
+          // 1. Primary SSOT: computeClassExamMasteryStats (EXACT SAME formula & keys as Report Card!)
+          if (matched && typeof computeClassExamMasteryStats === 'function') {
             try {
-              const st = computeClassExamMasteryStats(matched, window._allTests || [], window._allAttempts || []);
-              if (st && st.hasAnyExam && Number.isFinite(st.overallScore)) {
-                const isStory = /story/i.test(String(matched.name || templateName || ''));
-                const pTh = isStory ? 40 : 60;
-                grd = (typeof calculateGrade === 'function' ? calculateGrade(st.overallScore, { passThreshold: pTh }) : st.grade) || '';
-                pred = getPredicateForGrade(grd);
+              const stats = computeClassExamMasteryStats(matched, window._allTests || [], window._allAttempts || []);
+              if (stats && stats.hasExam && stats.avgPct != null && Number.isFinite(Number(stats.avgPct))) {
+                const score = Math.round(Number(stats.avgPct));
+                const u = getUnifiedPredicate(score);
+                return { grade: u.g, predicate: u.p };
               }
             } catch (_) {}
           }
 
-          // 2. Try student_academic_assessments (already fetched on load — covers all non-CBT & cross-class grades!)
-          if ((!grd || grd === '-') && Array.isArray(window._studentAcademicAssessments) && window._studentAcademicAssessments.length > 0) {
+          // 2. Fallback: student_academic_assessments using the exact same getUnifiedPredicate scale
+          if (Array.isArray(window._studentAcademicAssessments) && window._studentAcademicAssessments.length > 0) {
             const discKey = String(templateName || matched?.name || '').toUpperCase();
             let aliases = [];
             if (/VOCAB/.test(discKey)) aliases = ['VOCABULARY', 'VOCAB'];
             else if (/STORY/.test(discKey)) aliases = ['STORYTELLING', 'STORY'];
-            else if (/FOR\s*SPEAK|GFS/.test(discKey)) aliases = ['GFS', 'GRAMMAR_FOR_SPEAKING', 'GRAMMAR FOR SPEAKING'];
+            else if (/FOR\s*SPEAK|\bGFS\b/.test(discKey)) aliases = ['GFS', 'GRAMMAR_FOR_SPEAKING', 'GRAMMAR FOR SPEAKING'];
             else if (/GRAMMAR/.test(discKey)) aliases = ['GRAMMAR'];
             else if (/SPEAK/.test(discKey)) aliases = ['SPEAKING', 'PUBLIC_SPEAKING', 'PUBLIC SPEAKING'];
             else if (/BASIC/.test(discKey)) aliases = ['BASIC', 'BASIC_ENGLISH', 'BASIC ENGLISH'];
@@ -5281,16 +5483,136 @@ import {
                 .filter(v => v != null && Number.isFinite(v));
               if (pcts.length > 0) {
                 const avg = Math.min(100, Math.max(0, Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)));
-                const isStory = /story/i.test(discKey);
-                grd = (typeof calculateGrade === 'function' ? calculateGrade(avg, { passThreshold: isStory ? 40 : 60 }) : '-') || '-';
-                pred = getPredicateForGrade(grd);
+                const u = getUnifiedPredicate(avg);
+                return { grade: u.g, predicate: u.p };
               }
             }
           }
 
-          if (!grd || grd === '-') return { grade: '-', predicate: '' };
-          if (!pred || pred === 'START') pred = getPredicateForGrade(grd);
-          return { grade: grd, predicate: pred };
+          return { grade: '-', predicate: '' };
+        };
+
+        // Shared Live Tutor Resolver (100% SSOT with Report Card `window._cachedReportCardTutors` — 0 wrong hardcoded names, 0 duplicate egress!)
+        const _loadScheduleTutorsOnce = () => {
+          if (window._cachedReportCardTutors || window._loadingReportCardTutors) return;
+          window._loadingReportCardTutors = true;
+          (async () => {
+            try {
+              const sb = await getSupabase();
+              if (!sb || typeof sb.from !== 'function') return;
+              const [{ data: tpData }, { data: tsData }] = await Promise.all([
+                sb.from('tutor_profiles').select('id, full_name, photo_url, specialty, is_active').eq('is_active', true),
+                sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_tutor_map', 'deck_class_schedule_map'])
+              ]);
+              let tutorMap = {};
+              let scheduleMap = {};
+              let facultyList = [];
+              (tsData || []).forEach(s => {
+                try {
+                  const val = typeof s.value === 'string' ? JSON.parse(s.value) : s.value;
+                  if (s.key === 'deck_class_tutor_map' && val && typeof val === 'object') tutorMap = val;
+                  if (s.key === 'deck_class_schedule_map' && val && typeof val === 'object') {
+                    scheduleMap = val;
+                    try { localStorage.setItem('topscore_class_schedule_map', JSON.stringify(val)); } catch (_) {}
+                  }
+                  if (s.key === 'deck_faculty_registry' && val) {
+                    if (Array.isArray(val)) {
+                      facultyList = val;
+                    } else if (typeof val === 'object') {
+                      const instKey = isCEC() ? 'CEC' : 'TOP';
+                      const otherKey = instKey === 'CEC' ? 'TOP' : 'CEC';
+                      const primary = Array.isArray(val[instKey]) ? val[instKey] : [];
+                      const secondary = Array.isArray(val[otherKey]) ? val[otherKey] : [];
+                      facultyList = [...primary, ...secondary];
+                    }
+                  }
+                } catch (_) {}
+              });
+              window._cachedReportCardTutors = {
+                profiles: Array.isArray(tpData) ? tpData : [],
+                tutorMap,
+                scheduleMap,
+                facultyList
+              };
+              if (typeof window.renderLobbyScheduleHome === 'function') {
+                window.renderLobbyScheduleHome();
+              }
+            } catch (err) {
+              console.warn('[ScheduleTutors] fetch failed:', err);
+              // Do NOT poison cache with empty arrays so Report Card can retry cleanly
+            } finally {
+              window._loadingReportCardTutors = false;
+            }
+          })();
+        };
+
+        const resolveTutorShortName = (cls, fallbackCode) => {
+          const cache = window._cachedReportCardTutors;
+          if (!cache) {
+            _loadScheduleTutorsOnce();
+            return '—';
+          }
+          const tMap = cache.tutorMap || {};
+          const cNameNorm = String(cls?.name || '').trim().toLowerCase();
+          const normCode = String(cls?.code || fallbackCode || '').toUpperCase().trim();
+          const codeVariants = new Set([normCode].filter(Boolean));
+          if (normCode.includes('GFORS')) codeVariants.add(normCode.replace('GFORS', 'GFS'));
+          if (normCode.includes('GFS')) codeVariants.add(normCode.replace('GFS', 'GFORS'));
+          if (normCode.includes('GRMMR')) codeVariants.add(normCode.replace('GRMMR', 'GRAM'));
+          if (normCode.includes('GRAM')) codeVariants.add(normCode.replace('GRAM', 'GRMMR'));
+          const mapKey = Object.keys(tMap).find(k => {
+            const ku = k.toUpperCase().trim();
+            return (cls?.id && k === String(cls.id)) ||
+                   codeVariants.has(ku) ||
+                   (cNameNorm && k.trim().toLowerCase() === cNameNorm);
+          });
+          const mv = mapKey ? tMap[mapKey] : null;
+          const mId = typeof mv === 'object' ? (mv?.tutor_id || mv?.id) : mv;
+          const mName = typeof mv === 'object' ? (mv?.full_name || mv?.name) : null;
+          const pool = [...(cache.facultyList || []), ...(cache.profiles || [])];
+          let found = pool.find(p =>
+            (mId && (String(p.id) === String(mId) || String(p.db_id) === String(mId))) ||
+            (mName && String(p.full_name || '').toLowerCase() === String(mName).toLowerCase())
+          );
+          if (!found && cNameNorm && !/for\s*speak|\bgfs\b|\bgfors\b/.test(cNameNorm)) {
+            found = pool.find(t => {
+              const sp = String(t.specialty || '').toLowerCase();
+              return (cNameNorm.includes('vocab') && sp.includes('vocab'))
+                || (cNameNorm.includes('grammar') && sp.includes('grammar'))
+                || (cNameNorm.includes('speak') && (sp.includes('speak') || sp.includes('dialogue')))
+                || (cNameNorm.includes('pronun') && (sp.includes('pronun') || sp.includes('phonetic')))
+                || ((cNameNorm.includes('story') || cNameNorm.includes('telling')) && (sp.includes('story') || sp.includes('speech')))
+                || (cNameNorm.includes('basic') && sp.includes('basic'));
+            });
+          }
+          if (found) {
+            const nick = String(found.nickname || '').trim();
+            if (nick) return /^(mr\.?|miss|ms\.?|mrs\.?)\s/i.test(nick) ? nick : `${found.gender === 'male' ? 'Mr.' : 'Miss'} ${nick}`;
+            const fn = String(found.full_name || '').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').trim().split(/\s+/)[0] || '';
+            if (fn) return `${found.gender === 'male' ? 'Mr.' : 'Miss'} ${fn}`;
+          }
+          if (mName) {
+            const fn = String(mName).replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').trim().split(/\s+/)[0] || '';
+            return fn || mName;
+          }
+          return '—';
+        };
+
+        const ROOM_CODE_TO_NAME = {
+          'R-01': 'CEC Hall',
+          'R-02': 'New Room',
+          'R-03': 'Grass Room',
+          'R-04': 'AC Room',
+          'R-05': "Girl's Camp",
+          'HAL-0A': 'Executive Hall A',
+          'HAL-0B': 'Banquet Hall B',
+          'HAL-0C': 'Seminar Hall C'
+        };
+        const resolveRoomDisplayName = (rawName, rawCode, fallback = 'CEC Hall') => {
+          const direct = String(rawName || '').trim();
+          if (direct && !/^R-\d+$/i.test(direct) && !/^HAL-/i.test(direct)) return direct;
+          const codeKey = String(rawCode || direct || '').trim().toUpperCase();
+          return ROOM_CODE_TO_NAME[codeKey] || fallback;
         };
 
         let rows = [];
@@ -5300,15 +5622,38 @@ import {
             const s = savedSched[code] || {};
             const timeStr = s.start && s.end ? `${s.start} - ${s.end}` : '';
             const isAct = activeId && String(c.id) === String(activeId);
-            const shortName = String(c.name || 'Class').replace(/^(Sheraton|Evnikom|Tamata)\s+/i, '').trim();
+            const shortName = String(c.name || 'Class').replace(/^(Sheraton|Evnikom|Tamata)\s+/i, '').replace(/^Grammar\s+for\s+Speaking$/i, 'GFS').trim();
+            const tutorLabel = resolveTutorShortName(c, code);
             const { grade: grd, predicate: pred } = resolveClassGradeAndPredicate(c, null, shortName, isAct);
-            return { id: c.id, name: shortName, time: timeStr, grade: grd, predicate: pred, gradeBg: resolveGradeStyle(grd), isAct, isCbt: true };
+            return { id: c.id, name: shortName, tutor: tutorLabel, time: timeStr, grade: grd, predicate: pred, gradeBg: resolveGradeStyle(grd), isAct, isCbt: true };
           });
         } else {
           const stepNum = detectStep();
           const template = STEP_CLASSES[stepNum] || STEP_CLASSES[1];
+          const classPool = Array.isArray(window._loadedClasses) && window._loadedClasses.length > 0
+            ? window._loadedClasses
+            : activeClasses;
+          const getStepOf = (c) => {
+            if (c?.levels?.level_number != null && Number(c.levels.level_number) > 0) return Number(c.levels.level_number);
+            const n = String(c?.name || '');
+            if (/\b(?:1st|first)\b/i.test(n)) return 1;
+            if (/\b(?:2nd|second)\b/i.test(n)) return 2;
+            if (/\b(?:3rd|third)\b/i.test(n)) return 3;
+            return 0;
+          };
           rows = template.map(t => {
-            const matched = activeClasses.find(c => {
+            // Pass 1: exact class code match (prevents GFS/Grammar/Speaking regex cross-match)
+            const matched = classPool.find(c => {
+              const cs = getStepOf(c);
+              if (cs > 0 && cs !== stepNum) return false;
+              const code = String(c.code || '').toUpperCase().trim();
+              return t.codes.includes(code);
+            }) || classPool.find(c => {
+              const cs = getStepOf(c);
+              if (cs > 0 && cs !== stepNum) return false;
+              const cname = String(c.name || '').trim();
+              return t.match.test(cname);
+            }) || activeClasses.find(c => {
               const code = String(c.code || '').toUpperCase().trim();
               const cname = String(c.name || '').trim();
               return t.codes.includes(code) || t.match.test(cname);
@@ -5318,9 +5663,11 @@ import {
             const timeStr = s.start && s.end ? `${s.start} - ${s.end}` : t.time;
             const isAct = matched && activeId && String(matched.id) === String(activeId);
             const { grade: grd, predicate: pred } = resolveClassGradeAndPredicate(matched, stepNum, t.name, isAct);
+            const tutorLabel = resolveTutorShortName(matched, mCode);
             return {
               id: matched ? matched.id : null,
               name: t.name,
+              tutor: tutorLabel,
               time: timeStr,
               grade: grd,
               predicate: pred,
@@ -5348,35 +5695,45 @@ import {
           return m ? Number(m[1]) * 60 + Number(m[2]) : -1;
         };
 
+        const formatCountdownMmSs = (totalSec) => {
+          const s = Math.max(0, Math.floor(totalSec));
+          const mm = String(Math.floor(s / 60)).padStart(2, '0');
+          const ss = String(s % 60).padStart(2, '0');
+          return `${mm}:${ss}`;
+        };
+
         const cardsHtml = rows.map((r, i) => {
           const parts = String(r.time || '').split(/\s*-\s*/);
           const startTime = (parts[0] || '').trim();
           const endTime = (parts[1] || '').trim();
           const sM = parseMins(startTime);
           const eM = parseMins(endTime);
-          const isNow = sM >= 0 && eM > sM && nowMins >= sM && nowMins <= eM;
+          const nowSec = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds();
+          const isNow = sM >= 0 && eM > sM && nowMins >= sM && nowMins < eM;
+          const remainingSec = isNow ? Math.max(0, eM * 60 - nowSec) : 0;
           const accentBorder = r.grade && r.grade !== '-' ? r.gradeBg : '#cbd5e1';
-          const statusLabel = r.predicate
-            ? escHtml(r.predicate)
-            : (r.isCbt ? 'Active Class' : 'Daily Schedule');
+
+          const timeColHtml = isNow
+            ? `<span class="ls-countdown-val" data-end-sec="${eM * 60}">${formatCountdownMmSs(remainingSec)}</span><span class="ls-time-end">${escHtml(endTime)}</span>`
+            : `<span class="ls-time-start">${escHtml(startTime || '—')}</span>${endTime ? `<span class="ls-time-end">${escHtml(endTime)}</span>` : ''}`;
 
           return `
-            <div class="lobby-schedule-row lobby-schedule-row--capsule ${r.isAct ? 'is-active' : ''} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'} ${isNow ? 'is-live-now' : ''}"
+            <div class="lobby-schedule-row lobby-schedule-row--capsule ${isNow ? 'is-live-now' : 'is-not-now'} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'}"
                  data-idx="${i}" data-cid="${escHtml(r.id || '')}" data-cname="${escHtml(r.name)}"
                  style="border-left: 4px solid ${accentBorder} !important;">
               <div class="ls-time-col">
-                <span class="ls-time-start">${escHtml(startTime || '—')}</span>
-                ${endTime ? `<span class="ls-time-end">${escHtml(endTime)}</span>` : ''}
+                ${timeColHtml}
               </div>
               <div class="ls-center-col">
                 <div class="ls-title-row">
                   <span class="ls-cell ls-class">${escHtml(r.name)}</span>
-                  ${isNow ? `<span class="ls-now-tag">NOW</span>` : ''}
                 </div>
-                <span class="ls-status-sub" style="${r.grade && r.grade !== '-' ? `color:${accentBorder};` : ''}">${statusLabel}</span>
+              </div>
+              <div class="ls-room-col">
+                <span class="ls-room-text">${escHtml(r.tutor || 'Tutor')}</span>
               </div>
               <div class="ls-grade-col">
-                <span class="ls-grade-chip" style="background:${r.gradeBg};color:${['#b58900','#facc15','#94a3b8','#cbd5e1'].includes(String(r.gradeBg || '').toLowerCase()) ? '#141414' : '#ffffff'} !important;">${escHtml(r.grade)}</span>
+                <span class="ls-grade-chip" style="background:${r.gradeBg};color:${['#94a3b8','#cbd5e1'].includes(String(r.gradeBg || '').toLowerCase()) ? '#141414' : '#ffffff'} !important;">${escHtml(r.grade)}</span>
               </div>
             </div>
           `;
@@ -5418,8 +5775,57 @@ import {
           `;
         }
 
+        const scheduleHeaderHtml = `
+          <div class="lobby-schedule-hdr" aria-hidden="true">
+            <span class="lsh-time">TIME</span>
+            <span class="lsh-class">CLASS</span>
+            <span class="lsh-room">TUTOR</span>
+            <span class="lsh-grade">GRADE</span>
+          </div>
+        `;
         listEl.classList.toggle('is-single-class', rows.length === 1);
-        listEl.innerHTML = cardsHtml + summaryHtml;
+        listEl.innerHTML = scheduleHeaderHtml + cardsHtml + summaryHtml;
+
+        // Live client-side countdown timer (0 Supabase egress!) for any in-session class
+        if (window._scheduleCountdownTimer) {
+          clearInterval(window._scheduleCountdownTimer);
+          window._scheduleCountdownTimer = null;
+        }
+        const countdownEls = [...listEl.querySelectorAll('.ls-countdown-val[data-end-sec]')];
+        if (countdownEls.length > 0) {
+          window._scheduleCountdownTimer = setInterval(() => {
+            if (!document.body || !countdownEls[0].isConnected) {
+              clearInterval(window._scheduleCountdownTimer);
+              window._scheduleCountdownTimer = null;
+              return;
+            }
+            const d = new Date();
+            const nowS = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+            let anyActive = false;
+            countdownEls.forEach(el => {
+              const endS = Number(el.dataset.endSec || 0);
+              const rem = Math.max(0, endS - nowS);
+              el.textContent = formatCountdownMmSs(rem);
+              if (rem > 0) anyActive = true;
+            });
+            if (!anyActive) {
+              clearInterval(window._scheduleCountdownTimer);
+              window._scheduleCountdownTimer = null;
+            }
+          }, 1000);
+        }
+
+        // Auto-enter directly into the class (TESTS tab) when student has only 1 active class (e.g., Sheraton)
+        if (rows.length === 1 && !window._didAutoEnterSingleClass && rows[0]?.isCbt && rows[0]?.id) {
+          window._didAutoEnterSingleClass = true;
+          const only = rows[0];
+          const titleEl = document.getElementById('classroom-active-title');
+          if (titleEl) titleEl.textContent = only.name || 'Class';
+          if (typeof window.selectDashboardClassById === 'function') window.selectDashboardClassById(only.id);
+          showScheduleHome(false);
+          document.getElementById('btn-dock-completed')?.click();
+          return;
+        }
 
         const summaryEl = listEl.querySelector('.lobby-single-summary');
         if (summaryEl) {
@@ -5431,6 +5837,7 @@ import {
             if (titleEl) titleEl.textContent = cname;
             if (typeof window.selectDashboardClassById === 'function') window.selectDashboardClassById(cid);
             showScheduleHome(false);
+            document.getElementById('btn-dock-completed')?.click();
           });
         }
 
@@ -5448,6 +5855,7 @@ import {
               window.renderSelectedClassDashboard(cid);
             }
             showScheduleHome(false);
+            document.getElementById('btn-dock-completed')?.click();
           });
         });
       };
@@ -5728,14 +6136,14 @@ import {
         const isLightStandby = document.documentElement.getAttribute('data-theme') === 'light';
         container.innerHTML = isLightStandby
           ? `
-            <div style="padding:20px 10px;background:var(--bg-inset,#e1e3e8);border:1px dashed #b4b9c4;border-radius:8px;text-align:center;font-size:12px;color:#2b3445;line-height:1.5;">
-              <span style="display:block;font-weight:var(--fw-strong);color:#131c31;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+            <div style="padding:20px 10px;background:var(--tier-inset,#eaecf0);border:none;border-radius:10px;text-align:center;font-size:12px;color:#2b3445;line-height:1.5;box-shadow:inset 0 2px 5px rgba(19,28,49,0.09),inset 0 -2px 4px rgba(255,255,255,0.88),0 4px 10px rgba(19,28,49,0.06);">
+              <span style="display:block;font-weight:var(--fw-title,800);color:var(--hdr-dark,#011724);margin-bottom:4px;letter-spacing:0.03em;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>
           `
           : `
-            <div style="padding:20px 10px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
-              <span style="display:block;font-weight:var(--fw-strong);color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+            <div style="padding:20px 10px;background:rgba(255,255,255,0.04);border:none;border-radius:10px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;box-shadow:inset 0 2px 5px rgba(0,0,0,0.28),0 4px 10px rgba(0,0,0,0.18);">
+              <span style="display:block;font-weight:var(--fw-title,800);color:#38bdf8;margin-bottom:4px;letter-spacing:0.03em;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>
           `;
@@ -5932,6 +6340,13 @@ import {
             { label: 'Vocabulary', val: Number(fe.tutor_comprehension || 0), fb: matchLine('(?:Vocabulary|Lexical)') },
             { label: 'Pronunciation', val: Number(fe.tutor_pronunciation || 0), fb: matchLine('Pronunciation') }
           ];
+          const totalVal = Number(fe.tutor_total || 0) > 0
+            ? Math.round(Number(fe.tutor_total))
+            : rows.reduce((sum, r) => sum + (Number(r.val) || 0), 0);
+          const totalTier = resolveDynamicTier(totalVal, 60, 100);
+          const totalClr = gradeCssVar(totalTier.grade);
+          const predMap = { '★': 'PERFECT', A: 'EXCELLENT', B: 'VERY GOOD', C: 'GOOD', D: 'ENOUGH', E: 'LESS' };
+          const totalPred = predMap[totalTier.grade] || totalTier.label || '';
           const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
           body.innerHTML = `
             <div class="fe-pillar-list fe-pillar-list--compact">
@@ -5939,14 +6354,22 @@ import {
                 const rTier = resolveDynamicTier(r.val, 15, 25);
                 const clr = gradeCssVar(rTier.grade);
                 return `
-                  <div class="fe-pillar-card fe-pillar-card--compact">
+                  <div class="fe-pillar-card fe-pillar-card--compact" style="--pillar-clr:${clr};" data-grade="${rTier.grade}">
                     <div class="fe-pillar-hdr">
                       <span class="fe-pillar-lbl">${r.label.toUpperCase()}</span>
-                      <span class="fe-pillar-score" style="color:${clr};">${r.val}<span class="fe-pillar-max">/25</span></span>
+                      <span class="fe-pillar-score">${r.val}<span class="fe-pillar-max">/25</span></span>
                     </div>
                     <div class="fe-pillar-fb">${r.fb ? esc(r.fb) : '—'}</div>
                   </div>`;
               }).join('')}
+              <div class="fe-total-bar" style="--pillar-clr:${totalClr};" data-grade="${totalTier.grade}">
+                <span class="fe-total-lbl">TOTAL SCORE</span>
+                <span class="fe-total-right">
+                  <span class="fe-total-score">${totalVal}<span class="fe-total-max">/100</span></span>
+                  <span class="fe-total-grade">${escapeHtml(totalTier.grade)}</span>
+                  ${totalPred ? `<span class="fe-total-pred">${escapeHtml(totalPred)}</span>` : ''}
+                </span>
+              </div>
             </div>
           `;
         }
@@ -5964,32 +6387,47 @@ import {
             try {
               const [{ data: tpData }, { data: tsData }] = await Promise.all([
                 sb.from('tutor_profiles').select('id, full_name, photo_url, specialty, is_active').eq('is_active', true),
-                sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_tutor_map'])
+                sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_tutor_map', 'deck_class_schedule_map'])
               ]);
               let tutorMap = {};
+              let scheduleMap = {};
               let facultyList = [];
               (tsData || []).forEach(s => {
                 try {
                   const val = typeof s.value === 'string' ? JSON.parse(s.value) : s.value;
                   if (s.key === 'deck_class_tutor_map' && val && typeof val === 'object') tutorMap = val;
+                  if (s.key === 'deck_class_schedule_map' && val && typeof val === 'object') {
+                    scheduleMap = val;
+                    try { localStorage.setItem('topscore_class_schedule_map', JSON.stringify(val)); } catch (_) {}
+                  }
                   if (s.key === 'deck_faculty_registry' && val) {
-                    const instKey = isCEC() ? 'CEC' : 'TOP';
-                    if (Array.isArray(val[instKey])) facultyList = val[instKey];
-                    else if (Array.isArray(val)) facultyList = val;
+                    if (Array.isArray(val)) {
+                      facultyList = val;
+                    } else if (typeof val === 'object') {
+                      const instKey = isCEC() ? 'CEC' : 'TOP';
+                      const otherKey = instKey === 'CEC' ? 'TOP' : 'CEC';
+                      const primary = Array.isArray(val[instKey]) ? val[instKey] : [];
+                      const secondary = Array.isArray(val[otherKey]) ? val[otherKey] : [];
+                      facultyList = [...primary, ...secondary];
+                    }
                   }
                 } catch (_) {}
               });
               window._cachedReportCardTutors = {
                 profiles: Array.isArray(tpData) ? tpData : [],
                 tutorMap,
+                scheduleMap,
                 facultyList
               };
-            } catch (_) {
-              window._cachedReportCardTutors = { profiles: [], tutorMap: {}, facultyList: [] };
+            } catch (err) {
+              console.warn('[ReportCardTutors] fetch failed:', err);
+              // Do NOT poison cache with empty arrays so subsequent renders can retry cleanly
             }
           }
-
-          const { profiles: tutorProfiles, tutorMap, facultyList } = window._cachedReportCardTutors;
+          if (!window._cachedReportCardTutors) {
+            window._cachedReportCardTutors = null;
+          }
+          const { profiles: tutorProfiles = [], tutorMap = {}, facultyList = [] } = window._cachedReportCardTutors || {};
           const allTutorPool = [
             ...tutorProfiles.map(p => ({ ...p, _hasPhoto: Boolean(p.photo_url) })),
             ...facultyList.map(f => {
@@ -5997,7 +6435,15 @@ import {
                 String(p.id) === String(f.db_id || f.id)
                 || ((f.full_name || '') && (p.full_name || '').toLowerCase() === (f.full_name || '').toLowerCase())
               );
-              return { ...f, photo_url: dbMatch?.photo_url || f.photo_url || f.avatar_url || '', _hasPhoto: Boolean(dbMatch?.photo_url || f.photo_url || f.avatar_url) };
+              const fCleanName = String(f.full_name || '').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').trim().toLowerCase();
+              const betterAddrMatch = facultyList.find(o => {
+                const oClean = String(o.full_name || '').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|Dr\.|Sir)\s+/i, '').trim().toLowerCase();
+                return oClean && oClean === fCleanName && /Lombok|West Nusa Tenggara|NTB|Mataram/i.test(String(o.address || ''));
+              });
+              const canonicalAddr = (betterAddrMatch && betterAddrMatch.address)
+                ? betterAddrMatch.address
+                : (dbMatch?.address || f.address || '');
+              return { ...f, address: canonicalAddr, photo_url: dbMatch?.photo_url || f.photo_url || f.avatar_url || '', _hasPhoto: Boolean(dbMatch?.photo_url || f.photo_url || f.avatar_url) };
             })
           ];
 
@@ -6041,7 +6487,7 @@ import {
               const withPhoto = allTutorPool.find(t => t._hasPhoto && (t.full_name || '').toLowerCase().includes(cleanT));
               if (withPhoto) photo = withPhoto.photo_url || withPhoto.avatar_url || '';
             }
-            return { name, photo };
+            return { name, photo, specialty: matched?.specialty || '', raw: matched || null };
           };
 
           const getClassStepNum = (cls) => {
@@ -6053,15 +6499,58 @@ import {
             return 0;
           };
 
+          // Always show ALL 3 CEC Steps (15 classes) in Report Card so future steps are visible cleanly
+          const isCecInst = isCEC();
+          const mergedProgramClasses = [...allProgramClasses];
+          if (isCecInst) {
+            const CEC_STANDARD_REPORT_CLASSES = [
+              { step: 1, name: 'Basic English', code: 'CAMP-1BASIC' },
+              { step: 1, name: 'Grammar', code: 'CAMP-1GRAM' },
+              { step: 1, name: 'Speaking', code: 'CAMP-1SPEAK' },
+              { step: 1, name: 'Storytelling', code: 'CAMP-1STORY' },
+              { step: 1, name: 'Vocabulary', code: 'CAMP-1VOCAB' },
+              { step: 2, name: 'GFS', code: 'CAMP-2GFS' },
+              { step: 2, name: 'Grammar', code: 'CAMP-2GRAM' },
+              { step: 2, name: 'Speaking', code: 'CAMP-2SPEAK' },
+              { step: 2, name: 'Storytelling', code: 'CAMP-2STORY' },
+              { step: 2, name: 'Vocabulary', code: 'CAMP-2VOCAB' },
+              { step: 3, name: 'Grammar', code: 'CAMP-3GRAM' },
+              { step: 3, name: 'Pronunciation', code: 'CAMP-3PRON' },
+              { step: 3, name: 'Speaking', code: 'CAMP-3SPEAK' },
+              { step: 3, name: 'Storytelling', code: 'CAMP-3STORY' },
+              { step: 3, name: 'Vocabulary', code: 'CAMP-3VOCAB' }
+            ];
+            CEC_STANDARD_REPORT_CLASSES.forEach(std => {
+              const exists = mergedProgramClasses.some(c => {
+                if (getClassStepNum(c) !== std.step) return false;
+                const clean = String(c.name || '')
+                  .replace(/^(?:Camp|Evnikom|Sheraton|Tamata)\s+/i, '')
+                  .replace(/^(?:1st|2nd|3rd|first|second|third)\s+/i, '')
+                  .replace(/^Grammar\s+for\s+Speaking$/i, 'GFS')
+                  .trim()
+                  .toLowerCase();
+                return clean === std.name.toLowerCase();
+              });
+              if (!exists) {
+                mergedProgramClasses.push({
+                  id: `placeholder-${std.code}`,
+                  name: `${std.step === 1 ? '1st' : (std.step === 2 ? '2nd' : '3rd')} ${std.name}`,
+                  code: std.code,
+                  levels: { level_number: std.step },
+                  _isPlaceholder: true
+                });
+              }
+            });
+          }
+
           // Sort ascending: 1st Step -> 2nd Step -> 3rd Step, then alphabetical
-          const sortedClasses = [...allProgramClasses].sort((a, b) => {
+          const sortedClasses = mergedProgramClasses.sort((a, b) => {
             const sa = getClassStepNum(a);
             const sbNum = getClassStepNum(b);
             if (sa !== sbNum) return sa - sbNum;
             return String(a.name || '').localeCompare(String(b.name || ''));
           });
 
-          const isCecInst = isCEC();
           const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
           const rowOddBg = isLightTheme ? '#eeeeee' : (isCecInst ? '#1b1b1b' : '#151f36');
           const rowEvenBg = isLightTheme ? '#e2e2e2' : (isCecInst ? '#222222' : '#1b2845');
@@ -6107,7 +6596,8 @@ import {
               .replace(/^(?:Camp|Evnikom|Sheraton|Tamata)\s+/i, '')
               .replace(/^(?:1st|2nd|3rd|first|second|third)\s+/i, '')
               .trim();
-            return { name: cleanClsName, stepNum, stepHtml, stepColor, score, pred, tutor };
+            const displayClsName = cleanClsName.replace(/^Grammar\s+for\s+Speaking$/i, 'GFS');
+            return { name: displayClsName, fullName: cleanClsName, stepNum, stepHtml, stepColor, score, pred, tutor };
           });
 
           const showStepCol = isCecInst || reportRows.some(r => r.stepNum > 0);
@@ -6126,13 +6616,13 @@ import {
                     ${reportRows.map((r, i) => {
                       const tInit = r.tutor.name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.)\s+/i, '').charAt(0).toUpperCase() || 'T';
                       const tutorAvatarHtml = r.tutor.photo
-                        ? `<img src="${escHtml(r.tutor.photo)}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="${escHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:4px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;" onerror="this.outerHTML='<span title=\\'${escHtml(r.tutor.name)}\\' style=\\'width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;\\'>${tInit}</span>'" />`
-                        : `<span title="${escHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;">${tInit}</span>`;
+                        ? `<img src="${escHtml(r.tutor.photo)}" data-rc-tutor-idx="${i}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:4px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;cursor:pointer;" onerror="this.outerHTML='<span data-rc-tutor-idx=\\'${i}\\' title=\\'View ${escHtml(r.tutor.name)} profile\\' style=\\'width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;\\'>${tInit}</span>'" />`
+                        : `<span data-rc-tutor-idx="${i}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">${tInit}</span>`;
                       return `
                       <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
                         ${showStepCol ? `<td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
                         <td style="text-align:center;padding:0 3px;border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorAvatarHtml}</td>
-                        <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                        <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;" title="${escapeHtml(r.fullName)}">${escapeHtml(r.name)}</td>
                         <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.score != null ? `${r.score}%` : '—'}</td>
                         <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
                         <td style="text-align:left;padding:0 6px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.pred ? escapeHtml(r.pred.p) : '—'}</td>
@@ -6142,6 +6632,15 @@ import {
                 </table>
               </div>`
             : `<div style="padding:10px 4px;color:#94a3b8;text-align:center;">No report card records yet.</div>`;
+
+          certBody.querySelectorAll('[data-rc-tutor-idx]').forEach((el) => {
+            el.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const idx = parseInt(el.getAttribute('data-rc-tutor-idx'), 10);
+              const row = reportRows[idx];
+              if (row && row.tutor) openTutorProfileModal(row.tutor, row.fullName);
+            });
+          });
         }
       } catch (_) {}
     }
@@ -6378,12 +6877,12 @@ import {
       // 1. GPS Check In
       document.getElementById('btn-student-gps-checkin')?.addEventListener('click', () => {
         if (!_currentActiveSessionForStudent) {
-          alert('No active session found.');
+          showToast('No active session found.', 'warning');
           return;
         }
 
         if (!navigator.geolocation) {
-          alert('GPS is not supported on this device. Please enter the 6-character Code instead.');
+          showToast('GPS is not supported on this device. Please enter the 6-character Code instead.', 'warning');
           return;
         }
 
@@ -6410,14 +6909,14 @@ import {
             const maxRadius = _currentActiveSessionForStudent.beacon_radius_meters || 15.0;
             if (dist <= maxRadius || bLat == null) {
               await recordStudentPresence('PRESENT_PROXIMITY', dist);
-              alert('✓ Proximity Verified! You are marked PRESENT.');
+              showToast('✓ Proximity Verified! You are marked PRESENT.', 'success');
             } else {
-              alert(`You are approximately ${Math.round(dist)}m away from tutor. Please enter the 6-character Check-In Code.`);
+              showToast(`You are approximately ${Math.round(dist)}m away from tutor. Please enter the 6-character Check-In Code.`, 'warning');
             }
           },
           (err) => {
             console.warn('[GPS] Error:', err);
-            alert('Could not acquire GPS position. Please enter the 6-character Check-In Code shown on tutor screen.');
+            showToast('Could not acquire GPS position. Please enter the 6-character Check-In Code shown on tutor screen.', 'warning');
           },
           { enableHighAccuracy: true, timeout: 6000 }
         );
@@ -6426,18 +6925,18 @@ import {
       // 2. Code Check In
       document.getElementById('btn-student-submit-code')?.addEventListener('click', async () => {
         if (!_currentActiveSessionForStudent) {
-          alert('No active session found.');
+          showToast('No active session found.', 'warning');
           return;
         }
         const input = document.getElementById('input-student-checkin-code');
         const code = (input?.value || '').trim().toUpperCase();
         if (!code || code.length < 4) {
-          alert('Please enter the 6-character Check-In Code (e.g. TC-1234).');
+          showToast('Please enter the 6-character Check-In Code (e.g. TC-1234).', 'warning');
           return;
         }
 
         await recordStudentPresence('PRESENT_QR', 0);
-        alert('✓ Code Verified! You are marked PRESENT.');
+        showToast('✓ Code Verified! You are marked PRESENT.', 'success');
       });
     }
 
@@ -6517,7 +7016,7 @@ import {
           if (!studentList || studentList.length === 0) {
             const { data: students, error: stuErr } = await sb
               .from('students')
-              .select('id, name, nickname, gender, photo_url, birth_date, birthplace, religion, education, province, city, district, village, is_active, program_status')
+              .select('id, name, nickname, gender, photo_url, birth_date, birthplace, religion, education, province, city, district, village, is_active, is_repeat, program_status')
               .eq('batch_id', batchId)
               .eq('is_active', true)
               .neq('program_status', 'INACTIVE')
@@ -6947,34 +7446,104 @@ import {
         });
 
 
-        // 5. Determine Ranks and Champions (King for top male, Queen for top female in batch)
+        // 5. Determine Ranks (current class view) & Champions (King/Queen: original batch students ONLY, avg SCR% across ALL recorded classes)
         const totalStudents = studentStats.length;
         let myRank = null;
-        let topMale = null;
-        let topFemale = null;
-
         window._lastBatchStudentStats = studentStats;
         studentStats.forEach((st, idx) => {
           st.rank = idx + 1;
-          if (st.id === session.student_id) {
-            myRank = st.rank;
-          }
-          const hasExamCompleted = (st.completedExamCount ?? st.completedWeeklyCount ?? 0) > 0;
-          const hasAchieved = st.totalPoints > 0 || (hasExamCompleted && st.overallScore > 0) || st.overallScore > 0 || (st.completedCount > 0);
-
-          if (hasAchieved) {
-            const rawClean = st.cleanName.replace(/^(mr\.?|miss\.?|mrs\.?|ms\.?|king|queen)\s+/i, '').trim();
-            const isLaluName = /^lalu\s+/i.test(rawClean);
-            const isBaiqName = /^baiq\s+/i.test(rawClean);
-            const effG = isLaluName ? 'male' : (isBaiqName ? 'female' : (st.gender || '').toLowerCase());
-
-            if (effG === 'male' && !topMale) {
-              topMale = st;
-            } else if (effG === 'female' && !topFemale) {
-              topFemale = st;
-            }
-          }
+          if (st.id === session.student_id) myRank = st.rank;
         });
+
+        let topMale = null;
+        let topFemale = null;
+        try {
+          if (!window._batchChampionsByBatch) window._batchChampionsByBatch = {};
+          let champRes = window._batchChampionsByBatch[batchId];
+          if (!champRes) {
+            const eligibleStudents = (window._cachedBatchStudents || []).filter(s => s && s.id && s.is_repeat !== true);
+            const eligibleIds = eligibleStudents.map(s => s.id);
+            if (eligibleIds.length > 0) {
+              const sbChamp = await getSupabase();
+              const fetchAllChampAttempts = async () => {
+                const out = [];
+                const PAGE = 1000;
+                for (let from = 0; from < 20000; from += PAGE) {
+                  const { data: page, error: pErr } = await sbChamp.from('attempts')
+                    .select('student_id, test_id, percentage, effective_score, is_remedial_unlocked, tests(class_id)')
+                    .in('student_id', eligibleIds)
+                    .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
+                    .order('id', { ascending: true })
+                    .range(from, from + PAGE - 1);
+                  if (pErr || !Array.isArray(page) || page.length === 0) break;
+                  out.push(...page);
+                  if (page.length < PAGE) break;
+                }
+                return out;
+              };
+              const [allCbtAtts, { data: allManualGrades }] = await Promise.all([
+                fetchAllChampAttempts(),
+                sbChamp.from('student_academic_assessments')
+                  .select('student_id, step_level, subject_code, assessment_key, percentage')
+                  .in('student_id', eligibleIds)
+                  .limit(5000)
+              ]);
+
+              // Fixed batch denominator: missing test/item counts as 0%
+              const allBatchItemKeys = new Set();
+              const scoresByStu = new Map();
+              eligibleStudents.forEach(s => scoresByStu.set(s.id, new Map()));
+
+              (allCbtAtts || []).forEach(a => {
+                if (!a.test_id) return;
+                const k = `c:${a.test_id}`;
+                allBatchItemKeys.add(k);
+                const rawPct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
+                const effPct = Math.min(100, Math.max(0, a.is_remedial_unlocked ? Math.min(rawPct, 60.0) : rawPct));
+                const stuMap = scoresByStu.get(a.student_id);
+                if (stuMap && (!stuMap.has(k) || effPct > stuMap.get(k))) stuMap.set(k, effPct);
+              });
+
+              (allManualGrades || []).forEach(g => {
+                if (g.percentage == null) return;
+                const k = `m:${g.step_level ?? 0}:${String(g.subject_code || 'gen').toUpperCase()}:${String(g.assessment_key || '').toUpperCase()}`;
+                allBatchItemKeys.add(k);
+                const pct = Math.min(100, Math.max(0, Number(g.percentage)));
+                const stuMap = scoresByStu.get(g.student_id);
+                if (stuMap && (!stuMap.has(k) || pct > stuMap.get(k))) stuMap.set(k, pct);
+              });
+
+              const batchDenom = allBatchItemKeys.size;
+              const scoredEligible = batchDenom > 0 ? eligibleStudents.map(s => {
+                const stuMap = scoresByStu.get(s.id);
+                let sumPct = 0;
+                stuMap.forEach(v => { sumPct += v; });
+                const overallAvg = sumPct / batchDenom;
+                const cleanName = (s.nickname || cleanStudentName(s.name) || '').trim();
+                const rawClean = cleanStudentName(s.name || '').replace(/^(mr\.?|miss\.?|mrs\.?|ms\.?|king|queen)\s+/i, '').trim();
+                const effG = /^lalu\s+/i.test(rawClean) ? 'male' : (/^baiq\s+/i.test(rawClean) ? 'female' : String(s.gender || '').toLowerCase());
+                return { id: s.id, cleanName, rawClean, effG, avgPct: overallAvg, doneCount: stuMap.size, classCount: batchDenom };
+              }).filter(s => s.doneCount > 0 && s.avgPct > 0)
+                .sort((a, b) => {
+                  if (b.avgPct !== a.avgPct) return b.avgPct - a.avgPct;
+                  if (b.doneCount !== a.doneCount) return b.doneCount - a.doneCount;
+                  return a.rawClean.localeCompare(b.rawClean, undefined, { sensitivity: 'base' });
+                }) : [];
+
+              champRes = {
+                topMale: scoredEligible.find(s => s.effG === 'male') || null,
+                topFemale: scoredEligible.find(s => s.effG === 'female') || null
+              };
+            } else {
+              champRes = { topMale: null, topFemale: null };
+            }
+            window._batchChampionsByBatch[batchId] = champRes;
+          }
+          topMale = champRes?.topMale || null;
+          topFemale = champRes?.topFemale || null;
+        } catch (champErr) {
+          console.warn('Cross-class champion calculation fallback:', champErr);
+        }
 
         // 6. Royal Title & Crown Mechanics for Active Student
         window._topMaleId = topMale ? topMale.id : null;
@@ -6996,12 +7565,12 @@ import {
         }
         if (champNameEl) {
           const champs = [];
-          if (topMale) champs.push(`King ${topMale.cleanName.replace(/^(mr\.?|miss\.?|king|queen)\s+/i, '')} (${topMale.totalPoints} PTS)`);
-          if (topFemale) champs.push(`Queen ${topFemale.cleanName.replace(/^(mr\.?|miss\.?|king|queen)\s+/i, '')} (${topFemale.totalPoints} PTS)`);
+          if (topMale) champs.push(`${getSvgIcon('crown-king', 14)} ${escapeHtml(`King ${topMale.cleanName.replace(/^(mr\.?|miss\.?|king|queen)\s+/i, '')} (${Number(topMale.avgPct || 0).toFixed(1)}%)`)}`);
+          if (topFemale) champs.push(`${getSvgIcon('crown-queen', 14)} ${escapeHtml(`Queen ${topFemale.cleanName.replace(/^(mr\.?|miss\.?|king|queen)\s+/i, '')} (${Number(topFemale.avgPct || 0).toFixed(1)}%)`)}`);
           if (champs.length > 0) {
-            champNameEl.innerHTML = `${getSvgIcon('crown', 14)} ${escapeHtml(champs.join(' • '))}`;
+            champNameEl.innerHTML = champs.join(' &bull; ');
           } else {
-            champNameEl.textContent = 'None yet (0 PTS)';
+            champNameEl.textContent = 'None yet (0%)';
           }
         }
 
@@ -7119,7 +7688,7 @@ import {
         lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter: none;-webkit-backdrop-filter: none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
           <div style="width:min(84vw,300px);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
-            <div style="position:relative;width:100%;aspect-ratio:1/1;background:#141414;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <div style="position:relative;width:100%;aspect-ratio:1/1;background:#111111;display:flex;align-items:center;justify-content:center;overflow:hidden;">
               <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
               <div id="student-photo-lightbox-fallback" style="display:none;color:#ffffff;font-size:48px;font-weight:800;letter-spacing:0.04em;"></div>
             </div>
@@ -7971,7 +8540,7 @@ import {
       title = 'LOG OUT SESSION',
       message = 'Are you sure you want to sign out?',
       confirmText = 'LOG OUT',
-      cancelText = 'STAY HERE',
+      cancelText = 'CANCEL',
       type = 'danger',
       onConfirm = null
     } = {}) {
@@ -8018,14 +8587,19 @@ import {
       modal.addEventListener('click', onBackdrop, { once: true });
     };
 
-    // Logout
+    // Unified Context-Aware Back / Exit Button (Left corner of 40px banner)
+    // Inside Classroom -> Exit back to Lobby home | At Lobby home -> Sign out confirmation
     document.getElementById('logout-btn')?.addEventListener('click', () => {
+      if (document.body.classList.contains('in-classroom-detail') && typeof window.showLobbyScheduleHome === 'function') {
+        window.showLobbyScheduleHome(true);
+        return;
+      }
       window.showConfirmDialog({
-        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"></path><polyline points="8 17 3 12 8 7"></polyline><line x1="3" y1="12" x2="15" y2="12"></line></svg>',
         title: 'LOG OUT SESSION',
         message: 'Are you sure you want to sign out of your learning session?',
         confirmText: 'LOG OUT',
-        cancelText: 'STAY HERE',
+        cancelText: 'CANCEL',
         type: 'danger',
         onConfirm: () => {
           const _logoutInst = String(session?.institution_name || '').trim().toUpperCase();

@@ -135,8 +135,8 @@
 }
 
 .section-tab.active {
-  background: var(--fm-bg-panel-elevated, #1E293B) !important;
-  border: 2px solid var(--fm-accent-tactical, #38bdf8) !important;
+  background: var(--fm-bg-panel-elevated, #222222) !important;
+  border: 2px solid var(--fm-accent-tactical) !important;
   transform: none;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3) !important;
 }
@@ -361,7 +361,7 @@
    ============================================================ */
 
 .antigravity-panel {
-  background: var(--admin-canvas-bg, #141414);
+  background: var(--admin-canvas-bg, var(--dark-anchor));
   color: #f1f5f9;
   min-height: 100%;
 }
@@ -440,7 +440,7 @@
 }
 
 .purge-modal-box {
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   border: 2px solid var(--clr-danger);
   box-shadow: 0 25px 50px -12px rgba(var(--grade-e-rgb), 0.35);
   border-radius: 12px;
@@ -597,7 +597,7 @@
   width: 48px;
   height: 50px;
   border-radius: 8px;
-  background: var(--admin-header-bg, #141414);
+  background: var(--admin-header-bg, var(--dark-anchor));
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -785,7 +785,7 @@
 }
 
 .curriculum-sub-tab-item.active .sub-tab-badge {
-  background: var(--primary-tactical, #38bdf8);
+  background: var(--primary-tactical);
   color: #cccccc;
 }
 
@@ -928,7 +928,7 @@
   height: 2rem;
   border-radius: 50%;
   background: rgba(99, 102, 241, 0.18);
-  color: #818cf8;
+  color: #a855f7;
   font-weight: var(--fw-title);
   font-size: 12px;
   border: 1.5px solid rgba(99, 102, 241, 0.35);
@@ -1042,7 +1042,7 @@ body.global-edit-mode-on #theme-manager-flat-table td select:focus,
 body.global-edit-mode-on .vault-edit-input:focus {
   border-color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
 }
 
 /* Save feedback animation for inline cells */
@@ -1054,7 +1054,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   }
   100% {
     border-color: rgba(255, 255, 255, 0.5) !important;
-    background: var(--admin-header-bg, #0f172a) !important;
+    background: var(--admin-header-bg, #111111) !important;
     box-shadow: none !important;
   }
 }
@@ -1067,7 +1067,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   }
   100% {
     border-color: rgba(255, 255, 255, 0.5) !important;
-    background: var(--admin-header-bg, #0f172a) !important;
+    background: var(--admin-header-bg, #111111) !important;
     box-shadow: none !important;
   }
 }
@@ -1159,7 +1159,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   border-radius: var(--fm-radius-md, 8px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
-  background: var(--fm-bg-panel, #0f172a) !important;
+  background: var(--fm-bg-panel, #111111) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -1228,7 +1228,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 .analytics-triage-pills .btn-analytics-pill.active {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  border-color: #38bdf8 !important;
+  border-color: var(--quad-c) !important;
 }
 
 @supports (scrollbar-width: thin) {
@@ -1288,7 +1288,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   padding: 6px 10px;
   margin-bottom: 8px;
   height: 40px;
-  background: var(--fm-bg-panel, #0F172A);
+  background: var(--fm-bg-panel, #111111);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: var(--fm-radius-md, 8px);
   box-sizing: border-box;
@@ -1302,7 +1302,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   min-width: 140px;
   max-width: 220px;
   border-radius: 6px;
-  background: var(--fm-bg-input, #141414);
+  background: var(--fm-bg-input, #111111);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.12));
   color: var(--fm-text-primary, #f8fafc);
   cursor: pointer;
@@ -1312,12 +1312,12 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 .students-filter-bar-slim select.form-input-slim:focus,
 .students-filter-bar-slim select.form-input-slim:hover {
-  border-color: var(--fm-accent-tactical, #38bdf8);
+  border-color: var(--fm-accent-tactical);
   background: var(--hdr-dark);
 }
 
 .students-filter-bar-slim select.form-input-slim option {
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   color: #f8fafc;
 }
 
@@ -1358,7 +1358,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   color: #cccccc;
   background: rgba(99, 102, 241, 0.12);
   border-color: rgba(99, 102, 241, 0.35) rgba(99, 102, 241, 0.35) transparent;
-  border-bottom: 2px solid var(--fm-accent-tactical, #38bdf8);
+  border-bottom: 2px solid var(--fm-accent-tactical);
   font-weight: var(--fw-strong);
 }
 
@@ -1373,7 +1373,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 .program-nav-tab-btn.active .program-tab-count {
-  background: var(--fm-accent-tactical, #38bdf8);
+  background: var(--fm-accent-tactical);
   color: #cccccc;
 }
 
@@ -1391,7 +1391,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 .student-reg-dropzone:hover,
 .student-reg-dropzone.dragover {
-  border-color: #818cf8;
+  border-color: #a855f7;
   background: rgba(99, 102, 241, 0.12);
   transform: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -1581,7 +1581,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-wireframe-beacon {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06) !important;
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.75) !important;
-  color: #38bdf8 !important;
+  color: #cbd5e1 !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   text-transform: uppercase !important;
@@ -1603,8 +1603,8 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-wireframe-beacon:hover,
 .btn-wireframe-beacon:active {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16) !important;
-  border-color: #38bdf8 !important;
-  color: #38bdf8 !important;
+  border-color: var(--quad-c) !important;
+  color: #cbd5e1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -1612,7 +1612,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 /* Yellow-Themed Time Adjustment Popover Panels */
 .card-add-time-menu,
 #live-modal-add-time-menu {
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--dark-anchor) !important;
   border: 2px solid var(--grade-c) !important;
   border-radius: 10px !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22) !important;
@@ -1725,8 +1725,8 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-wireframe-live-view:hover,
 .btn-wireframe-live-view:active {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14) !important;
-  border-color: #38bdf8 !important;
-  color: #38bdf8 !important;
+  border-color: var(--quad-c) !important;
+  color: #cbd5e1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -1750,9 +1750,9 @@ body.admin-body[data-theme="light"] .btn-wireframe-remidi.btn-dimmed {
 }
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode,
 body.admin-body[data-theme="light"] .btn-wireframe-beacon {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border: 1px solid rgba(2, 132, 199, 0.55) !important;
-  color: #0284c7 !important;
+  background: rgba(3, 105, 161, 0.08) !important;
+  border: 1px solid rgba(3, 105, 161, 0.55) !important;
+  color: #0369a1 !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode:hover,
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode:active,
@@ -1760,8 +1760,8 @@ body.admin-body[data-theme="light"] .btn-wireframe-beacon:hover,
 body.admin-body[data-theme="light"] .btn-wireframe-beacon:active,
 body.admin-body[data-theme="light"] .btn-wireframe-live-view:hover,
 body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
-  background: rgba(2, 132, 199, 0.14) !important;
-  border-color: #0284c7 !important;
+  background: rgba(3, 105, 161, 0.14) !important;
+  border-color: #0369a1 !important;
   color: #0369a1 !important;
 }
 
@@ -1789,7 +1789,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
 }
 
 .live-monitor-table thead th {
@@ -1810,12 +1810,12 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   transition: color 0.15s, background-color 0.15s;
 }
 .live-monitor-table thead th.sortable-th:hover {
-  color: #38bdf8;
+  color: var(--quad-c);
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06);
 }
 
 .live-monitor-table thead th.sortable-th.active-sort {
-  color: #38bdf8;
+  color: var(--quad-c);
 }
 
 .sort-icon {
@@ -1825,7 +1825,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   color: #64748b;
 }
 .active-sort .sort-icon {
-  color: #38bdf8;
+  color: var(--quad-c);
   font-weight: var(--fw-title);
 }
 
@@ -1869,7 +1869,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   transition: color 0.15s ease, opacity 0.15s ease;
 }
 .live-table-row .btn-inspect-student-answers:hover {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical) !important;
   text-decoration: underline !important;
 }
 
@@ -1978,7 +1978,7 @@ body.role-tutor .admin-user-chip .user-avatar {
 }
 
 body.role-tutor .admin-user-chip .user-role {
-  color: #38bdf8 !important;
+  color: #cbd5e1 !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2029,7 +2029,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table thead tr:nth-child(1) th {
   top: 0 !important;
   height: 30px !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #cccccc !important;
@@ -2044,7 +2044,7 @@ body.role-tutor .col-manual-input {
   top: 30px !important;
   height: 30px !important;
   line-height: 30px !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
@@ -2065,10 +2065,10 @@ body.role-tutor .col-manual-input {
   top: 60px !important;
   height: 30px !important;
   line-height: 30px !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #38bdf8 !important;
+  color: #cbd5e1 !important;
   font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   text-align: center !important;
@@ -2082,7 +2082,7 @@ body.role-tutor .col-manual-input {
   top: 0 !important;
   left: 0 !important;
   z-index: 38 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   color: #cccccc !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
@@ -2096,9 +2096,9 @@ body.role-tutor .col-manual-input {
 }
 
 .attendance-grid-table .att-col-btc {
-  width: 48px !important;
-  min-width: 48px !important;
-  max-width: 48px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
   left: 42px !important;
 }
 
@@ -2106,7 +2106,7 @@ body.role-tutor .col-manual-input {
   width: 72px !important;
   min-width: 72px !important;
   max-width: 72px !important;
-  left: 90px !important;
+  left: 102px !important;
   padding: 0 4px !important;
 }
 
@@ -2115,14 +2115,14 @@ body.role-tutor .col-manual-input {
   width: 42px !important;
   min-width: 42px !important;
   max-width: 42px !important;
-  left: 162px !important;
+  left: 174px !important;
 }
 
 .attendance-grid-table.with-pic .att-col-name {
   min-width: 150px !important;
-  max-width: none !important;
-  width: auto !important;
-  left: 204px !important;
+  max-width: 240px !important;
+  width: 220px !important;
+  left: 216px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
   white-space: nowrap !important;
 }
@@ -2130,9 +2130,9 @@ body.role-tutor .col-manual-input {
 /* When Photo is omitted (Class Hub Table) */
 .attendance-grid-table.no-pic .att-col-name {
   min-width: 150px !important;
-  max-width: none !important;
-  width: auto !important;
-  left: 162px !important;
+  max-width: 240px !important;
+  width: 220px !important;
+  left: 174px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
   white-space: nowrap !important;
 }
@@ -2142,13 +2142,13 @@ body.role-tutor .col-manual-input {
   position: sticky !important;
   top: 30px !important;
   z-index: 26 !important;
-  background: var(--admin-header-bg, #1e293b) !important;
+  background: var(--admin-header-bg, #222222) !important;
 }
 
 .attendance-grid-table tbody td.col-sticky {
   position: sticky !important;
   z-index: 5 !important;
-  background: var(--admin-surface-card, #141414) !important;
+  background: var(--admin-surface-card, #111111) !important;
 }
 
 .attendance-grid-table tbody tr:hover td.col-sticky {
@@ -2157,7 +2157,7 @@ body.role-tutor .col-manual-input {
 
 /* Batch Multi-Class Weekly Recap Accents */
 .attendance-grid-table .col-subhdr-total {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
@@ -2209,7 +2209,7 @@ body.role-tutor .col-manual-input {
   display: block !important;
   font-size: 12px !important;
   line-height: 1.1 !important;
-  color: #38bdf8 !important;
+  color: #cbd5e1 !important;
   font-weight: var(--fw-strong) !important;
   margin-top: 2px !important;
 }
@@ -2242,13 +2242,13 @@ body.role-tutor .col-manual-input {
 
 .att-cell-badge.badge-e {
   background: transparent !important;
-  color: var(--grade-a) !important;
+  color: var(--grade-c) !important;
   border: none !important;
 }
 
 .att-cell-badge.badge-s {
   background: transparent !important;
-  color: var(--grade-c) !important;
+  color: var(--grade-d) !important;
   border: none !important;
 }
 

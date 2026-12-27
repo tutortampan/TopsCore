@@ -14,18 +14,18 @@
   --fw-strong: 700;
   --fw-title: 800;
 
-  /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #131C31 / #1A2540) */
+  /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #011724 / #1A2540) */
   --clr-bg-0: #0b1120;
-  --clr-bg-1: #131c31;
+  --clr-bg-1: #011724;
   --clr-bg-2: #1a2540;
   --clr-bg-3: #1a2540;
 
-  --clr-surface: #131c31;
+  --clr-surface: #011724;
   --clr-surface-hover: #1a2540;
   --clr-border: rgba(255, 255, 255, 0.08);
   --clr-border-strong: rgba(255, 255, 255, 0.15);
 
-  /* Accent gradient & Single Neutral Product Accent SSOT (Theme-Adaptive White / #EEEEEE; TOP=Rose, CEC=Yellow) */
+  /* Accent gradient & Single Neutral Product Accent SSOT (Theme-Adaptive White / #EEEEEE; CEC & TOP = Grade C Honey #b58900) */
   --primary-tactical: #eeeeee;
   --primary-tactical-rgb: 238, 238, 238;
   --clr-primary: var(--primary-tactical);
@@ -87,15 +87,19 @@
   --primary-tactical: #eeeeee;
   --primary-tactical-rgb: 238, 238, 238;
 
-  /* 4-Pillar Progression & ABCD System Tokens (Grade E -> Grade C -> Grade A -> Purple) */
+  /* 4-Pillar Progression & ABCD System Tokens (Grade E -> Grade C -> Grade A -> Ube Latte / Taro Milk) */
+  --bev-purple: #6b21a8;      /* Ube Latte (L1 / Light) */
+  --bev-purple-dark: #c084fc; /* Taro Milk (Dark) */
+  --bev-pink: #9d174d;        /* Hibiscus (L1 / Light) */
+  --bev-pink-dark: #f9a8d4;   /* Rose Milk (Dark) */
   --quad-a: var(--grade-e);
   --quad-b: var(--grade-c);
   --quad-c: var(--grade-a);
-  --quad-d: #a855f7;
+  --quad-d: #c084fc;
   --quad-a-rgb: var(--grade-e-rgb);
   --quad-b-rgb: var(--grade-c-rgb);
   --quad-c-rgb: var(--grade-a-rgb);
-  --quad-d-rgb: 168, 85, 247;
+  --quad-d-rgb: 192, 132, 252;
 
   /* Dual Components & Test Types (Words/Task = Lime, Phrases/Exam = Pink) */
   --words-color: var(--grade-b);
@@ -118,7 +122,7 @@
   --rainbow-step-4-rgb: var(--grade-a-rgb);
   --rainbow-step-5: var(--primary-tactical);
   --rainbow-step-5-rgb: var(--primary-tactical-rgb);
-  --rainbow-step-6: #4f46e5;
+  --rainbow-step-6: #7e22ce;
   --rainbow-step-6-rgb: 79, 70, 229;
   --rainbow-step-7: var(--grade-star, #a855f7);
   --rainbow-step-7-rgb: 168, 85, 247;
@@ -180,16 +184,16 @@
   --fw-title: 800;
 
   /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Durian, Papaya, Pomegranate) */
-  --grade-star: #2e6f24;
-  --grade-star-rgb: 46, 111, 36;
-  --grade-a: #2e6f24;
-  --grade-a-rgb: 46, 111, 36;
-  --grade-b: #4d7c0f;
-  --grade-b-rgb: 77, 124, 15;
+  --grade-star: #15803d;
+  --grade-star-rgb: 21, 128, 61;
+  --grade-a: #15803d;
+  --grade-a-rgb: 21, 128, 61;
+  --grade-b: #65a30d;
+  --grade-b-rgb: 101, 163, 13;
   --grade-c: #b58900;
   --grade-c-rgb: 181, 137, 0;
-  --grade-d: #c2410c;
-  --grade-d-rgb: 194, 65, 12;
+  --grade-d: #ea580c;
+  --grade-d-rgb: 234, 88, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
   --badge-text-star: #eeeeee;
@@ -206,7 +210,7 @@
 .border-warning { border-color: var(--grade-c) !important; }
 .border-success { border-color: var(--grade-a) !important; }
 .bg-fail { background-color: var(--grade-e) !important; }
-.bg-warning { background-color: var(--grade-c) !important; color: #000000 !important; }
+.bg-warning { background-color: var(--grade-c) !important; color: #ffffff !important; }
 .bg-success { background-color: var(--grade-a) !important; }
 
 /* Light Mode Typography Weight Hierarchy: Colored Text (A-E) = Bold (700) | Grade & Predicate = Extra Bold (800) */
@@ -579,7 +583,7 @@ button:active,
 .btn-outline-success.active {
   background: var(--grade-a) !important;
   border-color: var(--grade-a) !important;
-  color: #0f172a !important; /* Strict Dark Text for Green */
+  color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -618,11 +622,11 @@ button:active,
 .btn-outline-warning.active {
   background: var(--grade-c) !important;
   border-color: var(--grade-c) !important;
-  color: #0f172a !important; /* Strict Dark Text for Yellow */
+  color: #ffffff !important; /* Strict Dark Text for Yellow */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Neutral Adaptive / Manual button (Theme-Adaptive White / #EEEEEE; TOP=Rose, CEC=Yellow) */
+/* Neutral Adaptive / Manual button (Theme-Adaptive White / #EEEEEE; CEC & TOP = Grade C Honey #b58900) */
 .btn-tactical,
 .btn-cyan,
 .btn-outline-primary {
@@ -927,9 +931,9 @@ select.form-control {
 }
 
 .badge-info {
-  background: rgba(6, 182, 212, 0.15);
+  background: rgba(3, 105, 161, 0.15);
   color: var(--clr-info);
-  border: 1px solid rgba(6, 182, 212, 0.25);
+  border: 1px solid rgba(3, 105, 161, 0.25);
 }
 
 .badge-primary {
@@ -960,8 +964,8 @@ select.form-control {
 }
 
 [data-institution="TOP"][data-theme="light"] .spinner {
-  border-color: rgba(159, 70, 92, 0.18);
-  border-top-color: #9f465c;
+  border-color: rgba(181, 137, 0, 0.18);
+  border-top-color: #b58900;
 }
 
 [data-institution="CEC"][data-theme="light"] .spinner {
@@ -1017,8 +1021,8 @@ select.form-control {
 }
 
 [data-institution="TOP"][data-theme="light"] .topscore-loading-center .spinner {
-  border: 3px solid rgba(159, 70, 92, 0.18) !important;
-  border-top-color: #9f465c !important;
+  border: 3px solid rgba(181, 137, 0, 0.18) !important;
+  border-top-color: #b58900 !important;
   box-shadow: none !important;
 }
 
@@ -2448,28 +2452,29 @@ table td .pill-empty,
    ============================================================ */
 
 
-/* CEC Hybrid Light Mode: 4-Layer Contrast Scale (#F5F5F7 -> #FFFFFF -> var(--tier-inset) | Anchor #141414 | Accent Durian) */
+/* CEC Hybrid Light Mode: 4-Layer Contrast Scale (#eeeeee -> #FFFFFF -> var(--tier-inset) | Anchor #141414 | Accent Durian) */
 html[data-institution="CEC"][data-theme="light"],
 body[data-institution="CEC"][data-theme="light"] {
-  --bg-canvas: #141414;
+  --bg-canvas: var(--tier-canvas);
   --bg-surface: #ffffff;
-  --bg-inset: #ebecee;
+  --bg-inset: var(--tier-surface);
   --dark-void: #000000;
-  --dark-anchor: #141414;
-  --dark-chrome: #262626;
+  --dark-anchor: #111111;
+  --dark-chrome: #222222;
   --dark-hover: #333333;
   --tier-canvas: var(--dark-hover);
   --tier-card: #ffffff;
-  --tier-inset: #e4e4e4;
-  --tier-input: #f5f5f5;
+  --tier-input: #f9f9f9;
+  --tier-surface: #f2f2f2;
+  --tier-inset: #ececec;
   --tier-hairline: rgba(20, 20, 20, 0.08);
   --tier-hairline-strong: rgba(20, 20, 20, 0.22);
   --hdr-dark: var(--dark-anchor);
-  --clr-bg: #141414;
+  --clr-bg: var(--tier-canvas);
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
-  --clr-surface-2: #ebecee;
-  --clr-surface-3: #e2e3e6;
+  --clr-surface-2: var(--tier-surface);
+  --clr-surface-3: var(--tier-inset);
   --clr-text-1: #141414;
   --clr-text-2: #2e2e2e;
   --clr-text-3: #525252;
@@ -2487,74 +2492,75 @@ body[data-institution="CEC"][data-theme="light"] {
   --grade-star-glow: rgba(3, 105, 161, 0.25);
   --grade-a: #0369a1;
   --grade-a-rgb: 3, 105, 161;
-  --grade-b: #0e7490;
-  --grade-b-rgb: 14, 116, 144;
+  --grade-b: #0d9488;
+  --grade-b-rgb: 13, 148, 136;
   --grade-c: #b58900;
   --grade-c-rgb: 181, 137, 0;
-  --grade-d: #c2410c;
-  --grade-d-rgb: 194, 65, 12;
+  --grade-d: #ea580c;
+  --grade-d-rgb: 234, 88, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
   --eval-correct: #0369a1;
   --eval-partial: #b58900;
   --eval-incorrect: #b91c2e;
-  background-color: #141414 !important;
+  background-color: var(--tier-canvas) !important;
   color: #eeeeee;
 }
 
 [data-institution="CEC"] .login-header-brand {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 
 [data-institution="CEC"][data-theme="light"] .btn-primary,
 [data-institution="CEC"][data-theme="light"] .auth-login-btn:not(:disabled),
 [data-institution="CEC"][data-theme="light"] .btn-tutor-signin:not(:disabled) {
-  background: #141414 !important;
-  border-color: #141414 !important;
+  background: var(--dark-anchor) !important;
+  border-color: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 
 /* TOP Dark Mode: Smooth Deep Slate Navy (#0F172A -> #EEEEEE) */
 
 
-/* TOP Hybrid Light Mode: 4-Layer Contrast Scale (#F4F5F8 -> #FFFFFF -> var(--tier-inset) | Anchor #131C31 | Accent Dusty Rose) */
+/* TOP Hybrid Light Mode: 4-Layer Contrast Scale (#FFFFFF -> #F6F9FB -> #EEF3F6 -> #E6EDF1 | Petrol #011724-#032F49 | Accent Grade C Honey) */
 html[data-institution="TOP"][data-theme="light"],
 body[data-institution="TOP"][data-theme="light"] {
-  --bg-canvas: #131c31;
+  --bg-canvas: var(--tier-canvas);
   --bg-surface: #ffffff;
-  --bg-inset: #e6e9f0;
+  --bg-inset: var(--tier-surface);
   --dark-void: #000000;
-  --dark-anchor: #0e1626;
-  --dark-chrome: #1c2842;
-  --dark-hover: #273657;
+  --dark-anchor: #011724;
+  --dark-chrome: #022337;
+  --dark-hover: #032f49;
   --tier-canvas: var(--dark-hover);
   --tier-card: #ffffff;
-  --tier-inset: #e1e5ee;
-  --tier-input: #f4f6fa;
+  --tier-input: #f6f9fb;
+  --tier-surface: #eef3f6;
+  --tier-inset: #e6edf1;
   --tier-hairline: rgba(19, 28, 49, 0.08);
   --tier-hairline-strong: rgba(19, 28, 49, 0.22);
   --hdr-dark: var(--dark-anchor);
-  --clr-bg: #131c31;
+  --clr-bg: var(--tier-canvas);
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
-  --clr-surface-2: #e6e9f0;
-  --clr-surface-3: #dce0e9;
+  --clr-surface-2: var(--tier-surface);
+  --clr-surface-3: var(--tier-inset);
   --clr-text-1: #141414;
   --clr-text-2: #2b3445;
   --clr-text-3: #4c566a;
-  --clr-accent: #9f465c;
-  --clr-primary: #9f465c;
-  --primary-tactical: #9f465c;
-  --cyan-adaptive: #9f465c;
-  --accent-halo: #f7e8ec;
+  --clr-accent: #b58900;
+  --clr-primary: #b58900;
+  --primary-tactical: #b58900;
+  --cyan-adaptive: #b58900;
+  --accent-halo: #fbf3d5;
   --clr-border: rgba(19, 28, 49, 0.09);
   --clr-border-subtle: rgba(19, 28, 49, 0.06);
   --clr-border-strong: rgba(19, 28, 49, 0.15);
-  --fm-bg-banner: #131c31;
-  --grade-star: #2e6f24;
-  --grade-star-rgb: 46, 111, 36;
-  background-color: #131c31 !important;
+  --fm-bg-banner: #011724;
+  --grade-star: #15803d;
+  --grade-star-rgb: 21, 128, 61;
+  background-color: var(--tier-canvas) !important;
   color: #eeeeee;
 }
 
@@ -2567,9 +2573,9 @@ body[data-institution="TOP"][data-theme="light"] {
 [data-institution="TOP"][data-theme="light"] .btn-primary,
 [data-institution="TOP"][data-theme="light"] .auth-login-btn:not(:disabled),
 [data-institution="TOP"][data-theme="light"] .btn-tutor-signin:not(:disabled) {
-  background: #9f465c !important;
-  border-color: #9f465c !important;
-  color: #eeeeee !important;
+  background: #b58900 !important;
+  border-color: #b58900 !important;
+  color: #ffffff !important;
 }
 
 /* Permanent Super-Dark (#000000) & Super-White (#eeeeee) Bottom Banner Across ALL Institutions & Themes */
@@ -2614,7 +2620,7 @@ body[data-institution="TOP"][data-theme="light"] {
   min-height: 40px;
   max-height: 40px;
   flex-shrink: 0;
-  background: #141414 !important;
+  background: var(--hdr-dark) !important;
   color: #eeeeee !important;
   display: flex;
   align-items: center;
@@ -2726,7 +2732,7 @@ body.tutor-desk-page .component-selector-modal-footer button {
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-sizing: border-box !important;
@@ -2776,12 +2782,12 @@ html[data-institution="CEC"] .tutor-gate-brand .cec-logo-svg {
   --grade-a: #38bdf8;
 }
 html[data-institution="CEC"] .person-bento-card:not(.person-bento-card--graded) .person-bento-head {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom-color: rgba(255, 255, 255, 0.14) !important;
 }
 html[data-institution="TOP"] .person-bento-card:not(.person-bento-card--graded) .person-bento-head {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom-color: rgba(255, 255, 255, 0.14) !important;
 }
@@ -2895,12 +2901,12 @@ html[data-theme="light"] .person-bento-card--graded:not([data-tier]) .person-ben
 }
 html[data-theme="light"] .person-bento-avatar,
 body.theme-light .person-bento-avatar {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: none !important;
 }
 html[data-institution="CEC"][data-theme="light"] .person-bento-avatar,
 body[data-institution="CEC"].theme-light .person-bento-avatar {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: none !important;
 }
 

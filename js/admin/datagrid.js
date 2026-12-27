@@ -421,7 +421,7 @@ export class DataGrid {
       if (this.bulkActions) {
         const bulkSpan = hasSubSubHdr ? 3 : 2;
         const bulkH = hasSubSubHdr ? 90 : 60;
-        superHtml += `<th rowspan="${bulkSpan}" style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:26; background:var(--fm-bg-panel,#0f172a); border-bottom:1px solid rgba(255,255,255,0.12); height:${bulkH}px !important; line-height:${bulkH}px !important; vertical-align:middle !important;"><input type="checkbox" class="datagrid-select-all" /></th>`;
+        superHtml += `<th rowspan="${bulkSpan}" style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:26; background:var(--fm-bg-panel, #111111); border-bottom:1px solid rgba(255,255,255,0.12); height:${bulkH}px !important; line-height:${bulkH}px !important; vertical-align:middle !important;"><input type="checkbox" class="datagrid-select-all" /></th>`;
       }
       this.superHeaders.forEach((sh, shIdx) => {
         if (sh.rowSpan === 2 && sh.key) {
@@ -431,7 +431,7 @@ export class DataGrid {
             const visibleIdx = visibleCols.indexOf(col);
             const isStickyRight = this.stickyActionCol && visibleIdx === visibleCols.length - 1;
             const borderLeftStyle = (isStickyRight || visibleIdx > 0) ? 'border-left:2px solid rgba(255,255,255,0.22) !important;' : '';
-            const stickyStyle = isStickyRight ? 'position:sticky; top:0; right:0; z-index:26; background:var(--fm-bg-panel,#0f172a);' : 'position:sticky; top:0; z-index:25; background:var(--fm-bg-panel,#0f172a);';
+            const stickyStyle = isStickyRight ? 'position:sticky; top:0; right:0; z-index:26; background:var(--fm-bg-panel, #111111);' : 'position:sticky; top:0; z-index:25; background:var(--fm-bg-panel, #111111);';
             const widthVal = col.width || col.minWidth || '';
             const widthNum = parseInt(widthVal, 10) || null;
             const displayLabel = resolveHeaderLabel(col.label, widthNum, col.shortLabel, col.microLabel);
@@ -474,7 +474,7 @@ export class DataGrid {
 
     let html = hasSuperHdr ? '<tr class="datagrid-sub-header-row">' : '<tr>';
     if (this.bulkActions && !hasSuperHdr) {
-      html += `<th style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:15; background:var(--fm-bg-panel,#0f172a);"><input type="checkbox" class="datagrid-select-all" /></th>`;
+      html += `<th style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:15; background:var(--fm-bg-panel, #111111);"><input type="checkbox" class="datagrid-select-all" /></th>`;
     }
 
     visibleCols.forEach((col, visibleIdx) => {
@@ -530,12 +530,12 @@ export class DataGrid {
         const lastIdCol = visibleCols[nameIdx];
         const isDiv = this.dividerColKeys && this.dividerColKeys.has(lastIdCol?.key);
         minMaxFooterHtml += `
-          <td colspan="${identitySpanCount}" class="text-center datagrid-minmax-cell datagrid-minmax-label${isDiv ? ' super-hdr-divider' : ''}" style="height:40px !important; line-height:40px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-title, 800) !important; color:#facc15 !important; text-transform:uppercase; letter-spacing:0.04em; background:var(--hdr-dark, #141414) !important; border-top:1px solid rgba(255,255,255,0.22) !important; border-right:2px solid rgba(255,255,255,0.35) !important; white-space:nowrap;">
+          <td colspan="${identitySpanCount}" class="text-center datagrid-minmax-cell datagrid-minmax-label${isDiv ? ' super-hdr-divider' : ''}" style="height:40px !important; line-height:40px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-title, 800) !important; color:#facc15 !important; text-transform:uppercase; letter-spacing:0.04em; background:var(--hdr-dark, #111111) !important; border-top:1px solid rgba(255,255,255,0.22) !important; border-right:2px solid rgba(255,255,255,0.35) !important; white-space:nowrap;">
             MIN / MAX
           </td>
         `;
       } else if (this.bulkActions) {
-        minMaxFooterHtml += '<td style="background:var(--hdr-dark,#141414) !important;"></td>';
+        minMaxFooterHtml += '<td style="background:var(--hdr-dark, #111111) !important;"></td>';
       }
 
       visibleCols.forEach((col, visibleIdx) => {
@@ -554,7 +554,7 @@ export class DataGrid {
           ? 'border-right:2px solid rgba(255,255,255,0.35) !important;'
           : 'border-right:1px solid rgba(255,255,255,0.16) !important;';
         minMaxFooterHtml += `
-          <td class="text-center datagrid-minmax-cell${customClass}" style="${stickyStyle} height:40px !important; line-height:40px !important; ${padStyle} font-size:12px !important; font-weight:var(--fw-strong, 700) !important; color:#ffffff !important; background:var(--hdr-dark, #141414) !important; border-top:1px solid rgba(255,255,255,0.22) !important; ${borderR} white-space:nowrap; vertical-align:middle !important;">
+          <td class="text-center datagrid-minmax-cell${customClass}" style="${stickyStyle} height:40px !important; line-height:40px !important; ${padStyle} font-size:12px !important; font-weight:var(--fw-strong, 700) !important; color:#ffffff !important; background:var(--hdr-dark, #111111) !important; border-top:1px solid rgba(255,255,255,0.22) !important; ${borderR} white-space:nowrap; vertical-align:middle !important;">
             ${lbl}
           </td>
         `;
@@ -1304,8 +1304,153 @@ export function initColumnResize(tableElement, storageKey) {
   });
 }
 
+export function autoSizeTableColumns(tableEl) {
+  if (!tableEl || typeof tableEl.querySelector !== 'function') return;
+  const thead = tableEl.querySelector('thead');
+  if (!thead) return;
+  const superTh = thead.querySelector('tr:first-child th.super-hdr-students-data, tr:first-child th.super-hdr-identity');
+  const subRow = thead.querySelector('tr:nth-child(2)');
+  if (!superTh || !subRow) return;
+
+  const spanCount = Math.max(1, parseInt(superTh.getAttribute('colspan') || '1', 10));
+  const allSubThs = Array.from(subRow.children);
+  const subThs = allSubThs.slice(0, spanCount);
+  const otherThs = allSubThs.slice(spanCount);
+  if (!subThs.length) return;
+
+  // Batched READ phase (zero forced reflow loop)
+  const container = tableEl.closest('.table-wrap, .datagrid-container, #admin-content-area') || tableEl.parentElement;
+  const availableWidth = (container && container.clientWidth) ? container.clientWidth : (tableEl.clientWidth || 0);
+  if (!availableWidth) return;
+
+  // SSOT 2-Tier Lock: STUDENTS DATA is strictly 20% for <=4 identity cols, 25% for >=5 cols (with PIC)
+  const targetPct = spanCount >= 5 ? 0.25 : 0.20;
+  const groupTargetW = Math.floor(availableWidth * targetPct);
+
+  // Assign compact fixed widths to non-name identity columns (canvas-measured floor = zero clipping);
+  // NAME gets the exact remainder of 25%
+  let nameIdx = subThs.findIndex(th => th.classList.contains('col-name') || th.classList.contains('col-sticky-2') || /\bname\b/i.test(th.textContent || ''));
+  if (nameIdx < 0) nameIdx = subThs.length - 1;
+
+  const tbodyRows = Array.from(tableEl.querySelectorAll('tbody tr')).slice(0, 40);
+  const measureMinColW = (th, colIdx, floorW, padPx = 12) => {
+    let minW = floorW;
+    if (!_measureCtx) return minW;
+    _measureCtx.font = '700 12px Inter, sans-serif';
+    const hdrText = (th.textContent || '').trim().replace(/\s+/g, ' ');
+    if (hdrText) minW = Math.max(minW, Math.ceil(_measureCtx.measureText(hdrText).width) + padPx);
+    _measureCtx.font = '600 12px Inter, sans-serif';
+    for (let r = 0; r < tbodyRows.length; r++) {
+      const td = tbodyRows[r].children[colIdx];
+      if (!td || td.colSpan !== 1) continue;
+      const view = td.querySelector('.student-cell-view');
+      const txt = (view ? view.textContent : td.textContent || '').trim().replace(/\s+/g, ' ');
+      if (!txt || txt === '—') continue;
+      const w = Math.ceil(_measureCtx.measureText(txt).width) + padPx;
+      if (w > minW) minW = w;
+    }
+    return minW;
+  };
+
+  const newWidths = subThs.map((th, idx) => {
+    if (idx === nameIdx) return 0;
+    const label = (th.textContent || '').trim().toUpperCase();
+    if (/^LEVEL$/.test(label)) return measureMinColW(th, idx, 60, 14);
+    if (/^(STEP|LVL)$/.test(label)) return measureMinColW(th, idx, 52, 12);
+    if (/^(BTC|BATCH)$/.test(label)) return measureMinColW(th, idx, 60, 12);
+    if (/^NIS$/.test(label)) return measureMinColW(th, idx, 88, 16);
+    if (/^(PIC|PHOTO|PICTURE)$/.test(label)) return 44;
+    return measureMinColW(th, idx, 60, 12);
+  });
+
+  // Only shrink compact columns if viewport is genuinely tiny (never clip LEVEL/NIS on desktop)
+  let otherIdSum = newWidths.reduce((s, w) => s + w, 0);
+  if (otherIdSum > groupTargetW - 100 && otherIdSum > 0) {
+    const scale = Math.max(0.75, (groupTargetW - 100) / otherIdSum);
+    for (let i = 0; i < newWidths.length; i++) {
+      if (i !== nameIdx) newWidths[i] = Math.max(40, Math.floor(newWidths[i] * scale));
+    }
+    otherIdSum = newWidths.reduce((s, w) => s + w, 0);
+  }
+  newWidths[nameIdx] = Math.max(100, groupTargetW - otherIdSum);
+
+  // If viewport is wide enough, keep effective STUDENTS DATA exact at 25% (or minimum needed to prevent clipping on small viewports)
+  const effectiveGroupW = Math.max(groupTargetW, otherIdSum + 100);
+  const remainingW = Math.max(0, availableWidth - effectiveGroupW);
+  const fitsInViewport = otherThs.length > 0 && otherThs.length <= 16 && (remainingW / otherThs.length) >= 54;
+
+  // Batched WRITE phase
+  const colEls = tableEl.querySelectorAll('colgroup col');
+  const setColW = (idx, wPx) => {
+    const colEl = colEls[idx];
+    if (colEl) {
+      colEl.style.setProperty('width', wPx, 'important');
+      colEl.style.setProperty('min-width', wPx, 'important');
+      colEl.style.setProperty('max-width', wPx, 'important');
+    }
+  };
+
+  superTh.style.setProperty('width', `${effectiveGroupW}px`, 'important');
+  superTh.style.setProperty('min-width', `${effectiveGroupW}px`, 'important');
+  superTh.style.setProperty('max-width', `${effectiveGroupW}px`, 'important');
+
+  for (let i = 0; i < subThs.length; i++) {
+    const wPx = `${newWidths[i]}px`;
+    const isPic = /^(PIC|PHOTO|PICTURE)$/.test((subThs[i].textContent || '').trim().toUpperCase());
+    setColW(i, wPx);
+    subThs[i].style.setProperty('width', wPx, 'important');
+    subThs[i].style.setProperty('min-width', wPx, 'important');
+    subThs[i].style.setProperty('max-width', wPx, 'important');
+    if (i !== nameIdx) {
+      subThs[i].style.setProperty('padding-left', isPic ? '2px' : '4px', 'important');
+      subThs[i].style.setProperty('padding-right', isPic ? '2px' : '4px', 'important');
+      subThs[i].style.setProperty('text-overflow', 'clip', 'important');
+    }
+  }
+
+  // Synchronize matching body/footer cells for all STUDENTS DATA columns
+  const rows = tableEl.querySelectorAll('tbody tr, tfoot tr');
+  rows.forEach(tr => {
+    for (let i = 0; i < subThs.length; i++) {
+      const td = tr.children[i];
+      if (!td || td.colSpan !== 1) continue;
+      const wPx = `${newWidths[i]}px`;
+      const isPic = /^(PIC|PHOTO|PICTURE)$/.test((subThs[i].textContent || '').trim().toUpperCase());
+      td.style.setProperty('width', wPx, 'important');
+      td.style.setProperty('min-width', wPx, 'important');
+      td.style.setProperty('max-width', wPx, 'important');
+      td.style.setProperty('text-overflow', 'clip', 'important');
+      if (i !== nameIdx) {
+        td.style.setProperty('padding-left', isPic ? '2px' : '4px', 'important');
+        td.style.setProperty('padding-right', isPic ? '2px' : '4px', 'important');
+      } else {
+        td.style.setProperty('overflow', 'hidden', 'important');
+      }
+    }
+  });
+
+  if (fitsInViewport) {
+    tableEl.style.setProperty('table-layout', 'fixed', 'important');
+    tableEl.style.setProperty('width', `${availableWidth}px`, 'important');
+    const baseOtherW = Math.floor(remainingW / otherThs.length);
+    const extraPx = remainingW - baseOtherW * otherThs.length;
+    otherThs.forEach((th, idx) => {
+      const wPx = `${baseOtherW + (idx === otherThs.length - 1 ? extraPx : 0)}px`;
+      setColW(spanCount + idx, wPx);
+      th.style.setProperty('width', wPx, 'important');
+      th.style.setProperty('min-width', wPx, 'important');
+      th.style.setProperty('max-width', wPx, 'important');
+    });
+  } else {
+    // Wide scrollable matrices: keep STUDENTS DATA locked at 25% while allowing horizontal scroll on data cols
+    tableEl.style.removeProperty('table-layout');
+    tableEl.style.removeProperty('width');
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.initColumnResize = initColumnResize;
+  window.autoSizeTableColumns = autoSizeTableColumns;
 }
 
 // Universal auto-attach observer so all tables across all screens get column resizing (Rule 2.38 / Pillar 15)
@@ -1317,6 +1462,9 @@ export function initAllTablesColumnResize() {
       table.dataset.colResizeInit = 'true';
       if (typeof window !== 'undefined' && window.initColumnResize) {
         window.initColumnResize(table);
+      }
+      if (typeof window !== 'undefined' && window.autoSizeTableColumns) {
+        requestAnimationFrame(() => window.autoSizeTableColumns(table));
       }
     }
   });
@@ -1340,5 +1488,18 @@ if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', window.initAllTablesColumnResize);
   } else {
     window.initAllTablesColumnResize();
+  }
+  // Re-lock STUDENTS DATA 25% width on viewport resize (debounced)
+  if (!window._studentsDataResizeBound) {
+    window._studentsDataResizeBound = true;
+    let _resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
+      _resizeRaf = requestAnimationFrame(() => {
+        document.querySelectorAll('#admin-console table, .table-wrap table').forEach(t => {
+          if (typeof window.autoSizeTableColumns === 'function') window.autoSizeTableColumns(t);
+        });
+      });
+    }, { passive: true });
   }
 }

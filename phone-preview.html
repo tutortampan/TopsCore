@@ -156,7 +156,7 @@
       height: 860px;
       padding: 10px;
       border-radius: 28px;
-      background: #131c31;
+      background: #011724;
       border: 2px solid rgba(148, 163, 184, 0.3);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       display: flex;
@@ -227,8 +227,8 @@
           cols: 4,
           rows: 1,
           items: [
-            { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top',  label: 'TOP-Desk' },
-            { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec',  label: 'CEC-Desk' },
+            { page: 'top-desk.html?autologin=taufan', theme: 'light', inst: 'top', authGroup: 'desk-top',  label: 'TOP-Desk' },
+            { page: 'cec-desk.html?autologin=taufan', theme: 'light', inst: 'cec', authGroup: 'desk-cec',  label: 'CEC-Desk' },
             { page: 'top-gate.html', theme: 'light', inst: 'top', authGroup: 'lobby-top', label: 'TOP-Lobby' },
             { page: 'cec-gate.html', theme: 'light', inst: 'cec', authGroup: 'lobby-cec', label: 'CEC-Lobby' }
           ]
@@ -238,12 +238,12 @@
           cols: 6,
           rows: 1,
           items: [
-            { page: 'room.html?inst=CEC', theme: 'light', inst: 'cec', label: 'CEC-Room' },
-            { page: 'cec-desk.html',      theme: 'light', inst: 'cec', authGroup: 'desk-cec',  label: 'CEC-Desk' },
-            { page: 'cec-gate.html',      theme: 'light', inst: 'cec', authGroup: 'lobby-cec', label: 'CEC-Lobby' },
-            { page: 'room.html?inst=TOP', theme: 'light', inst: 'top', label: 'TOP-Room' },
-            { page: 'top-desk.html',      theme: 'light', inst: 'top', authGroup: 'desk-top',  label: 'TOP-Desk' },
-            { page: 'top-gate.html',      theme: 'light', inst: 'top', authGroup: 'lobby-top', label: 'TOP-Lobby' }
+            { page: 'room.html?inst=CEC&autologin=1', theme: 'light', inst: 'cec', label: 'CEC-Room' },
+            { page: 'cec-desk.html?autologin=taufan', theme: 'light', inst: 'cec', authGroup: 'desk-cec',  label: 'CEC-Desk' },
+            { page: 'cec-gate.html',                  theme: 'light', inst: 'cec', authGroup: 'lobby-cec', label: 'CEC-Lobby' },
+            { page: 'room.html?inst=TOP&autologin=1', theme: 'light', inst: 'top', label: 'TOP-Room' },
+            { page: 'top-desk.html?autologin=taufan', theme: 'light', inst: 'top', authGroup: 'desk-top',  label: 'TOP-Desk' },
+            { page: 'top-gate.html',                  theme: 'light', inst: 'top', authGroup: 'lobby-top', label: 'TOP-Lobby' }
           ]
         }
       };
@@ -1173,8 +1173,8 @@
           pairItems = GROUPS.room.items;
         } else if (basePage === 'top-desk.html' || basePage === 'cec-desk.html' || basePage === 'desk.html') {
           pairItems = [
-            { page: 'top-desk.html', theme: 'light', inst: 'top', authGroup: 'desk-top', label: 'TOP-Desk' },
-            { page: 'cec-desk.html', theme: 'light', inst: 'cec', authGroup: 'desk-cec', label: 'CEC-Desk' }
+            { page: 'top-desk.html?autologin=taufan', theme: 'light', inst: 'top', authGroup: 'desk-top', label: 'TOP-Desk' },
+            { page: 'cec-desk.html?autologin=taufan', theme: 'light', inst: 'cec', authGroup: 'desk-cec', label: 'CEC-Desk' }
           ];
         } else if (basePage === 'top-gate.html' || basePage === 'cec-gate.html' || basePage === 'gate.html' || basePage === 'lobby.html') {
           pairItems = basePage === 'lobby.html'

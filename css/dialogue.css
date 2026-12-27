@@ -52,7 +52,7 @@
 .conv-brand-badge {
   background: rgba(99, 102, 241, 0.2);
   border: 1px solid rgba(99, 102, 241, 0.4);
-  color: #818cf8;
+  color: #a855f7;
   font-size: 12px;
   font-weight: var(--fw-strong);
   padding: 2px 8px;
@@ -390,7 +390,7 @@
   width: 32px;
   height: 30px;
   border-radius: 50%;
-  background: var(--bg-inset, #1e293b);
+  background: var(--bg-inset, #222222);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -451,7 +451,7 @@
    4 States: IDLE, LISTENING, THINKING, SPEAKING
    ============================================================ */
 .conv-living-avatar-stage {
-  background: #141414;
+  background: var(--dark-anchor);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 10px 10px;
@@ -488,7 +488,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #131c31;
+  background: var(--dark-anchor);
   border: 2px solid #38bdf8;
   display: flex;
   align-items: center;
@@ -650,18 +650,18 @@
 }
 
 .conv-living-avatar-stage[data-state="thinking"] .living-avatar-core {
-  border-color: #818cf8;
+  border-color: #a855f7;
   box-shadow: none;
   animation: thinkingPulse 1.2s ease-in-out infinite alternate;
 }
 
 .avatar-state-pill.state-thinking {
   border-color: rgba(129, 140, 248, 0.4);
-  color: #818cf8;
+  color: #a855f7;
   background: rgba(129, 140, 248, 0.12);
 }
 .avatar-state-pill.state-thinking .state-dot {
-  background: #818cf8;
+  background: #a855f7;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -728,7 +728,7 @@
 .conv-share-bar-wrap {
   height: 20px;
   width: 100%;
-  background: var(--bg-inset, #1e293b);
+  background: var(--bg-inset, #222222);
   border-radius: 6px;
   overflow: hidden;
   display: flex;
@@ -755,7 +755,7 @@
 
 .conv-share-segment-b {
   height: 100%;
-  background: var(--grade-d, #c2410c);
+  background: var(--grade-d, #ea580c);
   color: #ffffff;
   transition: flex 0.3s ease;
   flex: 50 1 0;
@@ -841,11 +841,11 @@
 }
 
 .conv-turn-bubble.mine .conv-turn-meta {
-  color: var(--grade-a, #2e6f24);
+  color: var(--grade-a, #15803d);
 }
 
 .conv-turn-bubble.peer .conv-turn-meta {
-  color: #0284c7;
+  color: #0369a1;
 }
 
 /* 3. LOWER CONTROL PANEL (Strictly 50px height) */
@@ -915,7 +915,7 @@
 }
 
 .conv-btn-primary:hover:not(:disabled) {
-  background: #4f46e5;
+  background: #7e22ce;
 }
 
 .conv-btn-active {
@@ -985,7 +985,7 @@
   justify-content: center !important;
   text-align: center !important;
   padding: 0 20px !important;
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-bottom: none !important;
   flex-shrink: 0 !important;
 }
@@ -1105,7 +1105,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-btn-solid-glow:hover {
-  background: #4F46E5 !important;
+  background: #7e22ce !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -1204,7 +1204,7 @@ html[data-institution="TOP"] .conv-modal-header {
 .conv-feedback-title {
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
-  color: #818CF8 !important;
+  color: #a855f7 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
   margin-bottom: 4px !important;
@@ -1491,7 +1491,7 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .is-trio-bar .conv-share-segment-c {
   background: var(--grade-c, #facc15);
-  color: #0f172a;
+  color: #ffffff;
   height: 100%;
   flex: 33 1 0;
   min-width: 0;
@@ -1766,7 +1766,7 @@ html[data-institution="TOP"] .conv-modal-header {
   border-radius: 8px;
   background: rgba(244, 124, 45, 0.08);
   border: 1px dashed rgba(244, 124, 45, 0.4);
-  color: #fdba74;
+  color: #f47c2d;
   font-size: 12px;
   font-weight: var(--fw-strong);
   text-align: center;
@@ -1809,7 +1809,7 @@ html[data-institution="TOP"] .conv-modal-header {
   max-height: 40px;
   padding: 0;
   border-radius: 10px;
-  background: #131c31;
+  background: var(--dark-anchor);
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
   color: #38bdf8;
   display: inline-flex;
@@ -2359,7 +2359,7 @@ html[data-institution="TOP"] .conv-modal-header {
 .conv-speaker-btn.is-active-speaker.is-turn-grade-d {
   background: rgba(244, 124, 45, 0.18);
   border-color: var(--grade-d, #f47c2d);
-  color: #fdba74;
+  color: #f47c2d;
   box-shadow: none;
 }
 
@@ -2577,7 +2577,7 @@ html[data-institution="TOP"] .conv-modal-header {
   gap: 10px;
   padding: 10px;
   border-radius: 10px;
-  background: var(--tier-input, #f5f5f7);
+  background: var(--tier-input, #eeeeee);
   border: 1px solid var(--tier-hairline-strong);
   animation: pairMergeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -2653,7 +2653,7 @@ html[data-institution="CEC"][data-theme="light"] .conv-room-layout {
   color: #ffffff !important;
 }
 html[data-institution="TOP"][data-theme="light"] .conv-room-layout {
-  background-color: var(--tier-canvas, #273657) !important;
+  background-color: var(--tier-canvas, #032f49) !important;
   color: #ffffff !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-card,
@@ -2663,7 +2663,7 @@ html[data-theme="light"] .conv-room-layout .modal-box {
   border-color: var(--tier-hairline-strong, #e4e4e4) !important;
 }
 html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
@@ -2693,7 +2693,7 @@ html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
   box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35);
 }
 .conv-flow-next {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border-color: transparent !important;
   color: #eeeeee !important;
   box-shadow: none;
@@ -2722,14 +2722,14 @@ html[data-theme="light"][data-institution="CEC"] .conv-room-layout {
   color: #ffffff !important;
 }
 html[data-theme="light"][data-institution="TOP"] .conv-room-layout {
-  background-color: var(--tier-canvas, #273657) !important;
+  background-color: var(--tier-canvas, #032f49) !important;
   color: #ffffff !important;
 }
 
 /* Top Topic Bar: Institution Dark Header + Clean Round Pill */
 html[data-institution="CEC"] .conv-room-layout .conv-topic-bar,
 html[data-institution="TOP"] .conv-room-layout .conv-topic-bar {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   border-bottom: none !important;
 }
@@ -2755,7 +2755,7 @@ html[data-institution="TOP"] .conv-room-layout .conv-topic-bar {
   box-shadow: none !important;
 }
 html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
@@ -2770,7 +2770,7 @@ html[data-theme="light"] .conv-room-layout .conv-vocab-cloud {
   color: #141414 !important;
 }
 html[data-institution="CEC"][data-theme="light"] .conv-room-layout .conv-vocab-cloud {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   color: #141414 !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-vocab-title {
@@ -2817,7 +2817,7 @@ html[data-theme="light"] /* Hide duplicate active-topic box & Target Vocab bar o
 html[data-institution="CEC"] .conv-room-layout .conv-btn-primary,
 html[data-institution="CEC"] .conv-room-layout .conv-btn-submit-modern,
 html[data-institution="CEC"] .conv-room-layout .conv-flow-next {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   border: none !important;
   box-shadow: none !important;
@@ -2828,11 +2828,11 @@ html[data-theme="light"] .conv-room-layout {
   --clr-text-3: #64748b;
   --clr-surface-1: #ffffff;
   --clr-surface-2: #f8fafc;
-  --clr-surface-3: var(--hdr-dark, #141414);
+  --clr-surface-3: var(--hdr-dark, var(--dark-anchor));
 }
 html[data-institution="CEC"] .conv-room-layout #conv-questions-table thead tr,
 html[data-institution="TOP"] .conv-room-layout #conv-questions-table thead tr {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-card-name {
   color: #141414 !important;
@@ -2882,7 +2882,7 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   max-height: 60px;
   border-radius: 10px;
   border: none;
-  background: var(--hdr-dark, #141414);
+  background: var(--hdr-dark, var(--dark-anchor));
   color: #ffffff;
   padding: 0 10px;
   display: flex;
@@ -2921,7 +2921,7 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
 }
 .conv-unified-bar.is-peer-waiting {
   border: none !important;
-  background: var(--dark-chrome, #262626) !important;
+  background: var(--dark-chrome, #222222) !important;
   color: #cbd5e1 !important;
   cursor: not-allowed !important;
 }
@@ -2971,6 +2971,14 @@ body.test-page.conv-embedded-mode #fixed-bottom-area {
   min-height: 110px !important;
 }
 
+body.test-page.conv-embedded-mode #test-main-title,
+body.test-page.conv-embedded-mode #test-title-sub {
+  width: 100%;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 body.test-page.conv-embedded-mode #fixed-bottom-area .test-bottom-container {
   width: 100%;
   max-width: 100%;
@@ -2986,5 +2994,5 @@ html[data-institution="CEC"] .conv-turn-bubble.peer .conv-turn-meta {
 }
 
 html[data-institution="CEC"] .conv-unified-bar.is-ready-blue {
-  background: #2e6f24 !important;
+  background: #15803d !important;
 }

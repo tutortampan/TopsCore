@@ -67,7 +67,7 @@ html, body {
   padding: 0 !important;
   background: rgba(11, 18, 34, 0.88) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
   z-index: 10 !important;
@@ -293,9 +293,9 @@ body.blade-discipline-active #tutor-top-header {
 /* 4.1 Bottom Master Switcher Dock (ATTEND | SCORES | FINES) - Full-Bleed 60px Tab Bar SSOT */
 .tutor-master-dock {
   width: calc(100% - 20px) !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   line-height: 40px !important;
   margin: 0 10px 10px 10px !important;
   flex-shrink: 0 !important;
@@ -319,9 +319,9 @@ body.blade-discipline-active #tutor-top-header {
   align-items: center !important;
   justify-content: center !important;
   gap: 5px !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   border-radius: 0 !important;
   background: transparent !important;
   border: none !important;
@@ -788,7 +788,7 @@ body.in-arena-session .universal-level-bar {
   justify-content: space-between !important;
   gap: 10px !important;
   flex-shrink: 0 !important;
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 
@@ -995,7 +995,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 .level-card.lvl-2:hover {
   background: var(--grade-c, #b58900);
   border-color: var(--grade-c, #b58900);
-  color: #141414;
+  color: #ffffff;
 }
 
 .level-card.lvl-2.active {
@@ -1304,7 +1304,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   min-height: 40px !important;
   border-radius: 8px;
   background: rgba(234, 88, 12, 0.08) !important;
-  color: #c2410c !important;
+  color: #ea580c !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.5px;
@@ -1355,9 +1355,9 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 
 .time-bento-card {
   width: 100% !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   background: transparent !important;
   border-radius: 0 !important;
   border: none !important;
@@ -1683,7 +1683,7 @@ body.in-arena-session #blade-attendance {
 }
 
 .stat-pill.stat-e {
-  background: rgba(2, 132, 199, 0.18) !important;
+  background: rgba(3, 105, 161, 0.18) !important;
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6) !important;
   color: #38bdf8 !important;
 }
@@ -1718,9 +1718,9 @@ body.in-arena-session #blade-attendance {
 /* 1. Full-Width Class Name Banner (Edge-to-Edge across card, Zero Truncation) */
 .session-name-panel-full {
   width: 100% !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   background: rgba(6, 11, 24, 0.6) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 8px !important;
@@ -2993,15 +2993,15 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
    ============================================================ */
 
 body.theme-light {
-  background-color: #e2e8f0 !important;
-  color: #0f172a !important;
+  background-color: var(--tier-canvas) !important;
+  color: #141414 !important;
 }
 
 body.theme-light #tutor-app-container {
-  background: #f1f5f9 !important;
-  border-left: 1px solid #cbd5e1 !important;
-  border-right: 1px solid #cbd5e1 !important;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.12) !important;
+  background: var(--tier-canvas) !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
 }
 
 /* Top Time Card in Light Mode (Matches .fines-top-panel) */
@@ -3060,10 +3060,10 @@ body.theme-light .blade-tab-btn:hover {
 }
 
 body.theme-light .blade-tab-btn.active {
-  background: rgba(14, 165, 233, 0.08) !important;
-  color: #0284c7 !important;
+  background: rgba(3, 105, 161, 0.08) !important;
+  color: #0369a1 !important;
   border: none !important;
-  border-bottom: 3px solid #0284c7 !important;
+  border-bottom: 3px solid #0369a1 !important;
   box-shadow: none !important;
 }
 
@@ -3092,7 +3092,7 @@ body.theme-light .tutor-label {
 }
 
 body.theme-light .universal-level-bar {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -3100,7 +3100,7 @@ body.theme-light .level-card,
 body.theme-light .btn-level-pill {
   border: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
 }
 
 body.theme-light .level-card:last-child {
@@ -3171,7 +3171,7 @@ body.theme-light #info-live-date {
 }
 
 body.theme-light .panel-col-room {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 
 /* Tutor Identity Card */
@@ -3290,7 +3290,7 @@ body.theme-light .class-panel-card.active {
   background: #f0f9ff !important;
   border: none !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  box-shadow: inset 3px 0 0 #0284c7 !important;
+  box-shadow: inset 3px 0 0 #0369a1 !important;
 }
 
 body.theme-light .class-panel-card.active .panel-col-class,
@@ -3344,7 +3344,7 @@ body.theme-light .btn-start-exam.active {
 
 body.theme-light .btn-launch-arena,
 body.theme-light .btn-launch-arena.mode-regular {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border: none !important;
   color: #eeeeee !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
@@ -3489,7 +3489,7 @@ body.theme-light .attendance-4col-table th.th-student-name {
 
 /* In Light Theme: 100% Solid Opacity for Accent Headers */
 body.theme-light .attendance-4col-table th.th-present {
-  background: var(--grade-a, #2e6f24) !important;
+  background: var(--grade-a, #15803d) !important;
   color: #eeeeee !important;
   border-bottom: 1.5px solid #b4b9c4 !important;
   border-right: 1px solid rgba(255, 255, 255, 0.25) !important;
@@ -3519,7 +3519,7 @@ body.theme-light .attendance-4col-table th.th-absent {
 body.theme-light .attendance-4col-table td {
   background: #eeeeee !important;
   border-bottom: 1px solid var(--tier-hairline) !important;
-  border-right: 1px solid #f5f5f7 !important;
+  border-right: 1px solid #eeeeee !important;
   color: #141414 !important;
 }
 
@@ -3528,7 +3528,7 @@ body.theme-light .attendance-4col-table td:last-child {
 }
 
 body.theme-light .attendance-4col-table tr:nth-child(even) td {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
 }
 
 body.theme-light .attendance-4col-table tr:hover td {
@@ -3606,7 +3606,7 @@ body.theme-light .stat-pill.stat-p {
 
 body.theme-light .stat-pill.stat-e {
   background: #e0f2fe !important;
-  border: 1.5px solid #0284c7 !important;
+  border: 1.5px solid #0369a1 !important;
   color: #0369a1 !important;
 }
 
@@ -3653,7 +3653,7 @@ body.theme-light .tutor-input {
 }
 
 body.theme-light .tutor-input:focus {
-  border-color: #0284c7 !important;
+  border-color: #0369a1 !important;
 }
 
 body.theme-light .mode-option-btn {
@@ -3663,8 +3663,8 @@ body.theme-light .mode-option-btn {
 }
 
 body.theme-light .mode-option-btn.selected-regular {
-  background: #131c31 !important;
-  border-color: #131c31 !important;
+  background: var(--dark-anchor) !important;
+  border-color: #011724 !important;
   color: #cccccc !important;
 }
 
@@ -3693,7 +3693,7 @@ body.theme-light .component-selector-modal-header {
   border-left: none !important;
 }
 body[data-institution="CEC"].theme-light .component-selector-modal-header {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 
 body.theme-light .component-selector-title {
@@ -3827,13 +3827,13 @@ body.theme-light .component-selector-modal-footer {
 .btn-level-pill.lvl-2:hover {
   background: var(--grade-c, #b58900) !important;
   border-color: var(--grade-c, #b58900) !important;
-  color: #141414 !important;
+  color: #ffffff !important;
 }
 
 .btn-level-pill.lvl-2.active {
   background: var(--grade-c, #b58900) !important;
   border: 2px solid var(--grade-c, #b58900) !important;
-  color: #141414 !important;
+  color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
 }
 
@@ -3933,7 +3933,7 @@ body.blade-discipline-active .tutor-blade-container {
   margin: 0 !important;
   background: var(--hdr-dark) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
 }
@@ -4037,7 +4037,7 @@ body.theme-light .payment-datagrid-table thead th {
 body[data-institution="CEC"].theme-light .grade-datagrid-table thead th,
 body[data-institution="CEC"].theme-light .fines-datagrid-table thead th,
 body[data-institution="CEC"].theme-light .payment-datagrid-table thead th {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
@@ -4106,16 +4106,14 @@ body.theme-light .attendance-4col-table td.td-batch-col {
 .grade-datagrid-table td.td-student-name .student-nickname-hl,
 .attendance-4col-table td.td-student-name .student-nickname-hl,
 .fines-datagrid-table td.td-student-name .student-nickname-hl {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--bev-purple, #6b21a8) !important;
   font-weight: var(--fw-strong);
 }
-body[data-institution="CEC"].theme-light .student-nickname-hl,
-[data-institution="CEC"][data-theme="light"] .student-nickname-hl {
-  color: #b58900 !important;
-}
-body[data-institution="TOP"].theme-light .student-nickname-hl,
-[data-institution="TOP"][data-theme="light"] .student-nickname-hl {
-  color: #9f465c !important;
+body[data-institution="CEC"].theme-light td .student-nickname-hl,
+[data-institution="CEC"][data-theme="light"] td .student-nickname-hl,
+body[data-institution="TOP"].theme-light td .student-nickname-hl,
+[data-institution="TOP"][data-theme="light"] td .student-nickname-hl {
+  color: var(--bev-purple, #6b21a8) !important;
 }
 
 .grade-datagrid-table thead th.th-student-name {
@@ -4135,7 +4133,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   color: #eeeeee !important;
 }
 body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-student-name {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 
@@ -4287,7 +4285,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
   max-height: 40px !important;
   background: rgba(11, 18, 34, 0.88) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
 }
@@ -4667,7 +4665,7 @@ body.theme-light .btn-level-pill.active.lvl-2 {
 
 body.theme-light .btn-level-pill.active.lvl-3 {
   background: #e0f2fe !important;
-  border: 2px solid #0284c7 !important;
+  border: 2px solid #0369a1 !important;
   color: #0369a1 !important;
 }
 
@@ -4693,8 +4691,8 @@ body.theme-light .btn-grade-class-pill:last-child {
 }
 
 body.theme-light .btn-grade-class-pill.active {
-  background: rgba(2, 132, 199, 0.1) !important;
-  border-bottom: 3px solid #0284c7 !important;
+  background: rgba(3, 105, 161, 0.1) !important;
+  border-bottom: 3px solid #0369a1 !important;
   color: #0369a1 !important;
   font-weight: var(--fw-title) !important;
 }
@@ -4719,7 +4717,7 @@ body.theme-light .grade-manual-input:hover {
 }
 
 body.theme-light .grade-manual-input:focus {
-  background: rgba(2, 132, 199, 0.12) !important;
+  background: rgba(3, 105, 161, 0.12) !important;
   box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
 }
 
@@ -4753,7 +4751,7 @@ body.theme-light .btn-bottom-level.active.lvl-2 {
 
 body.theme-light .btn-bottom-level.active.lvl-3 {
   background: #e0f2fe !important;
-  border: 1.5px solid #0284c7 !important;
+  border: 1.5px solid #0369a1 !important;
   color: #0369a1 !important;
 }
 
@@ -4822,14 +4820,14 @@ body.theme-light .btn-step-plus:hover {
 
 body.theme-light .btn-fines-pay-pill {
   background: #e0f2fe !important;
-  border: 1px solid #7dd3fc !important;
+  border: 1px solid #38bdf8 !important;
   color: #0369a1 !important;
   font-weight: var(--fw-title) !important;
 }
 
 body.theme-light .btn-fines-pay-pill:hover {
   background: #bae6fd !important;
-  border-color: #0284c7 !important;
+  border-color: #0369a1 !important;
 }
 
 body.theme-light .btn-fines-pay-pill.paid-full {
@@ -4839,11 +4837,11 @@ body.theme-light .btn-fines-pay-pill.paid-full {
 }
 
 body.theme-light .tutor-sub-header-bar {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border-bottom: 1px solid #c6cad4 !important;
 }
 body[data-institution="CEC"].theme-light .tutor-sub-header-bar {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border-bottom: 1px solid #c8c8c8 !important;
 }
 
@@ -4861,10 +4859,10 @@ body.theme-light .swipe-dot {
 }
 
 body.theme-light .swipe-dot.active {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
 }
 body[data-institution="CEC"].theme-light .swipe-dot.active {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 
 body.theme-light .tutor-master-dock {
@@ -4873,7 +4871,7 @@ body.theme-light .tutor-master-dock {
   border-bottom: none !important;
 }
 body[data-institution="CEC"].theme-light .tutor-master-dock {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 
 body.theme-light .dock-switch-btn {
@@ -4910,12 +4908,12 @@ body.theme-light .badge-status-pill.badge-paid-full {
 }
 
 body.theme-light .badge-status-pill.badge-clear {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid #b4b9c4 !important;
   color: #4c566a !important;
 }
 body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid #b8b8b8 !important;
   color: #525252 !important;
 }
@@ -4927,13 +4925,13 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
    ============================================================================ */
 .btn-exam-session-launcher {
   margin-top: 10px;
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45) !important;
   color: #38bdf8 !important;
 }
 .btn-exam-session-launcher:hover {
   border-color: #38bdf8 !important;
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
 }
 .exam-session-view {
   display: flex;
@@ -5016,7 +5014,7 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
   padding: 0 10px;
 }
 .desk-exam-swipe-pill.is-active {
-  background: #131c31;
+  background: var(--dark-anchor);
   border-color: var(--grade-a, #22c55e);
   color: #f8fafc;
 }
@@ -5026,12 +5024,12 @@ body.theme-light .desk-exam-swipe-pill {
   color: #475569;
 }
 body.theme-light .desk-exam-swipe-pill.is-active {
-  background: #131c31;
-  border-color: #131c31;
+  background: var(--dark-anchor);
+  border-color: #011724;
   color: #ffffff;
 }
 body[data-institution="CEC"].theme-light .desk-exam-swipe-pill.is-active {
-  background: #141414;
+  background: var(--dark-anchor);
   border-color: #141414;
   color: #ffffff;
 }
@@ -5104,7 +5102,7 @@ body.theme-light .desk-exam-roster-wrap {
   min-height: 30px;
   max-height: 30px;
   line-height: 30px;
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #ffffff;
   font-size: 12px;
   font-weight: var(--fw-strong);
@@ -5118,7 +5116,7 @@ body[data-institution="TOP"] .desk-exam-roster-table thead th {
 }
 html[data-institution="CEC"] .desk-exam-roster-table thead th,
 body[data-institution="CEC"] .desk-exam-roster-table thead th {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 .desk-exam-roster-table thead th:last-child {
   text-align: center;
@@ -5204,7 +5202,7 @@ body.theme-light .desk-waiting-room-hdr {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #131c31;
+  background: var(--dark-anchor);
   border: 2px solid var(--grade-a, #22c55e);
   color: #f8fafc;
   font-size: 14px;
@@ -5231,9 +5229,9 @@ body.theme-light .desk-waiting-room-hdr {
 html[data-theme="light"] .btn-desk-pair-start,
 .btn-desk-pair-start,
 .desk-waiting-room-hdr .btn-wireframe-normal {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #f8fafc !important;
-  border: 1px solid #131c31 !important;
+  border: 1px solid #011724 !important;
 }
 .desk-exam-footer .btn-wireframe-normal {
   background: rgba(250, 204, 21, 0.08) !important;
@@ -5499,7 +5497,7 @@ body.theme-light .desk-waiting-name {
 }
 .btn-fe-rec.recording {
   background: var(--grade-c, #facc15);
-  color: #141414;
+  color: #ffffff;
 }
 .fe-rec-timer {
   font-family: monospace;
@@ -5647,6 +5645,12 @@ body.theme-light .desk-waiting-name {
 .class-panel-card {
   flex: 1 1 0 !important;
   min-height: 40px !important;
+}
+/* Prevent a single class row (e.g. TOP-DESK Tamata Vocabulary) from ballooning full height */
+.class-panel-card:only-child {
+  flex: 0 0 60px !important;
+  height: 60px !important;
+  max-height: 60px !important;
 }
 
 /* Stretch #blade-attendance to full height so ENTER CLASSROOM docks 10px above bottom dock */
@@ -5825,7 +5829,7 @@ body.theme-light .dch-meeting-select {
   cursor: not-allowed !important;
   pointer-events: none !important;
   filter: none !important;
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
 }
 .class-panel-card.is-locked-other-tutor .panel-col-room,
 .class-panel-card.is-locked-other-tutor .panel-col-tutor,
@@ -6038,14 +6042,14 @@ body.theme-light .dch-meeting-select {
 /* ============================================================================
    2x2 INSTITUTIONAL TUTOR GATE & DESK THEMES (CEC Black | TOP Navy) x (Dark | Light)
    ============================================================================ */
-/* Top logo header ALWAYS stays Black (#000000) for CEC and Navy (#131c31) for TOP */
+/* Top logo header ALWAYS stays Black (#000000) for CEC and Navy (#011724) for TOP */
 [data-institution="CEC"] .tutor-gate-brand {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 [data-institution="TOP"] .tutor-gate-brand {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
@@ -6087,7 +6091,7 @@ body.theme-light .dch-meeting-select {
 [data-institution="CEC"][data-theme="light"] .tutor-gate-pin-title,
 [data-institution="CEC"][data-theme="light"] .tutor-gate-bio-lbl { color: #525252 !important; }
 [data-institution="CEC"][data-theme="light"] .tutor-gate-select {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid var(--tier-hairline) !important;
   color: #141414 !important;
 }
@@ -6097,22 +6101,22 @@ body.theme-light .dch-meeting-select {
   color: #141414 !important;
 }
 [data-institution="CEC"][data-theme="light"] .tutor-gate-preview {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid var(--tier-hairline) !important;
   color: #141414 !important;
 }
 [data-institution="CEC"][data-theme="light"] .tutor-gate-fullname {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(250, 204, 21, 0.25) !important;
 }
 [data-institution="CEC"][data-theme="light"] .tutor-gate-avatar-wrap {
   border: 1.5px solid #141414 !important;
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
 }
 [data-institution="CEC"][data-theme="light"] .tutor-gate-bio-val { color: #141414 !important; }
 [data-institution="CEC"][data-theme="light"] .tutor-pin-digit {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid #b8b8b8 !important;
   color: #141414 !important;
 }
@@ -6123,7 +6127,7 @@ body.theme-light .dch-meeting-select {
 }
 body[data-institution="CEC"].theme-light .dock-switch-btn.active,
 body[data-institution="CEC"].theme-light .btn-sub-view.active {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-color: #141414 !important;
 }
@@ -6137,7 +6141,7 @@ body[data-institution="CEC"].theme-light .topscore-locked-banner {
 /* 3. TOP Dark (Smooth Deep Slate Navy #0F172A -> #EEEEEE) */
 
 
-/* 4. TOP Light (5-Level #eeeeee -> #131C31) */
+/* 4. TOP Light (5-Level #eeeeee -> #011724) */
 [data-institution="TOP"][data-theme="light"] .tutor-gate-overlay {
   background: var(--tier-inset) !important;
   color: #141414 !important;
@@ -6152,7 +6156,7 @@ body[data-institution="CEC"].theme-light .topscore-locked-banner {
 [data-institution="TOP"][data-theme="light"] .tutor-gate-pin-title,
 [data-institution="TOP"][data-theme="light"] .tutor-gate-bio-lbl { color: #4c566a !important; }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-select {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid var(--tier-hairline) !important;
   color: #141414 !important;
 }
@@ -6162,35 +6166,35 @@ body[data-institution="CEC"].theme-light .topscore-locked-banner {
   color: #141414 !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-preview {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid var(--tier-hairline) !important;
   color: #141414 !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-fullname {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-avatar-wrap {
-  border: 1.5px solid #131c31 !important;
-  background: #f4f5f8 !important;
+  border: 1.5px solid #011724 !important;
+  background: #eeeeee !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-bio-val { color: #141414 !important; }
 [data-institution="TOP"][data-theme="light"] .tutor-pin-digit {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid #b4b9c4 !important;
   color: #141414 !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-pin-digit:focus {
   background: #eeeeee !important;
-  border-color: #131c31 !important;
+  border-color: #011724 !important;
   outline: none !important;
 }
 body[data-institution="TOP"].theme-light .dock-switch-btn.active,
 body[data-institution="TOP"].theme-light .btn-sub-view.active {
   background: var(--hdr-dark) !important;
   color: #eeeeee !important;
-  border-color: #131c31 !important;
+  border-color: #011724 !important;
 }
 body[data-institution="TOP"].theme-light #bottom-app-banner,
 body[data-institution="TOP"].theme-light .topscore-locked-banner {
@@ -6206,13 +6210,13 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
 }
 
 [data-institution="TOP"][data-theme="light"] .tutor-pin-key-btn:active {
-  background: #131c31;
+  background: var(--dark-anchor);
   color: #eeeeee;
-  border-color: #131c31;
+  border-color: #011724;
 }
 
 [data-institution="TOP"][data-theme="light"] .tutor-pin-key-btn.tutor-pin-key-action {
-  background: #f4f5f8;
+  background: #eeeeee;
   border-color: #b4b9c4;
   color: #141414;
 }
@@ -6224,13 +6228,13 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
 }
 
 [data-institution="CEC"][data-theme="light"] .tutor-pin-key-btn:active {
-  background: #141414;
+  background: var(--dark-anchor);
   color: #eeeeee;
   border-color: #141414;
 }
 
 [data-institution="CEC"][data-theme="light"] .tutor-pin-key-btn.tutor-pin-key-action {
-  background: #f5f5f7;
+  background: #eeeeee;
   border-color: #b8b8b8;
   color: #141414;
 }
@@ -6244,12 +6248,12 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
   opacity: 1 !important;
 }
 [data-institution="CEC"][data-theme="light"] .btn-tutor-signin:disabled {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid #b8b8b8 !important;
   color: #525252 !important;
 }
 [data-institution="TOP"][data-theme="light"] .btn-tutor-signin:disabled {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid #b4b9c4 !important;
   color: #4c566a !important;
 }
@@ -6280,26 +6284,26 @@ body.theme-light .tutor-id-card-item {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
 }
 
-/* Tutor Gate Selector Pill (40px, Above Tutor Card: CEC = Black #141414, TOP = Navy #131c31, White Text #eeeeee) */
+/* Tutor Gate Selector Pill (40px, Above Tutor Card: CEC = Black #141414, TOP = Navy #011724, White Text #eeeeee) */
 .tutor-gate-select {
   height: 40px !important;
 }
 [data-institution="CEC"] .tutor-gate-select,
 [data-institution="CEC"][data-theme="light"] .tutor-gate-select {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 [data-institution="CEC"] .tutor-gate-select option {
-  background: #141414;
+  background: var(--dark-anchor);
   color: #eeeeee;
 }
 [data-institution="TOP"] .tutor-gate-select,
 [data-institution="TOP"][data-theme="light"] .tutor-gate-select {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 [data-institution="TOP"] .tutor-gate-select option {
-  background: #131c31;
+  background: var(--dark-anchor);
   color: #eeeeee;
 }
 
@@ -6323,7 +6327,7 @@ body[data-institution="CEC"].theme-light .btn-tutor-signin:not(:disabled),
 body[data-institution="CEC"].theme-light #btn-enter-classroom,
 body[data-institution="CEC"].theme-light #btn-start-class-master,
 body[data-institution="CEC"].theme-light .btn-launch-arena.mode-regular {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-color: #141414 !important;
   color: #eeeeee !important;
 }
@@ -6337,7 +6341,7 @@ body[data-institution="CEC"].theme-light .tutor-modal-dialog {
 }
 body[data-institution="CEC"].theme-light .class-matrix-grid,
 body[data-institution="CEC"].theme-light .class-columns-header {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border-color: #c8c8c8 !important;
   color: #141414 !important;
 }
@@ -6355,7 +6359,7 @@ body[data-institution="CEC"].theme-light .class-matrix-card.active {
   color: #141414 !important;
 }
 body[data-institution="CEC"].theme-light .btn-segment.level-card {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
 }
 body[data-institution="CEC"].theme-light .btn-segment.level-card.active {
@@ -6365,7 +6369,8 @@ body[data-institution="CEC"].theme-light .btn-segment.level-card.active {
 
 body[data-institution="TOP"].theme-light,
 body[data-institution="TOP"].theme-light #tutor-app-container {
-  background: var(--tier-inset) !important;
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
   color: #141414 !important;
 }
 body[data-institution="TOP"].theme-light .tutor-card,
@@ -6386,7 +6391,7 @@ body[data-institution="TOP"].theme-light .tutor-modal-dialog {
 [data-institution="CEC"][data-theme="light"] .btn-launch-arena.mode-regular,
 body[data-institution="CEC"].theme-light #btn-enter-classroom,
 body[data-institution="CEC"].theme-light .btn-launch-arena.mode-regular {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-color: #141414 !important;
   color: #eeeeee !important;
 }
@@ -6394,8 +6399,8 @@ body[data-institution="CEC"].theme-light .btn-launch-arena.mode-regular {
 [data-institution="TOP"][data-theme="light"] .btn-launch-arena.mode-regular,
 body[data-institution="TOP"].theme-light #btn-enter-classroom,
 body[data-institution="TOP"].theme-light .btn-launch-arena.mode-regular {
-  background: #131c31 !important;
-  border-color: #131c31 !important;
+  background: var(--dark-anchor) !important;
+  border-color: #011724 !important;
   color: #eeeeee !important;
 }
 
@@ -6406,11 +6411,11 @@ body[data-institution="TOP"].theme-light .btn-launch-arena.mode-regular {
   background-image: none !important;
 }
 [data-institution="CEC"] .universal-level-bar {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
 }
 [data-institution="CEC"] .universal-level-bar .btn-segment.level-card {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-bottom: 3px solid transparent !important;
 }
@@ -6429,11 +6434,11 @@ body[data-institution="TOP"].theme-light .btn-launch-arena.mode-regular {
 [data-institution="CEC"] .universal-level-bar .btn-segment.level-card.lvl-3.active { border-bottom: 3px solid #38bdf8 !important; }
 
 [data-institution="TOP"] .universal-level-bar {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
 }
 [data-institution="TOP"] .universal-level-bar .btn-segment.level-card {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-bottom: 3px solid transparent !important;
 }
@@ -6460,12 +6465,12 @@ body[data-institution="CEC"].theme-light .level-card.lvl-3.active { border-botto
 
 /* 3. TIME | DAY | DATE Capsule (Always Dark Chrome Across Light & Dark Modes + ECA Values) */
 [data-institution="CEC"] .time-bento-grid {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 [data-institution="TOP"] .time-bento-grid {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
@@ -6536,13 +6541,13 @@ body[data-institution="TOP"].theme-light #info-live-date {
   box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06) !important;
 }
 [data-institution="CEC"][data-theme="light"] .class-columns-header {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   color: #525252 !important;
   border-bottom: 1px solid #c8c8c8 !important;
 }
 [data-institution="CEC"][data-theme="light"] .class-panel-card { border-bottom-color: rgba(0, 0, 0, 0.06) !important; }
 [data-institution="CEC"][data-theme="light"] .class-panel-card:nth-child(odd) { background: #ffffff !important; }
-[data-institution="CEC"][data-theme="light"] .class-panel-card:nth-child(even) { background: #f5f5f7 !important; }
+[data-institution="CEC"][data-theme="light"] .class-panel-card:nth-child(even) { background: #eeeeee !important; }
 [data-institution="CEC"][data-theme="light"] .class-panel-card.active {
   background: var(--tier-inset) !important;
   box-shadow: inset 3px 0 0 #141414 !important;
@@ -6556,19 +6561,19 @@ body[data-institution="TOP"].theme-light #info-live-date {
   box-shadow: 0 2px 10px rgba(19, 28, 49, 0.06) !important;
 }
 [data-institution="TOP"][data-theme="light"] .class-columns-header {
-  background: var(--tier-inset) !important;
-  color: #4c566a !important;
+  background: var(--tier-card) !important;
+  color: #141414 !important;
   border-bottom: 1px solid rgba(19, 28, 49, 0.08) !important;
 }
 [data-institution="TOP"][data-theme="light"] .class-panel-card { border-bottom-color: rgba(19, 28, 49, 0.06) !important; }
 [data-institution="TOP"][data-theme="light"] .class-panel-card:nth-child(odd) { background: #ffffff !important; }
-[data-institution="TOP"][data-theme="light"] .class-panel-card:nth-child(even) { background: #f4f5f8 !important; }
+[data-institution="TOP"][data-theme="light"] .class-panel-card:nth-child(even) { background: #eeeeee !important; }
 [data-institution="TOP"][data-theme="light"] .class-panel-card.active {
   background: var(--tier-inset) !important;
-  box-shadow: inset 3px 0 0 #9f465c !important;
+  box-shadow: inset 3px 0 0 #b58900 !important;
 }
-[data-institution="TOP"][data-theme="light"] .class-panel-card.active .panel-class-name { color: #9f465c !important; }
-[data-institution="TOP"][data-theme="light"] .panel-col-room { color: #9f465c !important; }
+[data-institution="TOP"][data-theme="light"] .class-panel-card.active .panel-class-name { color: #b58900 !important; }
+[data-institution="TOP"][data-theme="light"] .panel-col-room { color: #b58900 !important; }
 
 /* 5. Live Classroom Arena (Header, Attendance Table, Meeting/Elapsed, QRIS & Radar SSOT) */
 /* 5a. Top Classroom Header (#desk-classroom-header): Zero Green Leak in TOP, Crisp Contrast in Light/Dark */
@@ -6576,9 +6581,9 @@ body[data-institution="TOP"].theme-light #info-live-date {
 [data-institution="TOP"] #desk-classroom-header.dch-step-1,
 [data-institution="TOP"] #desk-classroom-header.dch-step-2,
 [data-institution="TOP"] #desk-classroom-header.dch-step-3 {
-  --dch-accent: #e08fa3;
+  --dch-accent: #facc15;
   background: var(--hdr-dark) !important;
-  border-bottom: 2px solid #e08fa3 !important;
+  border-bottom: 2px solid #facc15 !important;
 }
 [data-institution="TOP"] #desk-classroom-header .dch-class-name,
 [data-institution="CEC"] #desk-classroom-header .dch-class-name {
@@ -6588,7 +6593,7 @@ body[data-institution="TOP"].theme-light #info-live-date {
   color: #22c55e !important;
 }
 [data-institution="CEC"] #desk-classroom-header {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 [data-institution="CEC"] #desk-classroom-header .dch-tutor-name {
   color: #38bdf8 !important;
@@ -6611,7 +6616,7 @@ body[data-institution="TOP"].theme-light .attendance-4col-table {
 }
 [data-institution="TOP"][data-theme="light"] .attendance-4col-table th:not(.th-present):not(.th-excused):not(.th-sick):not(.th-absent),
 body[data-institution="TOP"].theme-light .attendance-4col-table th:not(.th-present):not(.th-excused):not(.th-sick):not(.th-absent) {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
@@ -6623,7 +6628,7 @@ body[data-institution="TOP"].theme-light .attendance-4col-table td {
 }
 [data-institution="TOP"][data-theme="light"] .attendance-4col-table tr:nth-child(even) td,
 body[data-institution="TOP"].theme-light .attendance-4col-table tr:nth-child(even) td {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
 }
 
 [data-institution="CEC"][data-theme="light"] .attendance-table-wrap,
@@ -6638,7 +6643,7 @@ body[data-institution="CEC"].theme-light .attendance-4col-table {
 }
 [data-institution="CEC"][data-theme="light"] .attendance-4col-table th:not(.th-present):not(.th-excused):not(.th-sick):not(.th-absent),
 body[data-institution="CEC"].theme-light .attendance-4col-table th:not(.th-present):not(.th-excused):not(.th-sick):not(.th-absent) {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   color: #eeeeee !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
@@ -6650,7 +6655,7 @@ body[data-institution="CEC"].theme-light .attendance-4col-table td {
 }
 [data-institution="CEC"][data-theme="light"] .attendance-4col-table tr:nth-child(even) td,
 body[data-institution="CEC"].theme-light .attendance-4col-table tr:nth-child(even) td {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
 }
 
 /* 5c. MEETING | ELAPSED Strip (Readable Timer in Light Mode + 5-Level Surfaces) */
@@ -6677,32 +6682,32 @@ body.theme-light .arena-mini-card .arena-session-timer {
 }
 [data-institution="TOP"][data-theme="light"] .arena-meeting-input,
 body[data-institution="TOP"].theme-light .arena-meeting-input {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border: 1px solid #b4b9c4 !important;
-  color: #131c31 !important;
+  color: #011724 !important;
 }
 [data-institution="CEC"][data-theme="light"] .arena-meeting-input,
 body[data-institution="CEC"].theme-light .arena-meeting-input {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border: 1px solid #b8b8b8 !important;
   color: #141414 !important;
 }
-/* 5d. RADAR & QRIS Controls (TOP = Dusty Rose, CEC = Durian) */
+/* 5d. RADAR & QRIS Controls (CEC & TOP = Grade C Honey) */
 [data-institution="TOP"][data-theme="light"] .btn-ctrl-box.ctrl-radar,
 [data-institution="TOP"][data-theme="light"] .btn-ctrl-box.ctrl-beacon,
 body[data-institution="TOP"].theme-light .btn-ctrl-box.ctrl-radar,
 body[data-institution="TOP"].theme-light .btn-ctrl-box.ctrl-beacon {
   background: #eeeeee !important;
-  border: 1.5px solid #9f465c !important;
-  color: #9f465c !important;
+  border: 1.5px solid #b58900 !important;
+  color: #b58900 !important;
 }
 [data-institution="TOP"][data-theme="light"] .btn-ctrl-box.ctrl-radar.active,
 [data-institution="TOP"][data-theme="light"] .btn-ctrl-box.ctrl-beacon.active,
 body[data-institution="TOP"].theme-light .btn-ctrl-box.ctrl-radar.active,
 body[data-institution="TOP"].theme-light .btn-ctrl-box.ctrl-beacon.active {
-  background: #9f465c !important;
-  border-color: #9f465c !important;
-  color: #eeeeee !important;
+  background: #b58900 !important;
+  border-color: #b58900 !important;
+  color: #ffffff !important;
 }
 
 [data-institution="CEC"][data-theme="light"] .btn-ctrl-box.ctrl-radar,
@@ -6719,7 +6724,7 @@ body[data-institution="CEC"].theme-light .btn-ctrl-box.ctrl-radar.active,
 body[data-institution="CEC"].theme-light .btn-ctrl-box.ctrl-beacon.active {
   background: #b58900 !important;
   border-color: #b58900 !important;
-  color: #141414 !important;
+  color: #ffffff !important;
 }
 
 /* Super-Dark (#000000) & Super-White (#eeeeee) Bottom Banner Across All Tutor Modes */
@@ -6769,7 +6774,7 @@ body[data-institution="CEC"].theme-light .desk-exam-card {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border-left: 4px solid var(--exam-slot-accent, var(--grade-e, #ef4444)) !important;
   border-bottom: none;
 }
@@ -6779,7 +6784,7 @@ body[data-institution="TOP"] .desk-exam-card .title-area.title-area-board {
 }
 html[data-institution="CEC"] .desk-exam-card .title-area.title-area-board,
 body[data-institution="CEC"] .desk-exam-card .title-area.title-area-board {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
 }
 .desk-exam-card .title-area.title-area-board .title-icon-box {
   background: rgba(255, 255, 255, 0.04);
@@ -6881,13 +6886,13 @@ body[data-institution="CEC"].theme-light .desk-exam-meta-lbl {
   color: #525252;
 }
 body.theme-light .desk-exam-meta-val {
-  color: #131c31;
+  color: #011724;
 }
 body[data-institution="CEC"].theme-light .desk-exam-meta-val {
   color: #141414;
 }
 body.theme-light .desk-exam-meta-val-pace {
-  color: #131c31;
+  color: #011724;
 }
 body[data-institution="CEC"].theme-light .desk-exam-meta-val-pace {
   color: #141414;
@@ -6898,7 +6903,7 @@ body[data-institution="CEC"].theme-light .desk-exam-meta-val-pace {
   min-height: 50px;
   max-height: 50px;
   padding: 0 10px;
-  background: #141414;
+  background: var(--dark-anchor);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
@@ -6924,27 +6929,27 @@ body.theme-light .btn-wireframe-normal,
 body.theme-light .btn-wireframe-remidi,
 body.theme-light .btn-wireframe-edit-time,
 body.theme-light .btn-wireframe-close {
-  background: #f4f5f8;
+  background: #eeeeee;
   border: 1px solid #b4b9c4;
-  color: #131c31;
+  color: #011724;
 }
 body[data-institution="CEC"].theme-light .btn-wireframe-normal,
 body[data-institution="CEC"].theme-light .btn-wireframe-remidi,
 body[data-institution="CEC"].theme-light .btn-wireframe-edit-time,
 body[data-institution="CEC"].theme-light .btn-wireframe-close {
-  background: #f5f5f7;
+  background: #eeeeee;
   border: 1px solid #b8b8b8;
   color: #141414;
 }
 body.theme-light .btn-wireframe-normal:hover,
 body.theme-light .btn-wireframe-normal:active {
-  background: #131c31;
-  border-color: #131c31;
+  background: var(--dark-anchor);
+  border-color: #011724;
   color: #eeeeee;
 }
 body[data-institution="CEC"].theme-light .btn-wireframe-normal:hover,
 body[data-institution="CEC"].theme-light .btn-wireframe-normal:active {
-  background: #141414;
+  background: var(--dark-anchor);
   border-color: #141414;
   color: #eeeeee;
 }
@@ -6961,11 +6966,11 @@ body.theme-light .btn-wireframe-remidi:active:not(:disabled) {
   color: #eeeeee;
 }
 body[data-institution="CEC"].theme-light .fe-table-head {
-  background: #141414;
+  background: var(--dark-anchor);
   color: #eeeeee;
 }
 body.theme-light .fe-table-head {
-  background: #131c31;
+  background: var(--dark-anchor);
   color: #eeeeee;
 }
 .fe-grade-legend {
@@ -6983,7 +6988,7 @@ body.theme-light .fe-table-head {
 body.theme-light .fe-grade-legend {
   background: #eeeeee;
   border-color: #c6cad4;
-  color: #131c31;
+  color: #011724;
 }
 body[data-institution="CEC"].theme-light .fe-grade-legend {
   border-color: #c8c8c8;
@@ -7080,7 +7085,7 @@ body[data-institution="TOP"].theme-light .fines-datagrid-table tbody tr:nth-chil
 }
 body[data-institution="TOP"].theme-light .grade-datagrid-table tbody tr:nth-child(even) td,
 body[data-institution="TOP"].theme-light .fines-datagrid-table tbody tr:nth-child(even) td {
-  background: #f4f5f8 !important;
+  background: #eeeeee !important;
   border-bottom-color: var(--tier-hairline) !important;
   border-right-color: var(--tier-hairline) !important;
 }
@@ -7098,7 +7103,7 @@ body[data-institution="CEC"].theme-light .fines-datagrid-table tbody tr:nth-chil
 }
 body[data-institution="CEC"].theme-light .grade-datagrid-table tbody tr:nth-child(even) td,
 body[data-institution="CEC"].theme-light .fines-datagrid-table tbody tr:nth-child(even) td {
-  background: #f5f5f7 !important;
+  background: #eeeeee !important;
   border-bottom-color: var(--tier-hairline) !important;
   border-right-color: var(--tier-hairline) !important;
 }
@@ -7229,13 +7234,13 @@ body.in-arena-session:not(.blade-grade-active):not(.blade-discipline-active):not
 /* English Area KPI Capsule (DEBT | UNPAID | PAID): Dark Chrome Parity in Light & Dark */
 [data-institution="CEC"] .fines-top-panel,
 body[data-institution="CEC"].theme-light .fines-top-panel {
-  background: #141414 !important;
+  background: var(--dark-anchor) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 [data-institution="TOP"] .fines-top-panel,
 body[data-institution="TOP"].theme-light .fines-top-panel {
-  background: #131c31 !important;
+  background: var(--dark-anchor) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
@@ -7317,7 +7322,7 @@ html[data-theme="light"] #class-schedule-matrix .class-panel-grid,
 body.theme-light #class-schedule-matrix .class-panel-grid,
 html[data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
 body.theme-light .tutor-pin-keypad .tutor-pin-key-btn {
-  background: var(--tier-inset) !important;
+  background: var(--tier-input) !important;
   border: 1px solid var(--tier-hairline) !important;
 }
 html[data-theme="light"] .tutor-pin-row .tutor-pin-digit,
@@ -7374,9 +7379,9 @@ body.blade-discipline-active #tutor-app-container > #tutor-master-dock {
   order: 3 !important;
   flex: 0 0 auto !important;
   width: calc(100% - 20px) !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   margin: 0 10px 10px 10px !important;
   border-radius: 10px !important;
   overflow: hidden !important;
@@ -7384,16 +7389,16 @@ body.blade-discipline-active #tutor-app-container > #tutor-master-dock {
   border-bottom: none !important;
 }
 #tutor-app-container > .universal-level-bar .three-level-cards {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   border-radius: 10px !important;
   overflow: hidden !important;
 }
 #tutor-app-container > .universal-level-bar .btn-segment.level-card {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   color: #ffffff !important;
   border-right: 1px solid rgba(255, 255, 255, 0.22) !important;
   border-bottom: none !important;
@@ -7422,7 +7427,7 @@ body.blade-discipline-active #tutor-app-container > #tutor-master-dock {
   color: #ffffff !important;
 }
 #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn {
-  background: var(--grade-a, #2e6f24) !important;
+  background: var(--grade-a, #15803d) !important;
   color: #ffffff !important;
 }
 #tutor-app-container > .universal-level-bar .btn-segment.level-card.active,
@@ -7436,7 +7441,7 @@ body.blade-discipline-active #tutor-app-container > #tutor-master-dock {
   filter: brightness(1) !important;
   color: #ffffff !important;
   border-bottom: none !important;
-  box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.95) !important;
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.28) !important;
 }
 #tutor-app-container > #bottom-app-banner {
   order: 4 !important;
@@ -7496,12 +7501,23 @@ body[data-institution="TOP"].theme-light .fines-table-wrap,
   box-sizing: border-box !important;
   vertical-align: middle !important;
 }
+/* Locked 40% STUDENTS DATA split across ALL Desk tables (BTC 10% + STUDENT 30%) */
 #table-attendance-matrix th.th-student-name,
 #table-attendance-matrix td.td-student-name,
 #table-grade-matrix th.th-student-name,
-#table-grade-matrix td.td-student-name {
-  width: 39% !important;
-  max-width: 39% !important;
+#table-grade-matrix td.td-student-name,
+#table-fines-matrix th.th-student-name,
+#table-fines-matrix td.td-student-name,
+.attendance-4col-table th.th-student-name,
+.attendance-4col-table td.td-student-name,
+.grade-datagrid-table th.th-student-name,
+.grade-datagrid-table td.td-student-name,
+.fines-datagrid-table th.th-student-name,
+.fines-datagrid-table td.td-student-name,
+.payment-datagrid-table th.th-student-name,
+.payment-datagrid-table td.td-student-name {
+  width: 30% !important;
+  max-width: 30% !important;
   padding: 0 6px !important;
 }
 #table-attendance-matrix td.td-student-name,
@@ -7512,9 +7528,20 @@ body[data-institution="TOP"].theme-light .fines-table-wrap,
 #table-attendance-matrix th.th-batch-col,
 #table-attendance-matrix td.td-batch-col,
 #table-grade-matrix th.th-batch-col,
-#table-grade-matrix td.td-batch-col {
-  width: 11% !important;
-  max-width: 11% !important;
+#table-grade-matrix td.td-batch-col,
+#table-fines-matrix th.th-batch-col,
+#table-fines-matrix td.td-batch-col,
+.attendance-4col-table th.th-batch-col,
+.attendance-4col-table td.td-batch-col,
+.grade-datagrid-table th.th-batch-col,
+.grade-datagrid-table td.td-batch-col,
+.fines-datagrid-table th.th-batch-col,
+.fines-datagrid-table td.td-batch-col {
+  width: 12% !important;
+  min-width: 50px !important;
+  max-width: 12% !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
 }
 .attendance-table-wrap::-webkit-scrollbar,
 .grade-table-wrap::-webkit-scrollbar,
@@ -7597,11 +7624,11 @@ body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-abse
 }
 body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-sick,
 .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-sick {
-  color: #facc15 !important;
+  color: #f47c2d !important;
 }
 body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-excused,
 .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-excused {
-  color: #38bdf8 !important;
+  color: #facc15 !important;
 }
 body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-present,
 .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-present {
@@ -7635,7 +7662,7 @@ body.in-arena-session #tutor-app-container > #tutor-master-dock {
 
 /* ============================================================
    DESK EXAM / REMEDIAL STUDENT SELECTION WIZARD
-   Single Hybrid Light Theme SSOT (CEC Charcoal+Durian | TOP Navy+Dusty Rose)
+   Single Hybrid Light Theme SSOT (CEC Charcoal+Grade C | TOP Navy+Grade C)
    Strict 10px gap/padding/radius | Round-Ten heights (30/40/60px)
    ============================================================ */
 .desk-wiz-overlay {
@@ -7655,10 +7682,10 @@ body.in-arena-session #tutor-app-container > #tutor-master-dock {
 }
 
 .desk-wiz-modal-box {
-  --dw-dark: #131c31;
-  --dw-accent-dark: #e08fa3;
-  --dw-accent-light: #9f465c;
-  --dw-halo: #f7e8ec;
+  --dw-dark: #011724;
+  --dw-accent-dark: #facc15;
+  --dw-accent-light: #b58900;
+  --dw-halo: #fbf3d5;
   --dw-canvas: #e1e5ee;
   --dw-divider: #e1e5ee;
   --dw-surface: #ffffff;
@@ -8001,7 +8028,7 @@ html[data-institution="CEC"] .desk-wiz-modal-box {
 }
 
 .desk-wiz-cell-status.is-remedial {
-  color: var(--grade-d, #c2410c);
+  color: var(--grade-d, #ea580c);
 }
 
 .desk-wiz-cell-status.is-blocked {
@@ -8025,8 +8052,8 @@ html[data-institution="CEC"] .desk-wiz-modal-box {
   font-weight: var(--fw-title);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: rgba(14, 165, 233, 0.14);
-  color: #0284c7;
+  background: rgba(3, 105, 161, 0.14);
+  color: #0369a1;
   white-space: nowrap;
 }
 
@@ -8040,7 +8067,7 @@ html[data-institution="CEC"] .desk-wiz-modal-box {
   font-weight: var(--fw-title);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--dw-ink, #0f172a);
+  color: var(--dw-ink, #111111);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -8134,14 +8161,32 @@ html[data-institution="CEC"] .desk-wiz-modal-box {
 /* ============================================================
    GLOBAL SATIN 3D EMBOSS & BORDERLESS TUTOR DESK (SSOT)
    ============================================================ */
-html[data-theme="light"] .person-bento-card,
+html[data-theme="light"] .person-bento-card {
+  border: none !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24) !important;
+}
+html[data-theme="light"] .person-bento-card .person-bento-head,
+html[data-theme="light"] .person-bento-card .person-bento-card__header {
+  border-radius: 10px 10px 0 0 !important;
+  border-bottom: none !important;
+}
+html[data-theme="light"] .person-bento-card .person-bento-body {
+  background: var(--tier-card, #ffffff) !important;
+  border-radius: 0 0 10px 10px !important;
+}
 html[data-theme="light"] .exam-unified-card,
 html[data-theme="light"] .desk-wiz-modal-box,
 html[data-theme="light"] .tutor-class-card,
 html[data-theme="light"] .tutor-panel-card {
   border: none !important;
   border-radius: 10px !important;
-  background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
+  background-color: var(--tier-card) !important;
+  background-image: none !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 html[data-theme="light"] .person-bento-head,
@@ -8168,9 +8213,9 @@ html[data-theme="light"] #level-segmented-bar.three-level-cards {
   align-items: stretch !important;
   gap: 0 !important;
   padding: 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   border-radius: 10px !important;
   border: none !important;
   overflow: hidden !important;
@@ -8179,15 +8224,20 @@ html[data-theme="light"] #level-segmented-bar.three-level-cards {
 }
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card {
   flex: 1 1 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   background-image: var(--satin-sheen-hdr) !important;
+}
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card * {
+  color: #ffffff !important;
+  opacity: 1 !important;
 }
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:first-child {
   border-top-left-radius: 10px !important;
@@ -8203,106 +8253,299 @@ html[data-theme="light"] #tutor-login-select {
   box-shadow: var(--satin-shadow-btn-dark) !important;
 }
 
+/* Lock Outer Canvas Consistently to Institution --tier-canvas (TOP Navy / CEC Charcoal) */
+html[data-theme="light"] #tutor-app-container,
+html[data-theme="light"] .tutor-desk-body,
+html[data-theme="light"] .tutor-gate-body,
+html[data-theme="light"] #phase-attendance,
+html[data-theme="light"] #phase-arena,
+html[data-theme="light"] #phase-workspace,
+html[data-theme="light"] .tutor-desk-shell {
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
+}
+
 /* ============================================================
-   CLAYMORPHISM TRIAL — TUTOR DESK ONLY (Isolated & Easy to Revert)
-   True plush 3D clay volume: deeper putty canvas, plump 16px-20px
-   cards, unmistakable top inner gloss + bottom inner shade + lift
+   CLAYMORPHISM TRIAL — TUTOR DESK ONLY (100% SSOT Token Colors)
+   Uses official var(--tier-canvas), var(--tier-card), var(--tier-inset),
+   var(--hdr-dark) — zero rogue hexes. Pure 3D soft-clay volume via shadow.
    ============================================================ */
 html[data-theme="light"] #tutor-app-container,
 html[data-theme="light"] .tutor-desk-body,
 html[data-theme="light"] .tutor-gate-body {
-  background: #dde3ee !important;
-}
-html[data-institution="CEC"][data-theme="light"] #tutor-app-container,
-html[data-institution="CEC"][data-theme="light"] .tutor-desk-body,
-html[data-institution="CEC"][data-theme="light"] .tutor-gate-body {
-  background: #e2dfd9 !important;
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
 }
 
-/* Plush puffy clay primary cards */
-html[data-theme="light"] .person-bento-card,
+/* Plush puffy clay primary cards (SSOT --tier-card, deeper 3D clay relief) */
+html[data-theme="light"] .person-bento-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 22px rgba(19, 28, 49, 0.22) !important;
+}
+html[data-theme="light"] .person-bento-card .person-bento-body {
+  background: var(--tier-card) !important;
+  border-radius: 0 0 10px 10px !important;
+}
 html[data-theme="light"] .desk-exam-card,
 html[data-theme="light"] .desk-wiz-modal-box,
 html[data-theme="light"] .tutor-class-card,
 html[data-theme="light"] .tutor-panel-card,
 html[data-theme="light"] .tutor-gate-card,
 html[data-theme="light"] .tutor-gate-pin-box {
-  background: #f6f8fc !important;
+  background: var(--tier-card) !important;
   border: none !important;
-  border-radius: 20px !important;
+  border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
-    0 12px 24px rgba(19, 28, 49, 0.16),
-    -4px -4px 10px rgba(255, 255, 255, 0.80),
-    inset 0 4px 6px rgba(255, 255, 255, 0.96),
-    inset 0 -7px 14px rgba(19, 28, 49, 0.14) !important;
-}
-html[data-institution="CEC"][data-theme="light"] .person-bento-card,
-html[data-institution="CEC"][data-theme="light"] .desk-exam-card,
-html[data-institution="CEC"][data-theme="light"] .desk-wiz-modal-box,
-html[data-institution="CEC"][data-theme="light"] .tutor-class-card,
-html[data-institution="CEC"][data-theme="light"] .tutor-panel-card,
-html[data-institution="CEC"][data-theme="light"] .tutor-gate-card,
-html[data-institution="CEC"][data-theme="light"] .tutor-gate-pin-box {
-  background: #f9f8f5 !important;
-  box-shadow:
-    0 12px 24px rgba(20, 20, 20, 0.15),
-    -4px -4px 10px rgba(255, 255, 255, 0.78),
-    inset 0 4px 6px rgba(255, 255, 255, 0.96),
-    inset 0 -7px 14px rgba(20, 20, 20, 0.13) !important;
+    0 14px 28px rgba(19, 28, 49, 0.20),
+    inset 0 4px 7px rgba(255, 255, 255, 0.98),
+    inset 0 -8px 16px rgba(19, 28, 49, 0.14) !important;
 }
 
-/* Schedule matrix container stays clean/flat so INDIVIDUAL .class-panel-card rows pop like clay tiles */
-html[data-theme="light"] #class-schedule-matrix,
-html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix,
-html[data-theme="light"] #class-schedule-matrix .class-panel-grid,
-html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-grid {
+/* Unified 10px-rounded schedule block (1x 40px header + dynamic equal-height class rows, ZERO 10px gap between rows) */
+html[data-theme="light"] #box-class-matrix,
+html[data-institution="CEC"][data-theme="light"] #box-class-matrix,
+html[data-institution="TOP"][data-theme="light"] #box-class-matrix {
+  background: var(--tier-card) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  box-shadow: 0 4px 10px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] #box-class-matrix .class-matrix-grid,
+html[data-institution="CEC"][data-theme="light"] #box-class-matrix .class-matrix-grid,
+html[data-institution="TOP"][data-theme="light"] #box-class-matrix .class-matrix-grid {
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
 }
-html[data-theme="light"] #class-schedule-matrix .class-panel-card,
-html[data-theme="light"] .class-panel-card {
-  background: #f6f8fc !important;
+/* Schedule column header: locked 40px height, crisp flat surface, BLACK text */
+html[data-theme="light"] body #box-class-matrix .class-columns-header,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header,
+html[data-theme="light"] .class-columns-header {
+  display: grid !important;
+  grid-template-columns: 2fr 4fr 2fr 2fr !important;
+  gap: 0 !important;
+  flex: 0 0 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   border: none !important;
-  border-radius: 14px !important;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.12) !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: var(--tier-inset) !important;
+  background-color: var(--tier-inset) !important;
+  color: #141414 !important;
+  align-items: center !important;
   box-shadow:
-    0 6px 14px rgba(19, 28, 49, 0.12),
-    -2px -2px 6px rgba(255, 255, 255, 0.75),
-    inset 0 3px 4px rgba(255, 255, 255, 0.95),
-    inset 0 -5px 9px rgba(19, 28, 49, 0.11) !important;
-  transition: box-shadow 140ms ease, background 140ms ease !important;
+    inset 0 2px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
 }
-html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-card,
-html[data-institution="CEC"][data-theme="light"] .class-panel-card {
-  background: #f9f8f5 !important;
-  box-shadow:
-    0 6px 14px rgba(20, 20, 20, 0.11),
-    -2px -2px 6px rgba(255, 255, 255, 0.72),
-    inset 0 3px 4px rgba(255, 255, 255, 0.95),
-    inset 0 -5px 9px rgba(20, 20, 20, 0.10) !important;
+html[data-theme="light"] body #box-class-matrix .class-columns-header span,
+html[data-theme="light"] .class-columns-header span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  color: #141414 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  border-right: 1px solid rgba(20, 20, 20, 0.10) !important;
+  box-sizing: border-box !important;
 }
-/* Selected class row: unmistakable plush pressed clay highlight (NO sharp black bracket) */
-html[data-theme="light"] #class-schedule-matrix .class-panel-card.active,
-html[data-theme="light"] .class-panel-card.active,
-html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-card.active,
-html[data-institution="TOP"][data-theme="light"] #class-schedule-matrix .class-panel-card.active {
-  background: var(--hdr-dark) !important;
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-time.panel-col-time--stacked,
+.panel-col-time.panel-col-time--stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  line-height: 1.15 !important;
+  font-variant-numeric: tabular-nums !important;
+  padding: 4px 6px !important;
+}
+.panel-col-time--stacked .panel-time-start,
+.panel-col-time--stacked .panel-time-end {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+}
+.panel-col-time--stacked .panel-time-sep {
+  display: block !important;
+  width: 60% !important;
+  height: 1px !important;
+  margin: 1px auto !important;
+  background: rgba(20, 20, 20, 0.18) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-columns-header span:last-child,
+html[data-theme="light"] .class-columns-header span:last-child {
+  border-right: none !important;
+}
+/* Accessible / selectable rows: dynamic equal-height split of remaining space, flush (zero 10px gap), 4-col dividers */
+html[data-theme="light"] body #box-class-matrix .class-panel-card,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card {
+  display: grid !important;
+  grid-template-columns: 2fr 4fr 2fr 2fr !important;
+  flex: 1 1 0 !important;
+  min-height: 40px !important;
+  height: auto !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--tier-card) !important;
   border: none !important;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.08) !important;
+  border-radius: 0 !important;
+  color: #141414 !important;
+  font-weight: var(--fw-strong, 700) !important;
+  box-shadow: none !important;
+  transition: background 120ms ease, box-shadow 120ms ease !important;
+  overflow: hidden !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) *,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) .panel-class-name,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) .panel-col-class,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) .panel-col-room,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) .panel-col-tutor,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.is-locked-other-tutor) .panel-col-time {
+  color: #141414 !important;
+  font-weight: var(--fw-strong, 700) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card:last-child {
+  border-bottom: none !important;
+  border-radius: 0 0 10px 10px !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card > span,
+html[data-theme="light"] body #box-class-matrix .class-panel-card > div {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+  padding: 0 6px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  border-right: 1px solid rgba(20, 20, 20, 0.08) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card > *:last-child {
+  border-right: none !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-time,
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-room,
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-tutor,
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status {
+  justify-content: center !important;
+  text-align: center !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status.is-on,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-status.is-on,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-status.is-on {
+  color: var(--grade-a) !important;
+  font-weight: var(--fw-title, 800) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status.is-off,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-status.is-off,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-status.is-off {
+  color: var(--grade-e) !important;
+  font-weight: var(--fw-title, 800) !important;
+}
+/* Accessible & Inactive rows: ALL 4 columns match muted gray (#64748b) uniformly — ONLY active row is crisp black! */
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active),
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active),
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) {
+  background: var(--tier-inset) !important;
+  background-color: var(--tier-inset) !important;
+  filter: none !important;
+  box-shadow: none !important;
+  color: #64748b !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) *,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-class-name,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-class,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-room,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-tutor,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-time,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-room,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-room {
+  color: #64748b !important;
+  font-weight: var(--fw-body, 600) !important;
+}
+/* Active / selected row: crisp bright white + ALL 4 columns solid BLACK (#141414) + fw-strong (700) */
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card.active,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card.active {
+  background: var(--tier-card) !important;
+  background-color: var(--tier-card) !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+  color: #141414 !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active *,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-class-name,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-class,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-room,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-tutor,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-time,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-class-name,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-room,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-class-name,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-room {
+  color: #141414 !important;
+  font-weight: var(--fw-strong, 700) !important;
+}
+/* Selected / Active accessible row: bright white background + crisp BLACK bold text (NO yellow/rose accent) */
+html[data-theme="light"] #box-class-matrix .class-panel-card.active,
+html[data-institution="CEC"][data-theme="light"] #box-class-matrix .class-panel-card.active,
+html[data-institution="TOP"][data-theme="light"] #box-class-matrix .class-panel-card.active,
+[data-institution="CEC"][data-theme="light"] .class-panel-card.active,
+[data-institution="TOP"][data-theme="light"] .class-panel-card.active {
+  background: var(--tier-card) !important;
+  background-color: var(--tier-card) !important;
+  filter: none !important;
   border-left: none !important;
-  color: #ffffff !important;
+  color: #141414 !important;
   box-shadow:
-    0 8px 18px rgba(0, 0, 0, 0.24),
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.42) !important;
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
-html[data-theme="light"] #class-schedule-matrix .class-panel-card.active *,
-html[data-theme="light"] .class-panel-card.active * {
-  color: #ffffff !important;
+html[data-theme="light"] #box-class-matrix .class-panel-card.active *,
+html[data-institution="CEC"][data-theme="light"] .class-panel-card.active *,
+html[data-institution="TOP"][data-theme="light"] .class-panel-card.active *,
+[data-institution="CEC"][data-theme="light"] .class-panel-card.active .panel-class-name,
+[data-institution="TOP"][data-theme="light"] .class-panel-card.active .panel-class-name {
+  color: #141414 !important;
+  font-weight: var(--fw-title, 800) !important;
 }
 
-/* Soft clay dark card headers & banners */
+/* Soft dark-clay card headers (zero white top-corner hairline bleed) */
 html[data-theme="light"] .person-bento-head,
 html[data-theme="light"] .person-bento-card__header,
 html[data-theme="light"] .desk-wiz-header,
@@ -8311,129 +8554,465 @@ html[data-theme="light"] .desk-exam-card .title-area.title-area-board {
   background-image: none !important;
   border: none !important;
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
     inset 0 -6px 10px rgba(0, 0, 0, 0.44) !important;
 }
 
-/* Plush clay inner biodata cells & exam meta box */
-html[data-theme="light"] .person-bento-cell,
-html[data-theme="light"] .desk-exam-meta-box {
-  background: #e9eef6 !important;
+/* Unified Clean 4-Column Claymorphism Schedule Panel (2:4:2:2 = TIME | CLASS | ROOM | DAY, 10px Panel Padding & 10px Gap) */
+html[data-theme="light"] #box-class-matrix,
+html[data-institution="CEC"][data-theme="light"] #box-class-matrix,
+html[data-institution="TOP"][data-theme="light"] #box-class-matrix {
+  background: var(--tier-card, #ffffff) !important;
   border: none !important;
-  border-radius: 14px !important;
+  border-radius: 10px !important;
   box-shadow:
-    0 4px 10px rgba(19, 28, 49, 0.10),
-    inset 0 3px 4px rgba(255, 255, 255, 0.94),
-    inset 0 -4px 8px rgba(19, 28, 49, 0.12) !important;
+    0 6px 14px rgba(19, 28, 49, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
 }
-html[data-institution="CEC"][data-theme="light"] .person-bento-cell,
-html[data-institution="CEC"][data-theme="light"] .desk-exam-meta-box {
-  background: #ece9e3 !important;
-  box-shadow:
-    0 4px 10px rgba(20, 20, 20, 0.10),
-    inset 0 3px 4px rgba(255, 255, 255, 0.94),
-    inset 0 -4px 8px rgba(20, 20, 20, 0.11) !important;
-}
-
-/* Plush clay avatar frame */
-html[data-theme="light"] .person-bento-avatar {
-  background: #ffffff !important;
+html[data-theme="light"] #box-class-matrix .class-matrix-grid,
+html[data-institution="CEC"][data-theme="light"] #box-class-matrix .class-matrix-grid,
+html[data-institution="TOP"][data-theme="light"] #box-class-matrix .class-matrix-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
   border: none !important;
-  border-radius: 16px !important;
-  box-shadow:
-    0 8px 16px rgba(19, 28, 49, 0.16),
-    inset 0 3px 4px rgba(255, 255, 255, 0.98),
-    inset 0 -5px 8px rgba(19, 28, 49, 0.11) !important;
+  box-shadow: none !important;
 }
-
-/* Plush dark-clay primary CTA button (ENTER CLASSROOM) */
-html[data-theme="light"] #btn-start-class-master,
-html[data-theme="light"] .btn-launch-arena {
-  background: var(--hdr-dark) !important;
-  background-image: none !important;
+html[data-theme="light"] body #box-class-matrix .class-columns-header,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header {
+  display: grid !important;
+  grid-template-columns: 2fr 4fr 2fr 2fr !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 10px !important;
+  flex: 0 0 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  background: var(--tier-inset, #f1f5f9) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 4px rgba(19, 28, 49, 0.08),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-room,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-room,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-room {
+  display: block !important;
+  text-align: center !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-day,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-day,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-day {
+  text-align: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-columns-header > span,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header > span,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header > span {
+  border-right: none !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  letter-spacing: 0.03em !important;
+  color: #141414 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-columns-header > span:nth-child(2),
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-columns-header > span:nth-child(2),
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-columns-header > span:nth-child(2) {
+  text-align: left !important;
+  padding-left: 10px !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panels-stack,
+html[data-theme="light"] body #class-panels-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active),
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) {
+  display: grid !important;
+  grid-template-columns: 2fr 4fr 2fr 2fr !important;
+  align-items: center !important;
+  gap: 0 !important;
+  flex: 1 1 0% !important;
+  min-height: 50px !important;
+  padding: 10px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  border-left: 4px solid #cbd5e1 !important;
+  background: var(--tier-card, #ffffff) !important;
+  background-color: var(--tier-card, #ffffff) !important;
+  box-shadow:
+    0 4px 12px rgba(19, 28, 49, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active,
+html[data-institution="CEC"][data-theme="light"] body #box-class-matrix .class-panel-card.active,
+html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-panel-card.active {
+  display: grid !important;
+  grid-template-columns: 2fr 4fr 2fr 2fr !important;
+  align-items: center !important;
+  gap: 0 !important;
+  flex: 1 1 0% !important;
+  min-height: 50px !important;
+  padding: 10px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  border-left: 4px solid var(--grade-a, #0e8a4d) !important;
+  background: var(--tier-card, #ffffff) !important;
+  background-color: var(--tier-card, #ffffff) !important;
+  box-shadow:
+    0 6px 16px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card > *,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active > *,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) > * {
+  border-right: none !important;
+  border-left: none !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-time--stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 6px 0 0 !important;
+  border-right: 1px solid rgba(19, 28, 49, 0.12) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-class {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  padding: 0 6px 0 10px !important;
+  border-right: none !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-room {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  color: #475569 !important;
+  line-height: 1.2 !important;
+  padding: 0 4px !important;
+  border-left: 1px solid rgba(19, 28, 49, 0.12) !important;
+  border-right: 1px solid rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-status,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-status {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  justify-self: center !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
   color: #ffffff !important;
-  border: none !important;
-  border-radius: 16px !important;
-  box-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.28),
-    inset 0 3px 5px rgba(255, 255, 255, 0.26),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.48) !important;
-  transition: box-shadow 120ms ease, filter 120ms ease !important;
-}
-html[data-theme="light"] #btn-start-class-master:active,
-html[data-theme="light"] .btn-launch-arena:active {
-  filter: brightness(1.06) !important;
+  letter-spacing: 0.04em !important;
   box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.22),
-    inset 0 4px 8px rgba(0, 0, 0, 0.48),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.18) !important;
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status.is-on,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-status.is-on,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-status.is-on {
+  background: var(--grade-a, #0e8a4d) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status.is-off,
+html[data-theme="light"] body #box-class-matrix .class-panel-card.active .panel-col-status.is-off,
+html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .panel-col-status.is-off {
+  background: var(--grade-e, #b91c2e) !important;
+  color: #ffffff !important;
+}
+
+/* Plush clay inner biodata cells & exam meta box (SSOT --tier-inset, deeper relief) */
+html[data-theme="light"] .person-bento-cell,
+html[data-theme="light"] .desk-exam-meta-box {
+  background: var(--tier-inset) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.13),
+    inset 0 4px 5px rgba(255, 255, 255, 0.92),
+    inset 0 -6px 10px rgba(19, 28, 49, 0.15) !important;
+}
+
+/* Plush clay tutor photo frame + embossed photo & floating logos */
+html[data-theme="light"] .person-bento-avatar {
+  position: relative !important;
+  background: var(--tier-card) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 10px 20px rgba(19, 28, 49, 0.22),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -4px 8px rgba(19, 28, 49, 0.14) !important;
+}
+html[data-theme="light"] .person-bento-avatar::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 10px !important;
+  pointer-events: none !important;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.50),
+    inset 0 -6px 12px rgba(19, 28, 49, 0.28) !important;
+}
+html[data-theme="light"] .person-bento-avatar img {
+  border-radius: 10px !important;
+}
+html[data-theme="light"] .person-bento-inst-logo--cec,
+html[data-theme="light"] .person-bento-inst-logo--top,
+html[data-theme="light"] .tutor-gate-brand img,
+html[data-theme="light"] .tutor-gate-brand svg,
+html[data-theme="light"] .topscore-locked-banner .banner-logo-img {
+  filter:
+    brightness(1.08)
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.68))
+    !important;
+}
+
+/* Fix Gate select dropdown padding so right chevron never clips */
+html[data-theme="light"] #tutor-login-select {
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 0 30px 0 10px !important;
+  background-color: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 3px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Plush clay primary CTA button (ENTER CLASSROOM, 40px):
+   - Enabled (class selected): WHITE clay + BLACK text
+   - Disabled (no class selected): Canvas color (var(--tier-canvas)) + gray text (#64748b), not clickable
+   High specificity beats body[data-institution="CEC"].theme-light #btn-start-class-master */
+html[data-theme="light"] body[data-institution="CEC"].theme-light #btn-start-class-master,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #btn-start-class-master,
+html[data-theme="light"] body[data-institution="CEC"] #btn-start-class-master,
+html[data-theme="light"] body[data-institution="TOP"] #btn-start-class-master,
+html[data-theme="light"] body #btn-start-class-master,
+html[data-theme="light"] #btn-start-class-master,
+html[data-theme="light"] .btn-launch-arena {
+  flex: 0 0 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  background: var(--tier-card) !important;
+  background-color: var(--tier-card) !important;
+  background-image: none !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  opacity: 1 !important;
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.20),
+    inset 0 3px 4px rgba(255, 255, 255, 0.96),
+    inset 0 -4px 7px rgba(19, 28, 49, 0.14) !important;
+  transition: background 140ms ease, color 140ms ease, box-shadow 120ms ease, filter 120ms ease !important;
+}
+html[data-theme="light"] body[data-institution="CEC"].theme-light #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] body #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] .btn-launch-arena:not(:disabled):active {
+  filter: brightness(0.97) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.18),
+    inset 0 4px 8px rgba(19, 28, 49, 0.18),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme="light"] body[data-institution="CEC"].theme-light #btn-start-class-master:disabled,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #btn-start-class-master:disabled,
+html[data-theme="light"] body[data-institution="CEC"] #btn-start-class-master:disabled,
+html[data-theme="light"] body[data-institution="TOP"] #btn-start-class-master:disabled,
+html[data-theme="light"] body #btn-start-class-master:disabled,
+html[data-theme="light"] body #btn-start-class-master[disabled],
+html[data-theme="light"] #btn-start-class-master:disabled,
+html[data-theme="light"] .btn-launch-arena:disabled {
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
+  background-image: none !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 2px 5px rgba(19, 28, 49, 0.10),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.55) !important;
 }
 
 /* Plush joined clay 40px 3-segment dock (1st | 2nd | 3rd / TAMATA | SHERATON | EVNIKOM) */
+html[data-theme="light"] #tutor-app-container > #box-level-selector.universal-level-bar,
+html[data-theme="light"] #tutor-app-container > #box-top-program-selector.universal-level-bar,
 html[data-theme="light"] .universal-level-bar,
 html[data-theme="light"] #box-level-selector.universal-level-bar,
 html[data-theme="light"] #box-top-program-selector.universal-level-bar {
   overflow: hidden !important;
-  border-radius: 16px !important;
+  flex: 0 0 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  border-radius: 10px !important;
   border: none !important;
   background: transparent !important;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.20) !important;
 }
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .three-level-cards,
+html[data-theme="light"] #tutor-app-container > #box-level-selector .three-level-cards,
+html[data-theme="light"] #tutor-app-container > #box-top-program-selector .three-level-cards,
 html[data-theme="light"] .universal-level-bar .three-level-cards,
 html[data-theme="light"] #level-segmented-bar.three-level-cards {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
   gap: 0 !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   overflow: hidden !important;
-  border-radius: 16px !important;
+  border-radius: 10px !important;
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
 }
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card,
 html[data-theme="light"] .universal-level-bar .btn-segment.level-card,
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card,
-html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card,
-html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card {
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
   border: none !important;
   border-top: none !important;
   border-bottom: none !important;
   border-left: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 0 !important;
+  background: var(--hdr-dark) !important;
   background-image: none !important;
-  color: #ffffff !important;
+  color: rgba(255, 255, 255, 0.60) !important;
   opacity: 1 !important;
-  filter: brightness(0.88) !important;
+  filter: none !important;
   box-shadow:
-    inset 0 4px 5px rgba(255, 255, 255, 0.34),
-    inset 0 -6px 9px rgba(0, 0, 0, 0.30) !important;
-  transition: filter 120ms ease, box-shadow 120ms ease !important;
+    inset 0 3px 5px rgba(255, 255, 255, 0.16),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.44) !important;
+  transition: background 140ms ease, filter 140ms ease, box-shadow 140ms ease, color 140ms ease !important;
 }
-html[data-theme="light"] .universal-level-bar .btn-segment.level-card:first-child,
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card .lvl-card-num,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card .lvl-card-num {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card:not(.active) .lvl-card-num,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:not(.active) * {
+  color: rgba(255, 255, 255, 0.60) !important;
+}
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:first-child {
-  border-top-left-radius: 16px !important;
-  border-bottom-left-radius: 16px !important;
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
 }
 html[data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child,
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:last-child,
 html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child,
 html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card:last-child {
   border-right: none !important;
-  border-top-right-radius: 16px !important;
-  border-bottom-right-radius: 16px !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
 }
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.active,
 html[data-theme="light"] .universal-level-bar .btn-segment.level-card.active,
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card.active,
-html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-1.active,
-html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-2.active,
-html[data-institution="CEC"][data-theme="light"] .universal-level-bar .btn-segment.level-card.lvl-3.active,
-html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-tmt.active,
-html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-shr.active,
-html[data-institution="TOP"][data-theme="light"] .universal-level-bar .btn-segment.level-card.prog-evn.active {
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1.active,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-2.active,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-3.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-shr.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn.active {
   border-top: none !important;
   border-bottom: none !important;
-  filter: brightness(1.08) !important;
+  color: #ffffff !important;
+  filter: none !important;
   box-shadow:
-    inset 0 4px 8px rgba(0, 0, 0, 0.28),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.28) !important;
+    inset 0 5px 10px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.20) !important;
+}
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1.active,
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt.active,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt.active {
+  background: var(--grade-e) !important;
+}
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-2.active,
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-shr.active,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-2.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-shr.active {
+  background: var(--grade-c) !important;
+}
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-3.active,
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn.active,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-3.active,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn.active {
+  background: var(--grade-a) !important;
+}
+html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.active .lvl-card-num,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card.active * {
+  color: #ffffff !important;
 }
 html[data-theme="light"] .universal-level-bar .btn-segment.level-card:active,
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:active {
@@ -8443,32 +9022,31 @@ html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:active {
     inset 0 -1px 2px rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Tactile plush clay PIN keypad & digit wells */
+/* Tactile plush clay PIN keypad & digit wells (SSOT tokens) */
 html[data-theme="light"] .tutor-pin-key-btn {
-  background: #f6f8fc !important;
+  background: var(--tier-card) !important;
   border: none !important;
-  border-radius: 14px !important;
+  border-radius: 10px !important;
   color: #141414 !important;
   box-shadow:
-    0 7px 14px rgba(19, 28, 49, 0.15),
-    -2px -2px 5px rgba(255, 255, 255, 0.80),
+    0 6px 14px rgba(19, 28, 49, 0.15),
     inset 0 3px 4px rgba(255, 255, 255, 0.96),
-    inset 0 -5px 8px rgba(19, 28, 49, 0.12) !important;
+    inset 0 -4px 8px rgba(19, 28, 49, 0.10) !important;
   transition: box-shadow 120ms ease !important;
 }
 html[data-theme="light"] .tutor-pin-key-btn:active {
   box-shadow:
-    inset 0 4px 8px rgba(19, 28, 49, 0.20),
+    inset 0 4px 8px rgba(19, 28, 49, 0.18),
     inset 0 -2px 4px rgba(255, 255, 255, 0.85) !important;
 }
 html[data-theme="light"] .tutor-pin-row .tutor-pin-digit {
-  background: #e5eaf3 !important;
+  background: var(--tier-inset) !important;
   border: none !important;
-  border-radius: 14px !important;
+  border-radius: 10px !important;
   color: #141414 !important;
   box-shadow:
-    inset 0 4px 8px rgba(19, 28, 49, 0.18),
-    inset 0 -3px 5px rgba(255, 255, 255, 0.92) !important;
+    inset 0 4px 7px rgba(19, 28, 49, 0.16),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.90) !important;
 }
 
 /* Soft dark-clay TOP & BOTTOM banners (#desk-classroom-header & #bottom-app-banner) */
@@ -8481,8 +9059,8 @@ html[data-institution="TOP"][data-theme="light"] #desk-classroom-header {
   border-left: none !important;
   border-right: none !important;
   box-shadow:
-    0 8px 18px rgba(0, 0, 0, 0.26),
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
 }
 html[data-theme="light"] #bottom-app-banner,
@@ -8492,12 +9070,144 @@ html[data-institution="TOP"][data-theme="light"] #bottom-app-banner {
   background-image: none !important;
   border-top: none !important;
   box-shadow:
-    0 -8px 18px rgba(0, 0, 0, 0.24),
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    0 -8px 18px rgba(0, 0, 0, 0.22),
+    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
 }
 
-/* Exam Card table flush edge-to-edge */
+/* Tables: 10px outer perimeter padding + rounded 16px clay card wrapper (NOT end-to-end) */
+html[data-theme="light"] .tutor-blade-container:has(#blade-grade:not(.hidden)),
+html[data-theme="light"] .tutor-blade-container:has(#blade-discipline:not(.hidden)),
+html[data-theme="light"] .tutor-blade-container:has(#live-active-arena-card:not(.hidden)):not(:has(#exam-session-panel:not(.hidden))),
+html[data-theme="light"] body.blade-grade-active .tutor-blade-container,
+html[data-theme="light"] body.blade-discipline-active .tutor-blade-container,
+html[data-theme="light"] body.in-arena-session:not(:has(#exam-session-panel:not(.hidden))) .tutor-blade-container {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+html[data-theme="light"] #blade-attendance .attendance-table-wrap,
+html[data-theme="light"] #blade-grade .grade-table-wrap,
+html[data-theme="light"] #blade-discipline .fines-table-wrap,
+html[data-theme="light"] .attendance-table-wrap,
+html[data-theme="light"] .grade-table-wrap,
+html[data-theme="light"] .fines-table-wrap,
+html[data-theme="light"] body[data-institution="CEC"].theme-light .attendance-table-wrap,
+html[data-theme="light"] body[data-institution="TOP"].theme-light .attendance-table-wrap,
+html[data-theme="light"] body[data-institution="CEC"].theme-light .grade-table-wrap,
+html[data-theme="light"] body[data-institution="TOP"].theme-light .grade-table-wrap,
+html[data-theme="light"] body[data-institution="CEC"].theme-light .fines-table-wrap,
+html[data-theme="light"] body[data-institution="TOP"].theme-light .fines-table-wrap {
+  border-radius: 10px !important;
+  border: none !important;
+  outline: none !important;
+  overflow: auto !important;
+  background: transparent !important;
+  box-shadow: 0 12px 26px rgba(19, 28, 49, 0.20) !important;
+}
+html[data-theme="light"] #table-attendance-matrix,
+html[data-theme="light"] #table-grade-matrix,
+html[data-theme="light"] #table-fines-matrix {
+  border: none !important;
+  outline: none !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: transparent !important;
+}
+html[data-theme="light"] #table-attendance-matrix th:first-child,
+html[data-theme="light"] #table-attendance-matrix td:first-child,
+html[data-theme="light"] #table-grade-matrix th:first-child,
+html[data-theme="light"] #table-grade-matrix td:first-child,
+html[data-theme="light"] #table-fines-matrix th:first-child,
+html[data-theme="light"] #table-fines-matrix td:first-child {
+  border-left: none !important;
+}
+html[data-theme="light"] #table-attendance-matrix th:last-child,
+html[data-theme="light"] #table-attendance-matrix td:last-child,
+html[data-theme="light"] #table-grade-matrix th:last-child,
+html[data-theme="light"] #table-grade-matrix td:last-child,
+html[data-theme="light"] #table-fines-matrix th:last-child,
+html[data-theme="light"] #table-fines-matrix td:last-child {
+  border-right: none !important;
+}
+html[data-theme="light"] #table-attendance-matrix thead,
+html[data-theme="light"] #table-grade-matrix thead,
+html[data-theme="light"] #table-fines-matrix thead,
+html[data-theme="light"] #table-attendance-matrix tfoot,
+html[data-theme="light"] #table-grade-matrix tfoot,
+html[data-theme="light"] #table-fines-matrix tfoot {
+  background: transparent !important;
+}
+html[data-theme="light"] #table-attendance-matrix thead tr:first-child th,
+html[data-theme="light"] #table-grade-matrix thead tr:first-child th,
+html[data-theme="light"] #table-fines-matrix thead tr:first-child th {
+  border-top: none !important;
+}
+html[data-theme="light"] #table-attendance-matrix tfoot tr:last-child td,
+html[data-theme="light"] #table-grade-matrix tfoot tr:last-child td,
+html[data-theme="light"] #table-fines-matrix tfoot tr:last-child td {
+  border-bottom: none !important;
+}
+/* Force parent .tutor-card shells behind Desk tables to be 100% transparent & borderless,
+   and clip ALL 4 corners cleanly on the NON-scrolling parent (kills 1px sticky tfoot/thead white halo!) */
+html[data-theme="light"] #grade-datagrid-card,
+html[data-theme="light"] #fines-datagrid-card,
+html[data-theme="light"] #live-active-arena-card,
+html[data-theme="light"] .grade-table-card,
+html[data-theme="light"] .fines-table-card,
+html[data-theme="light"] .attendance-table-card,
+html[data-theme="light"] body[data-institution="CEC"].theme-light #grade-datagrid-card,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #grade-datagrid-card,
+html[data-theme="light"] body[data-institution="CEC"].theme-light #fines-datagrid-card,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #fines-datagrid-card,
+html[data-theme="light"] body[data-institution="CEC"].theme-light #live-active-arena-card,
+html[data-theme="light"] body[data-institution="TOP"].theme-light #live-active-arena-card {
+  background: var(--hdr-dark) !important;
+  background-color: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(0 round 10px) !important;
+  -webkit-clip-path: inset(0 round 10px) !important;
+}
+/* Scroll wrapper stays flush & rectangular inside the clipped 10px parent (NO sticky white halo) */
+html[data-theme="light"] #blade-attendance .attendance-table-wrap,
+html[data-theme="light"] #blade-grade .grade-table-wrap,
+html[data-theme="light"] #blade-discipline .fines-table-wrap {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border-radius: 0 !important;
+  background: var(--hdr-dark) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+/* Keep table cells flush square inside the clipped 10px non-scrolling card */
+html[data-theme="light"] .attendance-4col-table thead tr:first-child th:first-child,
+html[data-theme="light"] #table-attendance-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] #table-grade-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] #table-fines-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] .attendance-4col-table thead tr:first-child th:last-child,
+html[data-theme="light"] #table-attendance-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] #table-grade-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] #table-fines-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] .attendance-4col-table tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-attendance-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-grade-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-fines-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] .attendance-4col-table tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-attendance-matrix tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-grade-matrix tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-fines-matrix tfoot tr:last-child td:last-child {
+  border-radius: 0 !important;
+}
+
+/* Exam Card table flush inside card */
 html[data-theme="light"] .desk-exam-roster-wrap {
   padding: 0 !important;
   scrollbar-width: none !important;
@@ -8523,7 +9233,7 @@ html[data-theme="light"] .desk-exam-footer {
     inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
 }
 html[data-theme="light"] .desk-exam-footer button {
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.28),
     inset 0 2px 3px rgba(255, 255, 255, 0.22),
@@ -8536,23 +9246,22 @@ html[data-theme="light"] .desk-exam-swipe-bar {
   padding: 0 10px !important;
 }
 html[data-theme="light"] .desk-exam-swipe-pill {
-  background: #f6f8fc !important;
+  background: var(--tier-card) !important;
   color: #141414 !important;
   border: none !important;
-  border-radius: 14px !important;
+  border-radius: 10px !important;
   box-shadow:
-    0 8px 16px rgba(19, 28, 49, 0.16),
-    -2px -2px 5px rgba(255, 255, 255, 0.80),
+    0 8px 16px rgba(19, 28, 49, 0.15),
     inset 0 3px 4px rgba(255, 255, 255, 0.96),
-    inset 0 -5px 8px rgba(19, 28, 49, 0.12) !important;
+    inset 0 -4px 8px rgba(19, 28, 49, 0.10) !important;
   transition: box-shadow 120ms ease, background 120ms ease !important;
 }
 html[data-theme="light"] .desk-exam-swipe-pill.is-active {
   background: var(--hdr-dark) !important;
   color: #ffffff !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.26),
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    0 6px 14px rgba(0, 0, 0, 0.24),
+    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
 }
 
@@ -8562,10 +9271,10 @@ html[data-theme="light"] .tutor-master-dock {
   background: var(--hdr-dark) !important;
   background-image: none !important;
   border: none !important;
-  border-radius: 16px !important;
+  border-radius: 10px !important;
   box-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.28),
-    inset 0 3px 5px rgba(255, 255, 255, 0.22),
+    0 10px 20px rgba(0, 0, 0, 0.26),
+    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -6px 10px rgba(0, 0, 0, 0.46) !important;
   overflow: hidden !important;
 }
@@ -8575,65 +9284,89 @@ html[data-theme="light"] .tutor-master-dock .dock-switch-btn.active {
     inset 0 -2px 3px rgba(255, 255, 255, 0.18) !important;
 }
 
-/* Plush raised clay table headers, sticky footer & tactile radio buttons (ATTEND / GRADES / FINES / EXAM ROSTER) */
+/* Plush raised clay table headers (top: -1px + dark cap kills Chromium sticky scroll white bleed!) */
 html[data-theme="light"] .attendance-4col-table thead,
+html[data-theme="light"] #table-attendance-matrix thead,
+html[data-theme="light"] #table-grade-matrix thead,
+html[data-theme="light"] #table-fines-matrix thead,
 html[data-theme="light"] .desk-exam-roster-table thead {
   position: sticky !important;
-  top: 0 !important;
-  z-index: 8 !important;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24) !important;
+  top: -1px !important;
+  z-index: 25 !important;
+  box-shadow: 0 -2px 0 0 var(--hdr-dark) !important;
+  border: none !important;
+  background: var(--hdr-dark) !important;
 }
 html[data-theme="light"] .attendance-4col-table thead th,
 html[data-theme="light"] .desk-exam-roster-table thead th {
+  border-left: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+  outline: none !important;
   box-shadow:
-    inset 0 3px 4px rgba(255, 255, 255, 0.28),
-    inset 0 -4px 7px rgba(0, 0, 0, 0.34) !important;
+    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] .attendance-4col-table thead th.th-absent,
 html[data-theme="light"] .attendance-4col-table thead th.th-sick,
 html[data-theme="light"] .attendance-4col-table thead th.th-excused {
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.38),
-    inset 0 -5px 8px rgba(0, 0, 0, 0.30) !important;
+    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.28) !important;
 }
 
-/* Velvet alternating clay rows (keeps full edge-to-edge density & crisp readability) */
+/* Alternating SSOT clay rows (--tier-card / --tier-inset) */
 html[data-theme="light"] .attendance-4col-table tbody td,
 html[data-theme="light"] .desk-exam-roster-table tbody td {
-  background: #f6f8fc !important;
+  background: var(--tier-card) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.90),
     inset 0 -1px 0 rgba(19, 28, 49, 0.06) !important;
 }
 html[data-theme="light"] .attendance-4col-table tbody tr:nth-child(even) td,
 html[data-theme="light"] .desk-exam-roster-table tbody tr:nth-child(even) td {
-  background: #edf1f8 !important;
-}
-html[data-institution="CEC"][data-theme="light"] .attendance-4col-table tbody td,
-html[data-institution="CEC"][data-theme="light"] .desk-exam-roster-table tbody td {
-  background: #f9f8f5 !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.90),
-    inset 0 -1px 0 rgba(20, 20, 20, 0.06) !important;
-}
-html[data-institution="CEC"][data-theme="light"] .attendance-4col-table tbody tr:nth-child(even) td,
-html[data-institution="CEC"][data-theme="light"] .desk-exam-roster-table tbody tr:nth-child(even) td {
-  background: #f0eee9 !important;
+  background: var(--tier-inset) !important;
 }
 
 /* Tactile clay attendance radios (sunken well -> raised dot) */
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"] {
-  background: #e5eaf3 !important;
+  background: var(--tier-inset) !important;
   border: none !important;
   box-shadow:
     inset 0 3px 5px rgba(19, 28, 49, 0.22),
     inset 0 -2px 3px rgba(255, 255, 255, 0.92) !important;
 }
-html[data-institution="CEC"][data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"] {
-  background: #e8e4dc !important;
-  box-shadow:
-    inset 0 3px 5px rgba(20, 20, 20, 0.20),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.92) !important;
+/* Universal Attendance Semantic Color SSOT (Both CEC & TOP)
+   ABS = Merah (E Pomegranate) | SCK = Oranye (D Papaya)
+   EXC = Kuning (C Durian, dark ink) | PRS = Institusi / Normal */
+html[data-theme="light"] .attendance-4col-table thead th.th-absent,
+html[data-theme="light"] #table-attendance-matrix thead th.th-absent,
+[data-institution="TOP"][data-theme="light"] .attendance-4col-table thead th.th-absent,
+[data-institution="CEC"][data-theme="light"] .attendance-4col-table thead th.th-absent {
+  background: #b91c2e !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th.th-sick,
+html[data-theme="light"] #table-attendance-matrix thead th.th-sick,
+[data-institution="TOP"][data-theme="light"] .attendance-4col-table thead th.th-sick,
+[data-institution="CEC"][data-theme="light"] .attendance-4col-table thead th.th-sick {
+  background: #ea580c !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th.th-excused,
+html[data-theme="light"] #table-attendance-matrix thead th.th-excused,
+[data-institution="TOP"][data-theme="light"] .attendance-4col-table thead th.th-excused,
+[data-institution="CEC"][data-theme="light"] .attendance-4col-table thead th.th-excused {
+  background: #b58900 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th.th-present,
+html[data-theme="light"] #table-attendance-matrix thead th.th-present,
+[data-institution="TOP"][data-theme="light"] .attendance-4col-table thead th.th-present,
+[data-institution="CEC"][data-theme="light"] .attendance-4col-table thead th.th-present {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked {
   background: var(--hdr-dark) !important;
@@ -8644,42 +9377,174 @@ html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type
     inset 0 0 0 4px #ffffff !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-absent:checked {
-  background: var(--grade-e, #b91c2e) !important;
+  background: #b91c2e !important;
   box-shadow:
     0 3px 6px rgba(185, 28, 46, 0.30),
     inset 0 2px 3px rgba(255, 255, 255, 0.35),
     inset 0 0 0 4px #ffffff !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-sick:checked {
-  background: var(--grade-c, #b58900) !important;
+  background: #ea580c !important;
+  box-shadow:
+    0 3px 6px rgba(234, 88, 12, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 4px #ffffff !important;
+}
+html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-excused:checked {
+  background: #b58900 !important;
   box-shadow:
     0 3px 6px rgba(181, 137, 0, 0.30),
     inset 0 2px 3px rgba(255, 255, 255, 0.35),
     inset 0 0 0 4px #ffffff !important;
 }
-html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-excused:checked {
-  background: var(--grade-a, #0369a1) !important;
+
+/* Raised sticky clay footer (bottom: -1px + dark cap kills Chromium sticky scroll white bleed!) */
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky,
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky,
+html[data-theme="light"] #table-grade-matrix tfoot.attendance-tfoot-sticky,
+html[data-theme="light"] #table-fines-matrix tfoot.attendance-tfoot-sticky {
+  position: sticky !important;
+  bottom: -1px !important;
+  z-index: 25 !important;
+  box-shadow: 0 2px 0 0 var(--hdr-dark) !important;
+  border: none !important;
+  background: var(--hdr-dark) !important;
+}
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td,
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky tr td,
+html[data-theme="light"] #table-grade-matrix tfoot.attendance-tfoot-sticky tr td,
+html[data-theme="light"] #table-fines-matrix tfoot.attendance-tfoot-sticky tr td {
+  background: var(--hdr-dark) !important;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+  outline: none !important;
   box-shadow:
-    0 3px 6px rgba(3, 105, 161, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.35),
-    inset 0 0 0 4px #ffffff !important;
+    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.44) !important;
+}
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td:first-child,
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky tr td:first-child,
+html[data-theme="light"] #table-grade-matrix tfoot.attendance-tfoot-sticky tr td:first-child,
+html[data-theme="light"] #table-fines-matrix tfoot.attendance-tfoot-sticky tr td:first-child {
+  border-left: none !important;
+}
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td:last-child,
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky tr td:last-child,
+html[data-theme="light"] #table-grade-matrix tfoot.attendance-tfoot-sticky tr td:last-child,
+html[data-theme="light"] #table-fines-matrix tfoot.attendance-tfoot-sticky tr td:last-child {
+  border-right: none !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th,
+html[data-theme="light"] #table-attendance-matrix thead th,
+html[data-theme="light"] #table-grade-matrix thead th,
+html[data-theme="light"] #table-fines-matrix thead th {
+  border-left: none !important;
+  border-top: none !important;
+  outline: none !important;
+}
+html[data-theme="light"] .attendance-4col-table thead th:last-child,
+html[data-theme="light"] #table-attendance-matrix thead th:last-child,
+html[data-theme="light"] #table-grade-matrix thead th:last-child,
+html[data-theme="light"] #table-fines-matrix thead th:last-child {
+  border-right: none !important;
+}
+/* Ensure outer table corners never bleed white tbody pixels behind rounded dark header/footer */
+html[data-theme="light"] #blade-attendance .attendance-table-wrap,
+html[data-theme="light"] #blade-grade .grade-table-wrap,
+html[data-theme="light"] #blade-discipline .fines-table-wrap {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot.attendance-tfoot-sticky td.tf-exam-minmax {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-split {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 40px !important;
+  gap: 0 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-min {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  color: #cbd5e1 !important;
+  line-height: 1.25 !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-max {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #ffffff !important;
+  line-height: 1.25 !important;
 }
 
-/* Raised sticky clay footer (TOTAL / MIN | MAX) */
-html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky {
-  box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.22) !important;
+/* Universal Attendance Semantic Footer Colors (matches ABS=Red, SCK=Orange, EXC=Yellow, PRS=White!) */
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky td.tf-absent {
+  color: #f87171 !important;
 }
-html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td {
-  background: var(--hdr-dark) !important;
-  border-top: none !important;
-  box-shadow:
-    inset 0 3px 4px rgba(255, 255, 255, 0.22),
-    inset 0 -5px 8px rgba(0, 0, 0, 0.44) !important;
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky td.tf-sick {
+  color: #f47c2d !important;
+}
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky td.tf-excused {
+  color: #facc15 !important;
+}
+html[data-theme="light"] #table-attendance-matrix tfoot.attendance-tfoot-sticky td.tf-present {
+  color: #ffffff !important;
+}
+
+/* Flush corners inside the non-scrolling clipped 10px parent cards (zero sticky white halo!) */
+html[data-theme="light"] #blade-attendance .attendance-table-wrap,
+html[data-theme="light"] #blade-grade .grade-table-wrap,
+html[data-theme="light"] #blade-discipline .fines-table-wrap {
+  border-radius: 0 !important;
+  overflow: auto !important;
+  margin-bottom: 0 !important;
+}
+html[data-theme="light"] .attendance-4col-table thead tr:first-child th:first-child,
+html[data-theme="light"] #table-attendance-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] #table-grade-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] #table-fines-matrix thead tr:first-child th:first-child,
+html[data-theme="light"] .attendance-4col-table thead tr:first-child th:last-child,
+html[data-theme="light"] #table-attendance-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] #table-grade-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] #table-fines-matrix thead tr:first-child th:last-child,
+html[data-theme="light"] .attendance-4col-table tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-attendance-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-grade-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] #table-fines-matrix tfoot tr:last-child td:first-child,
+html[data-theme="light"] .attendance-4col-table tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-attendance-matrix tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-grade-matrix tfoot tr:last-child td:last-child,
+html[data-theme="light"] #table-fines-matrix tfoot tr:last-child td:last-child {
+  border-radius: 0 !important;
+}
+
+/* Center DEBT column header, body cells, and footer cleanly in Fines & Payment */
+html[data-theme="light"] #table-fines-matrix th.th-fines-count,
+html[data-theme="light"] #table-fines-matrix th.th-fines-amount,
+html[data-theme="light"] #table-fines-matrix th.th-fines-paid,
+html[data-theme="light"] #table-fines-matrix td.td-fines-amount,
+html[data-theme="light"] #table-fines-matrix td.td-fines-paid,
+html[data-theme="light"] #table-fines-matrix tfoot td.tf-status {
+  text-align: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* Tactile clay stepper (- / +) and PAY buttons inside English Area / Fines */
 html[data-theme="light"] #table-fines-matrix .btn-stepper,
 html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
+  background: var(--tier-card) !important;
+  color: var(--clr-text-1, #141414) !important;
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
@@ -8688,6 +9553,11 @@ html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
     inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
   transition: box-shadow 120ms ease !important;
 }
+html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
+  background: var(--tier-inset) !important;
+  color: var(--hdr-dark) !important;
+  font-weight: var(--fw-strong, 700) !important;
+}
 html[data-theme="light"] #table-fines-matrix .btn-stepper:active,
 html[data-theme="light"] #table-fines-matrix .btn-pay-trigger:active {
   box-shadow:
@@ -8695,3 +9565,1074 @@ html[data-theme="light"] #table-fines-matrix .btn-pay-trigger:active {
     inset 0 -1px 2px rgba(255, 255, 255, 0.78) !important;
 }
 
+/* Modal dialogs & QRIS frame clay parity (SSOT tokens) */
+html[data-theme="light"] .tutor-modal-dialog {
+  background: var(--tier-card) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 16px 32px rgba(19, 28, 49, 0.24),
+    inset 0 4px 6px rgba(255, 255, 255, 0.96),
+    inset 0 -7px 14px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] .dynamic-qr-box {
+  background: var(--tier-card) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 18px rgba(19, 28, 49, 0.16),
+    inset 0 3px 5px rgba(255, 255, 255, 0.95),
+    inset 0 -5px 10px rgba(19, 28, 49, 0.10) !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .btn-modal-cancel,
+html[data-theme="light"] .tutor-modal-dialog .btn-modal-confirm-pay {
+  border-radius: 10px !important;
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="light"] #desk-classroom-header #dch-tutor-avatar,
+html[data-theme="light"] #desk-classroom-header .dch-meeting-badge {
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.20) !important;
+}
+
+/* Gate hero brand box (.tutor-gate-brand): dark clay surface + ZERO border + embossed logo */
+html[data-theme="light"] .tutor-gate-brand,
+html[data-institution="CEC"][data-theme="light"] .tutor-gate-brand,
+html[data-institution="TOP"][data-theme="light"] .tutor-gate-brand {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.28),
+    inset 0 4px 8px rgba(255, 255, 255, 0.12),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.48) !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+html[data-theme="light"] .tutor-gate-brand svg,
+html[data-theme="light"] .tutor-gate-brand img {
+  border-radius: 10px !important;
+  filter:
+    brightness(1.06)
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65))
+    !important;
+}
+html[data-theme="light"] .person-bento-inst-logo--cec {
+  border-radius: 0 !important;
+  filter:
+    brightness(1.06)
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.68))
+    !important;
+}
+html[data-theme="light"] .person-bento-inst-logo--top {
+  border-radius: 0 !important;
+  filter:
+    brightness(1.06)
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.68))
+    !important;
+}
+/* Strictly NO border on Tutor Gate card & prominent dark clay Title Area */
+html[data-theme="light"] #tutor-login-preview,
+html[data-theme="light"] #tutor-login-preview .person-bento-head,
+html[data-theme="light"] .person-bento-card,
+html[data-theme="light"] .person-bento-head {
+  border: none !important;
+  outline: none !important;
+}
+html[data-theme="light"] .person-bento-head,
+html[data-theme="light"] #tutor-login-preview .person-bento-head {
+  position: relative !important;
+  z-index: 2 !important;
+  border-radius: 10px 10px 0 0 !important;
+  border: none !important;
+  outline: none !important;
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] #tutor-login-select {
+  border: none !important;
+  outline: none !important;
+  border-radius: 10px !important;
+  padding: 0 30px 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* Modal dialogs: strict ZERO border + pure clay buttons (ALL Desk pop-ups, wizards, toasts) */
+html[data-theme="light"] .tutor-modal-dialog,
+html[data-theme="light"] .component-selector-modal-box,
+html[data-theme="light"] .desk-wiz-modal-box {
+  background: var(--tier-card) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  outline: none !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.90),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .tutor-modal-header,
+html[data-theme="light"] .tutor-modal-dialog .tutor-modal-title,
+html[data-theme="light"] .component-selector-modal-header,
+html[data-theme="light"] .desk-wiz-header {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  border: none !important;
+  outline: none !important;
+  min-height: 40px !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
+}
+html[data-theme="light"] .component-selector-modal-header .component-selector-title,
+html[data-theme="light"] .desk-wiz-header .desk-wiz-title,
+html[data-theme="light"] .desk-wiz-header .desk-wiz-title-icon {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .tutor-modal-body,
+html[data-theme="light"] .component-selector-modal-body,
+html[data-theme="light"] .desk-wiz-body {
+  background: var(--tier-card) !important;
+  color: #141414 !important;
+  border: none !important;
+}
+html[data-theme="light"] .desk-wiz-controls-card {
+  background: var(--tier-inset) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 4px rgba(19, 28, 49, 0.10),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.80) !important;
+}
+html[data-theme="light"] .desk-wiz-duration-input,
+html[data-theme="light"] .desk-wiz-search-input {
+  background: var(--tier-card) !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 4px rgba(19, 28, 49, 0.12),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.90) !important;
+}
+html[data-theme="light"] .desk-wiz-ctrl-btn {
+  background: var(--tier-card) !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 3px 6px rgba(19, 28, 49, 0.12),
+    inset 0 2px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .tutor-modal-footer,
+html[data-theme="light"] .component-selector-modal-footer,
+html[data-theme="light"] .desk-wiz-footer {
+  background: var(--tier-inset) !important;
+  border: none !important;
+  border-top: 1px solid rgba(19, 28, 49, 0.12) !important;
+  outline: none !important;
+}
+html[data-theme="light"] .tutor-toast-pill {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.20),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.40) !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .btn-modal-cancel {
+  background: var(--tier-inset) !important;
+  color: var(--clr-text-1, #141414) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 5px 10px rgba(19, 28, 49, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.90),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] .tutor-modal-dialog .btn-modal-confirm-pay,
+html[data-theme="light"] .tutor-modal-dialog .btn-modal-danger {
+  background: var(--grade-e, #b91c2e) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 12px rgba(185, 28, 46, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Ensure crisp 10px top clearance above tables & clean 10px gap before dock */
+html[data-theme="light"] .tutor-blade-container:has(#blade-grade:not(.hidden)),
+html[data-theme="light"] .tutor-blade-container:has(#blade-discipline:not(.hidden)),
+html[data-theme="light"] .tutor-blade-container:has(#live-active-arena-card:not(.hidden)):not(:has(#exam-session-panel:not(.hidden))),
+html[data-theme="light"] body.blade-grade-active .tutor-blade-container,
+html[data-theme="light"] body.blade-discipline-active .tutor-blade-container,
+html[data-theme="light"] body.in-arena-session:not(:has(#exam-session-panel:not(.hidden))) .tutor-blade-container {
+  padding-top: 10px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  padding-bottom: 10px !important;
+}
+html[data-theme="light"] #blade-attendance .attendance-table-wrap,
+html[data-theme="light"] #blade-grade .grade-table-wrap,
+html[data-theme="light"] #blade-discipline .fines-table-wrap {
+  background: var(--hdr-dark) !important;
+  border: none !important;
+  margin-bottom: 0 !important;
+}
+/* Non-scrolling dark top/bottom caps on table cards: mathematically eliminates Chromium sticky scroll 1px white bleed */
+html[data-theme="light"] #live-active-arena-card,
+html[data-theme="light"] #grade-datagrid-card,
+html[data-theme="light"] #fines-datagrid-card {
+  position: relative !important;
+}
+html[data-theme="light"] #live-active-arena-card::before,
+html[data-theme="light"] #grade-datagrid-card::before,
+html[data-theme="light"] #fines-datagrid-card::before,
+html[data-theme="light"] #live-active-arena-card::after,
+html[data-theme="light"] #grade-datagrid-card::after,
+html[data-theme="light"] #fines-datagrid-card::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
+  background: var(--hdr-dark) !important;
+  pointer-events: none !important;
+  z-index: 30 !important;
+}
+html[data-theme="light"] #live-active-arena-card::before,
+html[data-theme="light"] #grade-datagrid-card::before,
+html[data-theme="light"] #fines-datagrid-card::before {
+  top: 0 !important;
+}
+html[data-theme="light"] #live-active-arena-card::after,
+html[data-theme="light"] #grade-datagrid-card::after,
+html[data-theme="light"] #fines-datagrid-card::after {
+  bottom: 0 !important;
+}
+
+/* Bottom Exam Metadata Panel spacing (moved below roster table, above footer) */
+html[data-theme="light"] .desk-exam-meta-box--bottom {
+  margin: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Remove thin bottom border on top classroom header (#desk-classroom-header) */
+html[data-theme="light"] #desk-classroom-header,
+html[data-institution="CEC"][data-theme="light"] #desk-classroom-header,
+html[data-institution="TOP"][data-theme="light"] #desk-classroom-header,
+html[data-institution="CEC"][data-theme="light"] #desk-classroom-header.dch-step-1,
+html[data-institution="CEC"][data-theme="light"] #desk-classroom-header.dch-step-2,
+html[data-institution="CEC"][data-theme="light"] #desk-classroom-header.dch-step-3,
+html[data-institution="TOP"][data-theme="light"] #desk-classroom-header.dch-step-1,
+html[data-institution="TOP"][data-theme="light"] #desk-classroom-header.dch-step-2,
+html[data-institution="TOP"][data-theme="light"] #desk-classroom-header.dch-step-3 {
+  border: none !important;
+  border-bottom: none !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-badge,
+html[data-theme="light"] #desk-classroom-header #dch-tutor-avatar {
+  border: none !important;
+}
+
+/* Custom Claymorphism Tutor Name Dropdown (replaces OS-default flat blue/black popup) */
+html[data-theme="light"] .clay-select-wrap {
+  position: relative !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+  z-index: 40 !important;
+}
+html[data-theme="light"] .clay-select-trigger {
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  flex-shrink: 0 !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 3px 5px rgba(255, 255, 255, 0.16),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
+  transition: box-shadow 120ms ease, filter 120ms ease !important;
+}
+html[data-theme="light"] .clay-select-trigger:active {
+  filter: brightness(1.06) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.20),
+    inset 0 4px 8px rgba(0, 0, 0, 0.46) !important;
+}
+html[data-theme="light"] .clay-select-caret {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: transform 140ms ease !important;
+}
+html[data-theme="light"] .clay-select-trigger[aria-expanded="true"] .clay-select-caret {
+  transform: rotate(180deg) !important;
+}
+html[data-theme="light"] .clay-select-menu {
+  position: absolute !important;
+  top: 50px !important;
+  left: 0 !important;
+  right: 0 !important;
+  padding: 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--tier-card) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  max-height: calc(100dvh - 250px) !important;
+  overflow-y: auto !important;
+  z-index: 60 !important;
+  scrollbar-width: none !important;
+  box-shadow:
+    0 14px 28px rgba(19, 28, 49, 0.24),
+    inset 0 3px 5px rgba(255, 255, 255, 0.96),
+    inset 0 -6px 12px rgba(19, 28, 49, 0.10) !important;
+}
+html[data-theme="light"] .clay-select-menu.hidden {
+  display: none !important;
+}
+html[data-theme="light"] .clay-select-option {
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  flex-shrink: 0 !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--tier-inset) !important;
+  color: var(--clr-text-1, #141414) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-shadow:
+    0 4px 10px rgba(19, 28, 49, 0.10),
+    inset 0 2px 3px rgba(255, 255, 255, 0.90),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+  transition: box-shadow 120ms ease, background 120ms ease !important;
+}
+html[data-theme="light"] .clay-select-option.is-selected {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.24),
+    inset 0 3px 5px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Unified Dark Classroom Info Bar:
+   Left: Full Class Name (e.g. Second Vocabulary) | Right: Integrated Meeting Dropdown (NO white box, NO tutor) */
+html[data-theme="light"] body.in-arena-session #tutor-app-container > #desk-classroom-header:not(.hidden) {
+  order: 3 !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: calc(100% - 20px) !important;
+  max-width: calc(100% - 20px) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 10px 10px 10px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  position: relative !important;
+  z-index: 30 !important;
+}
+html[data-theme="light"] #desk-classroom-header.hidden {
+  display: none !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-chip {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-chip::before {
+  display: none !important;
+  content: none !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-chip::after {
+  content: '▾' !important;
+  font-size: 12px !important;
+  color: #ffffff !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-session-date {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: center !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-class-name {
+  order: 3 !important;
+  flex: 0 1 auto !important;
+  display: block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  text-align: right !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  border: none !important;
+  padding: 0 !important;
+  line-height: 40px !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-box {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-display {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1 !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-display sup {
+  color: #ffffff !important;
+  font-size: 0.7em !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-lbl {
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  line-height: 1 !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-select {
+  display: none !important;
+}
+
+/* Blurred Claymorphism Meeting Picker Grid Pop-up (5 cols for 20, 6 cols for 24/unlimited) */
+.tmp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(1, 23, 36, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-sizing: border-box;
+}
+.tmp-modal-box {
+  width: 100%;
+  max-width: 400px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tier-inset, #ececec);
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.40),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.14);
+}
+.tmp-modal-header {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--hdr-dark, #011724);
+  color: #ffffff;
+  border: none;
+  box-sizing: border-box;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.36);
+}
+.tmp-modal-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: var(--fw-title, 800);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.tmp-modal-meta {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: var(--fw-strong, 700);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+.tmp-modal-body {
+  padding: 10px;
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  background: var(--tier-inset, #ececec);
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+.tmp-modal-body::-webkit-scrollbar {
+  display: none;
+}
+.tmp-meeting-grid {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tmp-meeting-tile {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tier-card, #ffffff);
+  color: #141414;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+  box-shadow:
+    0 4px 10px rgba(19, 28, 49, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10);
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.tmp-meeting-tile:active {
+  transform: scale(0.95);
+  box-shadow:
+    inset 0 3px 6px rgba(19, 28, 49, 0.18),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.65);
+}
+.tmp-tile-num,
+.tmp-tile-date {
+  flex: 1 1 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.tmp-tile-num {
+  font-size: 14px;
+  font-weight: var(--fw-title, 800);
+  line-height: 1;
+  color: #141414;
+  border-bottom: 1px solid rgba(19, 28, 49, 0.12);
+}
+.tmp-tile-num sup {
+  font-size: 0.68em;
+  font-weight: var(--fw-strong, 700);
+  margin-left: 1px;
+}
+.tmp-tile-date {
+  font-size: 12px;
+  font-weight: var(--fw-body, 600);
+  line-height: 1;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+/* Completed meetings (past < current): solid muted institution color (zero color-mix) */
+.tmp-meeting-tile.is-done {
+  background: #1e3748;
+  color: #ffffff;
+  box-shadow:
+    0 3px 8px rgba(1, 23, 36, 0.24),
+    inset 0 2px 3px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.34);
+}
+html[data-institution="CEC"] .tmp-meeting-tile.is-done {
+  background: #333333;
+}
+.tmp-meeting-tile.is-done .tmp-tile-num {
+  color: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+.tmp-meeting-tile.is-done .tmp-tile-date {
+  color: rgba(255, 255, 255, 0.72);
+}
+/* Current active meeting: deep solid institution color, crisp contrast */
+.tmp-meeting-tile.is-selected {
+  background: var(--hdr-dark, #011724);
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px rgba(1, 23, 36, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.48);
+}
+.tmp-meeting-tile.is-selected .tmp-tile-num {
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.26);
+}
+.tmp-meeting-tile.is-selected .tmp-tile-date {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: var(--fw-strong, 700);
+}
+.tmp-meeting-tile.is-today:not(.is-selected):not(.is-done) .tmp-tile-date {
+  color: var(--hdr-dark, #011724);
+  font-weight: var(--fw-strong, 700);
+}
+.tmp-modal-footer {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--tier-inset, #ececec);
+  border: none;
+  border-top: 1px solid rgba(19, 28, 49, 0.10);
+  box-sizing: border-box;
+}
+.tmp-btn-close {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--grade-e, #b91c2e);
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: var(--fw-strong, 700);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 3px 8px rgba(185, 28, 46, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.22);
+}
+.tmp-btn-custom {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--tier-card, #ffffff);
+  color: var(--hdr-dark, #011724);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: var(--fw-title, 800);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 3px 8px rgba(19, 28, 49, 0.16),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.12);
+}
+
+/* Bottom row dock standardized to 50px (matches Student Lobby 50px class action bar & dock) */
+html[data-theme="light"] #tutor-app-container > #tutor-master-dock,
+html[data-theme="light"] .tutor-master-dock,
+html[data-theme="light"] #tutor-app-container > #box-level-selector.universal-level-bar,
+html[data-theme="light"] #tutor-app-container > #box-top-program-selector.universal-level-bar,
+html[data-theme="light"] #box-level-selector.universal-level-bar,
+html[data-theme="light"] #box-top-program-selector.universal-level-bar,
+html[data-theme="light"] #tutor-app-container > #box-level-selector .three-level-cards,
+html[data-theme="light"] #tutor-app-container > #box-top-program-selector .three-level-cards,
+html[data-theme="light"] #level-segmented-bar.three-level-cards,
+html[data-theme="light"] #top-program-bar.three-level-cards {
+  flex: 0 0 50px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn.hidden,
+html[data-theme="light"] .tutor-master-dock .dock-switch-btn.hidden {
+  display: none !important;
+}
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn:not(.hidden),
+html[data-theme="light"] .tutor-master-dock .dock-switch-btn:not(.hidden),
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card,
+html[data-theme="light"] #top-program-bar .btn-segment.level-card,
+html[data-theme="light"] #box-level-selector .level-card,
+html[data-theme="light"] #box-top-program-selector .level-card {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] #tutor-master-dock .dock-btn-label,
+html[data-theme="light"] #level-segmented-bar .btn-segment.level-card .lvl-card-num,
+html[data-theme="light"] #top-program-bar .btn-segment.level-card .lvl-card-num {
+  line-height: 1 !important;
+}
+
+/* Standardized Tutor Desk Modal CTA: CLOSE = Grade E Red (Left) | CONFIRM = Grade A Green (Right) */
+html[data-theme="light"] .tutor-modal-footer .btn-modal-cancel {
+  background: var(--grade-e, #b91c2e) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 3px 8px rgba(185, 28, 46, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] .tutor-modal-footer .btn-modal-confirm-pay,
+html[data-theme="light"] .tutor-modal-footer .btn-modal-confirm-close,
+html[data-theme="light"] #btn-confirm-start-exam,
+html[data-theme="light"] #btn-confirm-payment,
+html[data-theme="light"] #btn-confirm-close-session {
+  background: var(--grade-a, #0e8a4d) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 3px 8px rgba(14, 138, 77, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-tutor-chip {
+  display: none !important;
+}
+body.in-arena-session #tutor-app-container > #tutor-master-dock,
+#tutor-app-container > #tutor-master-dock {
+  order: 4 !important;
+}
+#tutor-app-container > #bottom-app-banner {
+  order: 5 !important;
+}
+
+/* Selected dock button (ATTEND / GRADES / EXAMS): pure white clay, flush flat inner edges */
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn.active,
+html[data-theme="light"] .tutor-master-dock .dock-switch-btn.active {
+  background: var(--tier-card, #ffffff) !important;
+  background-image: none !important;
+  color: var(--hdr-dark) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.18) !important;
+}
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn.active .dock-btn-label,
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn.active .dock-btn-icon,
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn.active svg {
+  color: var(--hdr-dark) !important;
+  stroke: var(--hdr-dark) !important;
+}
+
+/* ONLY show #desk-classroom-header inside active classroom (never on standby launcher) */
+body:not(.in-arena-session) #tutor-app-container > #desk-classroom-header,
+html[data-theme="light"] body:not(.in-arena-session) #tutor-app-container > #desk-classroom-header,
+html[data-theme="light"] #tutor-app-container > #desk-classroom-header.hidden,
+#desk-classroom-header.hidden {
+  display: none !important;
+}
+/* Unified 2-column equal 50/50 dark bar (#desk-classroom-header): 19th Meeting ▾ | Full Class Name (NO date) */
+html[data-theme="light"] body.in-arena-session #tutor-app-container > #desk-classroom-header:not(.hidden) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  overflow: visible !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-meeting-chip {
+  order: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  flex-shrink: 0 !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-session-date {
+  display: none !important;
+}
+html[data-theme="light"] #desk-classroom-header .dch-class-name {
+  order: 2 !important;
+  width: 100% !important;
+  padding: 0 10px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  text-align: center !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+
+/* Table row heights: Header = 30px | Body rows = 40px | Sticky footer = 40px */
+html[data-theme="light"] #table-attendance-matrix thead tr th,
+html[data-theme="light"] #table-grade-matrix thead tr th,
+html[data-theme="light"] #table-fines-matrix thead tr th,
+html[data-theme="light"] .desk-exam-roster-table thead tr th {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+html[data-theme="light"] #table-attendance-matrix tbody tr,
+html[data-theme="light"] #table-grade-matrix tbody tr,
+html[data-theme="light"] #table-fines-matrix tbody tr,
+html[data-theme="light"] .desk-exam-roster-table tbody tr,
+html[data-theme="light"] #table-attendance-matrix tbody tr td,
+html[data-theme="light"] #table-grade-matrix tbody tr td,
+html[data-theme="light"] #table-fines-matrix tbody tr td,
+html[data-theme="light"] .desk-exam-roster-table tbody tr td,
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr,
+html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+/* Inline side-by-side MIN | MAX (60/100) vertically centered inside 40px footer */
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-split {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-min,
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-max {
+  font-size: 12px !important;
+  line-height: 40px !important;
+}
+html[data-theme="light"] #table-grade-matrix tfoot .minmax-min::after {
+  content: '/' !important;
+  margin: 0 2px !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-weight: var(--fw-body, 600) !important;
+}
+
+/* Exam Card footer buttons: NORMAL = WHITE | REMEDIAL = YELLOW */
+html[data-theme="light"] .desk-exam-footer .btn-wireframe-normal {
+  background: var(--tier-card, #ffffff) !important;
+  color: var(--hdr-dark) !important;
+  border: none !important;
+}
+html[data-theme="light"] .desk-exam-footer .btn-wireframe-remidi {
+  background: var(--grade-c, #b58900) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+html[data-theme="light"] .desk-exam-footer .btn-wireframe-remidi.btn-dimmed {
+  background: rgba(250, 204, 21, 0.25) !important;
+  color: #facc15 !important;
+}
+
+/* Uniform 40px height on ENTER CLASSROOM CTA */
+html[data-theme="light"] #btn-start-class-master,
+html[data-theme="light"] .btn-launch-arena {
+  flex: 0 0 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 20px !important;
+}
+html[data-theme="light"] body:not(.in-arena-session) #launcher-setup-card:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+html[data-theme="light"] body.in-arena-session #launcher-setup-card,
+html[data-theme="light"] #launcher-setup-card.hidden {
+  display: none !important;
+}
+
+/* Uniform 40px height on bottom stack & seamless 10px spacing */
+html[data-theme="light"] .desk-exam-card .desk-exam-meta-box {
+  margin-top: 6px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Connected seamless EX 1 | EX 2 | EX 3 | EX 4 bar (zero glow bleed, matches bottom dock) */
+html[data-theme="light"] .desk-exam-swipe-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--hdr-dark) !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.20),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
+}
+html[data-theme="light"] .desk-exam-swipe-pill {
+  flex: 1 1 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .desk-exam-swipe-pill:last-child {
+  border-right: none !important;
+}
+html[data-theme="light"] .desk-exam-swipe-pill.is-active {
+  background: var(--tier-card, #ffffff) !important;
+  color: var(--hdr-dark) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
+}
+
+/* Smooth Morph Entrance & Tactile Button Press across ALL Tutor Desk Views */
+@keyframes deskMorphEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.in-arena-session) #launcher-setup-card:not(.hidden),
+  body.in-arena-session #blade-attendance:not(.hidden),
+  body.in-arena-session #blade-grade:not(.hidden),
+  body.in-arena-session #blade-discipline:not(.hidden),
+  body.in-arena-session #exam-session-panel:not(.hidden) {
+    animation: deskMorphEnter 0.38s ease-in-out both;
+  }
+}
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn:not(.hidden),
+html[data-theme="light"] .btn-segment.level-card,
+html[data-theme="light"] .desk-exam-swipe-pill,
+html[data-theme="light"] #btn-start-class-master,
+html[data-theme="light"] #btn-tutor-logout,
+html[data-theme="light"] #btn-tutor-area-toggle {
+  transition: transform 0.22s ease-in-out, box-shadow 0.24s ease-in-out, background 0.24s ease-in-out, color 0.24s ease-in-out !important;
+}
+html[data-theme="light"] #tutor-master-dock .dock-switch-btn:not(.hidden):active,
+html[data-theme="light"] .btn-segment.level-card:active,
+html[data-theme="light"] .desk-exam-swipe-pill:active,
+html[data-theme="light"] #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] #btn-tutor-logout:active,
+html[data-theme="light"] #btn-tutor-area-toggle:active {
+  transform: scale(0.96) !important;
+}

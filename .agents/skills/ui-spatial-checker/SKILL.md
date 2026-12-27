@@ -50,27 +50,30 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
 7. 100% English messaging and semantic badges.
 8. Harmonized column widths across curriculum & topic matrices.
 9. Crisp white Excel gridlines (`rgba(255, 255, 255, 0.12)` read-only; `rgba(255, 255, 255, 0.45)` in Master Edit Mode with centered `20px` inputs/selects).
-10. Zero truncation: auto-size columns first (`window.autoSizeTableColumns` + even surplus distribution), then dynamic wrap (`30px`–`60px`, `.col-wrap`); zero ellipsis (`...`).
+10. Locked `STUDENTS DATA` 2-Tier (`20%` / `25%`) & zero ellipsis: `window.autoSizeTableColumns` locks the entire `STUDENTS DATA` group strictly to `20%` (`<= 4` identity cols) or `25%` (`5` identity cols with `PIC`) of total table width (`LEVEL` `60px`, `STEP/LVL` `52px`, `BTC/BATCH` `60px`, `NIS` `88px`, `PIC` `44px`, canvas-measured floors so zero clipping, `NAME` = exact remainder `>= 100px`), enforces `table-layout: fixed` with the remaining `80%`/`75%` distributed evenly on viewport-fitting tables, and bans `text-overflow: ellipsis`. Old `1/3`/`30%`/`24vw` rules are revoked.
 11. Level promotion threshold: minimum **>= 60%** (Grade C *Good*), Grade F (forgiven), or Grade R (remedial).
 12. Super-Header & Sub-Header exact group color match with parent quadrants.
 13. Pending grades render neutral slate (`#64748b`), never false red; entity codes immediately follow numbering before long titles; demographics use `Male`/`Female`; legends dock in Sub Panel (`setBottomInfobar`). Summary footer locked to `40px` (`.datagrid-summary-row`).
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
-- **Single Hybrid Light Theme**:
-  - **Dark Header / Dock / CTA**: **CEC** `#141414` • **TOP** `#131C31` (Navy) • Permanent bottom banner `#000000` (`40px`, `#EEEEEE` text).
-  - **Light Surfaces (Canvas -> Card -> Inset)**: **CEC** `#D5D5D5` -> `#FFFFFF` -> `#E4E4E4` • **TOP** `#D3D6DE` -> `#FFFFFF` -> `#E1E5EE` (`#141414` text).
-  - **Brand Micro-Accents & Halos**: **TOP Dusty Rose** (`#9F465C` light / `#E08FA3` dark bg / `#F7E8EC` halo) • **CEC Durian** (`#B58900` light / `#FACC15` dark bg / `#FBF3D5` halo). Zero cyan leaks on TOP chrome.
-- **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`):
-  - **TOP**: `★/A` `#2E6F24`, `B` `#4D7C0F`, `C` `#B58900`, `D` `#C2410C`, `E` `#B91C2E` *(Result ★: `#A855F7`)*.
-  - **CEC**: `★/A` `#0369A1`, `B` `#0E7490`, `C` `#B58900`, `D` `#C2410C`, `E` `#B91C2E` *(Result ★: `#A855F7`)*.
-  - **Grade C Durian Header Contrast**: Text on `#B58900` header MUST be `#141414` (`6.10:1`).
-- **One-Touch Propagation**: Use CSS custom properties (`var(--grade-a)`, `var(--grade-c)`, `var(--grade-e)`, `.text-success`, `.text-warning`, `.text-fail`), zero `color-mix()` tints, zero decorative `opacity < 1`, zero `< 4.5:1` contrast pairs.
+- **Single Hybrid Light Theme — 4 Dark (`D1–D4`) & 4 Light (`L1–L4`) Tiers**:
+  - **CEC Charcoal**: `D1` `#000000` · `D2` `#111111` · `D3` `#222222` · `D4` `#333333` | `L1` `#FFFFFF` · `L2` `#F9F9F9` · `L3` `#F2F2F2` · `L4` `#ECECEC`.
+  - **TOP Deep Petrol Navy / Ice**: `D1` `#000000` · `D2` `#011724` · `D3` `#022337` · `D4` `#032F49` | `L1` `#FFFFFF` · `L2` `#F6F9FB` · `L3` `#EEF3F6` · `L4` `#E6EDF1`.
+  - **Accent for BOTH CEC & TOP**: **Honey / Grade C** (`#B58900` light / `#FACC15` dark / `#FBF3D5` halo). Zero TOP Rose (`#9F465C`), zero cyan leaks on TOP chrome (`var(--quad-c)` / `var(--primary-tactical)`).
+- **Dynamic 9-Color Beverage Grade Vault** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`):
+  - **Shared**: `E` Red Wine `#B91C2E` (`#EF4444` dark) · `D` Thai Tea `#EA580C` (`#F47C2D` dark) · `C` Honey `#B58900` (`#FACC15` dark) · Purple Ube Latte `#6B21A8` (`#C084FC` dark — **table-only nicknames & `- 123` repeat tags**) · Pink Hibiscus `#9D174D` (`#F9A8D4` dark).
+  - **TOP**: `★/A` Jade Tea `#15803D` (`#22C55E` dark) · `B` Matcha `#65A30D` (`#6CE615` dark).
+  - **CEC**: `★/A` Butterfly Pea `#0369A1` (`#38BDF8` dark, sole cyan) · `B` Mint Tea `#0D9488` (`#2DD4BF` dark).
+  - **Grade C Text Contrast**: Text on **Grade C (`#B58900` / `#FACC15`)** MUST be **pure white `#FFFFFF`** everywhere (single variant, zero dark ink on Grade C).
+- **One-Touch Propagation**: Use CSS custom properties (`var(--grade-a)`, `var(--grade-c)`, `var(--grade-e)`, `var(--quad-c)`, `.text-success`, `.text-warning`, `.text-fail`), zero `color-mix()` tints, zero decorative `opacity < 1`, zero `< 4.5:1` contrast pairs.
 
-### 6. Button Sizes & CTA Golden Rules
-- **In-Panel / Toolbar Buttons**: `30px` height (`height: 30px !important; line-height: 28px !important;`).
-- **Modal CTA Buttons**: `40px` Round-Ten height (`height: 40px !important;`).
-- **Ghost-to-Solid**: Standby transparent ghost outline -> hover/active solid filled matte (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); text-shadow: none; transform: none;`).
-- **CTA Distribution**: 1 centered; 2 flush opposite ends (`CLOSE` left, primary action right); 3 left (`CLOSE`), center, right. Closing button MUST be named `CLOSE` (never `Cancel`).
+### 6. Button Sizes & CTA Golden Rules (`ui-invariants.md` §1.5.4)
+- **In-Panel / Toolbar Buttons**: `30px` height (`height: 30px !important; line-height: 28px !important; border-radius: 10px !important;`).
+- **Modal CTA Buttons (inside `40px` Footer)**: `30px` Round-Ten height (`height: 30px !important; font-size: 12px !important; border-radius: 10px !important;`).
+- **Stationary Hover**: `transform: none !important;`, zero neon glow. Legacy Admin dark-footer toolbars may use Ghost-to-Solid outline buttons.
+- **CTA Distribution & `CANCEL` vs `CLOSE` Policy**:
+  - **1 Button**: Centered. **2 Buttons**: Flush opposite ends (`CANCEL`/`CLOSE` left, primary action right). **3 Buttons**: Left, center, right.
+  - **Left-Anchored Red Button (`var(--grade-e)`, white text)**: Use **`CANCEL`** for action/confirmation dialogs that have a right-hand action button (`CONFIRM`, `UPDATE PIN`, `CLOSE SESSION`, `RECORD PAYMENT`, `START EXAM`). Use **`CLOSE`** for read-only popups (`CLASSMATE PROFILE`, `TUTOR PROFILE`, `PROFILE`).
 
 ### 7. Viewport & 100vh Screen Lock
 - Root `html` and `body` locked to `100vh` without outer page scroll.

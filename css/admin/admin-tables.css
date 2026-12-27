@@ -12,7 +12,7 @@
 .table-wrap {
   width: 100%;
   max-width: 100%;
-  background: var(--admin-surface-card, #0f172a);
+  background: var(--admin-surface-card, #111111);
   border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08)) !important;
   border-radius: var(--fm-radius-md, 8px);
   overflow-x: hidden !important;
@@ -73,7 +73,7 @@
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: #cccccc !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -106,7 +106,7 @@
 .datagrid-header-content .sort-icon {
   font-size: 12px !important;
   line-height: 1 !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   margin-left: 2px !important;
   flex-shrink: 0 !important;
 }
@@ -127,7 +127,7 @@
   position: sticky !important;
   top: 0 !important;
   z-index: 20 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
@@ -152,7 +152,7 @@ th.sub-hdr,
   position: sticky !important;
   top: 30px !important;
   z-index: 19 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
@@ -204,7 +204,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   font-weight: var(--fw-strong) !important;
   vertical-align: middle !important;
   z-index: 26 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   box-sizing: border-box !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -218,7 +218,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   top: 0 !important;
   left: 0 !important;
   z-index: 25 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
 }
 
 .datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row):not(.datagrid-sub-sub-header-row) th:first-child,
@@ -228,7 +228,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   top: 30px !important;
   left: 0 !important;
   z-index: 24 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
 }
 
 .datagrid-thead tr.datagrid-sub-sub-header-row th:first-child {
@@ -261,7 +261,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   vertical-align: middle !important;
   box-sizing: border-box;
   white-space: nowrap !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   overflow: hidden !important;
   font-variant-numeric: tabular-nums !important;
 }
@@ -396,7 +396,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 }
 .badge-level-2 {
   background: rgba(99, 102, 241, 0.12);
-  color: var(--brand-sky, #38bdf8);
+  color: var(--brand-sky);
   border-color: rgba(99, 102, 241, 0.3);
 }
 .badge-level-3 {
@@ -601,7 +601,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   width: 30px !important;
   height: 30px !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
-  border-top-color: #38bdf8 !important;
+  border-top-color: var(--quad-c) !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
   margin-bottom: 10px !important;
@@ -697,7 +697,7 @@ input[type="checkbox"], input[type="radio"] {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--fm-bg-panel, #0f172a);
+  background: var(--fm-bg-panel, #111111);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .matrix-actions-row {
@@ -710,7 +710,7 @@ input[type="checkbox"], input[type="radio"] {
   position: sticky !important;
   top: 0 !important;
   z-index: 10 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
   text-transform: uppercase !important;
@@ -756,7 +756,7 @@ input[type="checkbox"], input[type="radio"] {
   transition: background-color 0.2s ease;
 }
 .col-resizer:hover, .col-resizer.active {
-  background-color: var(--fm-primary, #38bdf8);
+  background-color: var(--fm-primary);
 }
 
 
@@ -772,7 +772,7 @@ input[type="checkbox"], input[type="radio"] {
   border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08)) !important;
   border-bottom: none !important;
   margin-bottom: 0 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
 }
 
 .workspace-lower-panel {
@@ -805,7 +805,7 @@ table tfoot {
   position: sticky !important;
   bottom: 0 !important;
   z-index: 15 !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.22) !important;
 }
 
@@ -894,7 +894,7 @@ table tfoot {
 #class-attendance-grid th,
 #class-attendance-grid td {
   white-space: nowrap !important;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .datagrid-toolbar,
@@ -1049,7 +1049,7 @@ table td .pill-empty,
   width: 100% !important;
   display: block !important;
   position: relative;
-  background: var(--admin-surface-card, #0f172a) !important;
+  background: var(--admin-surface-card, #111111) !important;
   border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08)) !important;
   border-radius: var(--fm-radius-md, 8px) !important;
 }
@@ -1150,7 +1150,7 @@ body.sidebar-collapsed .admin-main {
   position: sticky !important;
   top: 0 !important;
   z-index: 22 !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   white-space: nowrap !important;
 }
 
@@ -1169,7 +1169,7 @@ th.super-th {
   top: 0 !important;
   left: 0 !important;
   z-index: 37 !important;
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
@@ -1191,7 +1191,7 @@ th.super-hdr-security,
 .super-hdr-security,
 th.super-hdr-class,
 .super-hdr-class {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
@@ -1205,7 +1205,7 @@ th.super-hdr-overall {
   position: sticky !important;
   top: 0 !important;
   z-index: 30 !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
@@ -1225,7 +1225,7 @@ th.super-hdr-overall {
   top: 0 !important;
   left: 0 !important;
   z-index: 35 !important;
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
@@ -1287,7 +1287,7 @@ th.super-hdr-theme-d {
 #class-attendance-grid th.super-hdr-exam,
 .datagrid-table th.super-hdr-exam,
 th.super-hdr-exam {
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
@@ -1329,8 +1329,8 @@ th.super-hdr-exam {
 
 #class-attendance-grid th.super-hdr-action,
 #class-attendance-grid th.super-hdr-manual-input {
-  background: var(--admin-canvas-bg, #141414) !important;
-  color: #38bdf8 !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
+  color: var(--quad-c) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-left: none !important;
   font-weight: var(--fw-title) !important;
@@ -1416,13 +1416,13 @@ th.super-hdr-exam {
   position: sticky !important;
   top: 30px !important;
   z-index: 18 !important;
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   box-shadow: none !important;
 }
 
 /* Student Details Columns on the Left - Proportional Dynamic Column Allocation */
 #class-attendance-grid thead th.col-sticky {
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   position: sticky !important;
   top: 30px !important;
   z-index: 32 !important;
@@ -1434,22 +1434,25 @@ th.super-hdr-exam {
 }
 
 #class-attendance-grid tbody tr:hover td.col-sticky {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
 }
 
 #class-attendance-grid tfoot td.col-sticky {
   position: sticky !important;
   bottom: 0 !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   z-index: 25 !important;
 }
 
 /* Individual Column Widths (BATCH, STUDENT NAME, and OVERALL PERFORMANCE) - Streamlined for 100% Zero-Scroll Viewport Fit */
 .datagrid-table th.col-nis-cell,
 .datagrid-table td.col-nis-cell {
-  width: 66px !important;
-  min-width: 64px !important;
+  width: 88px !important;
+  min-width: 82px !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
   white-space: nowrap !important;
+  text-overflow: clip !important;
 }
 #class-attendance-grid .col-sticky-1 { width: var(--batch-col-width, 45px) !important; min-width: 36px !important; text-align: center !important; }
 #class-attendance-grid .col-sticky-nis { width: var(--nis-col-width, 72px) !important; min-width: 70px !important; text-align: center !important; left: var(--batch-col-width, 45px) !important; position: sticky !important; z-index: 10 !important; }
@@ -1470,7 +1473,7 @@ th.super-hdr-exam {
   top: 30px !important;
   height: 30px !important;
   line-height: 30px !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   z-index: 48 !important;
 }
 #class-attendance-grid thead tr:nth-child(3) th.col-sticky-nis {
@@ -1488,13 +1491,13 @@ th.super-hdr-exam {
 #class-attendance-grid tbody td.col-sticky-nis {
   position: sticky !important;
   left: var(--batch-col-width, 45px) !important;
-  background: var(--admin-bg-card, #0f172a) !important;
+  background: var(--admin-bg-card, #111111) !important;
   z-index: 10 !important;
 }
 #class-attendance-grid tfoot td.col-sticky-nis {
   position: sticky !important;
   left: var(--batch-col-width, 45px) !important;
-  background: var(--admin-bg-card, #0f172a) !important;
+  background: var(--admin-bg-card, #111111) !important;
   z-index: 25 !important;
 }
 
@@ -1541,7 +1544,7 @@ th.super-hdr-exam {
   position: sticky !important;
   left: 0 !important;
   z-index: 36 !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -1567,7 +1570,7 @@ th.super-hdr-exam {
   position: sticky !important;
   left: var(--batch-col-width, 45px) !important;
   z-index: 36 !important;
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   font-weight: var(--fw-strong) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
 }
@@ -1829,7 +1832,7 @@ th.col-theme-task {
   letter-spacing: 0.02em !important;
   margin-top: 0 !important;
   line-height: 1.2 !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   white-space: nowrap !important;
 }
 
@@ -1840,10 +1843,10 @@ th.col-theme-task {
 
 #class-attendance-grid .test-subtag-wrd { color: #cccccc !important; }
 #class-attendance-grid .test-subtag-phr { color: #cccccc !important; }
-#class-attendance-grid .test-subtag-task { color: #38bdf8 !important; }
-#class-attendance-grid .test-subtag-test-pts { color: #38bdf8 !important; }
-#class-attendance-grid .test-subtag-test-score { color: #38bdf8 !important; }
-#class-attendance-grid .test-subtag-test-grade { color: #38bdf8 !important; }
+#class-attendance-grid .test-subtag-task { color: var(--quad-c) !important; }
+#class-attendance-grid .test-subtag-test-pts { color: var(--quad-c) !important; }
+#class-attendance-grid .test-subtag-test-score { color: var(--quad-c) !important; }
+#class-attendance-grid .test-subtag-test-grade { color: var(--quad-c) !important; }
 
 /* Theme Sub-Header Quadrant Colors & 100% Solid Card-Title Backgrounds (SSOT Rule 2.10.1 & Rule 4.1) */
 /* Universal Sub-Header Rules across ALL Tables in TopsCore (DataGrid & Static) */
@@ -1853,7 +1856,7 @@ th.col-subhdr-students-data,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-1,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-2,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-students-data {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-students-data *,
@@ -1878,7 +1881,7 @@ th.col-subhdr-theme-a,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-grade-a"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-status-a"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-a"] {
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   color: var(--quad-a, #ef4444) !important;
 }
 th.col-subhdr-theme-a *,
@@ -1906,7 +1909,7 @@ th.col-subhdr-theme-b,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-grade-b"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-status-b"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-b"] {
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   color: var(--quad-b, #f47c2d) !important;
 }
 th.col-subhdr-theme-b *,
@@ -1934,7 +1937,7 @@ th.col-subhdr-theme-c,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-grade-c"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-status-c"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-c"] {
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   color: var(--quad-c, #6ce615) !important;
 }
 th.col-subhdr-theme-c *,
@@ -1962,8 +1965,8 @@ th.col-subhdr-theme-d,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-grade-d"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-status-d"],
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-d"] {
-  background: var(--admin-canvas-bg, #141414) !important;
-  color: var(--quad-d, #38bdf8) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
+  color: var(--quad-d) !important;
 }
 th.col-subhdr-theme-d *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-theme-d *,
@@ -1976,7 +1979,7 @@ th.col-subhdr-theme-d *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-status-d"] *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-d"] *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-d .datagrid-header-label {
-  color: var(--quad-d, #38bdf8) !important;
+  color: var(--quad-d) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -1986,7 +1989,7 @@ th.col-subhdr-overall,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-theme-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall {
-  background: var(--admin-canvas-bg, #141414) !important;
+  background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-theme-overall *,
@@ -2004,7 +2007,7 @@ th.col-subhdr-overall *,
 th.col-subhdr-demographic,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-demographic,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-demographic {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-demographic *,
@@ -2017,7 +2020,7 @@ th.col-subhdr-demographic *,
 th.col-subhdr-address,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-address,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-address {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-address *,
@@ -2030,7 +2033,7 @@ th.col-subhdr-address *,
 th.col-subhdr-security,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-security,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-security {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-security *,
@@ -2043,7 +2046,7 @@ th.col-subhdr-security *,
 th.col-subhdr-class,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-class,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-class {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
 }
 th.col-subhdr-class *,
@@ -2060,20 +2063,20 @@ th.col-subhdr-class *,
 #blueprint-matrix-table th.bp-sh-topic,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-topic,
 th.col-subhdr-topic {
-  background: var(--admin-header-bg, #141414) !important;
-  color: var(--primary-tactical, #38bdf8) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
+  color: var(--primary-tactical) !important;
 }
 #blueprint-matrix-table th.bp-sh-topic *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-topic *,
 th.col-subhdr-topic * {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical) !important;
   font-weight: var(--fw-strong) !important;
 }
 
 #blueprint-matrix-table th.bp-sh-vocab,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab,
 th.col-subhdr-vocab {
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   color: var(--grade-star, #a855f7) !important;
 }
 #blueprint-matrix-table th.bp-sh-vocab *,
@@ -2086,7 +2089,7 @@ th.col-subhdr-vocab * {
 #blueprint-matrix-table th.bp-sh-blueprint,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-blueprint,
 th.col-subhdr-blueprint {
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   color: var(--quad-b, #f47c2d) !important;
 }
 #blueprint-matrix-table th.bp-sh-blueprint *,
@@ -2099,7 +2102,7 @@ th.col-subhdr-blueprint * {
 #blueprint-matrix-table th.bp-sh-status,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status,
 th.col-subhdr-status {
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
   color: var(--grade-b) !important;
 }
 #blueprint-matrix-table th.bp-sh-status *,
@@ -2112,7 +2115,7 @@ th.col-subhdr-status * {
 /* Universal Single-Line Non-Wrapped Invariant for Student Cells (Rule 4.2.1) */
 .student-cell-view {
   white-space: nowrap !important;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   overflow: hidden;
 }
 
@@ -2345,7 +2348,7 @@ th.col-subhdr-status * {
   align-items: center;
   justify-content: space-between;
   padding: 0 10px;
-  background: var(--admin-header-bg, #0f172a);
+  background: var(--admin-header-bg, #111111);
   border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-bottom: none !important;
   flex-wrap: nowrap !important;
@@ -2393,8 +2396,8 @@ th.col-subhdr-status * {
 
 .attendance-theme-pill.active {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16);
-  color: #38bdf8;
-  border-color: #38bdf8;
+  color: var(--quad-c);
+  border-color: var(--quad-c);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -2421,8 +2424,8 @@ th.col-subhdr-status * {
 
 .attendance-theme-pill.theme-d.active {
   background: rgba(var(--quad-d-rgb, 56, 189, 248), 0.18);
-  color: var(--quad-d, #38bdf8);
-  border-color: var(--quad-d, #38bdf8);
+  color: var(--quad-d);
+  border-color: var(--quad-d);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -2505,7 +2508,7 @@ th.col-subhdr-status * {
 
 /* Distinct Header Colors for Words (W1..W7) and Phrases (P1..P7) */
 th.col-comp-words {
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
 }
 
 th.col-comp-phrases {
@@ -2548,7 +2551,7 @@ body.class-manual-edit-on .input-matrix-rep-rate {
 
 body.class-manual-edit-on .input-matrix-rep-rate:focus {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14) !important;
-  box-shadow: inset 0 0 0 1px #38bdf8 !important;
+  box-shadow: inset 0 0 0 1px var(--quad-c) !important;
 }
 
 /* Docked Summary Row (★ CLASS & BATCH AVERAGE) */
@@ -2557,7 +2560,7 @@ tfoot.datagrid-tfoot,
   position: sticky;
   bottom: 0;
   z-index: 10;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #111111) !important;
   box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.22);
 }
 
@@ -2572,7 +2575,7 @@ tfoot.datagrid-tfoot,
 }
 
 .datagrid-tfoot tr.datagrid-summary-row td {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   padding: 0 8px !important;
@@ -2581,6 +2584,9 @@ tfoot.datagrid-tfoot,
 }
 
 /* Long Sub-Header Auto-Wrap (30px + 30px = 60px Round-Ten) & Sticky MIN/MAX Footer SSOT */
+#admin-console .table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th,
+.table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th,
+table thead.has-wrapped-subhdr tr:nth-child(2) th,
 thead.has-wrapped-subhdr tr:nth-child(2) th {
   height: 60px !important;
   min-height: 60px !important;
@@ -2591,7 +2597,10 @@ thead.has-wrapped-subhdr tr:nth-child(2) th {
   overflow-wrap: break-word !important;
   text-align: center !important;
   vertical-align: middle !important;
+  padding: 4px 6px !important;
 }
+#admin-console .table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th .datagrid-header-label,
+.table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th .datagrid-header-label,
 thead.has-wrapped-subhdr tr:nth-child(2) th .datagrid-header-label {
   display: inline-flex !important;
   align-items: center !important;
@@ -2606,7 +2615,7 @@ thead.has-wrapped-subhdr tr:nth-child(2) th .datagrid-header-label {
   z-index: 15 !important;
 }
 html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td {
-  background: var(--hdr-dark, #141414) !important;
+  background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #ffffff !important;
   height: 40px !important;
   line-height: 40px !important;
@@ -2637,7 +2646,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   color: var(--quad-b, #facc15) !important;
 }
 html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-c .datagrid-sub-sub-split > span {
-  color: var(--quad-c, #38bdf8) !important;
+  color: var(--quad-c) !important;
 }
 html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-d .datagrid-sub-sub-split > span {
   color: var(--quad-d, #a855f7) !important;
@@ -2663,14 +2672,14 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   position: sticky !important;
   left: 0 !important;
   z-index: 5 !important;
-  background: var(--fm-bg-panel, #0F172A) !important;
+  background: var(--fm-bg-panel, #111111) !important;
   box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.4) !important;
 }
 
 .table-wrap.sticky-first table th:first-child,
 .data-table.sticky-first th:first-child {
   z-index: 15 !important;
-  background: var(--admin-header-bg, #141414) !important;
+  background: var(--admin-header-bg, var(--dark-anchor)) !important;
 }
 
 /* --- 2. Standardized 38px Search & Filter Toolbar --- */
@@ -2693,7 +2702,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   padding: 0 10px !important;
   font-size: 12px !important;
   border-radius: var(--fm-radius-sm, 6px) !important;
-  background: var(--fm-bg-input, #141414) !important;
+  background: var(--fm-bg-input, #111111) !important;
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.12)) !important;
   color: var(--fm-text-primary, #f8fafc) !important;
   outline: none !important;
@@ -2703,7 +2712,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
 .toolbar-input-38:focus,
 .table-toolbar-unified input:focus,
 .table-toolbar-unified select:focus {
-  border-color: var(--fm-accent-tactical, #38bdf8) !important;
+  border-color: var(--fm-accent-tactical) !important;
   box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2) !important;
   background: var(--hdr-dark) !important;
 }
@@ -2887,7 +2896,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   max-height: 100% !important;
   box-sizing: border-box !important;
   position: relative !important;
-  background: var(--admin-surface-card, #0f172a) !important;
+  background: var(--admin-surface-card, #111111) !important;
   border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08)) !important;
 }
 table.datagrid-table,
@@ -2983,7 +2992,7 @@ td.col-select {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6) !important;
 }
 .col-resize-handle.dragging {
-  background: #38bdf8 !important;
+  background: var(--quad-c) !important;
 }
 
 /* ---- Excel-like Table Column Gridlines & Section Dividers (SSOT) ---- */
@@ -3523,14 +3532,14 @@ body.global-edit-mode-on select.student-gender-select option,
 body.global-edit-mode-on .datagrid-table td select option,
 body.global-edit-mode-on .table-wrap td select option,
 .student-inline-select option {
-  background-color: #0f172a !important;
-  background: var(--admin-header-bg, #0f172a) !important;
+  background-color: var(--dark-anchor) !important;
+  background: var(--admin-header-bg, #111111) !important;
   color: #f8fafc !important;
   padding: 4px 8px !important;
 }
 
 /* ==========================================================================
-   UNIVERSAL TABLE EDIT BUTTON STYLING (TACTICAL CYAN #38bdf8 SSOT)
+   UNIVERSAL TABLE EDIT BUTTON STYLING (TACTICAL CYAN var(--quad-c) SSOT)
    All Edit buttons for tables across the entire system use uniform Tactical Cyan
    ========================================================================== */
 .btn-edit,
@@ -3544,8 +3553,8 @@ body.global-edit-mode-on .table-wrap td select option,
 button[data-edit-prog],
 button[data-edit-subj],
 button[data-edit-level] {
-  border: 1px solid #38bdf8 !important;
-  color: #38bdf8 !important;
+  border: 1px solid var(--quad-c) !important;
+  color: var(--quad-c) !important;
   background: transparent !important;
   transition: all 0.15s ease-in-out !important;
 }
@@ -3562,7 +3571,7 @@ button[data-edit-prog]:hover,
 button[data-edit-subj]:hover,
 button[data-edit-level]:hover {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15) !important;
-  border-color: #38bdf8 !important;
+  border-color: var(--quad-c) !important;
   color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -3649,10 +3658,10 @@ table.super-wide-matrix {
 .super-wide-matrix tbody td.sticky-left-col {
   position: sticky !important;
   z-index: 10 !important;
-  background: var(--admin-surface-card, #0f172a) !important;
+  background: var(--admin-surface-card, #111111) !important;
 }
 .super-wide-matrix tbody tr:hover td.sticky-left-col {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
 }
 .datagrid-table thead tr:nth-child(1) th { z-index: 40 !important; }
 .datagrid-table thead tr:nth-child(2) th { z-index: 38 !important; }
@@ -3674,19 +3683,19 @@ table.super-wide-matrix {
 .datagrid-table tbody td.col-sticky-2,
 .datagrid-table tbody td.sticky-left-col {
   z-index: 10 !important;
-  background: var(--admin-surface-card, #131c31) !important;
+  background: var(--admin-surface-card, #011724) !important;
 }
 .datagrid-table tbody tr:nth-child(even) td.col-sticky-1,
 .datagrid-table tbody tr:nth-child(even) td.col-sticky-nis,
 .datagrid-table tbody tr:nth-child(even) td.col-sticky-2,
 .datagrid-table tbody tr:nth-child(even) td.sticky-left-col {
-  background: var(--admin-row-zebra, #0f172a) !important;
+  background: var(--admin-row-zebra, #111111) !important;
 }
 .datagrid-table tbody tr:hover td.col-sticky-1,
 .datagrid-table tbody tr:hover td.col-sticky-nis,
 .datagrid-table tbody tr:hover td.col-sticky-2,
 .datagrid-table tbody tr:hover td.sticky-left-col {
-  background: var(--admin-row-hover, #1e293b) !important;
+  background: var(--admin-row-hover, #222222) !important;
 }
 body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-left-col {
   background: #f1f5f9 !important;
@@ -3756,6 +3765,11 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
   white-space: nowrap !important;
 }
 
+/* Lock STUDENTS DATA group header via autoSizeTableColumns() — 2-Tier: 20% (<=4 cols) / 25% (5 cols with PIC) */
+.datagrid-thead tr.datagrid-super-header-row th.super-hdr-students-data,
+.datagrid-thead tr.datagrid-super-header-row th.super-hdr-identity {
+  max-width: 25% !important;
+}
 /* Measurement mode for universal autoSizeTableColumns() */
 table.measuring-autofit {
   table-layout: auto !important;

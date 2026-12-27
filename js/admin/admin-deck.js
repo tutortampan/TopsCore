@@ -15,7 +15,7 @@ const C = {
   C:       'var(--grade-c, #facc15)',   // C Enough 60–79%
   D:       'var(--grade-d, #f47c2d)',   // D Less 30–59%
   E:       'var(--grade-e, #ef4444)',   // E Fail 0–29%
-  TACT:    '#38bdf8',   // Tactical Cyan (primary)
+  TACT:    'var(--quad-c)',   // Tactical Cyan (primary)
   PINK:    '#ef4444',   // Quad A — Admin (Female Tutor Pink Accent)
   ORANGE:  'var(--grade-d, #f47c2d)',   // Quad B — Batch
   LIME:    'var(--grade-b, #70e000)',   // Quad C — Class
@@ -114,72 +114,72 @@ const DEFAULT_FACULTY_REGISTRY = {
       religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Lead Academic Director & Speaking Specialist',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-2GFORS', 'CAMP-2SPEAK', 'CAMP-3VOCAB', 'CAMP-3SPEAK']
     },
     {
       id: 'tutor-cec-amrullah',
       code: 'T-AMR',
       full_name: 'Mr. Muhammad Amrullah',
-      nickname: 'Mr. Amrul',
+      nickname: 'Mr. Am',
       gender: 'male',
       birth_date: '1997-08-18',
       religion: 'Islam',
       address: 'Jl. Dahlia No. 8, Pare, Kediri',
       specialty: 'Senior Grammar & Basic English Tutor',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-1BASIC', 'CAMP-1GRMMR', 'CAMP-2VOCAB', 'CAMP-2GRMMR']
     },
     {
       id: 'tutor-cec-elysa',
       code: 'T-ELY',
       full_name: 'Miss Elysa Supiani',
-      nickname: 'Miss Elysa',
+      nickname: 'Miss Gelis',
       gender: 'female',
       birth_date: '1998-06-22',
       religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Vocabulary & Monologue Specialist',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-1VOCAB']
     },
     {
       id: 'tutor-cec-nizan',
       code: 'T-NIZ',
-      full_name: 'Miss Nizan (Nizan)',
+      full_name: 'Miss Nizan',
       nickname: 'Miss Nizan',
       gender: 'female',
       birth_date: '2001-06-05',
       religion: 'Islam',
       address: 'Pare, Kediri, Jawa Timur',
       specialty: 'Pronunciation & Phonetics Instructor',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-1SPEAK', 'CAMP-3STORY', 'CAMP-3PRONC']
     },
     {
       id: 'tutor-cec-cita',
       code: 'T-CIT',
-      full_name: 'Miss Cita (Cita Santuni)',
+      full_name: 'Miss Cita Santuni',
       nickname: 'Miss Cita',
       gender: 'female',
       birth_date: '2003-09-12',
       religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Interactive Speaking & Dialogue Coach',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-2STORY']
     },
     {
       id: 'tutor-cec-amelia',
       code: 'T-AME',
-      full_name: 'Miss Amel (Amelia)',
+      full_name: 'Miss Amelia',
       nickname: 'Miss Amel',
       gender: 'female',
       birth_date: '2002-03-30',
       religion: 'Islam',
       address: 'Senggigi, Lombok Barat',
       specialty: 'Storytelling & Speech Evaluation Specialist',
-      institution_name: 'CAMP ENGLISH COURSE (CEC)',
+      institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-1STORY', 'CAMP-3GRMMR']
     }
   ],
@@ -194,20 +194,20 @@ const DEFAULT_FACULTY_REGISTRY = {
       religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Corporate Training & Hospitality Director',
-      institution_name: 'TOPS OCCUPATIONAL PROGRAM (TOP)',
+      institution_name: 'TOP ENGLISH CLASS (TOP)',
       assigned_classes: ['EVNK-VOCAB', 'SHRT-VOCAB']
     },
     {
       id: 'tutor-top-sq',
       code: 'T-QOR',
       full_name: "Miss Siti Qori' Atun Hizbaeni",
-      nickname: 'Miss Siti',
+      nickname: "Miss Qori'",
       gender: 'female',
       birth_date: '2004-02-25',
       religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Hospitality & Tourism English Lead',
-      institution_name: 'TOPS OCCUPATIONAL PROGRAM (TOP)',
+      institution_name: 'TOP ENGLISH CLASS (TOP)',
       assigned_classes: ['SHRT-VOCAB', 'TPTC-VOCAB']
     }
   ]
@@ -1119,11 +1119,11 @@ window._openEditTutorModal = (tutorId) => {
                 <input type="file" id="tutor-edit-photo-file" accept="image/*" style="display:none;" onchange="window._handleTutorPhotoUpload(this, 'tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" />
                 <input type="hidden" id="tutor-edit-photo-val" value="${escHtml(tutor.avatar_url || '')}" />
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                     <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
                     <span>Upload Image</span>
                   </button>
-                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
+                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
                     Remove
                   </button>
                 </div>
@@ -1132,8 +1132,8 @@ window._openEditTutorModal = (tutorId) => {
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
           </div>
         </form>
       </div>
@@ -1235,11 +1235,11 @@ window._openAddTutorModal = () => {
                 <input type="file" id="tutor-add-photo-file" accept="image/*" style="display:none;" onchange="window._handleTutorPhotoUpload(this, 'tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" />
                 <input type="hidden" id="tutor-add-photo-val" value="" />
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" onclick="document.getElementById('tutor-add-photo-file').click()" style="height:30px;padding:0 10px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="document.getElementById('tutor-add-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                     <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
                     <span>Upload Image</span>
                   </button>
-                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
+                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
                     Remove
                   </button>
                 </div>
@@ -1248,8 +1248,8 @@ window._openAddTutorModal = () => {
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
           </div>
         </form>
       </div>
@@ -1280,7 +1280,7 @@ window._saveNewTutor = () => {
     religion,
     address: 'Pare, Kediri',
     specialty: 'Faculty Instructor',
-    institution_name: tab === 'CEC' ? 'CAMP ENGLISH COURSE (CEC)' : 'TOPS OCCUPATIONAL PROGRAM (TOP)',
+    institution_name: tab === 'CEC' ? 'CAKE ENGLISH COURSE (CEC)' : 'TOP ENGLISH CLASS (TOP)',
     assigned_classes: [],
     avatar_url: photo || ''
   };
@@ -1308,30 +1308,30 @@ window._openEditRoomModal = (roomCode) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">EDIT ROOM · ${escHtml(room.code)}</h4>
         </div>
         <form id="form-edit-room" onsubmit="event.preventDefault(); window._saveRoomEdit('${escHtml(room.code)}');">
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM CODE</label>
-            <input type="text" id="room-edit-code" value="${escHtml(room.code || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-code" value="${escHtml(room.code || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM NAME</label>
-            <input type="text" id="room-edit-name" value="${escHtml(room.name || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-name" value="${escHtml(room.name || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">CAPACITY (STUDENTS)</label>
-            <input type="number" id="room-edit-cap" value="${room.capacity || 30}" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="number" id="room-edit-cap" value="${room.capacity || 30}" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
-            <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
           </div>
         </form>
       </div>
@@ -1387,30 +1387,30 @@ window._openAddRoomModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">ADD NEW ROOM (${tab})</h4>
         </div>
         <form id="form-add-room" onsubmit="event.preventDefault(); window._saveNewRoom();">
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM CODE</label>
-            <input type="text" id="room-add-code" placeholder="e.g. R-104" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-code" placeholder="e.g. R-104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM NAME</label>
-            <input type="text" id="room-add-name" placeholder="e.g. Room 104" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-name" placeholder="e.g. Room 104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">CAPACITY (STUDENTS)</label>
-            <input type="number" id="room-add-cap" value="35" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="number" id="room-add-cap" value="35" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
-            <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #262626);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
           </div>
         </form>
       </div>
@@ -1733,7 +1733,7 @@ export async function renderDashboard(container) {
   const topClasses = [
     { code: 'EVNK-VOCAB', legacyCode: 'EVN-VOCAB', name: 'Evnikom Vocabulary', program: 'Evnikom' },
     { code: 'SHRT-VOCAB', legacyCode: 'SHR-VOCAB', name: 'Sheraton Vocabulary', program: 'Sheraton Hotel' },
-    { code: 'TPTC-VOCAB', legacyCode: 'TMT-VOCAB', name: 'Tamata Vocabulary', program: 'Tamata Persada' },
+    { code: 'TPTC-VOCAB', legacyCode: 'TMT-VOCAB', name: 'Tamata Vocabulary', program: 'Tamata' },
   ].map(def => {
     const dbClass = topClassesRaw.find(c => {
       const cCode = (c.code || '').toUpperCase();
@@ -1831,7 +1831,7 @@ export async function renderDashboard(container) {
       { id: 'b-135', name: '135' },
       { id: 'b-134', name: '134' }
     ] : [
-      { id: 'b-ev07', name: 'EV-07' },
+      { id: 'b-ev07', name: 'EV07' },
       { id: 'b-sh26', name: 'SH-26' }
     ]);
 
@@ -1900,13 +1900,13 @@ export async function renderDashboard(container) {
       const allTabs = [
         {
           id: 'CEC',
-          label: 'CEC — Cake English Course',
+          label: 'CEC',
           val: `${cecTotalStudents} Students`,
           valColor: C.TACT
         },
         {
           id: 'TOP',
-          label: 'TOP — Top Occupational Program',
+          label: 'TOP',
           val: `${topTotalStudents} Students`,
           valColor: C.ORANGE
         }
@@ -1923,10 +1923,10 @@ export async function renderDashboard(container) {
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
             <span>Cake English Course</span>
-            <span style="font-size: 12px;font-weight:var(--fw-strong);background:#38bdf8;color:#0f172a;padding:1px 6px;border-radius:3px;">CEC</span>
+            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-c);color:#0f172a;padding:1px 6px;border-radius:3px;">CEC</span>
           </span>
           <span style="color:#475569;">·</span>
-          <span style="color:#38bdf8;font-weight:var(--fw-strong);">${cecTotalStudents} Students</span>
+          <span style="color:var(--quad-c);font-weight:var(--fw-strong);">${cecTotalStudents} Students</span>
           <span style="color:#475569;">·</span>
           ${audit.totalConflicts === 0 ? `
             <span style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;" title="Schedule synchronized with zero conflicts">
@@ -1941,7 +1941,7 @@ export async function renderDashboard(container) {
       ` : `
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
-            <span>Top Occupational Program</span>
+            <span>Top English Class</span>
             <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-b);color:#0f172a;padding:1px 6px;border-radius:3px;">TOP</span>
           </span>
           <span style="color:#475569;">·</span>
@@ -1969,7 +1969,7 @@ export async function renderDashboard(container) {
 
       const rightToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:#38bdf8;border:none;color:#090d16;' : 'background:var(--dark-chrome, #262626);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
+          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:var(--quad-c);border:none;color:#090d16;' : 'background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
         </div>
       `;
 
@@ -1979,12 +1979,12 @@ export async function renderDashboard(container) {
     // ── 3. RENDER DYNAMIC WORKSPACE SPLIT (CLASSES MATRIX + COMPACT TUTOR & ROOMS DIRECTORY) ──
     // Single Perimeter Ownership SSOT: #admin-content-area provides the 10px perimeter padding. Zero nested padding.
     container.innerHTML = `
-      <div class="room-allocation-split" style="display:grid;grid-template-columns:minmax(0, 2.35fr) minmax(0, 0.95fr);gap:10px;box-sizing:border-box;height:100%;overflow:hidden;">
+      <div class="room-allocation-split" style="display:grid;grid-template-columns:minmax(0, 2.25fr) minmax(0, 1.05fr);gap:10px;box-sizing:border-box;height:100%;overflow:hidden;">
 
         <!-- ────────────────────────────────────────────────────────── -->
         <!-- PANEL KIRI (LARGER): 15 KELAS CEC / TOP CLASSES MATRIX     -->
         <!-- ────────────────────────────────────────────────────────── -->
-        <div class="table-wrap" style="display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:auto;min-width:0;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
+        <div class="table-wrap" style="display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:auto;min-width:0;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
             <style>
               .dashboard-academic-table {
                 width: 100%;
@@ -2004,7 +2004,7 @@ export async function renderDashboard(container) {
                 font-family: 'Inter', sans-serif !important;
                 border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
                 border-bottom: 2px solid rgba(255, 255, 255, 0.22) !important;
-                background: var(--admin-bg-card, #0f172a) !important;
+                background: var(--admin-bg-card, #111111) !important;
                 height: 30px;
                 white-space: nowrap !important;
               }
@@ -2049,9 +2049,9 @@ export async function renderDashboard(container) {
               }
             </style>
             <table class="dashboard-academic-table datagrid-table">
-              <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #0f172a);">
+              <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #111111);">
                 <tr class="datagrid-super-header-row" style="height:30px;">
-                  <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;">CLASS IDENTITY</th>
+                  <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">CLASS IDENTITY</th>
                   <th colspan="6" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">SCHEDULE &amp; VENUE</th>
                   <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">METRICS</th>
                   <th colspan="2" class="super-hdr" style="text-align:center;color:#a5b4fc;">STATUS &amp; MODE</th>
@@ -2242,12 +2242,12 @@ export async function renderDashboard(container) {
                       <!-- 13. MODE (Manual | System - Far Right Next to Status) -->
                       <td style="text-align:center;white-space:nowrap;">
                         ${isEditOn ? `
-                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};box-sizing:border-box;text-align:center;cursor:pointer;">
+                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? 'var(--quad-c)' : 'var(--quad-b)'};box-sizing:border-box;text-align:center;cursor:pointer;">
                             <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:var(--hdr-dark);color:var(--quad-b);">Manual</option>
-                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:var(--hdr-dark);color:#38bdf8;">System</option>
+                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:var(--hdr-dark);color:var(--quad-c);">System</option>
                           </select>
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};">${clsMode}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? 'var(--quad-c)' : 'var(--quad-b)'};">${clsMode}</span>
                         `}
                       </td>
 
@@ -2259,41 +2259,41 @@ export async function renderDashboard(container) {
         </div>
 
         <!-- ────────────────────────────────────────────────────────── -->
-        <!-- PANEL KANAN: TRIPLE TABLES (TUTORS + ROOMS + BATCHES)      -->
+        <!-- PANEL KANAN: DUAL TABLES (TUTORS + ROOMS)                  -->
         <!-- ────────────────────────────────────────────────────────── -->
         <div style="display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box;overflow:hidden;min-width:0;">
 
           <!-- 1. UPPER CARD: FACULTY & TUTORS -->
-          <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:1.1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
+          <div class="table-wrap allocation-right-card" style="padding:0 !important;margin:0 !important;display:flex;flex-direction:column;flex:1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;background:var(--admin-surface-card,#ffffff);border:1px solid var(--admin-border-divider,rgba(0,0,0,0.16)) !important;border-radius:6px;">
+            <div class="allocation-card-hdr" style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:0;background:var(--admin-header-bg,#011724);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
               <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
-                <span>${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
+                <span style="color:#ffffff !important;">${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
               ` : ''}
             </div>
 
-            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Name + Sex + DoB + Age) -->
-            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;margin-bottom:0 !important;display:flex;flex-direction:column;">
-              <table class="dashboard-academic-table faculty-table datagrid-table" style="width:100%;height:100%;border-collapse:collapse;display:flex;flex-direction:column;">
-                <thead class="datagrid-thead has-super-headers" style="flex-shrink:0;background:var(--admin-header-bg, #0f172a);display:table;width:100%;table-layout:fixed;">
+            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Name + DoB + Age + Rel) -->
+            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:auto;margin:0 !important;padding:0 !important;">
+              <table class="dashboard-academic-table faculty-table datagrid-table" style="width:100%;height:auto;border-collapse:separate;border-spacing:0;border:none !important;margin:0 !important;table-layout:auto !important;">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;">TUTOR IDENTITY</th>
+                    <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">TUTOR IDENTITY</th>
                     <th colspan="3" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">DEMOGRAPHIC</th>
                     ${isEditOn ? '<th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>' : ''}
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th style="padding:0 4px;text-align:left;width:52px;white-space:nowrap;">CODE</th>
-                    <th style="padding:0 4px;text-align:center;width:30px;white-space:nowrap;">PIC</th>
+                    <th style="padding:0 6px;text-align:left;white-space:nowrap;">CODE</th>
+                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">PIC</th>
                     <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">NAME</th>
-                    <th style="padding:0 4px;text-align:center;width:66px;white-space:nowrap;">DOB</th>
-                    <th style="padding:0 4px;text-align:center;width:36px;white-space:nowrap;">AGE</th>
-                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;width:48px;white-space:nowrap;">REL</th>
-                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;width:44px;white-space:nowrap;">ACT</th>' : ''}
+                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">DOB</th>
+                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">AGE</th>
+                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;white-space:nowrap;">REL</th>
+                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;white-space:nowrap;">ACT</th>' : ''}
                   </tr>
                 </thead>
-                <tbody style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;">
+                <tbody>
                   ${activeTutors.map((t, idx) => {
                     const assignedList = Array.isArray(t.assigned_classes) ? t.assigned_classes : [];
                     const age = calcAge(t.birth_date);
@@ -2302,51 +2302,48 @@ export async function renderDashboard(container) {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
 
                     return `
-                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
+                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
 
-                        <!-- 1. CODE (Monospace 12px, matching CAMP ROOMS & VENUES CODE column) -->
-                        <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);white-space:nowrap;width:52px;vertical-align:middle;">
+                        <!-- 1. CODE -->
+                        <td class="col-tutor-code" style="padding:0 6px;text-align:left;font-family:'Inter',sans-serif;font-size:12px;color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);white-space:nowrap;vertical-align:middle;">
                           ${escHtml(t.code || '—')}
                         </td>
 
                         <!-- 2. PHOTO/PIC DISPLAY (CLICKABLE TO EDIT) -->
-                        <td style="padding:1px 4px;text-align:center;width:30px;vertical-align:middle;">
-                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:22px;height:20px;border-radius:4px;border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.22));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(255,255,255,0.06));overflow:hidden;cursor:pointer;margin:0 auto;transition:border-color .15s, transform .15s;">
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;">
+                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:30px;height:30px;border-radius:4px;border:1px solid var(--admin-border-subtle, rgba(0,0,0,0.18));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(0,0,0,0.04));overflow:hidden;cursor:pointer;margin:0 auto;">
                             ${t.avatar_url ? `
                               <img src="${escHtml(t.avatar_url)}" alt="${escHtml(t.nickname)}" style="width:100%;height:100%;object-fit:cover;">
                             ` : `
-                              <span style="font-size: 12px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);">${t.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}</span>
+                              <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main,#0f172a);">${t.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}</span>
                             `}
                           </div>
                         </td>
 
-                        <!-- 3. NAME (NO Dot, Nickname + Full Name) -->
-                        <td style="padding:1px 6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(t.specialty || t.full_name || '')}">
-                          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                            <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);font-size:12px;">${escHtml(t.nickname)}</span>
-                            <span style="color:var(--admin-text-muted, #94a3b8);font-size: 12px;margin-left:4px;">(${escHtml(cleanFullName(t.full_name))})</span>
-                          </div>
+                        <!-- 3. NAME (Nickname, full name on hover tooltip) -->
+                        <td style="padding:0 6px;text-align:left;vertical-align:middle;white-space:nowrap;" title="${escHtml(cleanFullName(t.full_name))}${t.specialty ? ' — ' + escHtml(t.specialty) : ''}">
+                          <span style="font-weight:var(--fw-strong);color:var(--admin-text-main,#0f172a);font-size:12px;">${escHtml(t.nickname)}</span>
                         </td>
 
                         <!-- 4. DoB (Compact DD/MM/YY 12px) -->
-                        <td style="padding:1px 4px;text-align:center;width:66px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;color:var(--admin-text-main,#0f172a);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${formatDobOnly(t.birth_date)}
                         </td>
 
                         <!-- 5. AGE (12px) -->
-                        <td style="padding:1px 4px;text-align:center;width:36px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;color:var(--admin-text-main,#0f172a);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${ageStr}
                         </td>
 
                         <!-- 6. REL (Religion) -->
-                        <td style="padding:1px 4px;text-align:center;width:48px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;white-space:nowrap;">
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;color:var(--admin-text-main,#0f172a);font-size:12px;white-space:nowrap;">
                           ${relStr}
                         </td>
 
                         ${isEditOn ? `
                         <!-- 7. ACT (Edit Mode Only) -->
-                        <td style="padding:1px 4px;text-align:center;width:44px;vertical-align:middle;white-space:nowrap;">
-                          <button type="button" class="btn btn-ghost btn-sm" onclick="window._openEditTutorModal('${escHtml(t.id)}')" style="color:var(--admin-text-main, #f8fafc);font-size: 12px;height:20px;line-height:1;padding:0 5px;border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.25));border-radius:3px;cursor:pointer;" title="Edit Tutor Profile & DoB">Edit</button>
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;white-space:nowrap;">
+                          <button type="button" class="btn btn-ghost btn-sm" onclick="window._openEditTutorModal('${escHtml(t.id)}')" style="color:var(--admin-text-main,#0f172a);font-size:12px;height:20px;line-height:1;padding:0 6px;border:1px solid var(--admin-border-subtle,rgba(0,0,0,0.22));border-radius:3px;cursor:pointer;" title="Edit Tutor Profile & DoB">Edit</button>
                         </td>
                         ` : ''}
 
@@ -2358,156 +2355,65 @@ export async function renderDashboard(container) {
             </div>
           </div>
 
-          <!-- 2. MIDDLE CARD: CAMP ROOMS & VENUES -->
-          <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:0.95 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
+          <!-- 2. LOWER CARD: CAMP ROOMS & VENUES -->
+          <div class="table-wrap allocation-right-card" style="padding:0 !important;margin:0 !important;display:flex;flex-direction:column;flex:1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;background:var(--admin-surface-card,#ffffff);border:1px solid var(--admin-border-divider,rgba(0,0,0,0.16)) !important;border-radius:6px;">
+            <div class="allocation-card-hdr" style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:0;background:var(--admin-header-bg,#011724);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
               <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
-                <span>${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
+                <span style="color:#ffffff !important;">${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:#38bdf8;font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
               ` : ''}
             </div>
 
             <!-- Rooms Datagrid Table (Code + Room Name + Capacity + Type) -->
-            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;margin-bottom:0 !important;display:flex;flex-direction:column;">
-              <table class="dashboard-academic-table room-table datagrid-table" style="width:100%;height:100%;border-collapse:collapse;display:flex;flex-direction:column;">
-                <thead class="datagrid-thead has-super-headers" style="flex-shrink:0;background:var(--admin-header-bg, #0f172a);display:table;width:100%;table-layout:fixed;">
+            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:auto;margin:0 !important;padding:0 !important;">
+              <table class="dashboard-academic-table room-table datagrid-table" style="width:100%;height:auto;border-collapse:separate;border-spacing:0;border:none !important;margin:0 !important;table-layout:auto !important;">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;">ROOM IDENTITY</th>
+                    <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">ROOM IDENTITY</th>
                     <th colspan="2" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">SPECIFICATION</th>
                     ${isEditOn ? '<th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>' : ''}
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th style="padding:0 4px;text-align:left;width:55px;white-space:nowrap;">CODE</th>
+                    <th style="padding:0 6px;text-align:left;white-space:nowrap;">CODE</th>
                     <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">ROOM NAME</th>
-                    <th style="padding:0 4px;text-align:center;width:40px;white-space:nowrap;">CAP</th>
-                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:left;width:90px;white-space:nowrap;">TYPE</th>
-                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;width:44px;white-space:nowrap;">ACT</th>' : ''}
+                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">CAP</th>
+                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 6px;text-align:left;white-space:nowrap;">TYPE</th>
+                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;white-space:nowrap;">ACT</th>' : ''}
                   </tr>
                 </thead>
-                <tbody style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;">
+                <tbody>
                   ${activeRooms.map((r, idx) => {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
                     return `
-                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
+                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
                         <!-- CODE (12px) -->
-                        <td class="col-room-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);white-space:nowrap;width:55px;vertical-align:middle;">
+                        <td class="col-room-code" style="padding:0 6px;text-align:left;font-family:'Inter',sans-serif;font-size:12px;color:var(--admin-text-main,#0f172a);font-weight:var(--fw-strong);white-space:nowrap;vertical-align:middle;">
                           ${escHtml(r.code)}
                         </td>
                         <!-- ROOM NAME (12px) -->
-                        <td style="padding:1px 6px;text-align:left;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-body);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <td style="padding:0 6px;text-align:left;vertical-align:middle;color:var(--admin-text-main,#0f172a);font-weight:var(--fw-body);font-size:12px;white-space:nowrap;">
                           ${escHtml(r.name)}
                         </td>
                         <!-- CAPACITY (12px) -->
-                        <td style="padding:1px 4px;text-align:center;width:40px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;color:var(--admin-text-main,#0f172a);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${r.capacity || '—'}
                         </td>
                         <!-- TYPE (12px) -->
-                        <td style="padding:1px 4px;text-align:left;width:90px;vertical-align:middle;color:var(--admin-text-muted, #94a3b8);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <td style="padding:0 6px;text-align:left;vertical-align:middle;color:var(--admin-text-muted,#334155);font-size:12px;white-space:nowrap;">
                           ${escHtml(r.type || 'Classroom')}
                         </td>
                         ${isEditOn ? `
                         <!-- ACT (Edit Mode Only) -->
-                        <td style="padding:1px 4px;text-align:center;width:44px;vertical-align:middle;white-space:nowrap;">
-                          <button type="button" class="btn btn-ghost btn-sm" onclick="window._openEditRoomModal('${escHtml(r.code)}')" style="color:var(--admin-text-main, #f8fafc);font-size: 12px;height:20px;line-height:1;padding:0 5px;border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.25));border-radius:3px;cursor:pointer;" title="Edit Room">Edit</button>
+                        <td style="padding:0 4px;text-align:center;vertical-align:middle;white-space:nowrap;">
+                          <button type="button" class="btn btn-ghost btn-sm" onclick="window._openEditRoomModal('${escHtml(r.code)}')" style="color:var(--admin-text-main,#0f172a);font-size:12px;height:20px;line-height:1;padding:0 6px;border:1px solid var(--admin-border-subtle,rgba(0,0,0,0.22));border-radius:3px;cursor:pointer;" title="Edit Room">Edit</button>
                         </td>
                         ` : ''}
                       </tr>
                     `;
                   }).join('')}
                 </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- 3. BOTTOM CARD: ACTIVE BATCHES & LEVEL BREAKDOWN -->
-          <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:1.05 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
-                <span>${isCEC ? 'ACTIVE BATCHES' : 'TOP BATCHES'}</span>
-              </h3>
-            </div>
-
-            <!-- Batch Datagrid Table (BATCH | 1 | 2 | 3 | KING | QUEEN) -->
-            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;margin-bottom:0 !important;display:flex;flex-direction:column;">
-              <table class="dashboard-academic-table datagrid-table" style="width:100%;height:100%;border-collapse:collapse;display:flex;flex-direction:column;">
-                <thead class="datagrid-thead has-super-headers" style="flex-shrink:0;background:var(--admin-header-bg, #0f172a);display:table;width:100%;table-layout:fixed;">
-                  <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="1" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;width:60px;">BATCH</th>
-                    <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:#cccccc;width:102px;">LEVELS</th>
-                    <th colspan="2" class="super-hdr" style="text-align:center;color:#a5b4fc;">CHAMPIONS</th>
-                  </tr>
-                  <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;width:60px;white-space:nowrap;">BATCH</th>
-                    <th style="padding:0 2px;text-align:center;width:34px;white-space:nowrap;">1</th>
-                    <th style="padding:0 2px;text-align:center;width:34px;white-space:nowrap;">2</th>
-                    <th class="super-hdr-divider" style="padding:0 2px;text-align:center;width:34px;white-space:nowrap;">3</th>
-                    <th style="padding:0 6px;text-align:left;white-space:nowrap;" title="Batch King (Best Male Student)">KING</th>
-                    <th style="padding:0 6px;text-align:left;white-space:nowrap;" title="Batch Queen (Best Female Student)">QUEEN</th>
-                  </tr>
-                </thead>
-                <tbody style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;">
-                  ${batchRowsData.map((r, idx) => {
-                    const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
-                    const bName = String(r.batch.name || '');
-                    const cleanBatch = bName.replace(/^batch\s*/i, '').trim();
-                    const sups = _batchSuperlativesMap[bName] || _batchSuperlativesMap[r.batch.id] || DEFAULT_BATCH_SUPERLATIVES_MAP[bName] || {};
-                    const bStus = r.students || [];
-
-                    const renderCell = (field, defaultVal) => {
-                      const cur = sups[field] !== undefined ? sups[field] : defaultVal;
-                      if (isEditOn) {
-                        return `
-                          <select onchange="window._onDashboardBatchSuperlativeChange('${escHtml(bName)}', '${field}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:none;outline:none;color:var(--admin-text-main, #f8fafc);box-sizing:border-box;cursor:pointer;">
-                            <option value="—" style="background:var(--admin-surface-card,#0f172a);color:var(--admin-text-main,#f8fafc);">— None —</option>
-                            ${bStus.map(s => `<option value="${escHtml(s.name)}" ${cur === s.name ? 'selected' : ''} style="background:var(--admin-surface-card,#0f172a);color:var(--admin-text-main,#f8fafc);">${escHtml(s.name)}</option>`).join('')}
-                          </select>
-                        `;
-                      }
-                      return `<span style="font-size:12px;font-weight:var(--fw-body);color:var(--admin-text-main, #f8fafc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;" title="${escHtml(cur || '—')}">${escHtml(cur || '—')}</span>`;
-                    };
-
-                    return `
-                      <tr class="dashboard-batch-row" data-batch-id="${escHtml(r.batch.id)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
-                        <!-- BATCH (Clean Name/Number Only without redundant 'Batch' header prefix) -->
-                        <td style="padding:1px 6px;text-align:left;width:60px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
-                          ${escHtml(cleanBatch)}
-                        </td>
-                        <!-- 1 (Level 1 Active Students) -->
-                        <td style="padding:1px 2px;text-align:center;width:34px;vertical-align:middle;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
-                          ${r.l1 > 0 ? `<span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);">${r.l1}</span>` : `<span style="color:var(--admin-text-dim,#64748b);">0</span>`}
-                        </td>
-                        <!-- 2 (Level 2 Active Students) -->
-                        <td style="padding:1px 2px;text-align:center;width:34px;vertical-align:middle;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
-                          ${r.l2 > 0 ? `<span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);">${r.l2}</span>` : `<span style="color:var(--admin-text-dim,#64748b);">0</span>`}
-                        </td>
-                        <!-- 3 (Level 3 Active Students) -->
-                        <td style="padding:1px 2px;text-align:center;width:34px;vertical-align:middle;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
-                          ${r.l3 > 0 ? `<span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);">${r.l3}</span>` : `<span style="color:var(--admin-text-dim,#64748b);">0</span>`}
-                        </td>
-                        <!-- KING -->
-                        <td style="padding:1px 6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                          ${renderCell('king', '—')}
-                        </td>
-                        <!-- QUEEN -->
-                        <td style="padding:1px 6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                          ${renderCell('queen', '—')}
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-                <tfoot style="flex-shrink:0;background:var(--admin-surface-subtle, #0f172a);border-top:1px solid var(--admin-border-divider, rgba(255,255,255,0.15));display:table;width:100%;table-layout:fixed;">
-                  <tr style="height:40px;">
-                    <td style="padding:1px 6px;text-align:left;font-weight:var(--fw-strong);font-size: 12px;color:var(--admin-text-muted, #94a3b8);width:60px;text-transform:uppercase;white-space:nowrap;">TOTAL</td>
-                    <td style="padding:1px 2px;text-align:center;font-weight:var(--fw-strong);font-size:12px;color:var(--cyan-adaptive,#38bdf8);width:34px;font-variant-numeric:tabular-nums;white-space:nowrap;">${sumL1}</td>
-                    <td style="padding:1px 2px;text-align:center;font-weight:var(--fw-strong);font-size:12px;color:var(--cyan-adaptive,#38bdf8);width:34px;font-variant-numeric:tabular-nums;white-space:nowrap;">${sumL2}</td>
-                    <td style="padding:1px 2px;text-align:center;font-weight:var(--fw-strong);font-size:12px;color:var(--cyan-adaptive,#38bdf8);width:34px;font-variant-numeric:tabular-nums;white-space:nowrap;">${sumL3}</td>
-                    <td style="padding:1px 6px;text-align:left;color:var(--admin-text-dim,#64748b);font-size: 12px;">—</td>
-                    <td style="padding:1px 6px;text-align:left;color:var(--admin-text-dim,#64748b);font-size: 12px;">—</td>
-                  </tr>
-                </tfoot>
               </table>
             </div>
           </div>
@@ -2536,7 +2442,7 @@ export async function renderDashboard(container) {
             row.style.opacity = '0.35';
           }
         });
-        tRow.style.outline = '2px solid #38bdf8';
+        tRow.style.outline = '2px solid var(--quad-c)';
         tRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
         tRow.style.transform = 'translateY(-1px)';
       });
@@ -2569,7 +2475,7 @@ export async function renderDashboard(container) {
             row.style.opacity = '0.35';
           }
         });
-        rRow.style.outline = '2px solid #38bdf8';
+        rRow.style.outline = '2px solid var(--quad-c)';
         rRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
         rRow.style.transform = 'translateY(-1px)';
       });
@@ -2596,7 +2502,7 @@ export async function renderDashboard(container) {
           const assignedStr = tRow.dataset.assignedClasses || '';
           const assignedList = assignedStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
           if (assignedList.some(code => rowCode.includes(code) || code.includes(rowCode))) {
-            tRow.style.outline = '2px solid #38bdf8';
+            tRow.style.outline = '2px solid var(--quad-c)';
             tRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
             tRow.style.transform = 'translateY(-1px)';
           } else {
@@ -2607,7 +2513,7 @@ export async function renderDashboard(container) {
           const rCode = (rRow.dataset.roomCode || '').toUpperCase();
           const rName = (rRow.dataset.roomName || '').toUpperCase();
           if (curRoom && (rCode === curRoom || rName === curRoom)) {
-            rRow.style.outline = '2px solid #38bdf8';
+            rRow.style.outline = '2px solid var(--quad-c)';
             rRow.style.boxShadow = '0 4px 12px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35)';
             rRow.style.transform = 'translateY(-1px)';
           } else {

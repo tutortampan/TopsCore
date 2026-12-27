@@ -240,7 +240,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       }
       return `
         <select class="form-control form-control-sm matrix-select" data-class-id="${c.id}" data-field="${field}" style="height:30px !important; width:${width}; min-width:max-content; font-size:12px; font-weight:var(--fw-strong, 600); background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 20px 0 8px; white-space:nowrap;">
-          ${options.map(o => `<option value="${o.value}" ${o.value === currentVal ? 'selected' : ''} style="background:var(--admin-bg-card, #0f172a); color:var(--admin-text-main, #f8fafc);">${escapeHtml(o.label)}</option>`).join('')}
+          ${options.map(o => `<option value="${o.value}" ${o.value === currentVal ? 'selected' : ''} style="background:var(--admin-bg-card, #111111); color:var(--admin-text-main, #f8fafc);">${escapeHtml(o.label)}</option>`).join('')}
         </select>
       `;
     };
@@ -389,7 +389,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
   });
 
   return `
-    <div class="table-wrap vocab-matrix-wrap" style="overflow-x:auto !important; overflow-y:auto !important; flex:1 1 0; min-height:0; width:100%; border:1px solid rgba(255,255,255,0.1); border-radius:6px; background:var(--admin-bg-card, #0f172a);">
+    <div class="table-wrap vocab-matrix-wrap" style="overflow-x:auto !important; overflow-y:auto !important; flex:1 1 0; min-height:0; width:100%; border:1px solid rgba(255,255,255,0.1); border-radius:6px; background:var(--admin-bg-card, #111111);">
       <style>
         .vocab-matrix-wrap {
           overflow-x: auto !important;
@@ -414,19 +414,19 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         }
       </style>
       <table class="table vocab-matrix-table datagrid-table" style="min-width:100%; width:max-content; table-layout:auto !important; border-collapse:collapse; font-size:12px; white-space:nowrap;">
-        <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:10; background:var(--admin-header-bg, #1e293b);">
+        <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:10; background:var(--admin-header-bg, #222222);">
           <tr class="datagrid-super-header-row" style="height:30px;">
-            <th colspan="4" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:#38bdf8; font-size:12px; text-transform:uppercase;">CURRICULUM IDENTITY</th>
+            <th colspan="4" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:var(--quad-c); font-size:12px; text-transform:uppercase;">CURRICULUM IDENTITY</th>
             <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:var(--quad-c); font-size:12px; text-transform:uppercase;">TEST STRUCTURE</th>
             <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase;">RULES &amp; TIMING</th>
             <th colspan="1" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:#a5b4fc; font-size:12px; text-transform:uppercase;">CONTENT</th>
-            <th colspan="1" class="super-hdr" style="text-align:center; font-weight:var(--fw-strong); color:#38bdf8; font-size:12px; text-transform:uppercase;">GOVERNANCE</th>
+            <th colspan="1" class="super-hdr" style="text-align:center; font-weight:var(--fw-strong); color:var(--quad-c); font-size:12px; text-transform:uppercase;">GOVERNANCE</th>
           </tr>
           <tr class="datagrid-sub-header-row" style="height:30px;">
-            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">INSTITUTION</th>
-            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PROGRAM</th>
-            <th style="width:65px; min-width:65px; padding:0 6px; text-align:center; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">LEVEL</th>
-            <th class="super-hdr-divider" style="width:205px; min-width:205px; padding:0 10px; text-align:left; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">CLASS</th>
+            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">INSTITUTION</th>
+            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PROGRAM</th>
+            <th style="width:65px; min-width:65px; padding:0 6px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">LEVEL</th>
+            <th class="super-hdr-divider" style="width:205px; min-width:205px; padding:0 10px; text-align:left; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">CLASS</th>
             <th style="width:75px; min-width:75px; padding:0 8px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">TYPE</th>
             <th style="width:80px; min-width:80px; padding:0 8px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">FORMAT</th>
             <th class="super-hdr-divider" style="width:100px; min-width:100px; padding:0 8px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">REPETITIONS</th>
@@ -436,7 +436,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
             <th style="width:215px; min-width:215px; padding:0 10px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">DURATION</th>
             <th class="super-hdr-divider" style="width:95px; min-width:95px; padding:0 6px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PASSING SCORE</th>
             <th class="super-hdr-divider" style="width:80px; min-width:80px; padding:0 6px; text-align:center; color:#a5b4fc; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">QUESTIONS</th>
-            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">STATUS</th>
+            <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:var(--quad-c); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">STATUS</th>
           </tr>
         </thead>
         <tbody>
@@ -549,17 +549,17 @@ export async function renderVocabularySystemPage(container, options = {}) {
         const vocabTenantTabs = [
           {
             id: 'CEC',
-            label: 'CEC — Cake English Course',
+            label: 'CEC',
             icon: getSvgIcon('book', 14),
             val: cecVocabClasses.length,
             valColor: '#ef4444'
           },
           {
             id: 'TOP',
-            label: 'TOP — Top Occupational Program',
+            label: 'TOP',
             icon: getSvgIcon('award', 14),
             val: topVocabClasses.length,
-            valColor: '#38bdf8'
+            valColor: 'var(--quad-c)'
           }
         ];
         const visibleTabs = curGlobalTenant === 'ALL'
@@ -600,10 +600,10 @@ export async function renderVocabularySystemPage(container, options = {}) {
       const tenantPillHtml = curGlobalTenant === 'ALL' ? `
         <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
           <button type="button" onclick="window._switchVocabSystemTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'CEC' ? 'rgba(239, 68, 68,0.2)' : 'transparent'}; color:${activeVocabTenant === 'CEC' ? '#ef4444' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecVocabClasses.length})</button>
-          <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
+          <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? 'var(--quad-c)' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
         </div>
       ` : '';
-      const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; transition:all 0.15s ease;';
+      const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); white-space:nowrap;">
           ${tenantPillHtml}
@@ -611,7 +611,7 @@ export async function renderVocabularySystemPage(container, options = {}) {
       `;
       const centerHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); white-space:nowrap;">
-          <span style="font-weight:var(--fw-strong); color:${activeVocabTenant === 'CEC' ? '#ef4444' : '#38bdf8'}; text-transform:uppercase;">${activeVocabTenant} VOCABULARY SYSTEM:</span>
+          <span style="font-weight:var(--fw-strong); color:${activeVocabTenant === 'CEC' ? '#ef4444' : 'var(--quad-c)'}; text-transform:uppercase;">${activeVocabTenant} VOCABULARY SYSTEM:</span>
           <span>Target: <strong style="color:var(--admin-text-main, #f8fafc);">${isAllUnlocked ? `All ${activeVocabTenant} Vocabulary Classes` : escapeHtml(activeClass?.name || '—')}</strong></span>
           ${isAllUnlocked ? '<span class="badge" style="background:rgba(244, 124, 45,0.2); color:var(--quad-b); font-weight:var(--fw-strong);">ALL UNLOCKED</span>' : ''}
         </div>
@@ -777,7 +777,7 @@ export async function openVocabularySystemModal(options = {}) {
 
   // Show canonical centered loading indicator while preparing modal data
   const loading = document.createElement('div');
-  loading.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-card, #0f172a);backdrop-filter: none;z-index:9999;display:flex;align-items:center;justify-content:center;color:#cccccc;';
+  loading.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-card, #111111);backdrop-filter: none;z-index:9999;display:flex;align-items:center;justify-content:center;color:#cccccc;';
   loading.innerHTML = `
     <div class="topscore-loading-center" style="min-height: 140px !important;">
       <div class="spinner"></div>
@@ -797,7 +797,7 @@ export async function openVocabularySystemModal(options = {}) {
     const overlay = document.createElement('div');
     overlay.className = 'topscore-modal-overlay';
     overlay.id = 'vocabulary-system-modal-overlay';
-    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-main, #141414);z-index:10000;display:flex;align-items:stretch;justify-content:stretch;padding:0;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:var(--admin-bg-main, #111111);z-index:10000;display:flex;align-items:stretch;justify-content:stretch;padding:0;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
     let currentScope = 'this';
     let selectedThemes = null; // null = ALL THEMES, Set<string> = specific theme codes
@@ -823,17 +823,17 @@ export async function openVocabularySystemModal(options = {}) {
       const availableThemes = getAvailableThemesForScope(activeClass);
       const isAllMode = !selectedThemes || selectedThemes.size === 0;
       const allBtnStyle = isAllMode
-        ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border:1px solid #38bdf8; color:#38bdf8; font-weight:var(--fw-strong);'
+        ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border:1px solid var(--quad-c); color:var(--quad-c); font-weight:var(--fw-strong);'
         : 'background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);';
 
       const themePillsHtml = availableThemes.map(t => {
         const isSelected = !isAllMode && selectedThemes.has(t.code);
         const pillStyle = isSelected
-          ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border:1px solid #38bdf8; color:#cccccc; font-weight:var(--fw-strong);'
+          ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border:1px solid var(--quad-c); color:#cccccc; font-weight:var(--fw-strong);'
           : 'background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong);';
         return `
           <button type="button" class="wiz-theme-pill-btn ${isSelected ? 'active' : ''}" data-theme-code="${escapeHtml(t.code)}" style="height:30px; padding:0 8px; border-radius:4px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${pillStyle}" title="Toggle Theme ${escapeHtml(t.displayCode)} — ${escapeHtml(t.name)}">
-            <span style="color:${isSelected ? '#38bdf8' : '#94a3b8'}; font-weight:var(--fw-strong);">${escapeHtml(t.displayCode)}</span>
+            <span style="color:${isSelected ? 'var(--quad-c)' : '#94a3b8'}; font-weight:var(--fw-strong);">${escapeHtml(t.displayCode)}</span>
             <span>— ${escapeHtml(t.name)}</span>
           </button>
         `;
@@ -882,10 +882,10 @@ export async function openVocabularySystemModal(options = {}) {
           <option value="6"><option value="12"><option value="24"><option value="48">
         </datalist>
         <!-- Wizard Scope, Target Class & Themes (Single Compact Row) -->
-        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#131c31; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:8px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
+        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#011724; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:8px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-            <span style="color:#38bdf8; display:inline-flex;">${getSvgIcon('book-open', 15)}</span>
-            <select id="wiz-active-class-select" style="height:30px; width:${longestClassLabel + 4}ch; min-width:280px; max-width:440px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1.5px solid #38bdf8; border-radius:6px; color:#cccccc; padding:0 8px; cursor:pointer;">
+            <span style="color:var(--quad-c); display:inline-flex;">${getSvgIcon('book-open', 15)}</span>
+            <select id="wiz-active-class-select" style="height:30px; width:${longestClassLabel + 4}ch; min-width:280px; max-width:440px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1.5px solid var(--quad-c); border-radius:6px; color:#cccccc; padding:0 8px; cursor:pointer;">
               ${vocabClasses.map(c => `
                 <option value="${c.id}" ${String(c.id) === String(activeClass.id) ? 'selected' : ''}>
                   ${escapeHtml(c.institution || 'CEC')} • ${escapeHtml(c.program || 'Camp')} • ${escapeHtml(c.levelLabel)} — ${escapeHtml(c.name)}
@@ -900,10 +900,10 @@ export async function openVocabularySystemModal(options = {}) {
 
           <!-- Segmented Scope Control -->
           <div class="wiz-scope-segmented" style="display:inline-flex; flex-shrink:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:6px; overflow:hidden; height:30px;">
-            <button type="button" class="wiz-scope-btn ${currentScope === 'this' ? 'active' : ''}" data-scope="this" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'this' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'this' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
+            <button type="button" class="wiz-scope-btn ${currentScope === 'this' ? 'active' : ''}" data-scope="this" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'this' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'this' ? 'var(--quad-c)' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
               Active Class
             </button>
-            <button type="button" class="wiz-scope-btn ${currentScope === 'all' ? 'active' : ''}" data-scope="all" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'all' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'all' ? '#38bdf8' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
+            <button type="button" class="wiz-scope-btn ${currentScope === 'all' ? 'active' : ''}" data-scope="all" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'all' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'all' ? 'var(--quad-c)' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
               All 6 Classes
             </button>
           </div>
@@ -913,7 +913,7 @@ export async function openVocabularySystemModal(options = {}) {
         <div class="wiz-three-pillar-grid" style="flex-shrink:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; width:100%; box-sizing:border-box;">
           
           <!-- Pillar 1: Formative Tasks Engine (Lime Theme) -->
-          <div class="wizard-panel card-tasks" style="min-width:0; background:#131c31; border:1.5px solid rgba(108, 230, 21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-tasks" style="min-width:0; background:#011724; border:1.5px solid rgba(108, 230, 21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:var(--grade-a); border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">FORMATIVE TASKS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('repeat', 16)}</span>
@@ -1036,7 +1036,7 @@ export async function openVocabularySystemModal(options = {}) {
           </div>
 
           <!-- Pillar 2: Milestone Exams Engine (Pink Theme) -->
-          <div class="wizard-panel card-exams" style="min-width:0; background:#131c31; border:1.5px solid rgba(239, 68, 68,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-exams" style="min-width:0; background:#011724; border:1.5px solid rgba(239, 68, 68,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#be185d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">MILESTONE EXAMS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('award', 16)}</span>
@@ -1167,7 +1167,7 @@ export async function openVocabularySystemModal(options = {}) {
             const wRemPace = s.wordsRemedialPace || 5;
             const pRemPace = s.phrasesRemedialPace || 10;
             return `
-          <div class="wizard-panel card-remedial" style="min-width:0; background:#131c31; border:1.5px solid rgba(250,204,21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-remedial" style="min-width:0; background:#011724; border:1.5px solid rgba(250,204,21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:var(--grade-c); border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">REMEDIAL EXAMS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('zap', 16)}</span>
@@ -1268,7 +1268,7 @@ export async function openVocabularySystemModal(options = {}) {
         </div>
 
         <!-- Panel 3: Live Synchronized Master Matrix Preview -->
-        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#131c31; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#011724; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
           <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; flex-shrink:0; background:#0369a1; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="color:#cccccc; display:inline-flex;">${getSvgIcon('grid', 15)}</span>
@@ -1301,7 +1301,7 @@ export async function openVocabularySystemModal(options = {}) {
     overlay.innerHTML = `
       <style>
         #vocabulary-system-modal-overlay .modal-card {
-          background: var(--admin-bg-card, #0f172a); border: none; border-radius: 0;
+          background: var(--admin-bg-card, #111111); border: none; border-radius: 0;
           width: 100vw !important; max-width: 100vw !important; height: 100vh !important; max-height: 100vh !important; display: flex; flex-direction: column;
           box-shadow: none; overflow: hidden; color: var(--admin-text-main, #f8fafc);
         }
@@ -1322,7 +1322,7 @@ export async function openVocabularySystemModal(options = {}) {
           height: 40px !important; min-height: 40px !important; max-height: 40px !important;
           border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
           display: flex; align-items: center; justify-content: flex-start;
-          background: #0284c7 !important; box-sizing: border-box; padding: 0 20px;
+          background: #0369a1 !important; box-sizing: border-box; padding: 0 20px;
         }
         #vocabulary-system-modal-overlay .title-area h2 {
           margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
@@ -1337,7 +1337,7 @@ export async function openVocabularySystemModal(options = {}) {
         #vocabulary-system-modal-overlay .cta-area {
           height: 50px !important; min-height: 50px !important; max-height: 50px !important;
           border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-          background: var(--admin-header-bg, #0f172a) !important; display: flex !important; justify-content: space-between !important;
+          background: var(--admin-header-bg, #111111) !important; display: flex !important; justify-content: space-between !important;
           align-items: center !important; gap: 10px; padding: 0 10px !important; box-sizing: border-box;
         }
         #vocabulary-system-modal-overlay .btn-cta-close {
@@ -1354,21 +1354,21 @@ export async function openVocabularySystemModal(options = {}) {
           height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
           font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 12px !important;
           font-weight: var(--fw-title, 800) !important; text-transform: uppercase; letter-spacing: 0.03em;
-          background: transparent; border: 1.5px solid #38bdf8; color: #38bdf8; cursor: pointer;
+          background: transparent; border: 1.5px solid var(--quad-c); color: var(--quad-c); cursor: pointer;
           display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
         }
         #vocabulary-system-modal-overlay .btn-cta-save:hover {
-          background: #38bdf8; color: #0f172a;
+          background: var(--quad-c); color: #0f172a;
         }
         #vocabulary-system-modal-overlay .btn-cta-sync {
           height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
           font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 12px !important;
           font-weight: var(--fw-title, 800) !important; text-transform: uppercase; letter-spacing: 0.03em;
-          background: transparent; border: 1.5px solid var(--primary-tactical, #38bdf8); color: #38bdf8; cursor: pointer;
+          background: transparent; border: 1.5px solid var(--primary-tactical); color: var(--quad-c); cursor: pointer;
           display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
         }
         #vocabulary-system-modal-overlay .btn-cta-sync:hover {
-          background: #facc15; border-color: #facc15; color: #0f172a;
+          background: #facc15; border-color: #facc15; color: #ffffff;
         }
 
         /* Light Mode Full Calibration for Vocabulary System Wizard Modal */
@@ -1438,8 +1438,8 @@ export async function openVocabularySystemModal(options = {}) {
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .wiz-scope-btn.active,
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .btn-preview-filter.active {
           background: rgba(19, 28, 49, 0.1) !important;
-          border-color: #131c31 !important;
-          color: #131c31 !important;
+          border-color: #011724 !important;
+          color: #011724 !important;
         }
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .wiz-accent-lime {
           color: var(--grade-a) !important;
@@ -1450,13 +1450,13 @@ export async function openVocabularySystemModal(options = {}) {
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .wiz-accent-yellow {
           color: var(--grade-c) !important;
         }
-        body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .card-scope span[style*="#38bdf8"],
-        body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .card-preview span[style*="#38bdf8"] {
-          color: #131c31 !important;
+        body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .card-scope span[style*="var(--quad-c)"],
+        body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .card-preview span[style*="var(--quad-c)"] {
+          color: #011724 !important;
         }
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .wiz-preset-pill-lime.active,
         body.admin-body[data-theme="light"] #vocabulary-system-modal-overlay .wiz-preset-pill-mini.wiz-preset-pill-lime.active {
-          background: rgba(46, 111, 36, 0.14) !important;
+          background: rgba(21, 128, 61, 0.14) !important;
           border-color: var(--grade-a) !important;
           color: var(--grade-a) !important;
         }
@@ -1743,7 +1743,7 @@ export async function openVocabularySystemModal(options = {}) {
             const isActive = b.dataset.scope === currentScope;
             b.classList.toggle('active', isActive);
             b.style.background = isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent';
-            b.style.color = isActive ? '#38bdf8' : '#94a3b8';
+            b.style.color = isActive ? 'var(--quad-c)' : '#94a3b8';
             b.style.fontWeight = isActive ? 'var(--fw-strong)' : 'var(--fw-body)';
           });
           const themeContainer = overlay.querySelector('#wiz-theme-selector-container');
@@ -1903,7 +1903,7 @@ export async function openVocabularySystemModal(options = {}) {
         btnFilterActive.onclick = () => {
           previewFilterMode = 'active';
           btnFilterActive.style.background = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)';
-          btnFilterActive.style.color = '#38bdf8';
+          btnFilterActive.style.color = 'var(--quad-c)';
           btnFilterActive.style.fontWeight = 'var(--fw-strong)';
           btnFilterAll.style.background = 'transparent';
           btnFilterAll.style.color = '#94a3b8';
@@ -1918,7 +1918,7 @@ export async function openVocabularySystemModal(options = {}) {
         btnFilterAll.onclick = () => {
           previewFilterMode = 'all';
           btnFilterAll.style.background = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)';
-          btnFilterAll.style.color = '#38bdf8';
+          btnFilterAll.style.color = 'var(--quad-c)';
           btnFilterAll.style.fontWeight = 'var(--fw-strong)';
           btnFilterActive.style.background = 'transparent';
           btnFilterActive.style.color = '#94a3b8';

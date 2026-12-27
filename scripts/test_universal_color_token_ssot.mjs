@@ -17,7 +17,7 @@ assert(styleCss.includes('--grade-b: #6ce615;'), 'css/style.css must declare --g
 assert(styleCss.includes('--grade-c: #facc15;'), 'css/style.css must declare --grade-c (#facc15)');
 assert(styleCss.includes('--grade-d: #f47c2d;'), 'css/style.css must declare --grade-d (#f47c2d)');
 assert(styleCss.includes('--grade-e: #ef4444;'), 'css/style.css must declare --grade-e (#ef4444)');
-assert(styleCss.includes('--grade-a: #2e6f24;') && styleCss.includes('--grade-b: #4d7c0f;') && styleCss.includes('--grade-c: #b58900;') && styleCss.includes('--grade-d: #c2410c;') && styleCss.includes('--grade-e: #b91c2e;'), 'css/style.css must declare Light Mode Fruit Palette tokens');
+assert(styleCss.includes('--grade-a: #15803d;') && styleCss.includes('--grade-b: #65a30d;') && styleCss.includes('--grade-c: #b58900;') && styleCss.includes('--grade-d: #ea580c;') && styleCss.includes('--grade-e: #b91c2e;'), 'css/style.css must declare Light Mode Beverage Palette tokens');
 
 assert(styleCss.includes('--clr-success: var(--grade-a);'), '--clr-success must bind to var(--grade-a)');
 assert(styleCss.includes('--clr-warning: var(--grade-c);'), '--clr-warning must bind to var(--grade-c)');
@@ -27,7 +27,7 @@ assert(styleCss.includes('--eval-correct: var(--grade-a);'), '--eval-correct mus
 assert(styleCss.includes('--eval-partial: var(--grade-c);'), '--eval-partial must bind to var(--grade-c)');
 assert(styleCss.includes('--eval-incorrect: var(--grade-e);'), '--eval-incorrect must bind to var(--grade-e)');
 
-// Neutral Product Accent SSOT (#eeeeee adaptive white; TOP=Rose #9f465c, CEC=Yellow #b58900)
+// Neutral Product Accent SSOT (#eeeeee adaptive white; CEC & TOP = Grade C Honey #b58900)
 assert(styleCss.includes('--primary-tactical: #eeeeee;'), '--primary-tactical must declare #eeeeee');
 assert(styleCss.includes('--clr-primary: var(--primary-tactical);'), '--clr-primary must bind to var(--primary-tactical)');
 assert(styleCss.includes('--clr-accent-1: var(--primary-tactical);'), '--clr-accent-1 must bind to var(--primary-tactical)');

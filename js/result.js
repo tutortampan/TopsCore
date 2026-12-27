@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v6';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261228_v19';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -28,7 +28,7 @@ import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, get
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
 import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSupabase } from './supabase.js?v=20261106_v160';
-import { getSvgIcon } from './svg-icons.js?v=20261222_v2';
+import { getSvgIcon } from './svg-icons.js?v=20261228_v8';
 import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -1213,7 +1213,7 @@ setTimeout(purgeExternalBadges, 2000);
           avatarCont.style.boxShadow = 'none';
           avatarCont.style.border = 'none';
         } else {
-          avatarCont.style.background = 'var(--hdr-dark, #141414)';
+          avatarCont.style.background = 'var(--hdr-dark, #111111)';
           avatarCont.style.border = 'none';
           avatarCont.style.boxShadow = 'none';
         }
@@ -1736,7 +1736,7 @@ setTimeout(purgeExternalBadges, 2000);
         // 1. Initial State for Student Avatar Container: Solid Institution Dark, Borderless
         const avatarContainer = document.getElementById('result-avatar-container');
         if (avatarContainer) {
-          avatarContainer.style.background = 'var(--hdr-dark, #141414)';
+          avatarContainer.style.background = 'var(--hdr-dark, #111111)';
           avatarContainer.style.border = 'none';
           avatarContainer.style.boxShadow = 'none';
           avatarContainer.style.color = '#ffffff';
@@ -1882,7 +1882,7 @@ setTimeout(purgeExternalBadges, 2000);
         const correctEl = document.getElementById('res-correct');
         if (correctEl) {
           correctEl.textContent = '0';
-          correctEl.style.color = _isCecInst ? '#0369a1' : '#2e6f24';
+          correctEl.style.color = _isCecInst ? '#0369a1' : '#15803d';
         }
 
         const partialEl = document.getElementById('res-partial');
@@ -2070,55 +2070,85 @@ setTimeout(purgeExternalBadges, 2000);
             if (batchId) {
               const { data: batchStudents } = await supabase
                 .from('students')
-                .select('id, name, gender, is_active, program_status')
+                .select('id, name, gender, is_active, is_repeat, program_status')
                 .eq('batch_id', batchId)
                 .eq('is_active', true);
 
-              // Dual defensive filter: strictly exclude INACTIVE students (AGENTS.md §2.3.1)
+              // Dual defensive filter: strictly exclude INACTIVE and REPEAT students
               const activeBatchStudents = (batchStudents || []).filter(
-                s => s.is_active === true && String(s.program_status || '').toUpperCase() !== 'INACTIVE'
+                s => s.is_active === true && s.is_repeat !== true && String(s.program_status || '').toUpperCase() !== 'INACTIVE'
               );
               const activeBatchIds = activeBatchStudents.map(s => s.id);
 
               if (activeBatchIds.length > 0) {
-                const { data: bAtts } = await supabase
-                  .from('attempts')
-                  .select('student_id, test_id, score, percentage, effective_score, is_remedial_unlocked, total_questions')
-                  .in('student_id', activeBatchIds)
-                  .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded']);
-
-                const bestByStudentTest = {};
-                (bAtts || []).forEach(a => {
-                  const sid = a.student_id;
-                  const tid = a.test_id || '_';
-                  const isRem = Boolean(a.is_remedial_unlocked);
-                  const rawPct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
-                  const effPct = Math.min(100, Math.max(0, isRem ? Math.min(rawPct, 60.0) : rawPct));
-                  const tQ = Number(a.total_questions || 100);
-                  const rawPts = a.score != null ? Number(a.score) : (effPct * tQ / 100);
-                  const effPts = isRem ? Math.min(rawPts, tQ * 0.6) : rawPts;
-                  if (!bestByStudentTest[sid]) bestByStudentTest[sid] = {};
-                  const prev = bestByStudentTest[sid][tid];
-                  if (!prev || effPts > prev.pts || (effPts === prev.pts && effPct > prev.pct)) {
-                    bestByStudentTest[sid][tid] = { pts: effPts, pct: effPct };
+                const fetchAllChampAttempts = async () => {
+                  const out = [];
+                  const PAGE = 1000;
+                  for (let from = 0; from < 20000; from += PAGE) {
+                    const { data: page, error: pErr } = await supabase
+                      .from('attempts')
+                      .select('student_id, test_id, percentage, effective_score, is_remedial_unlocked, tests(class_id)')
+                      .in('student_id', activeBatchIds)
+                      .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
+                      .order('id', { ascending: true })
+                      .range(from, from + PAGE - 1);
+                    if (pErr || !Array.isArray(page) || page.length === 0) break;
+                    out.push(...page);
+                    if (page.length < PAGE) break;
                   }
+                  return out;
+                };
+                const [bAtts, { data: bManual }] = await Promise.all([
+                  fetchAllChampAttempts(),
+                  supabase
+                    .from('student_academic_assessments')
+                    .select('student_id, step_level, subject_code, assessment_key, percentage')
+                    .in('student_id', activeBatchIds)
+                    .limit(5000)
+                ]);
+
+                // Fixed batch denominator: missing test/item counts as 0%
+                const allBatchItemKeys = new Set();
+                const scoresByStu = new Map();
+                activeBatchStudents.forEach(s => scoresByStu.set(s.id, new Map()));
+
+                (bAtts || []).forEach(a => {
+                  if (!a.test_id) return;
+                  const k = `c:${a.test_id}`;
+                  allBatchItemKeys.add(k);
+                  const rawPct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
+                  const effPct = Math.min(100, Math.max(0, a.is_remedial_unlocked ? Math.min(rawPct, 60.0) : rawPct));
+                  const stuMap = scoresByStu.get(a.student_id);
+                  if (stuMap && (!stuMap.has(k) || effPct > stuMap.get(k))) stuMap.set(k, effPct);
                 });
 
-                const ranked = activeBatchStudents.map(s => {
-                  const testEntries = Object.values(bestByStudentTest[s.id] || {});
-                  const ptsSum = Math.round(testEntries.reduce((sum, v) => sum + v.pts, 0));
-                  const pctSum = testEntries.reduce((sum, v) => sum + v.pct, 0);
+                (bManual || []).forEach(g => {
+                  if (g.percentage == null) return;
+                  const k = `m:${g.step_level ?? 0}:${String(g.subject_code || 'gen').toUpperCase()}:${String(g.assessment_key || '').toUpperCase()}`;
+                  allBatchItemKeys.add(k);
+                  const pct = Math.min(100, Math.max(0, Number(g.percentage)));
+                  const stuMap = scoresByStu.get(g.student_id);
+                  if (stuMap && (!stuMap.has(k) || pct > stuMap.get(k))) stuMap.set(k, pct);
+                });
+
+                const batchDenom = allBatchItemKeys.size;
+                const ranked = batchDenom > 0 ? activeBatchStudents.map(s => {
+                  const stuMap = scoresByStu.get(s.id);
+                  let sumPct = 0;
+                  stuMap.forEach(v => { sumPct += v; });
+                  const avgPct = sumPct / batchDenom;
                   const base = extractCleanStudentBase(s.name);
                   const effG = getEffectiveStudentGender(base, s.gender);
-                  return { id: s.id, base, effG, ptsSum, pctSum };
-                }).sort((a, b) => {
-                  if (b.ptsSum !== a.ptsSum) return b.ptsSum - a.ptsSum;
-                  if (b.pctSum !== a.pctSum) return b.pctSum - a.pctSum;
-                  return a.base.localeCompare(b.base, undefined, { sensitivity: 'base' });
-                });
+                  return { id: s.id, base, effG, avgPct, doneCount: stuMap.size, classCount: batchDenom };
+                }).filter(s => s.doneCount > 0 && s.avgPct > 0)
+                  .sort((a, b) => {
+                    if (b.avgPct !== a.avgPct) return b.avgPct - a.avgPct;
+                    if (b.doneCount !== a.doneCount) return b.doneCount - a.doneCount;
+                    return a.base.localeCompare(b.base, undefined, { sensitivity: 'base' });
+                  }) : [];
 
-                const topMale = ranked.find(s => s.effG === 'male' && (s.ptsSum > 0 || s.pctSum > 0)) || null;
-                const topFemale = ranked.find(s => s.effG === 'female' && (s.ptsSum > 0 || s.pctSum > 0)) || null;
+                const topMale = ranked.find(s => s.effG === 'male') || null;
+                const topFemale = ranked.find(s => s.effG === 'female') || null;
                 const isKing = Boolean(topMale && topMale.id === targetStudentId);
                 const isQueen = Boolean(topFemale && topFemale.id === targetStudentId);
                 const isChampion = isKing || isQueen;

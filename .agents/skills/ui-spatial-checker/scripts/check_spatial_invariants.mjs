@@ -62,13 +62,13 @@ assert.ok(
 );
 console.log('  ✔ In-Panel buttons (Sub Panel & toolbars) strictly locked to 30px height (5px margin clearance)');
 
-// Window, Wizard, Card & Popup 40px Button & Panel Invariant
+// Window, Wizard, Card & Popup 30px Button & 40px Footer Invariant (§1.5.2 & §1.5.4)
+const modalsCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'admin', 'admin-modals.css'), 'utf-8');
 assert.ok(
-  adminCss.includes('.modal-footer .btn,') &&
-  adminCss.includes('.wizard-footer .btn,') &&
-  adminCss.includes('height: 40px !important;') &&
-  adminCss.includes('min-height: 40px !important;'),
-  '[Rule 1.5] Buttons inside Window, Wizard, Card & Popup must enforce height: 40px !important'
+  modalsCss.includes('.modal-footer') &&
+  modalsCss.includes('height: 40px !important;') &&
+  modalsCss.includes('height: 30px !important;'),
+  '[Rule 1.5.2/1.5.4] Modal footers must enforce height: 40px !important with 30px Round-Ten buttons'
 );
 assert.ok(
   adminCss.includes('.modal-subpanel,') &&
@@ -76,14 +76,7 @@ assert.ok(
   adminCss.includes('height: 40px !important;'),
   '[Rule 1.5] Panels/sub-panels inside Window, Wizard, Card & Popup must enforce height: 40px !important'
 );
-assert.ok(
-  adminCss.includes('.modal-footer,') &&
-  adminCss.includes('.wizard-footer,') &&
-  adminCss.includes('height: 60px !important;') &&
-  adminCss.includes('padding: 10px 20px !important;'),
-  '[Rule 1.5] Modal/wizard/popup footers must enforce height: 60px !important with 10px 20px padding'
-);
-console.log('  ✔ Window, Wizard, Card & Popup buttons (40px) and footers (60px) strictly verified');
+console.log('  ✔ Window, Wizard, Card & Popup footers (40px) and CTA buttons (30px) strictly verified (§1.5.2/§1.5.4)');
 
 // Title Area (40px 1-line / 60px 2-line) & ALL CAPS Typography Invariant (§1.5.1)
 assert.ok(
@@ -373,8 +366,8 @@ assert(!cecDeskHtml.includes('class="tutor-gate-card"') && !topDeskHtml.includes
 assert(cecDeskHtml.indexOf('id="tutor-login-select"') < cecDeskHtml.indexOf('id="tutor-login-preview"'), 'cec-desk.html must place #tutor-login-select above #tutor-login-preview');
 assert(topDeskHtml.indexOf('id="tutor-login-select"') < topDeskHtml.indexOf('id="tutor-login-preview"'), 'top-desk.html must place #tutor-login-select above #tutor-login-preview');
 assert(tutorCss.includes('.tutor-gate-preview') && tutorCss.includes('border: none !important'), 'Tutor Gate/Desk cards must be borderless in css/tutor.css');
-assert(tutorCss.includes('[data-institution="TOP"] .tutor-gate-select') && tutorCss.includes('background: #131c31 !important'), 'TOP Tutor Gate selector must use navy #131c31 background with white text in css/tutor.css');
-assert(tutorCss.includes('[data-institution="CEC"] .tutor-gate-select') && tutorCss.includes('background: #141414 !important'), 'CEC Tutor Gate selector must use black #141414 background with white text in css/tutor.css');
+assert(tutorCss.includes('[data-institution="TOP"] .tutor-gate-select') && (tutorCss.includes('background: var(--dark-anchor) !important') || tutorCss.includes('background: #131c31 !important')), 'TOP Tutor Gate selector must use dark anchor background with white text in css/tutor.css');
+assert(tutorCss.includes('[data-institution="CEC"] .tutor-gate-select') && (tutorCss.includes('background: var(--dark-anchor) !important') || tutorCss.includes('background: #141414 !important')), 'CEC Tutor Gate selector must use dark anchor background with white text in css/tutor.css');
 console.log('  ✔ Universal Person Bento Card (Borderless, 40px Title Card, 16px Name/Meta, 10px Radius/Gap), Gate Parity & Lobby 50px Layout verified');
 
 console.log('\n🎉 [ui-spatial-checker] ALL SPATIAL & VISUAL INVARIANTS PASSED AUDIT (100%)!\n');

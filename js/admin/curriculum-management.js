@@ -18,7 +18,7 @@ const C = {
   C: 'var(--grade-c, #facc15)',
   D: 'var(--grade-d, #f47c2d)',
   E: 'var(--grade-e, #ff0000)',
-  TACT: '#38bdf8',
+  TACT: 'var(--quad-c)',
   MUTED: '#94a3b8',
   BG_CARD: '#0f172a',
   BORDER: 'rgba(255, 255, 255, 0.08)'
@@ -62,7 +62,7 @@ const DEFAULT_BATCH_SUPERLATIVES_MAP = {
     diligent: 'Asik',
     laziest: '—'
   },
-  'EV-07': {
+  'EV07': {
     king: 'Budi Santoso',
     queen: '—',
     diligent: 'Budi Santoso',
@@ -108,7 +108,7 @@ const DEFAULT_BATCH_LEVEL_SUPERLATIVES = {
     l2: { king: 'Asik', queen: '—', att: 93 },
     l3: { king: 'Asik', queen: '—', att: 93 }
   },
-  'EV-07': {
+  'EV07': {
     l0: { king: 'Budi Santoso', queen: '—', att: 95 }
   },
   'SH-26': {
@@ -360,8 +360,8 @@ export async function renderCurriculum(area) {
         const cecCount = allValidBatches.filter(b => !b.program_id || b.program_id === cecProgramId || (b.name && String(b.name).match(/^\d+/))).length;
         const topCount = allValidBatches.length - cecCount;
         const topbarTabs = [
-          { id: 'CEC', label: 'CEC — Cake English Course', icon: '', val: `${cecCount} Batches`, valColor: C.TACT },
-          { id: 'TOP', label: 'TOP — Top Occupational Program', icon: '', val: `${topCount} Batches`, valColor: C.ORANGE },
+          { id: 'CEC', label: 'CEC', icon: '', val: `${cecCount} Batches`, valColor: C.TACT },
+          { id: 'TOP', label: 'TOP', icon: '', val: `${topCount} Batches`, valColor: C.ORANGE },
           { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b, #6ce615)' },
           { id: 'TOP_TUTORS', label: 'TOP — Tutors', icon: '', val: 'TOP', valColor: 'var(--quad-a, #ef4444)' }
         ];
@@ -571,7 +571,7 @@ export async function renderCurriculum(area) {
           statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Active</span>`;
         } else if (b.is_active && studentCount === 0) {
           statusTag = 'Ongoing';
-          statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical, #38bdf8);font-size: 12px;font-weight:var(--fw-strong);">Ongoing</span>`;
+          statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical);font-size: 12px;font-weight:var(--fw-strong);">Ongoing</span>`;
         } else {
           statusTag = 'Completed';
           statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Completed</span>`;
@@ -699,7 +699,7 @@ export async function renderCurriculum(area) {
         const leftHtml = `
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
-            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:var(--admin-text-muted, #94a3b8);border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:var(--admin-text-muted, #94a3b8);border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--quad-b);color:#060b18;border:none;' : 'background:rgba(244, 124, 45,0.1);color:var(--quad-b);border:1px solid rgba(244, 124, 45,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
@@ -709,14 +709,14 @@ export async function renderCurriculum(area) {
         const centerHtml = `
           <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:var(--fw-strong);">
             ${topScoringBatch ? `<span style="color:var(--admin-text-main, #f8fafc);">Top Batch: <strong style="color:var(--quad-c);">${escHtml(topScoringBatch.cleanBatch)} (${topScoringBatch.avgScore}%)</strong></span><span style="color:#475569;">·</span>` : ''}
-            <span style="color:var(--admin-text-main, #f8fafc);">Total Batches: <strong style="color:#38bdf8;">${filteredBatches.length}</strong></span>
+            <span style="color:var(--admin-text-main, #f8fafc);">Total Batches: <strong style="color:var(--quad-c);">${filteredBatches.length}</strong></span>
             <span style="color:#475569;">·</span>
-            <span style="color:var(--admin-text-main, #f8fafc);">Total Students: <strong style="color:#38bdf8;">${totalStudents}</strong></span>
+            <span style="color:var(--admin-text-main, #f8fafc);">Total Students: <strong style="color:var(--quad-c);">${totalStudents}</strong></span>
           </div>
         `;
 
         const editBtnStyle = isEditMode
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#060b18;transition:all 0.15s ease;'
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#060b18;transition:all 0.15s ease;'
           : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
         const editBtnLabel = isEditMode
           ? `${getSvgIcon('check', 14)} Done Editing`
@@ -749,7 +749,7 @@ export async function renderCurriculum(area) {
           const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
           const sc = b.schedCfg || { durationWeeks: 4, meetingsPerWeek: 6, totalMeetings: 24, currentMeeting: null, currentWeek: null };
           const durCellHtml = `<div style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();" ondblclick="event.stopPropagation();">
-              <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--cyan-adaptive,#38bdf8);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
+              <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--cyan-adaptive);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
                 ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
               </select>
               <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--grade-b,#6ce615);border:1px solid rgba(108, 230, 21,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
@@ -772,9 +772,9 @@ export async function renderCurriculum(area) {
             <tr style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
               <!-- Batch Identity: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
               ${showProgramCol ? `<td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-body);border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.progName)}</td>` : ''}
-              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--cyan-adaptive);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
               <td style="text-align:center;padding:0 8px;white-space:nowrap;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${b.statusBadge}</td>
-              <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.studentCount}</td>
+              <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--cyan-adaptive);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.studentCount}</td>
               <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.startDate)}</td>
               <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:${isEditMode ? '1px solid var(--admin-border-subtle,rgba(255,255,255,0.04))' : '2px solid var(--admin-border-divider,rgba(255,255,255,0.18))'};white-space:nowrap;">${escHtml(b.endDate)}</td>
               ${isEditMode ? `<td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${durCellHtml}</td>` : ''}
@@ -815,12 +815,12 @@ export async function renderCurriculum(area) {
         <div style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden;">
 
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
-            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important;border-radius:6px;">
+            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important;border-radius:6px;">
               <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);color:#cccccc;">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #111111);color:#cccccc;">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
-                    <th colspan="${identityColspan}" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#38bdf8 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="${identityColspan}" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:var(--quad-c) !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       BATCH IDENTITY
                     </th>
                     <th colspan="2" class="super-hdr super-hdr-theme-c" style="color:var(--quad-c) !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
@@ -840,7 +840,7 @@ export async function renderCurriculum(area) {
                     </th>
                   </tr>
                   <!-- Row 2: Sub Headers (top: 30px) -->
-                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #0f172a);color:#cccccc;">
+                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #111111);color:#cccccc;">
                     <!-- Batch Identity Columns: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
                     ${showProgramCol ? `<th${getSortCls(window._boardBatchSort, 'program')} style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM</th>` : ''}
                     <th${getSortCls(window._boardBatchSort, 'batch')} style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH</th>
@@ -879,9 +879,9 @@ export async function renderCurriculum(area) {
                   <tr style="height:40px;line-height:40px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);font-size:12px;">
                     <!-- Batch Identity Totals -->
                     ${showProgramCol ? `<td style="text-align:left;padding:0 8px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">TOTAL</td>` : ''}
-                    <td style="text-align:center;padding:0 8px;color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${showProgramCol ? `${filteredBatches.length} Batches` : `TOTAL (${filteredBatches.length})`}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--cyan-adaptive);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${showProgramCol ? `${filteredBatches.length} Batches` : `TOTAL (${filteredBatches.length})`}</td>
                     <td style="text-align:center;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>
-                    <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--cyan-adaptive, #38bdf8);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalStudents}</td>
+                    <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--cyan-adaptive);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalStudents}</td>
                     <td style="text-align:center;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>
                     <td style="text-align:center;padding:0 6px;border-right:${isEditMode ? '1px solid var(--admin-border-subtle,rgba(255,255,255,0.06))' : '2px solid var(--admin-border-divider,rgba(255,255,255,0.18))'};white-space:nowrap;">—</td>
                     ${isEditMode ? `<td style="text-align:center;padding:0 6px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">—</td>` : ''}

@@ -1029,15 +1029,15 @@ export function resolveInstitutionGradeHex(gradeSymbol, fallbackHex, institution
   const isLight = isLightThemeActive();
   if (isLight) {
     if (inst === 'CEC') {
-      if (g === '★' || g === 'S' || g === 'A') return '#0369a1'; // Blueberry
-      if (g === 'B') return '#0e7490'; // Deep Teal
+      if (g === '★' || g === 'S' || g === 'A') return '#0369a1'; // Butterfly Pea
+      if (g === 'B') return '#0d9488'; // Mint Tea
     } else {
-      if (g === '★' || g === 'S' || g === 'A') return '#2e6f24'; // Kiwi
-      if (g === 'B') return '#4d7c0f'; // Pear
+      if (g === '★' || g === 'S' || g === 'A') return '#15803d'; // Jade Tea
+      if (g === 'B') return '#65a30d'; // Matcha
     }
-    if (g === 'C' || g === 'R' || g === 'REMEDIAL') return '#b58900'; // Durian
-    if (g === 'D') return '#c2410c'; // Papaya
-    if (g === 'E' || g === 'F' || g === 'FORGIVEN') return '#b91c2e'; // Pomegranate
+    if (g === 'C' || g === 'R' || g === 'REMEDIAL') return '#b58900'; // Honey
+    if (g === 'D') return '#ea580c'; // Thai Tea
+    if (g === 'E' || g === 'F' || g === 'FORGIVEN') return '#b91c2e'; // Red Wine
     return fallbackHex;
   }
   if (inst === 'CEC') {
@@ -1231,7 +1231,7 @@ export const isWeeklyExam = isExam; // Backward compatibility alias
  */
 export const TOPSCORE_COLORS = {
   // 1. Grade & Score Tiers (Nilai Ujian & Persentase)
-  STAR: '#22c55e', // 100% Star ★ uses Modern Editorial Green in Dark Mode (Light Mode: #2e6f24 Kiwi)
+  STAR: '#22c55e', // 100% Star ★ uses Modern Editorial Green in Dark Mode (Light Mode: #15803d Kiwi)
   STAR_8HEX: '#22c55eff', // 8-digit hex alias with alpha
   LEGEND_GIMMICK: '#a855f7', // Vibrant Purple exclusively for 100% celebration gimmick on Result Page
   LEGEND_GIMMICK_RGB: '168, 85, 247',
@@ -1421,7 +1421,7 @@ export const GRADE_PALETTE = {
     label: 'Alumni',
     predicate: 'Alumni',
     color: '#a855f7',
-    dark: '#6d28d9',
+    dark: '#7e22ce',
     light: '#c4b5fd',
     rgb: '139, 92, 246',
     glow: 'rgba(139, 92, 246, 0.4)',
@@ -1483,7 +1483,7 @@ export const DEFAULT_COLOR_SYSTEM = Object.freeze({
   rainbow3: '#facc15', // Pip 3: Kuning
   rainbow4: '#22c55e', // Pip 4: Hijau
   rainbow5: '#38bdf8', // Pip 5: Biru
-  rainbow6: '#4f46e5', // Pip 6: Nila (Indigo)
+  rainbow6: '#7e22ce', // Pip 6: Nila (Indigo)
   rainbow7: '#a855f7', // Pip 7: Ungu Spektrum (Tetap Ungu)
 
   // 5. Academic Grade Scale (Rapor Siswa)
@@ -2352,33 +2352,41 @@ export function rankDistractorsForVaultItem(target, candidatePool, count = 4) {
 export function getClassSvgIcon(name = '', size = 18, strokeColor = '#38bdf8') {
   const n = String(name || '').toLowerCase();
 
-  // 1. Vocabulary / Lexicon / Word Bank / Vault
+  // 1. Vocabulary / Lexicon / Word Bank / Vault (Closed book with bookmark)
   if (n.includes('vocab') || n.includes('lexic') || n.includes('word') || n.includes('vault') || n.includes('lexis')) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><polyline points="11 2 11 9 13.5 7.2 16 9 16 2"></polyline></svg>`;
   }
-  // 2. Pronunciation / Accent / Phonetics
-  if (n.includes('pronun') || n.includes('accent') || n.includes('phonet') || n.includes('intonat')) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+  // 2. Pronunciation / Accent / Phonetics (Acoustic waveform — distinct from plain mic)
+  if (n.includes('pronun') || n.includes('pronc') || n.includes('accent') || n.includes('phonet') || n.includes('intonat')) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><line x1="3" y1="10" x2="3" y2="14"></line><line x1="7.5" y1="6" x2="7.5" y2="18"></line><line x1="12" y1="3" x2="12" y2="21"></line><line x1="16.5" y1="7" x2="16.5" y2="17"></line><line x1="21" y1="10" x2="21" y2="14"></line></svg>`;
   }
   // 3. Listening / Audio / Sound
   if (n.includes('listen') || n.includes('audio') || n.includes('hear') || n.includes('sound')) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`;
   }
-  // 4. Grammar / Structure / Writing / Composition / Basic
-  if (n.includes('gramm') || n.includes('struct') || n.includes('writ') || n.includes('compos') || n.includes('basic')) {
+  // 4. Grammar for Speaking (GFS / GFORS) — distinct speech bubble with structured syntax lines
+  if (n.includes('grammar for speaking') || n.includes('gfors') || /\bgfs\b/.test(n)) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line></svg>`;
+  }
+  // 5. Basic English (Foundational blocks — distinct from Grammar)
+  if (n.includes('basic')) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>`;
+  }
+  // 6. Grammar / Structure / Writing / Composition (Pen nib)
+  if (n.includes('gramm') || n.includes('grmmr') || n.includes('struct') || n.includes('writ') || n.includes('compos')) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>`;
   }
-  // 5. Presentation / Public / Business
+  // 7. Presentation / Public / Business
   if (n.includes('present') || n.includes('public') || n.includes('busin') || n.includes('pitch')) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`;
   }
-  // 6. Storytelling / Reading / Literature / Narrative
+  // 8. Storytelling / Reading / Literature / Narrative (Open book)
   if (n.includes('story') || n.includes('read') || n.includes('litera') || n.includes('narrat')) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`;
   }
-  // 7. Speaking / Conversation / Roleplay / Oral
+  // 9. Speaking / Conversation / Roleplay / Oral (Dual dialogue bubbles)
   if (n.includes('speak') || n.includes('convers') || n.includes('talk') || n.includes('oral') || n.includes('roleplay')) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"></path><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path></svg>`;
   }
   // 8. General / Fallback / Globe
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="class-svg-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
@@ -2578,7 +2586,7 @@ export function detectClassDiscipline(classObjOrName) {
   if (/\b(speaking|public\s*speaking)\b/i.test(name) || /-[0-9]*(?:SPK|SPEAK)\b/i.test(code)) {
     return 'SPEAKING';
   }
-  if (/\b(storytelling|story)\b/i.test(name) || /-[0-9]*(?:STT|STORY)\b/i.test(code)) {
+  if (/\b(storytelling|story)\b/i.test(name) || /-[0-9]*(?:STR|STT|STORY)\b/i.test(code)) {
     return 'STORYTELLING';
   }
   if (/\bgrammar\s*for\s*speaking\b/i.test(name) || /-[0-9]*(?:GFS|GFORS)\b/i.test(code)) {
@@ -2610,7 +2618,7 @@ export function resolveExamSlotFromTest(testObj, targetDiscipline, targetStepLev
   const normDisc = (d) => {
     const u = String(d || '').toUpperCase().trim();
     if (u === 'BASIC' || u === 'BASIC_ENGLISH' || u === 'BSC') return 'BASIC_ENGLISH';
-    if (u === 'STT' || u === 'STORY' || u === 'STORYTELLING') return 'STORYTELLING';
+    if (u === 'STR' || u === 'STT' || u === 'STORY' || u === 'STORYTELLING') return 'STORYTELLING';
     if (u === 'VCB' || u === 'VOCAB' || u === 'VOCABULARY') return 'VOCABULARY';
     if (u === 'GRM' || u === 'GRAM' || u === 'GRAMMAR') return 'GRAMMAR';
     if (u === 'SPK' || u === 'SPEAK' || u === 'SPEAKING') return 'SPEAKING';
@@ -2638,7 +2646,7 @@ export function resolveExamSlotFromTest(testObj, targetDiscipline, targetStepLev
   const isExam = isPreTest || tType === 'EXAM' || tSub === 'EXAM' || tSub.includes('EXAM') || tCat === 'EXAM' || /\b(EXAM|MID|FINAL|EVALUATION)\b/.test(title) || /-(?:EX[1-4]|EXAM|[A-D]-EXAM)\b/.test(shell);
   if (!isExam) return null;
 
-  // Match discipline (checks both class metadata and test shell_code/title, including STT)
+  // Match discipline (checks both class metadata and test shell_code/title, including STR / legacy STT)
   const testDisc = detectClassDiscipline({
     name: `${className} ${title}`,
     code: `${classCode} ${shell}`

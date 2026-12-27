@@ -1118,13 +1118,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
           if (witaStart && witaNow < witaStart) {
             hideLoading();
-            alert('This test has not started yet. Please wait until ' + witaStart.toLocaleString());
+            showToast('This test has not started yet. Please wait until ' + witaStart.toLocaleString(), 'warning');
             window.location.href = withInstQuery('lobby.html');
             return;
           }
           if (witaEnd && witaNow > witaEnd) {
             hideLoading();
-            alert('This test has already expired.');
+            showToast('This test has already expired.', 'warning');
             window.location.href = withInstQuery('lobby.html');
             return;
           }
@@ -1513,7 +1513,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           if (nameEl) nameEl.innerHTML = renderSmartStudentName(session.student_name || 'Student', { nickname: session.nickname || '' });
           if (detailsEl) {
             const fallbackParts = [session.batch_name ? `Batch ${session.batch_name}` : '', session.program_name].filter(Boolean);
-            detailsEl.textContent = fallbackParts.length ? fallbackParts.join(' • ') : 'Cake English Course';
+            detailsEl.textContent = fallbackParts.length ? fallbackParts.join(' • ') : (session.institution_code === 'TOP' ? 'Top English Class' : 'Cake English Course');
           }
 
           fetch(`${SUPABASE_URL}/rest/v1/students?id=eq.${session.student_id}&select=*,institutions(name),programs(name),batches!batch_id(name),levels(name)`, {
@@ -1883,7 +1883,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
                 </p>
                 <div style="display:flex;flex-direction:column;gap:10px;align-items:stretch;">
                   ${e?.prereqTestId ? `
-                    <button type="button" onclick="window.location.href='test.html?id=${e.prereqTestId}'" style="height:40px;min-height:40px;max-height:40px;background:var(--hdr-dark, #141414);color:#ffffff;font-size:14px;font-weight:var(--fw-strong);padding:0 20px;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                    <button type="button" onclick="window.location.href='test.html?id=${e.prereqTestId}'" style="height:40px;min-height:40px;max-height:40px;background:var(--hdr-dark, #111111);color:#ffffff;font-size:14px;font-weight:var(--fw-strong);padding:0 20px;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
                       Go to Prerequisite Task &rarr;
                     </button>
                   ` : ''}
@@ -3348,7 +3348,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               }
             </style>
             <thead>
-              <tr style="background:var(--hdr-dark, #141414) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
+              <tr style="background:var(--hdr-dark, #111111) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
                 <th style="width:40px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">NO</th>
                 <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0 10px; border-right:1px solid rgba(255,255,255,0.16); vertical-align:middle;">QUESTIONS</th>
                 <th style="width:60px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:0 4px; vertical-align:middle;">STATUS</th>
@@ -3382,7 +3382,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               const isPendingTx = Boolean(window._monologuePendingTranscriptions?.has(qItem.id));
               const isRawPlaceholder = /^\[Audio Recorded[^\]]*\]$/i.test(rawAnsStr);
               if (isPendingTx) {
-                statusHtml = `<span style="color:var(--clr-accent, #0284c7); font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+                statusHtml = `<span style="color:var(--clr-accent, #0369a1); font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
               } else if (isRawPlaceholder) {
                 statusHtml = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Audio pending transcription — tap to re-record">⚠</span>`;
               } else {
@@ -3391,11 +3391,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             } else if (isSelected) {
               rowBg = 'var(--clr-surface-1)';
               rowText = 'var(--clr-text-1)';
-              noColor = 'var(--clr-accent, #0284c7)';
+              noColor = 'var(--clr-accent, #0369a1)';
               statusHtml = `<span class="mono-rec-dot" title="Active / Recording"></span>`;
             }
 
-            tr.style.cssText = `background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #06b6d4)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #06b6d4); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'}; transition:background 0.15s ease;`;
+            tr.style.cssText = `background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #38bdf8)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #38bdf8); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'}; transition:background 0.15s ease;`;
             tr.innerHTML = `
               <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid var(--clr-border-subtle);">${qIdx + 1}</td>
               <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid var(--clr-border-subtle);">${escapeHtml(qPrompt)}</td>
@@ -3431,7 +3431,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             monoSubmitBtn.type = 'button';
             monoSubmitBtn.id = 'mono-submit-btn';
             monoSubmitBtn.textContent = '✔ Submit Test';
-            monoSubmitBtn.style.cssText = 'width:100%; height:50px; min-height:50px; max-height:50px; border:none; border-radius:12px; background:linear-gradient(135deg, #0284c7, #0ea5e9); color:#cccccc; font-size:16px; font-weight:var(--fw-strong); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(2,132,199,0.35);';
+            monoSubmitBtn.style.cssText = 'width:100%; height:50px; min-height:50px; max-height:50px; border:none; border-radius:12px; background:linear-gradient(135deg, #0369a1, #38bdf8); color:#cccccc; font-size:16px; font-weight:var(--fw-strong); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(3, 105, 161,0.35);';
             monoSubmitBtn.addEventListener('click', () => {
               if (window._isSpeechRecognitionEngaged) return;
               monoSubmitBtn.disabled = true;
@@ -4532,7 +4532,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       camActionBtn.type = 'button';
       camActionBtn.className = 'desc-cam-btn-lg';
       camActionBtn.title = 'Take Photo';
-      camActionBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#cccccc; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
+      camActionBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); background:linear-gradient(135deg, #0369a1 0%, #0369a1 100%); color:#cccccc; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
       camActionBtn.innerHTML = getSvgIcon('camera', 26);
       card3.appendChild(camActionBtn);
 
@@ -4834,11 +4834,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
     window._monologuePendingTranscriptions = window._monologuePendingTranscriptions || new Map();
     window._monologueAudioPayloadsByQ = window._monologueAudioPayloadsByQ || new Map();
 
-    async function transcribeMonologueAudioBlob(targetRow, targetSnap, audioPayload) {
+    async function transcribeMonologueAudioBlob(targetRow, targetSnap, audioPayload, existingHint = '') {
       if (!targetRow?.id || !audioPayload?.base64) return null;
       window._monologueAudioPayloadsByQ.set(targetRow.id, audioPayload);
       const qPrompt = targetSnap?.question_text || targetSnap?.questionText || targetSnap?.question || targetSnap?.text || '';
       const topicName = targetSnap?.topic || testData?.title || 'Storytelling';
+      const cleanHint = String(existingHint || '').trim();
+      const isHintPlaceholder = !cleanHint || /^\[Audio Recorded[^\]]*\]$/i.test(cleanHint);
       const task = (async () => {
         try {
           const sb = await getSupabase();
@@ -4847,7 +4849,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               mode: 'quick_check',
               topic: topicName,
               question: qPrompt,
-              answer: '',
+              answer: isHintPlaceholder ? '' : cleanHint,
               audio_base64: audioPayload.base64,
               audio_mime_type: audioPayload.mimeType || 'audio/webm'
             }
@@ -4857,7 +4859,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (qcRes.data.scores) {
               window._monologueAudioScoresByQ[targetRow.id] = qcRes.data.scores;
             }
-            if (aiTranscript && !/^\[Audio Recorded[^\]]*\]$/i.test(aiTranscript)) {
+            const curSaved = String(answeredMap[targetRow.id] || '').trim();
+            const curIsPlaceholder = !curSaved || /^\[Audio Recorded[^\]]*\]$/i.test(curSaved);
+            if (curIsPlaceholder && aiTranscript && !/^\[Audio Recorded[^\]]*\]$/i.test(aiTranscript)) {
               answeredMap[targetRow.id] = aiTranscript;
               if (window.answeredMap) window.answeredMap[targetRow.id] = aiTranscript;
               updateActiveChipOnly(targetRow.id, aiTranscript);
@@ -4875,6 +4879,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               }
               return aiTranscript;
             }
+            return aiTranscript || cleanHint;
           }
         } catch (err) {
           console.warn('[Monologue] Background audio transcription failed:', err);
@@ -4956,7 +4961,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               <span></span><span></span><span></span>
             </div>
             <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--clr-text-1);">● Recording your story...</div>
-            <div id="mono-live-words-${row.id}" style="font-size:14px; font-weight:var(--fw-strong); color:#0284c7; background:#e0f2fe; border:1px solid #bae6fd; height:30px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px;">${wordCountVal} / ${minWords}+ words</div>
+            <div id="mono-live-words-${row.id}" style="font-size:14px; font-weight:var(--fw-strong); color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; height:30px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px;">${wordCountVal} / ${minWords}+ words</div>
           </div>
         `;
       };
@@ -5050,7 +5055,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           const stName = session?.student_name || session?.name || window.__studentName || 'Student';
           const stNis = session?.nis || window.__studentNis || '';
           const rawTitle = String(testData?.title || testData?.shell_code || 'Storytelling').trim();
-          const progLabel = String(session?.program_name || 'Camp').trim();
+          const instCode = String(session?.institution_name || session?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+          const progLabel = String(session?.program_name || 'Camp').replace(new RegExp(`^${instCode}\\s+`, 'i'), '').trim() || 'Camp';
+          const batchLabel = String(session?.batch_name || '').replace(new RegExp(`^(?:${instCode}\\s+)?(?:${progLabel}\\s+)?`, 'i'), '').trim();
           let derivedClassName = String(testData?.class_name || testData?.classes?.name || '').trim();
           if (!derivedClassName) {
             const mCls = rawTitle.match(/(?:^|\s)((?:1st|2nd|3rd|First|Second|Third)\s+(?:Storytelling|Speaking|Grammar|Vocabulary|Pronunciation))/i);
@@ -5062,9 +5069,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             ? `Test ${String(ord).padStart(2, '0')}`
             : (String(testData?.shell_code || rawTitle).trim() || 'Test');
           syncToSheets('uploadAudio', {
-            institution: session?.institution_name || session?.institution_code || 'CEC',
+            institution: instCode,
             program: progLabel,
-            batch: session?.batch_name || '',
+            batch: batchLabel,
             className: derivedClassName,
             topicFolder,
             studentNis: stNis,
@@ -5083,12 +5090,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           archiveAudioToDrive(audioPayload);
         }
         const isPlaceholder = !clean || /^\[Audio Recorded[^\]]*\]$/i.test(clean);
-        if (audioPayload?.base64 && isPlaceholder) {
-          const rb = document.getElementById(`mono-row-status-${row.id}`);
-          if (rb) {
-            rb.innerHTML = `<span style="color:#0284c7; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+        if (audioPayload?.base64) {
+          if (isPlaceholder) {
+            const rb = document.getElementById(`mono-row-status-${row.id}`);
+            if (rb) {
+              rb.innerHTML = `<span style="color:#0369a1; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+            }
           }
-          transcribeMonologueAudioBlob(row, snap, audioPayload);
+          transcribeMonologueAudioBlob(row, snap, audioPayload, clean);
         }
         renderTranscriptWithHighlights(clean, null);
         tipBox.style.display = 'none';
@@ -5100,7 +5109,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const MONO_MAX_SEC = isDailyTask ? 180 : 0;
 
       const getMonoGradeStage = (pct) => {
-        if (pct >= 80) return '#0284c7'; // Grade A (Blue)
+        if (pct >= 80) return '#0369a1'; // Grade A (Blue)
         if (pct >= 60) return '#0d9488'; // Grade B (Teal)
         if (pct >= 40) return '#b58900'; // Grade C (Yellow)
         if (pct >= 20) return '#f47c2d'; // Grade D (Orange)
@@ -5174,7 +5183,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             answeredMap[row.id] = ansText;
             updateActiveChipOnly(row.id, ansText);
             if (rowBadge) {
-              rowBadge.innerHTML = `<span style="color:#0284c7; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+              rowBadge.innerHTML = `<span style="color:#0369a1; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
             }
             persistLocalBuffer();
             scheduleDebouncedAutoSave(row.id, ansText, 400);
@@ -5205,7 +5214,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
           activeAudioRec = createCompressedAudioRecorder({
-            audioBitsPerSecond: 20000,
+            audioBitsPerSecond: 16000,
             maxSilenceMs: 6000,
             onSilence() {
               if (androidAudioTimer) { clearInterval(androidAudioTimer); androidAudioTimer = null; }
@@ -5251,7 +5260,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           return;
         }
 
-        activeAudioRec = createCompressedAudioRecorder({ audioBitsPerSecond: 20000 });
+        activeAudioRec = createCompressedAudioRecorder({ audioBitsPerSecond: 16000 });
         activeAudioRec.start().catch(() => {});
 
         currentActiveSpeechSession = createSpeechSession({
@@ -5777,10 +5786,18 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       document.body.classList.add('conv-embedded-mode');
 
+      const fmtDlgTitle = formatTestDisplay(testData);
       const titleEl = document.getElementById('test-main-title');
-      if (titleEl) titleEl.textContent = String(testData?.title || 'DIALOGUE').toUpperCase();
+      if (titleEl) {
+        titleEl.textContent = fmtDlgTitle.line1 || String(testData?.title || 'DIALOGUE').toUpperCase();
+        titleEl.setAttribute('title', fmtDlgTitle.fullTitle || testData?.title || 'DIALOGUE');
+      }
       const subEl = document.getElementById('test-title-sub');
-      if (subEl) subEl.textContent = String(testData?.payload?.theme || testData?.payload?.category || 'DIALOGUE').toUpperCase();
+      if (subEl) {
+        const subTxt = fmtDlgTitle.line2 || String(testData?.payload?.theme || testData?.payload?.category || 'DIALOGUE').toUpperCase();
+        subEl.textContent = subTxt;
+        subEl.setAttribute('title', subTxt);
+      }
       const syncEl = document.getElementById('sync-status-text');
       if (syncEl) syncEl.textContent = 'Live';
 

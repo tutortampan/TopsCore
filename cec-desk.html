@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="google" content="notranslate" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>CEC-Desk — Cake English Course</title>
+  <title>CEC Desk</title>
   <link rel="manifest" href="manifest-cec-desk.json" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CEC-Desk" />
@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261226_v384" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261226_v384" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261227_v386" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261228_v398" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261223_v379" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261228_v396" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -111,6 +111,7 @@
         </div>
         <span class="dch-meeting-lbl">Meeting</span>
       </div>
+      <span class="dch-session-date" id="dch-session-date"></span>
       <span class="dch-class-name" id="dch-class-name">Class</span>
       <div class="dch-tutor-chip">
         <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
@@ -187,13 +188,13 @@
           <span class="hidden" id="launcher-title-text">Level &amp; Class Selection</span>
           <span class="hidden" id="launcher-institution-badge"></span>
 
-          <!-- Section B: Persistent 5 Class Panels Matrix (CLASS | TIME | ROOM | TUTOR) -->
+          <!-- Section B: Persistent 5 Class Panels Matrix (TIME | CLASS | ROOM | TODAY) -->
           <div class="tutor-field" id="box-class-matrix" style="margin-bottom:0;">
             <div class="class-columns-header">
+              <span class="col-hdr-time">TIME</span>
               <span class="col-hdr-class">CLASS</span>
               <span class="col-hdr-room">ROOM</span>
-              <span class="col-hdr-tutor">TUTOR</span>
-              <span class="col-hdr-time">TIME</span>
+              <span class="col-hdr-day" id="schedule-col-hdr-day">TODAY</span>
             </div>
             <div class="class-matrix-grid" id="class-matrix-grid">
               <!-- Dynamically rendered 5 vertical class cards -->
@@ -295,12 +296,12 @@
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
                 <colgroup>
-                  <col style="width: 11%;" />
-                  <col style="width: 39%;" />
-                  <col style="width: 12.5%;" />
-                  <col style="width: 12.5%;" />
-                  <col style="width: 12.5%;" />
-                  <col style="width: 12.5%;" />
+                  <col style="width: 10%;" />
+                  <col style="width: 30%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
                 </colgroup>
                 <thead>
                   <tr class="tutor-super-hdr-row">
@@ -400,11 +401,11 @@
           <div class="attendance-table-wrap fines-table-wrap">
             <table class="attendance-4col-table fines-datagrid-table" id="table-fines-matrix">
               <colgroup>
-                <col style="width: 11%;" />
-                <col style="width: 39%;" />
-                <col style="width: 22%;" />
-                <col style="width: 14%;" />
-                <col style="width: 14%;" />
+                <col style="width: 10%;" />
+                <col style="width: 30%;" />
+                <col style="width: 24%;" />
+                <col style="width: 18%;" />
+                <col style="width: 18%;" />
               </colgroup>
               <thead>
                 <tr class="tutor-super-hdr-row">
@@ -458,7 +459,7 @@
           </ul>
         </div>
         <div class="tutor-modal-footer">
-          <button type="button" class="btn-modal-cancel" id="btn-cancel-close-modal">CLOSE</button>
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-close-modal">CANCEL</button>
           <button type="button" class="btn-modal-confirm-close" id="btn-confirm-close-session">CLOSE SESSION</button>
         </div>
       </div>
@@ -478,7 +479,7 @@
           <select class="hidden" id="select-modal-exam-target" style="display:none !important;"></select>
         </div>
         <div class="component-selector-modal-footer">
-          <button type="button" class="btn-modal-cancel" id="btn-cancel-select-exam">CLOSE</button>
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-select-exam">CANCEL</button>
           <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-start-exam" style="background:var(--grade-d, #f47c2d);border:none;border-radius:999px;">START EXAM &rarr;</button>
         </div>
       </div>
@@ -512,7 +513,7 @@
           </div>
         </div>
         <div class="tutor-modal-footer">
-          <button type="button" class="btn-modal-cancel" id="btn-cancel-pay-modal">CLOSE</button>
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-pay-modal">CANCEL</button>
           <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-payment">RECORD PAYMENT</button>
         </div>
       </div>
@@ -610,6 +611,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261223_v379"></script>
+  <script type="module" src="js/tutor.js?v=20261228_v396"></script>
 </body>
 </html>

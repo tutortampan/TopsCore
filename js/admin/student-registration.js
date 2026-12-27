@@ -178,7 +178,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             <span class="student-reg-dropzone-icon">${getSvgIcon('upload', 26)}</span>
             <div style="font-size: 12px; font-weight:var(--fw-strong); color: #cccccc; text-align: center;">Click or drag &amp; drop Excel / CSV</div>
             <div style="font-size: 12px; color: var(--fm-text-muted); margin-top: 2px;">.xlsx, .xls, .csv</div>
-            <div id="dropzone-file-name" style="margin-top: 4px; font-size: 12px; font-weight:var(--fw-strong); color: #818cf8; display: none; text-align: center;"></div>
+            <div id="dropzone-file-name" style="margin-top: 4px; font-size: 12px; font-weight:var(--fw-strong); color: #a855f7; display: none; text-align: center;"></div>
           </div>
 
           <!-- Format Guide -->
@@ -1167,10 +1167,10 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:var(--fw-strong);">
         <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain B</strong> · Student Ingestion Engine</span>
         <span>·</span>
-        <span style="color:#38bdf8;font-weight:var(--fw-strong);">Unified Registration</span>
+        <span style="color:var(--quad-c);font-weight:var(--fw-strong);">Unified Registration</span>
       </div>
     `;
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:6px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;cursor:pointer;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;cursor:pointer;';
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
         <button type="button" class="btn btn-sm" id="btn-export-students-csv" style="${neutralGhostBtn}">

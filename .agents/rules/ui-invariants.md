@@ -73,6 +73,7 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
   - **Center (`centerHtml`)**: General page info / summary counters (e.g., `Total Tests`, `Enrolled`, `Class Avg`, schedule status), when present.
   - **Right (`rightHtml`)**: Action buttons, with the **`Edit Mode` button ALWAYS positioned at the far right (paling kanan)**.
 - **Uniform Borderless Solid D2→D3 Color for All Bottom Bar Buttons**: All action buttons inside `#admin-bottom-infobar` / `.workspace-lower-panel` MUST share a uniform borderless solid fill elevated from the `D1` bar (`background: var(--dark-chrome); border: none; color: #e5e7eb;`, hover `background: var(--dark-hover); color: #ffffff;`), zero white outline border, highlighting with a solid semantic/accent fill only when an edit toggle is actively ON.
+- **Admin Workstation Sidebar Navigation (`room.html` SSOT)**: The `CEC | TOP` official logo switcher (`icons/cec-logo.svg` & `icons/top-logo.svg`) sits at the top of `#admin-sidebar` (`#sidebar-top-corner-container`, transparent, borderless, sharp `border-radius: 0` original shape). Duplicate top-right `#topbar-tenant-switcher` is prohibited. The `EXIT / LOGOUT` button (`#admin-logout-btn`) sits at the bottom of `#admin-sidebar` (`.sidebar-corner-bottom`, `40px`).
 
 ### 1.4 Centered Loading States & Canonical Component Invariant (Rule SSOT)
 - **Zero Corner-Drifting Rule**: All loading spinners, skeletons, and async messages strictly render centered horizontally and vertically (`display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; flex: 1 1 0 !important; margin: auto !important;`). Spinners must NEVER drift into top-left or corners.
@@ -125,15 +126,18 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
     - **2 Tombol (Dual Buttons — "Ujung dan Ujung")**: Posisi **UJUNG DAN UJUNG (Flush Opposite Ends)**. Tombol penutup/sekunder (`CLOSE`) menempel rapat di ujung KIRI (`margin-right: auto !important;`), dan tombol aksi utama (Save/Submit/Confirm) menempel rapat di ujung KANAN (`justify-content: space-between !important;`).
     - **3 Tombol (Triple Buttons — "Kiri, Tengah, Kanan")**: Posisi **KIRI, TENGAH, DAN KANAN (Left, Center, Right)**. Tombol penutup/kembali (`CLOSE` / `BACK`) di ujung KIRI, tombol aksi alternatif/sekunder (misal Reset/Preview) di TENGAH, dan tombol aksi utama (Save/Submit/Next) di ujung KANAN (`justify-content: space-between !important;`).
     - **4 Tombol atau Lebih (N-Buttons Distribution)**: Terdistribusi merata dari ujung kiri ke ujung kanan (*evenly distributed edge-to-edge* via `justify-content: space-between !important;`).
-    - **Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant)**: Tombol penutup/pembatalan di sisi kiri CTA Area **WAJIB bernama `CLOSE`** (DILARANG menggunakan `Cancel`). Seluruh tombol `CLOSE` di setiap floating window, modal, wizard, dialog, dan popup **MUTLAK berada di sisi KIRI CTA**. DILARANG KERAS tombol Close bergeser ke tengah saat terdapat tombol aksi di sisi kanan.
+    - **Universal Left-Anchored `CANCEL` / `CLOSE` Button Standard (SSOT)**: Seluruh tombol batal/penutup **MUTLAK berada di ujung KIRI CTA Area** dengan warna solid **merah Grade E clay** (`var(--grade-e, #B91C2E)`, teks putih). Gunakan label **`CANCEL`** untuk dialog aksi/konfirmasi yang memiliki pasangan tombol kanan (`CONFIRM`, `UPDATE PIN`, `CLOSE SESSION`, `RECORD PAYMENT`, `START EXAM`); gunakan label **`CLOSE`** untuk pop-up baca saja (`CLASSMATE PROFILE`, `TUTOR PROFILE`, `PROFILE`). DILARANG menggeser tombol batal/penutup ke tengah saat ada tombol aksi di kanan.
   - **Button Size Golden Rules**:
     - Modal CTA Area (inside 40px CTA Footer): Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 30px !important; padding: 0 10px`–`20px !important; font-size: 12px !important; font-weight: var(--fw-strong) !important; border-radius: 10px !important;`). Must never exceed 30px.
     - In-Panel / Toolbar: Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 28px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 10px !important;`). Must never exceed 30px.
-  - **CTA Ghost-to-Solid Button Invariant (Standby Ghost, Hover/Click Solid Matte)**:
-    - Seluruh tombol aksi pada CTA Area (baik tombol sekunder `CLOSE` maupun tombol aksi utama) **WAJIB menggunakan pola Ghost-to-Solid**:
-      - **Standby (Default)**: Ghost Outline Mode (`background: transparent !important;`, border 1.5px dan teks menyala mengikuti warna semantik token tanpa glow).
-      - **Hover / Click (:active)**: Solid Filled Matte Mode (`background: [TOKEN_COLOR] !important; color: #FFFFFF / #0F172A; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); text-shadow: none !important;`).
-      - **Strict Stationary Hover**: DILARANG bergerak fisik saat hover (`transform: none !important;`).
+  - **CTA Confirmation Modal Button Standard (`CANCEL` / `CLOSE` Red Left / `CONFIRM` Grade A Green Right — SSOT)**:
+    - **Title Area (`40px`)**: Latar gelap institusi (`var(--hdr-dark)`), teks putih kapital (`#FFFFFF`), flush penuh tanpa padding luar.
+    - **Body & CTA Area (`40px`)**: Latar **terang netral** (`var(--tier-inset)` / `#FFFFFF`), tanpa border luar, sudut **`10px`**.
+    - **Tombol Kiri (`CANCEL` untuk dialog konfirmasi/aksi · `CLOSE` untuk pop-up baca saja)**: **Solid Merah Clay** (`var(--grade-e, #B91C2E)`, teks putih `#FFFFFF`, tinggi `30px`, radius `10px`).
+    - **Tombol Kanan (`CONFIRM` / `UPDATE` / aksi konfirmasi utama)**: **Solid Grade A Hijau Clay** (`var(--grade-a, #0E8A4D)`, teks putih `#FFFFFF`, tinggi `30px`, radius `10px`). *(Untuk tombol utilitas/sekunder netral seperti `+ CUSTOM`, gunakan solid **putih clay** `var(--tier-card)` teks gelap.)*
+    - **Strict Stationary Hover**: DILARANG bergerak fisik saat hover (`transform: none !important;`).
+  - **CTA Ghost-to-Solid Button Invariant (Admin Dark-Footer Toolbar Legacy)**:
+    - Tombol aksi sekunder pada toolbar/panel gelap Admin tetap boleh menggunakan pola Ghost-to-Solid (`background: transparent !important;`, border 1.5px, hover solid matte, `transform: none !important;`).
   - **Universal Satin Hairline Enterprise Palette SSOT (Zero Neon, Subtle Depth)**: Seluruh header gelap, footer/CTA, kartu utama, dan tombol di sistem TopsCore LMS menerapkan **Satin Hairline Finish** (anodized matte halus tanpa neon glow, tanpa `text-shadow`, tanpa `box-shadow: 0 0 Xpx`, dan `transform: none` saat hover):
     - **Header & Footer Bar**: Vertical sheen ultra-tipis (`--satin-sheen-hdr` / `--satin-sheen-ftr`), hairline top rim `inset 0 1px 0 rgba(255,255,255,0.12)`, dan bottom anchor `inset 0 -1px 0 rgba(0,0,0,0.42)`.
     - **Tombol Dark/CTA & Toolbar Light**: Tombol **Ghost CTA standby** tetap bersih/transparan (`background-image: none`) dengan hairline rim + layered ambient shadow (`--satin-shadow-btn-dark`), transisi halus `cubic-bezier(0.22, 1, 0.36, 1)`, dan feedback tekan `:active` ke dalam (`--satin-shadow-btn-active`). Kontrol toolbar terang menggunakan `--satin-sheen-btn-light` / `--satin-shadow-btn-light`.
@@ -148,10 +152,10 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 ### 1.5.6 Strict Zero-Pill & Zero-Box Inline Status Tag Invariant
 - **Eradication of Boxed Tags**: Tag status inline (seperti `(Cross-Class)`, `(Same Class)`, `(Repeat - 130)`, `(Alumni - 131)`) **MUTLAK DILARANG KERAS MENGGUNAKAN BORDER KOTAK, OUTLINE SQUIRCLE, ATAU LATAR BELAKANG PILL CAPSULE**.
 - **Pure Typography Inline Standard**: Tag status murni berupa teks tebal berbobot `font-weight: 600–700` dengan ukuran baku `font-size: 12px !important;` yang menempel rapi di sebelah nama siswa atau label grup:
-  - **Repeat**: Warna adaptif institusi via `var(--repeat-tag-color)` (**Durian `#B58900`** di CEC, **Dusty Rose `#9F465C`** di TOP), contoh: `Suke Ajai (Repeat - 130)`.
-  - **Alumni**: Warna Ungu (`#c084fc` / `var(--grade-star)`), contoh: `Siti Qori' Atun Hizbaeni (Alumni - 131)`.
-  - **Cross-Class**: Warna Oranye (`var(--grade-d, #f47c2d)`), contoh: `Duplicate Group 1 — Name: "..." (Cross-Class)`.
-  - **Same Class**: Warna Cyan (`#38bdf8` / `var(--primary-tactical)`), contoh: `Duplicate Group 1 — Name: "..." (Same Class)`.
+  - **Repeat (Table-Only Clean Tag)**: Format ringkas tanpa kata `Repeat` dan tanpa kurung: **`Nama Siswa - 123`** (bukan `(Repeat - 123)`), berwarna **Ube Latte Purple (`#6B21A8` light / `#C084FC` dark)** **hanya di dalam tabel (`td`)** — di luar tabel (card/title) tetap netral.
+  - **Alumni**: Warna **Ube Latte Purple (`#6B21A8` / `#C084FC` — `var(--grade-star)`)**, contoh: `Siti Qori' Atun Hizbaeni (Alumni - 131)`.
+  - **Cross-Class**: Warna Oranye Thai Tea (`var(--grade-d, #f47c2d)`), contoh: `Duplicate Group 1 — Name: "..." (Cross-Class)`.
+  - **Same Class**: Warna kuadran aktif (`var(--quad-c)` / `var(--primary-tactical)`), contoh: `Duplicate Group 1 — Name: "..." (Same Class)`.
 - **Mutual Exclusivity**: Status `(Repeat - ...)` dan `(Alumni - ...)` bersifat saling eksklusif; siswa yang mengulang tidak boleh menampilkan tag alumni.
 
 ### 1.5.7 Ordinal Superscript Invariant (`1ˢᵗ`, `2ⁿᵈ`, `3ʳᵈ`, `4ᵗʰ` SSOT)
@@ -173,7 +177,7 @@ Setiap kali pengguna mengunggah tangkapan layar (screenshot), agen WAJIB secara 
 2. **Card Internal Padding (Strict 10px Lock)**: Jarak konten dalam kartu ke garis border luar tepat 10px.
 3. **Dual-Scale Typography Architecture**: Skala terpusat (12px, 14px, 16px, 20px, 30px, 40px); mutlak nol font sub-12px dan nol angka perantara liar (18px, 13px, 15px).
 4. **Punctuation & Zero-Truncation**: Titik dua wajib menempel ke kata tanpa spasi (`Label:` bukan `Label :`), teks tidak terpotong (*zero truncation/ellipsis*).
-5. **Color SSOT, Semantic Precision & Single Hybrid Light Verification Mandate**: Menggunakan token resmi (Grade Vault tokens, **TOP Dusty Rose `#9F465C` / `#E08FA3`**, **CEC Durian `#B58900` / `#FACC15`**, Neutral White **`--primary-tactical: #EEEEEE`** menggantikan Tactical Cyan `#38BDF8` pada aksen UI netral, CSS variables `var(--clr-surface-1/2/3)`, `var(--clr-border-subtle/strong)`), dilarang keras hardcode warna lama (`#D5D5D5`/`#D3D6DE` sebagai canvas, atau cyan pada chrome TOP). **Sistem hanya memakai 1 tema aktif — tidak perlu perintah cek ganda Dark/Light/Navy.** Dilarang menggunakan warna hijau Grade A pada status input belum terverifikasi.
+5. **Color SSOT, Semantic Precision & Single Hybrid Light Verification Mandate**: Menggunakan token resmi (**9-Color Beverage Palette**, **D1–D4 / L1–L4 2.5% steps**, **Honey Grade C `#B58900`/`#FACC15` sebagai aksen bersama CEC & TOP dengan teks putih `#FFFFFF`**, **Ube Latte `#6B21A8`/`#C084FC`** untuk nickname & tag `- 123` khusus tabel, **Hibiscus Pink `#9D174D`/`#F9A8D4`**, dan `var(--quad-c)` / `var(--primary-tactical)`). Dilarang hardcode warna legacy (`#9F465C`/`#E08FA3` TOP Rose, Fruit Palette, `#131C31`/`#0E1626`, `#D5D5D5`/`#D3D6DE`, `#38bdf8` di chrome TOP). **Sistem hanya memakai 1 tema aktif — tidak perlu perintah cek ganda Dark/Light/Navy.** Dilarang menggunakan warna hijau Grade A pada status input belum terverifikasi.
 6. **Language Purity (100% English)**: Seluruh label, judul, tombol, dan pesan instruksi wajib dalam bahasa Inggris murni (zero mixed languages).
 7. **Clutter & Redundancy Eradication**: Mutlak nol deskripsi redundan (*Zero Subtitle Clutter* & *Zero Description Clutter*) dan mutlak nol pendaran neon liar pada posisi standby (*Flat Enterprise Precision & Zero Standby Aura*).
 
@@ -219,7 +223,7 @@ Setiap kali sistem melakukan pengurutan (*sorting*), merender daftar modul, kart
    - Hanya dikecualikan jika ada hierarki ordinal/numerik yang tegas dan mengikat (misal: urutan jenjang Level 1 $\rightarrow$ Level 2 $\rightarrow$ Level 3, urutan ranking juara 1 $\rightarrow$ 2 $\rightarrow$ 3, atau urutan topik kurikulum A1 $\rightarrow$ A2 $\rightarrow$ B1).
 
 ### 1.11 Single Active Theme Architecture (No Dark/Light Toggle Check)
-TopsCore LMS menggunakan **1 tema aktif tunggal** (Single Hybrid Light Theme: **TOP = Dusty Rose `#9F465C` + Navy `#131C31`**, **CEC = Durian/Yellow `#B58900` + Charcoal `#141414`**, dan aksen netral **White `#EEEEEE` mengikuti tema aktif** sebagai pengganti Tactical Cyan `#38BDF8`). Perintah pengecekan ganda tema Dark/Light/Navy telah **dihapus**. Skor `ABCDE` tetap memakai palet Grade Vault yang berlaku.
+TopsCore LMS menggunakan **1 tema aktif tunggal** (Single Hybrid Light Theme: **CEC Charcoal `D1–D4 #000000..#333333` / `L1–L4 #FFFFFF..#ECECEC`**, **TOP Deep Petrol Navy/Ice `D1–D4 #000000..#032F49` / `L1–L4 #FFFFFF..#E6EDF1`**, **Shared Honey Grade C Accent `#B58900`/`#FACC15` dengan teks putih `#FFFFFF`**). Perintah pengecekan ganda tema Dark/Light/Navy telah **dihapus**. Skor `ABCDE` memakai **9-Color Beverage Palette** (`§3.5`).
 
 ---
 
@@ -269,15 +273,23 @@ TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
 - **Urutan Prioritas Penyingkatan**: (1) **Nama Tengah** terlebih dahulu (`X.`, kanan ke kiri), (2) **Nama Depan / Awalan** kedua, (3) **Nama Belakang** terakhir.
 - **Guard Anti-Inisial Mutlak ("Jangan Sampai Jadi Inisial")**: Minimal **1 kata penuh** non-inisial wajib selalu tersisa (penanda gender `I` / `Ni` tidak dihitung sebagai kata penuh). Dilarang mengubah seluruh nama menjadi inisial semua (seperti `M. R. P.` atau `A. F.`).
 - **Kamus Singkatan Baku (Islam, Sasak, Bali, Jawa)**:
-  - **Islam**: `Ahmad`/`Achmad`/`Akhmad`/`Ahmat` $\to$ `A.`, `Muhammad` & variasi (`Muhamad`, `Mohammad`, `Mohamad`, `Mochammad`, `Mochamad`, `Muhammada`, `Moch.`, `Moh.`, `Muh.`) $\to$ `M.`, `Abdul`/`Abdur`/`Abdu` $\to$ `Abd.`, `Siti` $\to$ `St.`, `Haji` $\to$ `H.`, `Hajjah`/`Hajah` $\to$ `Hj.`.
+  - **Islam**: `Ahmad`/`Achmad`/`Akhmad`/`Ahmat` $\to$ `A.`, `Muhammad` & variasi (`Muhamad`, `Mohammad`, `Mohamad`, `Mochammad`, `Mochamad`, `Muhammada`, `Moch.`, `Moh.`, `Muh.`) $\to$ `M.` *(tulis penuh `Muhammad`/`Mohammad` selama muat)*, `Abdul`/`Abdur`/`Abdu` $\to$ `Abd.`, `Siti` $\to$ `St.`, `Haji` $\to$ `H.`, `Hajjah`/`Hajah` $\to$ `Hj.`.
   - **Sasak**: `Lalu` $\to$ `L.`, `Baiq` $\to$ `Bq.`, `Dende` $\to$ `Dd.`, `Mamiq` $\to$ `Mq.`, `Datu` $\to$ `Dt.`, `Raden` $\to$ `R.`.
   - **Bali**: `Ida Bagus` $\to$ `I.B.`, `Ida Ayu` $\to$ `I.A.`, `Anak Agung` $\to$ `A.A.`, `I/Ni Gusti` $\to$ `I/Ni Gst.`, `Cokorda`/`Tjokorda` $\to$ `Cok.`/`Tjok.`, `Dewa` $\to$ `Dw.`, `Desak` $\to$ `Dsk.`, serta urutan kelahiran `Wayan` (`Wyn.`), `Putu` (`Pt.`), `Gede` (`Gd.`), `Made` (`Md.`), `Kadek` (`Kd.`), `Nengah` (`Ng.`), `Nyoman` (`Nym.`), `Komang` (`Km.`), `Ketut` (`Kt.`).
   - **Jawa**: `Raden Mas` $\to$ `R.M.`, `Raden Ajeng` $\to$ `R.A.`, `Raden Roro` $\to$ `R.R.`, `Raden Ngabehi` $\to$ `R.Ng.`, `Kanjeng Raden` $\to$ `K.R.`, `Raden` $\to$ `R.`.
+- **Aturan Nickname, Gelar Adat & Tanda Baca (SSOT)**:
+  - **Gelar Adat Hindu & Sasak Diizinkan**: `Nyoman`, `Komang`, `Desak`, `Raden`, `Denda`, `Lale`, `Lalu`, `Baiq`, dan sejenisnya **diizinkan** sebagai panggilan/nickname; **`Ida Ayu`** dan **`Ida Bagus`** boleh disambung sebagai 1 panggilan.
+  - **Siswa Belum Login**: siswa yang belum pernah login dan belum memiliki nickname **dibiarkan kosong** (dilarang menebak otomatis).
+  - **Tutor**: memiliki nickname khusus masing-masing (`Mr. Am`, `Miss Gelis`, `Miss Qori'`, dll.); tanda petik asli (seperti **`Qori'`**) dipertahankan, **`Full Name`** bebas gelar (`Mr.`/`Miss` hanya di `Nickname`).
+  - **Nama Berstrip**: kata berstrip (seperti `Al-Hadid`) dianggap menyatu dengan kata berikutnya.
 
-### 2.8.2 Priority Student Name Column & Minimum-Resize Floor Invariant (Zero Name Clipping SSOT)
-- **Kolom Nama Siswa adalah Kolom Prioritas Utama**: Dalam setiap tabel yang memiliki kolom nama siswa (`STUDENT NAME` / `NAME` / `.col-name` / sel berisi `.smart-student-name`), kolom tersebut wajib mendapat perlindungan prioritas tertinggi saat penentuan lebar kolom maupun auto-resizing (`window.autoSizeTableColumns`). Kolom lain wajib mengalah/menyusut terlebih dahulu sebelum kolom nama siswa dipersempit, dan jika dilakukan auto-resize, kolom nama siswa **dipilih untuk seminimal mungkin di-resize**.
-- **Batas Maksimal Penyempitan (Hard Minimum Floor)**: Lebar kolom nama siswa **MUTLAK DILARANG** lebih sempit daripada lebar piksel yang dibutuhkan untuk menampilkan **nama terpanjang di tabel tersebut setelah disingkat sesuai aturan baku `formatMatrixStudentName`** (di mana gelar adat/agama, nama tengah, nama depan, dan nama belakang disingkat sesuai prioritas, sementara **nama panggilan/nickname dan minimal 1 kata penuh non-inisial wajib tetap utuh tanpa terpotong atau tersingkatkan**).
-- **Zero Ellipsis on Protected Student Names**: Kolom nama siswa dilarang menyusut hingga memotong nama menjadi elipsis (`Amin...`, `D. Mu...`). Apabila ruang benar-benar sempit, penyingkatan hanya boleh terjadi melalui `formatMatrixStudentName` + `autoFitStudentNames` sampai batas minimum floor tersebut (`getMinStudentNameColWidth`).
+### 2.8.2 Locked `STUDENTS DATA` 2-Tier (`20%` / `25%`) Width & Clean Name Display Invariant (SSOT)
+- **Kunci 2-Tier Total Grup `STUDENTS DATA`**: Pada seluruh tabel di Admin Workstation (`room.html`), total lebar grup kolom **`STUDENTS DATA`** (`super-hdr-students-data` / `super-hdr-identity`) **WAJIB dikunci 2-tier** via `window.autoSizeTableColumns(tableEl)` di `js/admin/datagrid.js`:
+  - **`20%`** dari total lebar tabel untuk tabel dengan **`≤ 4` kolom identitas** (Class Hub, Gradebook, Attendance, English Area) → sisa **`80%`** untuk kolom data padat.
+  - **`25%`** dari total lebar tabel untuk tabel dengan **`5` kolom identitas** yang memakai **`PIC`** (Students Roster, Sheraton Grade, Camp Report) → sisa **`75%`** untuk kolom data.
+  - Aturan lama (`1/3` / `30%–40%` / `max-width: 24vw` khusus `.col-name` / *Priority Student Name stretch*) **resmi dicabut dan dilarang digunakan kembali**.
+- **Alokasi Kolom Sub-Grup**: Kolom identitas ringkas memakai lebar minimum terukur via offscreen `<canvas>` agar tidak pernah terpotong (`LEVEL`: `60px`, `STEP`/`LVL`: `52px`, `BTC`/`BATCH`: `60px`, `NIS`: `88px`, `PIC`: `44px`, padding `0 4px`), dan **`NAME` / `STUDENT NAME`** menerima sisa tepat dari kuota `20%`/`25%` (safety floor `>= 100px`). Pada tabel yang muat dalam viewport (`<= 16` kolom data), `table-layout: fixed` diaktifkan sehingga sisa **`75%`/`80%`** dibagikan merata ke kolom data.
+- **Zero Ellipsis & Format Nama Bersih**: Kolom nama dilarang memakai `text-overflow: ellipsis`. Nama siswa diutamakan tampil utuh tanpa singkatan selama muat; nickname dan tag repeat **`- 123`** (bukan `(Repeat - 123)`) hanya diberi warna Ube Latte (`#6B21A8`) di dalam tabel (`td`).
 
 ---
 
@@ -289,10 +301,10 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
   - **Semua Merah Ikut Grade E**: Error, delete, bahaya, tanda bintang wajib `*`, alert kritis WAJIB merujuk ke Grade E (`--grade-e`, `var(--grade-e)`, `TOPSCORE_COLORS.E`, `.text-fail`).
   - **Semua Kuning Ikut Grade C**: Warning, latency alert, pending, draft WAJIB merujuk ke Grade C (`--grade-c`, `var(--grade-c)`, `TOPSCORE_COLORS.C`, `.text-warning`).
   - **Semua Hijau Ikut Grade A**: Sukses, kelulusan, online, published WAJIB merujuk ke Grade A (`--grade-a`, `var(--grade-a)`, `TOPSCORE_COLORS.A`, `.text-success`).
-  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **Single Hybrid Theme SSOT** (§3.5: TOP `#2E6F24` Kiwi / `#22C55E` on dark bar `D1`, CEC `#0369A1` Blue Java / `#38BDF8` on dark bar `D1`), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`).
+  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **Single Hybrid Theme SSOT** (§3.5: TOP `#15803D` Jade Tea / `#22C55E` dark, CEC `#0369A1` Butterfly Pea / `#38BDF8` dark), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Ube Latte Purple (`#6B21A8` light / `#C084FC` dark).
   - **Dynamic 5-Color Pass-Anchored SSOT**: All score colors, grades, and predicates resolve dynamically from `(score, passMin, maxScore)` via `resolveDynamicTier` (`AGENTS.md` §2.10): `[0, passMin)` split in 2 (`E LESS` / `D ENOUGH`), `[passMin, maxScore]` split in 3 (`C GOOD [Pass]` / `B VERY GOOD` / `A EXCELLENT`, `100% ★` student view = `PERFECT`).
-  - **Universal Grade Text & Badge Contrast**: Inside tables (`.grade-circle` / `.leaderboard-grade-chip`), grades render as plain colored letters/stars with **zero capsule fill, border, or glow** (Zero Table Capsule SSOT §4.9). Solid grade blocks outside tables use soft white (`#EEEEEE`) on dark Fruit Palette fills, and dark ink (`#141414`) on bright Durian (`#B58900`) headers.
-- **UI Chrome**: Kanvas workstation `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, tactical blue `#38BDF8`, indigo `#6366F1`.
+  - **Universal Grade Text & Badge Contrast (Grade C White Text SSOT)**: Inside tables (`.grade-circle` / `.leaderboard-grade-chip`), grades render as plain colored letters/stars with **zero capsule fill, border, or glow** (Zero Table Capsule SSOT §4.9). Solid grade blocks outside tables — **including Grade C Honey (`#B58900` / `#FACC15`)** — MUST use **pure white `#FFFFFF` text** everywhere.
+- **UI Chrome**: Menggunakan token 4-tier gelap (`D1–D4`) & 4-tier terang (`L1–L4`) per §3.5. Status normal (`Active`, `PIN`, `BTC`) memakai teks netral (`#141414` pada latar terang / `#FFFFFF` pada latar gelap).B8`, tactical blue `#38BDF8`, indigo `#6366F1`.
 - **Standar Warna 4-Pillar (ABCD System & ABCD Tema — E · C · A · Purple)**:
   - Pillar A (Theme A / Exam 1): **Grade E Red** (`--quad-a: var(--grade-e)`, `TOPSCORE_QUAD_COLORS.A`: `#ef4444` dark / `#b91c2e` light).
   - Pillar B (Theme B / Exam 2): **Grade C Yellow** (`--quad-b: var(--grade-c)`, `TOPSCORE_QUAD_COLORS.B`: `#facc15` dark / `#b58900` light).
@@ -340,33 +352,35 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
 ### 3.5 TopsCore Theme Architecture (`CEC Theme` & `TOP Theme` SSOT)
 Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (TopsCore Theme)** dengan **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`) dan **`TOP Theme`** (`data-institution="TOP"`). Tidak ada lagi dual Light/Dark Mode maupun tombol toggle Sun/Moon — secara teknis atribut internal `data-theme="light"` dipertahankan hanya sebagai kunci kompatibilitas DOM.
 
-| Institusi | D0 Void (Banner) | D1 Anchor (Header/Footer) | D2 Dark Canvas (`--tier-canvas`) | D3 Chrome (`--dark-chrome`) | D4 Hover (`--dark-hover`) | L1 Card | L2 Inset | L3 Input | Micro-Accent & Halo |
+| Institusi | D1 Void / Bar | D2 Dark Surface | D3 Chrome (`--dark-chrome`) | D4 Hover / Canvas | L1 Card | L2 Inset (2.5%) | L3 Sub-Inset | L4 Canvas Light | Shared Accent & Extra Beverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CEC** (`data-institution="CEC"`) | `#000000` | `#141414` | **`#333333` (`var(--dark-hover)`)** | `#262626` | `#333333` | `#FFFFFF` | `#E4E4E4` | `#F5F5F5` | **Durian** `#B58900` (light) / `#FACC15` (dark bg) • Halo `#FBF3D5` |
-| **TOP** (`data-institution="TOP"`) | `#000000` | `#0E1626` | **`#273657` (`var(--dark-hover)`)** | `#1C2842` | `#273657` | `#FFFFFF` | `#E1E5EE` | `#F4F6FA` | **Dusty Rose** `#9F465C` (light) / `#E08FA3` (dark bg) • Halo `#F7E8EC` |
+| **CEC** (`data-institution="CEC"`) | `#000000` | `#111111` | `#222222` | `#333333` | `#FFFFFF` | `#F9F9F9` | `#F2F2F2` | `#ECECEC` | **Honey Grade C** `#B58900` (light) / `#FACC15` (dark) • Halo `#FBF3D5` |
+| **TOP** (`data-institution="TOP"`) | `#000000` | `#011724` | `#022337` | `#032F49` | `#FFFFFF` | `#F6F9FB` | `#EEF3F6` | `#E6EDF1` | **Honey Grade C** `#B58900` (light) / `#FACC15` (dark) • Halo `#FBF3D5` |
 
-**Invarian Wajib Tema Hybrid (`D0–D4` Dark Chrome & Canvas + `L1–L3` Light Surfaces):**
-1. **Zero Dark Mode Toggle**: Seluruh halaman (`<html>`/`<body>`), script pre-paint, dan helper JS (`js/app.js`) tetap dikunci ke `data-theme="light"` sebagai kunci kompatibilitas DOM. Tombol **Theme Toggle (Sun/Moon)** tidak digunakan; banner bawah (`D0 #000000`, `40px`) memuat logo `topscore` di tengah dan tombol navigasi/logout di kiri/kanan.
-2. **Dark Canvas + Floating Light Cards (`D0–D4` + `L1–L3`)**: Banner memakai `D0 #000000`, header/footer/CTA memakai `D1` (`#141414` CEC / `#0E1626` TOP), canvas luar di balik kartu memakai **`D4` gelap (`#333333` CEC / `#273657` TOP)** agar tombol/header `D1` dan kartu putih `L1` sama-sama terpisah tajam, chrome sekunder/dock memakai `D3`, hover/active gelap memakai `D4`, sedangkan kartu utama tetap **`L1 #FFFFFF`** (`border: none`), kotak inset `L2` (`#E4E4E4` CEC / `#E1E5EE` TOP), dan input `L3` (`#F5F5F5` CEC / `#F4F6FA` TOP).
-3. **Grade Fruit Palette & Surface-Brightness Contrast Rule (LOCKED SSOT — Permanen)**:
-   - **Light Surface Fruit Palette**: **TOP**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate); **CEC**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate); Belum Exam `#64748B`.
-   - **Header Grade C Durian Contrast**: Teks pada header Grade C berlatar Durian (`#B58900`) wajib **`#141414`** (`6.10:1`).
-   - **Dark Surface Accent Rule (Kontras Permukaan Dinamis — WAJIB)**: Aksen yang tampil di atas permukaan **gelap** (header `#141414`/`#131C31`, `TIME | DAY | DATE`, `#top-program-bar`, `.universal-level-bar`, `#desk-classroom-header`, dan topbar Admin) **WAJIB** menggunakan varian aksen terang (`#EF4444`, `#FACC15`, `#22C55E` / Dusty Rose `#E08FA3` untuk TOP; `#EF4444`, `#FACC15`, `#38BDF8` untuk CEC).
-   - **TOP Brand Accent = Dusty Rose (Zero Cyan Leak on TOP Chrome)**: Seluruh aksen institusi **TOP** (tab aktif, loading spinner, label `TOP Tutor`, `.classmate-age`, `.fe-summary-lbl`, Radar/Beacon, focus ring login) **WAJIB** menggunakan **Dusty Rose** (`#9F465C` pada latar terang / `#E08FA3` pada latar gelap / `#F7E8EC` halo).
-4. **Neutral Active Tabs, Plain Rank Numbers & Soft Shadows**:
-   - **Tab Aktif Netral (`RANK | TESTS | ATTEND | FINES | FINAL`)**: Latar `#EEEEEE` / `#FFFFFF` dengan garis bawah `2px` (`#141414` CEC, `#131C31` TOP).
+**Invarian Wajib Tema Hybrid (`D1–D4` Dark Tiers + `L1–L4` Light Tiers, 2.5% Steps):**
+1. **Zero Dark Mode Toggle**: Seluruh halaman (`<html>`/`<body>`), script pre-paint, dan helper JS (`js/app.js`) dikunci ke `data-theme="light"` sebagai kunci kompatibilitas DOM. Tombol **Theme Toggle (Sun/Moon)** tidak digunakan; banner bawah (`D1 #000000`, `40px`) memuat logo `topscore` di tengah.
+2. **Dark Chrome + Light Cards (`D1–D4` + `L1–L4`)**: Banner/Header/Footer memakai `D1–D2` (`#000000`/`#111111` CEC, `#000000`/`#011724` TOP), chrome sekunder/dock memakai `D3` (`#222222` CEC, `#022337` TOP), hover/active gelap memakai `D4` (`#333333` CEC, `#032F49` TOP), sedangkan permukaan terang memakai 4 tingkat `2.5%`: `L1 #FFFFFF` (Card), `L2` (`#F9F9F9` CEC / `#F6F9FB` TOP Ice), `L3` (`#F2F2F2` CEC / `#EEF3F6` TOP Ice), `L4` (`#ECECEC` CEC / `#E6EDF1` TOP Ice).
+3. **9-Color Beverage Palette & White Text on Grade C (LOCKED SSOT — Permanen)**:
+   - **Shared Grades & Accents**: `E` **Red Wine** `#B91C2E` (`#EF4444` dark) · `D` **Thai Tea** `#EA580C` (`#F47C2D` dark) · `C` **Honey** `#B58900` (`#FACC15` dark — **Shared Accent untuk CEC & TOP**) · **Purple Ube Latte** `#6B21A8` (`#C084FC` dark — Pillar D, Alumni, **table-only nicknames & `- 123` repeat tags**) · **Pink Hibiscus** `#9D174D` (`#F9A8D4` dark).
+   - **TOP Grades**: `★/A` **Jade Tea** `#15803D` (`#22C55E` dark) · `B` **Matcha** `#65A30D` (`#6CE615` dark).
+   - **CEC Grades**: `★/A` **Butterfly Pea** `#0369A1` (`#38BDF8` dark — sole cyan) · `B` **Mint Tea** `#0D9488` (`#2DD4BF` dark).
+   - **Grade C Pure White Text SSOT**: Teks di atas **Grade C / Honey (`#B58900` / `#FACC15`)** WAJIB **putih murni (`#FFFFFF`)** di seluruh sistem (satu varian tunggal, dilarang teks gelap di atas Grade C).
+   - **Zero TOP Rose & Zero Cyan Leak on TOP Chrome**: Warna lama TOP Rose (`#9F465C` / `#E08FA3` / `#F7E8EC`) dan Fruit Palette (Kiwi/Pear/Durian/Papaya/Pomegranate/Blue Java/Juniper) dilarang total. Aksen kuadran selalu memakai `var(--quad-c)` / `var(--primary-tactical)`.
+4. **Neutral Active Tabs, Normal Statuses & Soft Shadows**:
+   - **Tab Aktif Netral (`RANK | TESTS | ATTEND | FINES | FINAL`)**: Latar `#FFFFFF` dengan garis bawah `2px` (`#111111` CEC, `#011724` TOP).
+   - **Normal Table Status Text**: Status normal (`Active`, `PIN`, `BTC`) memakai teks netral gelap (`#141414`); hanya status yang perlu perhatian (`Inactive`, `Hold`, `E/D/C`) yang diberi warna semantik.
    - **Plain Leaderboard Rank Numbers (Zero Circles)**: `.leaderboard-rank-badge` hanya menampilkan angka polos (`tabular-nums`, tanpa lingkaran).
    - **Tipografi & Elevasi Halus**: Global `font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'` + `font-variant-numeric: tabular-nums`, shadow lembut (dilarang keras noda hitam `rgba(0,0,0,0.7)` di kartu terang).
-5. **100% ★ (System vs Result Page)**: System transcripts/gradebook follow `var(--grade-a)`; Result Page celebration gimmick uses `var(--grade-star)` (`#A855F7`).
+5. **100% ★ (System vs Result Page)**: System transcripts/gradebook follow `var(--grade-a)`; Result Page celebration gimmick uses `var(--grade-star)` (`#6B21A8` / `#C084FC`).
 
 ### 3.6 CEC Tri-Color Wordmark Invariant (SSOT)
 1. **CEC Tri-Color Wordmark (Wajib di Seluruh Singkatan `CEC`):**
    - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI teks, badge institusi, header, switcher Admin, maupun portal siswa/tutor, ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
-     - Huruf **`C`** pertama: **Merah (`var(--grade-e)`)**
-     - Huruf **`E`** tengah: **Kuning Sistem (`var(--grade-c)`)**
-     - Huruf **`C`** terakhir: **Cyan (`#38BDF8` / `var(--primary-tactical)`)**
+     - Huruf **`C`** pertama: **Red Wine (`var(--grade-e)`)**
+     - Huruf **`E`** tengah: **Honey (`var(--grade-c)`)**
+     - Huruf **`C`** terakhir: **Butterfly Pea (`var(--grade-a)`)**
    - Gunakan helper terpusat (`renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
-2. **Kontras Mutlak Latar Kuning (Yellow Cutout Contrast SSOT)**: Di seluruh tema dan komponen, setiap elemen yang menggunakan latar belakang kuning **Durian Bar Gelap (`#FACC15`)** WAJIB memakai teks gelap (`#141414`), sedangkan latar belakang kuning **Light Mode Fruit Palette (`#B58900` Durian)** WAJIB memakai teks putih lembut (`#EEEEEE`) agar selalu terbaca jelas dan nyaman di mata.
+2. **Kontras Mutlak Latar Grade C Honey (White Text Everywhere SSOT)**: Di seluruh tema dan komponen, setiap elemen yang menggunakan latar belakang **Grade C / Honey (`#B58900` light / `#FACC15` dark)** WAJIB memakai teks **putih murni (`#FFFFFF`)** (satu varian tunggal, zero dark ink on Grade C).
 
 ---
 
@@ -576,18 +590,18 @@ Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (Top
   - **Title Card (Header) — 2-Line `60px` Dark Institution Header + `50%` Logo (FINAL SSOT)**:
     - Berlaku **seragam** untuk **Student Card** (Lobby & Result) dan **Tutor Card** (Gate & Desk):
       - **Tinggi**: **`60px`** (`.person-bento-head.person-bento-head--2line`).
-      - **Latar**: **CEC = `#141414`**, **TOP = `#131c31`** (dark header dalam Single Hybrid Light Theme `§3.5`).
-      - **Kiri (2 Baris Terpisah)**: Baris 1 = Nama Lengkap + `Mr.`/`Miss`/`King`/`Queen` (**`16px`**, `#eeeeee`, zero truncation); Baris 2 = Metadata (**`12px`**, `#b8c2d4`, contoh: `Sheraton SH-01`, `Camp 135`, `TOP Tutor`, `CEC Tutor`).
+      - **Latar**: **CEC = `var(--hdr-dark)` (`#111111`)**, **TOP = `var(--hdr-dark)` (`#011724`)** (dark header dalam Single Hybrid Light Theme `§3.5`).
+      - **Kiri (2 Baris Terpisah)**: Baris 1 = Nama Lengkap + `Mr.`/`Miss`/`King`/`Queen` (**`16px`**, `#eeeeee`, zero truncation); Baris 2 = Metadata (**`12px`**, `#b8c2d4`, contoh: `Sheraton SH01`, `Camp 135`, `TOP Tutor`, `CEC Tutor`).
       - **Kanan**: Logo institusi (`icons/top-logo.svg` / `icons/cec-logo.svg`) terkunci **`height: 50%`** (`30px` pada header `60px`, `width: auto; object-fit: contain;`).
       - **Zero Grade Pill in Header**: Dilarang memunculkan pill badge Grade (`#meta-grade-pill`) di header kartu identitas.
-    - **Tutor Gate Card & Keypad Invariants (`cec-desk.html` / `top-desk.html`)**: Dropdown `Tutor Name` (`#tutor-login-select`, tinggi `40px`, latar **Navy `#131c31`** teks putih `#eeeeee` untuk TOP; latar **Hitam `#141414`** teks putih `#eeeeee` untuk CEC) wajib berada **di atas** Tutor Card (`.person-bento-card`), logo area ber-tinggi dinamis `100px–160px` dengan gap tepat `10px` ke kartu, dan tombol aksi keypad PIN (`C` & `⌫`) wajib berwarna netral di Dark maupun Light Mode.
+    - **Tutor Gate Card & Keypad Invariants (`cec-desk.html` / `top-desk.html`)**: Dropdown `Tutor Name` (`#tutor-login-select`, tinggi `40px`, latar **dark anchor `var(--dark-anchor)`** — TOP `#011724`, CEC `#111111`, teks putih `#FFFFFF`) wajib berada **di atas** Tutor Card (`.person-bento-card`), logo area ber-tinggi dinamis `100px–160px` dengan gap tepat `10px` ke kartu, dan tombol aksi keypad PIN (`C` & `⌫`) wajib berwarna netral.
     - **Separate Student vs Tutor Portals (Zero Cross-Role Gateway)**: Siswa dan Tutor menggunakan gerbang terpisah (`cec-gate.html` / `top-gate.html` vs `cec-desk.html` / `top-desk.html`) tanpa halaman pemilihan peran `Students` vs `Tutor`. `top-desk.html` menggunakan bar atas `EVNIKOM | SHERATON | TAMATA` (urut abjad, tanpa bar Level `1st | 2nd | 3rd` dan tanpa `English Area`).
   - **Body (`10px` Padding & `10px` Gap — Crisp 4-Layer Hybrid Light Separation)**:
     - **Kiri (Foto `3:4`)**: `.person-bento-avatar` (`border-radius: 10px`) meregang otomatis (`align-self: stretch`) mengikuti tinggi kotak biodata dari tepi atas hingga tepi bawah dengan rasio `3:4` (`width = round(height * 0.75)`).
     - **Kanan (Bento Inset Grid)**: Grid 3 kolom (`1.35fr 0.85fr 0.9fr`, `gap: 10px`) berisi kotak inset (`border-radius: 10px; padding: 8px 10px;`) dengan kontras 4-lapis baku:
-      - **Layer 0 — Dark Canvas luar**: `#131C31` Navy (TOP) / `#141414` Charcoal (CEC)
-      - **Layer 1 — Kartu utama**: `#FFFFFF` / `#F4F5F8` (TOP) / `#F5F5F7` (CEC) (`border: none`, soft shadow)
-      - **Layer 2 — Kotak inset (`Date of Birth`, `Age`, `Religion`, `Address`)**: `#E6E9F0` + hairline `1px solid rgba(19, 28, 49, 0.08)` (TOP); `#EBECEE` + hairline `1px solid rgba(0, 0, 0, 0.08)` (CEC). Label: **`Date of Birth`**, **`Age`** (`XX Yrs`), **`Religion`**, dan **`Address`** (baris penuh bawah, format `Village, District, Regency, West Nusa Tenggara` — tanpa singkatan `NTB` dan **zero truncation**, otomatis membungkus 2 baris bila panjang).
+      - **Layer D1–D2 — Dark Anchor**: `var(--hdr-dark)` (**TOP `#011724` / CEC `#111111`**)
+      - **Layer L1 — Kartu utama**: `#FFFFFF` (`border: none`, soft shadow)
+      - **Layer L2 — Kotak inset (`Date of Birth`, `Age`, `Religion`, `Address`)**: `var(--tier-inset)` (**TOP Ice `#F6F9FB` / CEC `#F9F9F9`**). Label: **`Date of Birth`**, **`Age`** (`XX Yrs`), **`Religion`**, dan **`Address`** (baris penuh bawah, format `Village, District, Regency, West Nusa Tenggara` — tanpa singkatan `NTB` dan **zero truncation**, otomatis membungkus 2 baris bila panjang).
   - **Gate & Desk Structural Parity (Zero Double-Containment, 40px Pills & Borderless)**:
     - **Zero Double-Containment di Tutor Gate**: `#tutor-login-preview`, pemilih tutor (`#tutor-login-select`), dan `.tutor-gate-pin-box` tidak boleh dibungkus di dalam kapsul luar berborder (`.tutor-gate-card` wajib `background: transparent; border: none;`), sejajar 1 lapis dengan `gap: 10px` seperti Student Gate.
     - **Tinggi Pill Program & Batch (`40px`)**: Tombol pilihan terlipat Program & Batch pada Student Gate (`.gate-prog-batch-row .cascade-section.selected`) wajib terkunci tinggi **`40px`**.
@@ -621,8 +635,8 @@ Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (Top
     - **Bidang Data Wajib**: `NAME`, `GENDER`, `DOB / AGE` (e.g. `14 May 1995 (31 yrs)`), `ADDRESS`, `ASSIGNED CLASSES`, dan status tugas live.
     - **Security Stamp & Digital Barcode**: Serial monospace (`TC-CEC-TUTOR-###` / `TC-TOP-INST-###`) dan strip barcode visual di bawah kartu.
 - **Pembeda Institusi & Aksen Gender**:
-  - **CEC (`.tenant-cec`)**: Tag **Durian / Cyan (`#B58900` / `#38bdf8`)** dengan badge `CEC ACADEMIC FACULTY` + jenjang level (`Level 1–3`) & modalitas kelas.
-  - **TOP (`.tenant-top`)**: Tag **Dusty Rose (`#9F465C` / `#E08FA3`)** dengan badge `TOP CORPORATE INSTRUCTOR` + program korporat (*Evnikom*, *Sheraton*, *Tamata*) & penanda Level 0.
+  - **CEC (`.tenant-cec`)**: Tag **Honey / Butterfly Pea (`var(--grade-c)` / `var(--grade-a)`)** dengan badge `CEC ACADEMIC FACULTY` + jenjang level (`Level 1–3`) & modalitas kelas.
+  - **TOP (`.tenant-top`)**: Tag **Honey / Jade Tea (`var(--grade-c)` / `var(--grade-a)`)** dengan badge `TOP CORPORATE INSTRUCTOR` + program korporat (*Evnikom*, *Sheraton*, *Tamata*) & penanda Level 0.
   - **Aksen Gender Standar** *(dikecualikan pada banner Attendance Dashboard — lihat §6.6)*: Male (`.gender-male`) memakai `var(--grade-b)` / Blue-Green token; Female (`.gender-female`) memakai `var(--grade-e)` / Rose token (border kiri `4px solid`, avatar frame, lanyard notch, badge gender).
 
 ### 5.6 Result Page Unified Student Architecture & Vertical Card Invariants (`result.html` SSOT)
@@ -647,15 +661,14 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
    - **Seluruh Tombol / Wadah Ikon** (Play `▶`, Lock, Flag, Prev/Next Arrow, Retry, Logout, dan ikon status lainnya): **WAJIB lingkaran penuh (`border-radius: 50%`)** dengan ikon tepat di tengah (*flex center*).
 2. **Dark 2-Line `60px` Card Header + `50%` Institution Logo (All Person Cards)**:
    - Seluruh **Student Card** (Lobby, Result) dan **Tutor Card** (Gate, Desk) memakai header **`60px`** 2 baris gelap (`#141414` CEC / `#131c31` TOP), nama `16px` `#eeeeee` + metadata `12px` `#b8c2d4` di kiri, dan logo institusi **`height: 50%`** (`30px`, `width: auto; object-fit: contain;`) di kanan. **Tanpa Grade Pill di header.**
-3. **Crisp 3-Tier Light Surface Separation (Identical Across Lobby, Result & Desk)**:
-   - **Layer 0 — Canvas Luar**: `#D3D6DE` (TOP) / `#D5D5D5` (CEC).
-   - **Layer 1 — Kartu Utama**: `#FFFFFF` (`border: none`, soft shadow `0 2px 10px rgba(20, 20, 20, 0.08)`).
-   - **Layer 2 — Kotak Inset & Tombol Keypad (`DOB / Age / Religion / Address`, jadwal, `.tutor-pin-key-btn`)**: `#E1E5EE` + hairline `1px solid rgba(19, 28, 49, 0.08)` (TOP); `#E4E4E4` + hairline `1px solid rgba(20, 20, 20, 0.08)` (CEC).
-   - **4 Kotak Input PIN (`.tutor-pin-digit`)**: `#F4F6FA` (TOP) / `#F5F5F5` (CEC) + border `1.5px solid rgba(19, 28, 49, 0.22)` / `rgba(20, 20, 20, 0.22)`.
+3. **Crisp 4-Tier Light Surface Separation (Identical Across Lobby, Result & Desk — per §3.5)**:
+   - **Dark Header / Bar (`D1–D2`)**: `#000000`/`#111111` (CEC), `#000000`/`#011724` (TOP).
+   - **Layer L1 — Kartu Utama**: `#FFFFFF` (`border: none`, soft shadow).
+   - **Layer L2–L4 — Kotak Inset & Surface Terang (2.5% Steps)**: CEC `#F9F9F9` / `#F2F2F2` / `#ECECEC`; TOP Ice `#F6F9FB` / `#EEF3F6` / `#E6EDF1`.
 4. **Lobby Bottom Bars & Neutralized Accents**:
-   - **Class + Predicate + Grade Bar (`#dashboard-classes-section`)**: solid mengikuti **`var(--tier-color)`** dengan teks **putih `#FFFFFF`** (kecuali Grade C Durian `#B58900` yang direkomendasikan memakai `#141414`).
+   - **Class + Predicate + Grade Bar (`#dashboard-classes-section`)**: solid mengikuti **`var(--tier-color)`** dengan teks **putih `#FFFFFF`** (**termasuk Grade C Honey `#B58900`** — single variant, zero dark ink on Grade C).
    - **Next Test CTA Bar (`#up-next-section`)**: seluruh panel adalah **1 tombol penuh** (`.is-full-panel-btn`), dengan garis pembatas vertikal tipis di kiri ikon Play bulat (`30px × 30px`) murni sebagai aksen visual.
-   - **Neutralized Accents**: Scrollbar (`rgba(100, 116, 139, 0.35)`), badge `RANK #…` (netral mengikuti chip `TESTS`), dan `.classmate-age` (**TOP Dusty Rose `#9F465C`**, **CEC Durian `#B58900`**).
+   - **Neutralized Accents**: Scrollbar (`rgba(100, 116, 139, 0.35)`), badge `RANK #…` (netral mengikuti chip `TESTS`), dan `.classmate-age` (**Honey `#B58900`** untuk CEC & TOP).
    - Kolom **`NO`** pada tab `TESTS` (`Completed Tests`) di Lobby **tetap dipertahankan**.
 5. **Batas Gaya Referensi & Larangan Mutlak**:
    - **Zero Neon Glow & Zero Button Gradient** (`box-shadow: none`, `text-shadow: none`, solid matte).
@@ -712,7 +725,7 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
 *(Spesialisasi tampilan grid untuk §5.5 pada Attendance Dashboard Domain A, Right Panel 50%)*:
 - **2-Column Vertical Grid Layout**: Kartu pengajar dirender dalam grid 2 kolom (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;`) — 3 baris × 2 kolom untuk CEC (6 tutor), 1 baris × 2 kolom untuk TOP (2 tutor).
 - **Pure White Background & High Contrast**: Background card wajib **`#ffffff`** (`background: #ffffff !important; color: #0f172a !important;`) dengan teks gelap.
-- **Unified Title Area Banners (Zero Gender Lime/Pink)**: Banner `.tutor-card-banner` **DILARANG** memakai warna gender Lime/Pink; wajib memakai warna Title Area resmi (`#0369a1` / `#0284c7` sesuai §1.5.1) dengan teks putih **16px Inter 800 ALL CAPS** yang menyertakan nama formal + nickname dalam tanda kutip (e.g. `"Mr. Top"`, `"Mr. Amrul"`, `"Miss Elysa"`, `"Miss Nizan"`, `"Miss Cita"`, `"Miss Amelia"`, `"Miss Siti"`).
+- **Unified Title Area Banners (Zero Gender Lime/Pink)**: Banner `.tutor-card-banner` **DILARANG** memakai warna gender Lime/Pink; wajib memakai warna Title Area resmi (`#0369a1` / `#0284c7` sesuai §1.5.1) dengan teks putih **16px Inter 800 ALL CAPS** yang menyertakan nama formal + nickname dalam tanda kutip (e.g. `"Mr. Top"`, `"Mr. Am"`, `"Miss Gelis"`, `"Miss Nizan"`, `"Miss Cita"`, `"Miss Amel"`, `"Miss Qori'"`).
 - **Compact Grid Geometry**: Banner height ~28px (`padding: 6px 10px;`), avatar `38px × 38px` rounded square, biodata/serial/barcode mengikuti §5.5, dengan total tinggi card ~`156px–165px` agar 3 baris muat penuh dalam viewport.
 
 ### 6.7 Mobile Tutor Desk Workspace Invariants (Level Box, Class Schedule, Time Card & Time Colour SSOT)
@@ -749,7 +762,7 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
     - *Camp Rooms & Venues*: `CODE | ROOM NAME | CAP | TYPE | ACT`.
 - **2. Zero Header-Repetition in Data Cells (Header/Data Non-Redundancy SSOT)**:
   - Dilarang keras mengulang kata atau label yang sudah ada di header kolom ke dalam nilai sel data.
-  - **Penerapan Resmi pada Kolom BATCH**: Jika header kolom tabel adalah **`BATCH`**, maka isi sel kolom mutlak hanya menampilkan angka/nama pengenal murni (`135`, `134`, `123`, `EV-07`), DILARANG menambahkan awalan kata "Batch" (`Batch 135`, `Batch 134`) karena menciptakan redundansi visual (*visual clutter*). Seluruh awalan `Batch ` wajib di-strip secara konsisten.
+  - **Penerapan Resmi pada Kolom BATCH**: Jika header kolom tabel adalah **`BATCH`**, maka isi sel kolom mutlak hanya menampilkan angka/nama pengenal murni (`135`, `134`, `123`, `EV07`), DILARANG menambahkan awalan kata "Batch" (`Batch 135`, `Batch 134`) karena menciptakan redundansi visual (*visual clutter*). Seluruh awalan `Batch ` wajib di-strip secara konsisten.
 
 ### 6.9 Tutor Desk Mobile Navigation, Bottom Cluster & Spreadsheet Score Matrix SSOT
 - **1. Unified 4-Tab Bottom Navigation Dock Invariant (Strict 60px Full-Bleed SSOT — Round-Ten)**:
@@ -785,14 +798,48 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
 
 ### 6.11 Mobile Datagrid Parity & Unified Geometry SSOT (`ATTEND`, `GRADES`, `FINES & PAYMENT`)
 - **1. Full-Bleed End-to-End Layout**: Ketiga tabel operasional Tutor Desk (`#table-attendance-matrix`, `#table-grade-matrix`, `#table-fines-matrix`) WAJIB membentang penuh dari tepi kiri ke tepi kanan layar (`padding-left/right: 0`, `border: none`, `border-radius: 0`, `box-shadow: none` pada wrapper `.attendance-table-wrap`, `.grade-table-wrap`, `.fines-table-wrap`).
-- **2. Identical `STUDENTS DATA` Split (`50%`)**: Seluruh 3 tabel WAJIB menggunakan proporsi kolom kiri yang identik **`BTC 11%` + `STUDENT 39%`** (`padding: 0 6px`, `font-weight: var(--fw-strong, 700)`) agar garis pemisah vertikal tidak pernah bergeser saat berpindah tab. Untuk `FINES & PAYMENT`, sisa 50% dibagi `WORDS 22% | DEBT 14% | PAY 14%`.
+- **2. Identical `STUDENTS DATA` Split (`40%` Max)**: Seluruh tabel yang memuat `STUDENTS DATA` di dalam Tutor Desk (`#table-attendance-matrix`, `#table-grade-matrix`, `#table-fines-matrix`, dan tabel English Area) WAJIB membatasi gabungan kolom kiri (`BTC + STUDENT`) **maksimal `40%`** dari total lebar tabel: **`BTC 10%` + `STUDENT 30%`** (`padding: 0 6px`, `font-weight: var(--fw-strong, 700)`), agar garis pemisah vertikal tidak pernah bergeser saat berpindah tab dan sisa **`60%`** memberi ruang lega untuk kolom data/nilai/status (`ATTEND` = `15%` × 4, `GRADES` = `60% / jumlah exam`, `FINES` = `24% | 18% | 18%`).
 - **3. Uniform Row, Header & Sticky Footer Heights**:
   - `border-collapse: separate !important; border-spacing: 0 !important; table-layout: fixed !important;`.
   - Super-header & Sub-header (`thead`): seragam **`30px`** (`line-height: 30px !important; padding-top/bottom: 0 !important;`). DILARANG memasang `line-height: 40px` pada `th`.
   - Baris data (`tbody tr`, `tbody td`): seragam **`40px`** (`box-sizing: border-box`).
-  - Sticky Footer (`tfoot.attendance-tfoot-sticky`): seragam **`40px`**, latar solid gelap institusi (**CEC `#141414` / TOP `#131c31`**), teks label putih `#ffffff` (`TOTAL` pada `ATTEND` & `FINES & PAYMENT`, **`MIN | MAX`** pada `GRADES`). Angka ringkasan wajib memakai warna semantik kontras tinggi (`ABS`/`DEBT` `#f87171`, `SCK`/`WORDS` `#facc15`, `EXC`/`PAY` `#38bdf8`, `PRS` `#ffffff`).
+  - Sticky Footer (`tfoot.attendance-tfoot-sticky`): seragam **`40px`**, latar solid gelap institusi (`var(--hdr-dark)` — **CEC `#111111` / TOP `#011724`**), teks label putih `#ffffff` (`TOTAL` pada `ATTEND` & `FINES & PAYMENT`, **`MIN | MAX`** pada `GRADES`). Angka ringkasan wajib memakai warna semantik kontras tinggi (`ABS`/`DEBT` `var(--grade-e)`, `SCK`/`WORDS` `var(--grade-c)`, `EXC`/`PAY` `var(--quad-c)`, `PRS` `#ffffff`).
 - **4. Active Step & Cohort Sync**: Berpindah ke **English Area** (`switchEnglishSubView`) WAJIB menyinkronkan `_finesLevelNumber = _selectedLevelNumber` (CEC Steps `1–3`) dan seluruh tabel wajib mematuhi filter siswa aktif ganda (`is_active === true && program_status !== 'INACTIVE' && !== 'ALUMNI'`).
 - **5. Unified Exam Card Structure (Admin & Desk — `js/components/exam-card.js`)**: Kartu ujian di Tutor Desk dan Admin berbagi helper SSOT [`js/components/exam-card.js`](file:///js/components/exam-card.js) (`stripExamTitlePrefix`, `formatExamDuration`, `formatExamPace`, `formatExamClockHm`, `renderExamCardMetaRows`) dengan struktur identik (`40px` header gelap `EXAM X - <THEME>`, subtitle bersih tanpa prefix ganda, kotak metadata 5–6 baris, tabel `STUDENT NAME | STATUS` dengan header `30px` di dalam kartu, dan footer CTA `40px` / tombol `30px` di bawah tabel) serta memanjang vertikal penuh (`flex: 1 1 0`) untuk layar mobile.
+
+### 6.12 Tutor Desk & Student Lobby Claymorphism, Navigation & Modal Standards (SSOT)
+- **1. Official Tokens, Zero Border & Zero Outer White Glow**: Claymorphism (`css/tutor.css` & `css/dashboard.css`) MUTLAK hanya memakai token resmi (`--tier-canvas`, `--tier-card`, `--tier-inset`, `--hdr-dark`, `--grade-*`), **strictly `border: none`**, radius seragam **`10px` rounded square**, **nol `color-mix()`**, dan **nol outer white glow negatif**. Kedalaman 3D dibangun murni dari outer dark shadow + inner top highlight + inner bottom shade.
+- **2. Embossed Photos & Logos**: Frame foto `.person-bento-avatar` memakai `position: relative; overflow: hidden;` dengan pseudo-element **`::after`** (inner top highlight & bottom shade). Logo `CEC`, `TOP`, dan `topscore` memakai `drop-shadow` gelap bawah.
+- **3. Schedule Panels, Uniform `50px` Bottom Dock & Flat Inner Capsule Edges**:
+  - Jadwal kelas Tutor Desk: **1 blok `10px` menyatu tanpa gap antar baris** (header **`40px`** + baris dinamis `flex: 1 1 0; min-height: 40px`), grid **`2fr 4fr 2fr 2fr`** (`TIME` vertikal | `CLASS` | `ROOM` | `<TODAY>` `ON`/`OFF`).
+  - **Baris Tombol Bawah Seragam `50px`** (di atas banner `40px` `topscore`): `ATTEND | GRADES | EXAMS`, `1st | 2nd | 3rd`, `TAMATA | SHERATON | EVNIKOM`, `#unified-class-action-bar` (`50px`, nama lengkap tes **1 baris tanpa singkatan & tanpa garis `|`**, tombol play bulat `30×30px`), dan `CLASSROOMS | EVALUATION | CLASSMATES` **semuanya tepat `50px`**.
+  - **Kontras Tombol Play Bulat Clay**: di atas **bar berwarna** (`#unified-class-action-bar`) → **tombol putih clay + ikon berwarna**; di atas **baris tabel putih** (`TESTS`) → **tombol berwarna clay + ikon putih (`#FFFFFF`)**.
+  - **Auto-Enter Kelas Tunggal & Tab Awal `TESTS`**: saat siswa hanya memiliki **1 kelas aktif** (mis. Sheraton `Vocabulary`), Lobby **langsung masuk otomatis ke kelas tersebut** dan membuka tab **`TESTS`** terlebih dahulu.
+  - **Kapsul Segmented Rata Dalam**: sisi dalam segmen aktif **wajib `border-radius: 0`** dengan garis vertikal tipis `1px solid rgba(255,255,255,0.14)`; sudut `10px` hanya di ujung luar kapsul; semua tombol dibagi rata **`flex: 1 1 0%; width: auto;`**. Non-aktif = gelap institusi (`var(--hdr-dark)`), aktif = putih clay (`var(--tier-card)`) untuk tab navigasi atau warna semantik (`var(--grade-e/c/a)`) untuk level/program.
+  - **Student Lobby Home vs Inside Classroom**: `CLASSROOMS | EVALUATION | CLASSMATES` **HANYA tampil di halaman depan Lobby** (disembunyikan saat masuk kelas). Satu tombol kontekstual **kiri bawah `#logout-btn`** dengan ikon panah ke kiri (**`←]`**): keluar kelas saat di dalam kelas, konfirmasi logout saat di depan Lobby.
+- **4. In-Classroom Bottom Stack (Standby WAJIB Sembunyikan Bar Info)**:
+  - `#desk-classroom-header` hanya tampil saat `body.in-arena-session`: **`40px`**, dibagi **`50%/50%`** (`19th Meeting ▾` kiri / nama kelas lengkap kanan).
+  - Pop-up `SELECT MEETING`: latar blur (`blur(8px)`), grid kotak `aspect-ratio: 1/1` radius `10px` (`gap: 10px`), **5 kolom** (20 pertemuan) / **6 kolom** (24 & tanpa batas TOP). Tiap kotak terbagi 50/50 oleh garis tipis horizontal (angka / `DD/MM`); sudah/aktif memakai warna solid institusi (`#1e3748`/`#333333` sudah, `var(--hdr-dark)` aktif), belum putih clay; tanggal otomatis bergeser dari anchor pertemuan aktif saat ada libur/skip.
+- **5. Tables, Evaluation Sub-Panes, Modals & Smooth Motion**:
+  - Tabel Tutor Desk (`ATTEND`, `GRADES`, `FINES`): `STUDENTS DATA = 40%` (`BTC 10%` + `STUDENT 30%`), **Header `30px` · Body `40px` · Sticky Footer `40px`**, `MIN | MAX` inline (`60/100`).
+  - **Sticky Scroll White-Bleed Prevention Invariant (SSOT)**: hapus `border-radius` dari sel sudut `thead`/`tfoot` & wrapper scroll (`background: var(--hdr-dark)`), taruh `clip-path: inset(0 round 10px)` pada induk non-scroll, kunci `thead { top: -1px; }` & `tfoot { bottom: -1px; }`, dan pasang cap non-scroll `::before`/`::after` `2px` `var(--hdr-dark)`.
+  - **`CLASSROOM DETAIL` & `EVALUATION` Lobby**: kotak konten atas (`#classes-lobby-detail-view` / `.final-subtab-content`) dan bar 3-tab bawah (`RANK | TESTS | ATTEND` / `REPORT CARD | ENGLISH AREA | FINAL PRACTICE`, **`40px`**) **terpisah `10px`** (pola sama seperti Lobby dock). **`REPORT CARD`**: padding `0` flush, tinggi tabel penuh `100%` rata tanpa ruang kosong bawah, `Grammar for Speaking` disingkat **`GFS`**, klik foto tutor membuka **`TUTOR PROFILE`**. **`FINAL PRACTICE`**: padding `0` flush, `clip-path: inset(0 round 10px)`, 1 kartu utuh dengan **header pilar `30px` full warna grade** + **footer `TOTAL SCORE` `30px` (`0–100 | grade | predikat`, radius bawah `10px`)**.
+  - **Pop-up Profil (`CLASSMATE PROFILE` & `TUTOR PROFILE`)**: non-fullscreen (`height: auto`, `max-width: 390px`, margin **`20px`** dari tepi layar & banner bawah `40px`), backdrop blur (`blur(8px)`), foto potret rasio **`3:4`** (`max-width: 240px`), 1 kartu detail biodata putih clay berpemisah `1px` dengan label kiri `84px` + `:` sejajar + nilai rata kiri. **Urutan 9 baris baku (IDENTIK di Student & Tutor)**: `Full Name` *(tanpa gelar)* → `Nickname` *(dengan gelar `Mr.`/`Miss`)* → `Gender` *(`Male`/`Female`)* → `Birthplace` → `Date of Birth` → `Age` → `Religion` → `Education` *(dilarang JSON mentah; array `[{institution,year}]` diformat `SMK (2024)`)* → `Address`. **`TUTOR PROFILE`** TIDAK menampilkan `Specialty` atau `Class`.
+  - **Standar Penulisan `Address` (2 Baris, Bahasa Inggris SSOT)**: wajib menghilangkan `Kab.`/`Kabupaten`/`Kota`; menerjemahkan `Lombok Barat` → `West Lombok`, `Lombok Tengah` → `Central Lombok`, `Lombok Timur` → `East Lombok`, `Lombok Utara` → `North Lombok`, `NTB`/`Nusa Tenggara Barat` → `West Nusa Tenggara`; menambahkan akhiran **`Village`** pada nama desa. Baris 1 = **`<Nama Desa> Village, <Kecamatan>`** · Baris 2 = **`<Kabupaten/Kota>, <Provinsi>`**.
+  - **Modal `.modal-backdrop` & `.modal-box`**: WAJIB scope `display: flex !important` ke `:not(.hidden)` + `.modal-backdrop.hidden { display: none !important; }` dan `.modal-box { padding: 0 !important; }` agar header/footer `40px` flush tanpa bingkai padding luar.
+  - **Kontras Teks Grade C Kuning & Status Selesai Action Bar**: seluruh teks/angka di atas badge atau blok berwarna kuning Grade C **WAJIB berwarna putih (`#ffffff`)** (dilarang teks hitam `#141414`). Pada `#unified-class-action-bar`, status tanpa tombol aksi (`All tests completed (100%)`, `No active tests scheduled`) **WAJIB rata tengah (`centeredOnly: true`)**.
+  - **Kartu Tab `TESTS` (Unified Exam & `W`/`P` 1 Baris)**: unified exam (`- Words` & `- Phrase`) digabung menjadi **1 kartu** (skor/grade rata-rata dari `resolveUnifiedExamAttemptBreakdown`, tanpa embel-embel `W`/`P` di judul) dengan **blok nomor kiri solid penuh berwarna grade (`var(--row-clr)`)** + teks putih. Kartu `DRILL` memakai aksen garis tepi kiri dengan sub-baris chip **`W` & `P` rapat dalam 1 baris** (`flex-wrap: nowrap`, label ringkas tanpa lebar tetap `32px`).
+  - **Motion & Tactile Feedback**: transisi perpindahan view & sub-pane memakai **`ease-in-out`** (`0.36s–0.4s`), efek tekan tombol `:active` memakai `scale(0.96)` (play bulat `scale(0.92)`) dengan durasi `0.22s ease-in-out` di dalam `@media (prefers-reduced-motion: no-preference)`.
+  - Seluruh dropdown nama orang (Tutor & Siswa) **WAJIB urut abjad A–Z** mengabaikan gelar (`Mr.`/`Miss`/`Mrs.`/`Ms.`/`Sir`/`Dr.`).
+- **6. Mahkota King & Tiara Queen (Final SSOT)**:
+  - **Aset SVG Final ([js/svg-icons.js](file:///js/svg-icons.js))**: **King = `Diamond Twin`** (lengkung terbuka maskulin dengan permata wajik), **Queen = `Pearl Gold`** (lengkung emas dengan 5 mutiara putih).
+  - **Deteksi & Anti-429 ([js/utils/avatar-engine.js](file:///js/utils/avatar-engine.js))**: Prioritas 1 `hydrateAvatarCrown` sebelum antrean `hydrateAvatarFaceFocus` teman sekelas; `_crownResizeObserver` untuk kartu di tab tersembunyi; `_saveCrownCache` menggabungkan isi `localStorage` terbaru (aman dual iframe `TOP-Lobby` + `CEC-Lobby`); cache aktif **`topscore_head_crown_v16`** mengikuti **rotasi kepala asli** (deadzone `< 3°`, batas `±20°`).
+  - **Override Posisi & Ukuran Final (`_applyCrownAnchorToElement`)**: **King** ukuran **`+60%`** (`0.96 × 1.60`, rentang `38–86px`), geser kanan **`+6%`**, turun **`+10%`**; **Queen** ukuran **`+40%`** (`0.98 × 1.40`, rentang `34–73px`), tanpa geser horizontal, turun **`+10%`**.
+- **7. Single Source of Truth (SSOT) Jadwal, Tutor & Nilai Lintas Portal**:
+  - **Jadwal, Ruang & Pengajar**: **Admin (`room.html#dashboard`)**, **Tutor Desk (`cec-desk.html`/`top-desk.html`)**, **Student Lobby (`lobby.html`)**, dan **Report Card** WAJIB membaca 3 key live Supabase `site_settings` yang sama persis: **`deck_faculty_registry`**, **`deck_class_tutor_map`**, dan **`deck_class_schedule_map`** (berbasis `class_id`/UUID & kode kelas resmi, dilarang memakai peta tutor hardcoded terpisah).
+  - **Nilai & Predikat**: Jadwal depan Student Lobby dan tabel `REPORT CARD` (Evaluation) WAJIB memakai fungsi & skala konversi yang identik (**`computeClassExamMasteryStats(cls, allTests, allAttempts)`** + **`getUnifiedPredicate(score)`**), serta memuat kelas dari `window._loadedClasses` dengan pencocokan `step_level` agar 100% sinkron.
+  - **Report Card CEC Lengkap**: `REPORT CARD` pada institusi CEC selalu menampilkan seluruh **3 tahap (`1st`–`3rd Step`, 15 kelas standar)** termasuk tahap mendatang.
+  - **Tampilan Jadwal `2:4:2:2` & Countdown**: Header kapsul **`40px`** + panel clay `padding: 10px; gap: 10px`, rasio **`2fr 4fr 2fr 2fr`** (`TIME | CLASS | ROOM | <DAY>` di Tutor Desk; `TIME | CLASS | TUTOR | GRADE` di Student Lobby), singkatan **`GFS`**, nama ruang asli (tanpa kode `R-01`), dan **live countdown `MM:SS`** client-side (0 egress) untuk kelas yang sedang berlangsung (teks hitam tegas `#141414` aktif vs abu-abu `#64748b` non-aktif).
 
 
 

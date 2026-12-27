@@ -28,9 +28,9 @@ function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
   const p = (window.location.pathname || '').toLowerCase();
   if (p.includes('cec-desk')) return { manifest: 'manifest-cec-desk.json', icon: 'icons/cec-tutor-icon-192.png', touchIcon: 'icons/cec-tutor-apple-touch-icon.png', title: 'CEC-Desk', theme: '#000000', inst: 'CEC', role: 'tutor' };
-  if (p.includes('top-desk')) return { manifest: 'manifest-top-desk.json', icon: 'icons/top-tutor-icon-192.png', touchIcon: 'icons/top-tutor-apple-touch-icon.png', title: 'TOP-Desk', theme: '#131c31', inst: 'TOP', role: 'tutor' };
+  if (p.includes('top-desk')) return { manifest: 'manifest-top-desk.json', icon: 'icons/top-tutor-icon-192.png', touchIcon: 'icons/top-tutor-apple-touch-icon.png', title: 'TOP-Desk', theme: '#011724', inst: 'TOP', role: 'tutor' };
   if (p.includes('cec-gate')) return { manifest: 'manifest-cec-lobby.json', icon: 'icons/cec-student-icon-192.png', touchIcon: 'icons/cec-student-apple-touch-icon.png', title: 'CEC-Lobby', theme: '#000000', inst: 'CEC', role: 'student' };
-  if (p.includes('top-gate')) return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#131c31', inst: 'TOP', role: 'student' };
+  if (p.includes('top-gate')) return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#011724', inst: 'TOP', role: 'student' };
 
   let inst = '';
   try {
@@ -53,7 +53,7 @@ function resolveCurrentPwaIdentity() {
   } catch (_) {}
 
   if (inst === 'CEC') return { manifest: 'manifest-cec-lobby.json', icon: 'icons/cec-student-icon-192.png', touchIcon: 'icons/cec-student-apple-touch-icon.png', title: 'CEC-Lobby', theme: '#000000', inst: 'CEC', role: 'student' };
-  if (inst === 'TOP') return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#131c31', inst: 'TOP', role: 'student' };
+  if (inst === 'TOP') return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#011724', inst: 'TOP', role: 'student' };
   return null;
 }
 
@@ -561,26 +561,26 @@ function mountBrowserCompatibilityGuard() {
     const androidIntentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
 
     const card = document.createElement('div');
-    card.style.cssText = 'width:100%; max-width:400px; background:#131c31; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); border-radius:12px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
+    card.style.cssText = 'width:100%; max-width:400px; background:var(--dark-anchor); border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); border-radius:10px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
 
     card.innerHTML = `
-      <div style="height:40px; min-height:40px; padding:0 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">
+      <div style="height:40px; min-height:40px; padding:0 10px; background:var(--dark-anchor); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c, #facc15)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span style="font-size:16px; font-weight:var(--fw-strong); color:#eeeeee; letter-spacing:0.02em; text-transform:uppercase; line-height:1;">${titleText}</span>
       </div>
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
         <div style="font-size:14px; font-weight:var(--fw-body); color:#f8fafc; line-height:1.45;">${bodyDesc}</div>
-        <div style="padding:10px; background:#0f172a; border:1px solid rgba(255,255,255,0.12); border-radius:8px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; line-height:1.45;">
+        <div style="padding:10px; background:var(--dark-chrome); border:1px solid rgba(255,255,255,0.12); border-radius:10px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; line-height:1.45;">
           ${compat.isIOS
             ? '1. Tap COPY LINK below.<br>2. Open Safari and paste the link.<br>3. Tap "aA" in address bar > Website Settings > Microphone > Allow.'
             : 'Tip: You can also tap the menu (⋮) at the top right and choose "Open in Chrome".'}
         </div>
       </div>
-      <div style="height:60px; min-height:60px; padding:10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
-        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
+      <div style="height:60px; min-height:60px; padding:10px; background:var(--dark-anchor); border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
+        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
         <div style="display:flex; align-items:center; gap:10px;">
-          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
-          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>
+          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
+          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>
         </div>
       </div>
     `;

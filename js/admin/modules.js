@@ -6,15 +6,15 @@ export const OFFICIAL_MODULES = [
   { id: 'selection', key: 'selection', name: 'Selection', icon: 'list', desc: 'Dedicated 4-option multiple choice for Basic English & non-vault classes.' },
   { id: 'm3', key: 'spoken',      name: 'Spoken Vocabulary',       icon: 'mic', desc: 'Phonetic analysis & pronunciation accuracy evaluation.' },
   { id: 'm4', key: 'written',     name: 'Written Vocabulary',      icon: 'edit', desc: 'Rigorous target lexicon typing, spelling, and meaning verification.' },
-  { id: 'm5', key: 'speech',      name: 'Public Speech',           icon: 'award', desc: 'Formal 4-pillar Speech Evaluation.' },
-  { id: 'monologue', key: 'monologue', name: 'Storytelling Monologue',  icon: 'book-open', desc: 'Independent sequential 10-question narrative speech.' },
-  { id: 'dialogue',  key: 'dialogue',  name: 'Interactive Dialogue',    icon: 'users', desc: 'Live pair/trio dialogue evaluated via WebRTC & Speech Evaluation.' },
+  { id: 'm5', key: 'speech',      name: 'Public Speech',           icon: 'volume-2', desc: 'Formal 4-pillar Speech Evaluation.' },
+  { id: 'monologue', key: 'monologue', name: 'Storytelling Monologue',  icon: 'file-text', desc: 'Independent sequential 10-question narrative speech.' },
+  { id: 'dialogue',  key: 'dialogue',  name: 'Interactive Dialogue',    icon: 'message-square', desc: 'Live pair/trio dialogue evaluated via WebRTC & Speech Evaluation.' },
   { id: 'm8', key: 'interview',   name: 'Oral Interview', icon: 'activity', desc: 'Guided sequential oral Q&A responsiveness.' }
 ];
 
 export const CLASS_DISCIPLINES = [
-  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: '#0369a1', darkColor: '#38bdf8', bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45)', desc: 'Words, Phrases & Vocabulary Vault' },
-  { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: '#c2410c', darkColor: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.45)', desc: 'Daily Narrative & Pair Stories' },
+  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: '#0369a1', darkColor: 'var(--quad-c)', bg: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14)', border: 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45)', desc: 'Words, Phrases & Vocabulary Vault' },
+  { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: '#ea580c', darkColor: '#f47c2d', bg: 'rgba(244, 124, 45, 0.14)', border: 'rgba(244, 124, 45, 0.45)', desc: 'Daily Narrative & Pair Stories' },
   { key: 'speaking', label: 'Speaking', shortLabel: 'Speaking', color: '#7c5800', darkColor: '#facc15', bg: 'rgba(250, 204, 21, 0.14)', border: 'rgba(250, 204, 21, 0.45)', desc: 'Public Speaking & Speech Projects' },
   { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: '#7e22ce', darkColor: '#c084fc', bg: 'rgba(192, 132, 252, 0.14)', border: 'rgba(192, 132, 252, 0.45)', desc: 'Sentence Structures & Fundamentals' }
 ];
@@ -136,10 +136,10 @@ export async function renderModules(area) {
     { id: 'm2', name: 'Recognition', type: 'Vocabulary Vault Choices', desc: 'Multiple-choice evaluation sourced exclusively from the Vocabulary Vault.', status: 'Active', icon: 'check-circle', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nVocabulary Vault multi-option evaluation only.' },
     { id: 'selection', name: 'Selection', type: 'Standardized 4-Option MCQ', desc: 'Dedicated 4-option multiple choice for Basic English with Live Dynamic & Bonus Round support.', status: 'Active', icon: 'list', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nDedicated 4-option multiple choice for Basic English (independent from Vocabulary Vault).' },
     { id: 'm3', name: 'Spoken', type: 'Phonetic Analysis', desc: 'Speech analysis comparing spoken words and pronunciation against standard targets.', status: 'Active', icon: 'mic', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nMedia (audio) must be processed transiently in the browser, sent directly to the AI API for evaluation, and discarded.' },
-    { id: 'm4', name: 'Written', type: 'Text & Spelling', desc: 'Rigorous testing of target lexicon spelling, meaning, and written precision.', status: 'Active', icon: 'clipboard', directive: 'Direct English Only.\nFor vocabulary-style written evaluation, normalize at minimum: leading/trailing whitespace, repeated spaces, case, unnecessary punctuation.\nRequired result labels: Correct, Minor Spelling Error, Incorrect.\nDefault tolerance: 0 errors -> 1pt, 1-2 errors -> 0.5pt, 3+ errors -> 0pt.' },
-    { id: 'm5', name: 'Speech', type: '4 Pillars Performance', desc: 'Comprehensive grading on Fluency & Coherence, Grammar, Vocabulary, and Pronunciation.', status: 'Active', icon: 'award', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate based on 4 Pillars: Fluency & Coherence, Grammar, Vocabulary, Pronunciation.' },
-    { id: 'monologue', name: 'Monologue', type: 'Narrative Speech', desc: 'Evaluates independent 10-question monologue via 4-Pillar Speech Evaluation (Fluency & Coherence, Grammar, Vocabulary, Pronunciation).', status: 'Active', icon: 'book-open', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate 4 Pillars: Fluency & Coherence, Grammar, Vocabulary, Pronunciation.' },
-    { id: 'dialogue', name: 'Dialogue', type: 'Live Dialogue', desc: 'Live pair/trio dialogue room evaluating real-time interaction via Speech Evaluation.', status: 'Active', icon: 'users', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
+    { id: 'm4', name: 'Written', type: 'Text & Spelling', desc: 'Rigorous testing of target lexicon spelling, meaning, and written precision.', status: 'Active', icon: 'edit', directive: 'Direct English Only.\nFor vocabulary-style written evaluation, normalize at minimum: leading/trailing whitespace, repeated spaces, case, unnecessary punctuation.\nRequired result labels: Correct, Minor Spelling Error, Incorrect.\nDefault tolerance: 0 errors -> 1pt, 1-2 errors -> 0.5pt, 3+ errors -> 0pt.' },
+    { id: 'm5', name: 'Speech', type: '4 Pillars Performance', desc: 'Comprehensive grading on Fluency & Coherence, Grammar, Vocabulary, and Pronunciation.', status: 'Active', icon: 'volume-2', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate based on 4 Pillars: Fluency & Coherence, Grammar, Vocabulary, Pronunciation.' },
+    { id: 'monologue', name: 'Monologue', type: 'Narrative Speech', desc: 'Evaluates independent 10-question monologue via 4-Pillar Speech Evaluation (Fluency & Coherence, Grammar, Vocabulary, Pronunciation).', status: 'Active', icon: 'file-text', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate 4 Pillars: Fluency & Coherence, Grammar, Vocabulary, Pronunciation.' },
+    { id: 'dialogue', name: 'Dialogue', type: 'Live Dialogue', desc: 'Live pair/trio dialogue room evaluating real-time interaction via Speech Evaluation.', status: 'Active', icon: 'message-square', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
     { id: 'm8', name: 'Interview', type: 'Guided Q&A', desc: 'Contextual sequential Q&A with the system to test responsive agility.', status: 'Active', icon: 'activity', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nGuided sequential Q&A.' }
   ].sort((a, b) => a.id.localeCompare(b.id));
 
@@ -166,7 +166,7 @@ export async function renderModules(area) {
   if (window.setBottomInfobar) {
     const leftHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
-        <span style="color:var(--primary-tactical, #38bdf8);">${getSvgIcon('layers', 14)}</span>
+        <span style="color:var(--primary-tactical);">${getSvgIcon('layers', 14)}</span>
         <span>9 Core AI Evaluation Modules (Stateless &amp; Low-Egress)</span>
       </div>
     `;
@@ -192,8 +192,8 @@ export async function renderModules(area) {
            onmouseover="this.style.borderColor='#94a3b8'" 
            onmouseout="this.style.borderColor='#cbd5e1'">
         
-        <div class="title-area" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; background: var(--admin-header-bg, #141414); border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; box-sizing: border-box;">
-          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: var(--fw-title, 800); color: #ffffff; margin: 0; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;">
+        <div class="title-area" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; background: var(--admin-header-bg, #111111); border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; box-sizing: border-box;">
+          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: var(--fw-title, 800); color: #ffffff; margin: 0; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; flex: 1; min-width: 0;">
             ${escapeHtml(mod.name)}
           </h3>
           <div class="module-header-icon" style="width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #eeeeee; background: transparent; border: none; box-shadow: none; flex-shrink: 0;">
@@ -214,14 +214,14 @@ export async function renderModules(area) {
                         title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
                         style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 1; border-radius: 10px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#475569'}; background: ${isAssigned ? d.bg : '#f1f5f9'}; border: 1px solid ${isAssigned ? d.border : '#cbd5e1'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none; white-space: nowrap; overflow: hidden;">
                   <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
-                  <span style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis;">${d.label}</span>
+                  <span style="flex: 1; text-align: left; overflow: hidden; ">${d.label}</span>
                 </button>
               `;
             }).join('')}
           </div>
 
           <button class="btn-configure-engine edit-mode-only" data-id="${mod.id}" data-name="${escapeHtml(mod.name)}" data-directive="${escapeHtml(mod.directive)}"
-                  style="background: #141414; border: none; color: #ffffff; padding: 0 10px; height: 30px; line-height: 1; border-radius: 10px; font-size: 12px; font-weight: var(--fw-strong); cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;">
+                  style="background: #111111; border: none; color: #ffffff; padding: 0 10px; height: 30px; line-height: 1; border-radius: 10px; font-size: 12px; font-weight: var(--fw-strong); cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;">
             <span>${getSvgIcon('settings', 14)}</span>
             <span>Configure Engine</span>
           </button>
@@ -275,7 +275,7 @@ export async function renderModules(area) {
           <!-- Engine Status -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ENGINE STATUS</label>
-            <select class="form-control" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option selected>Active</option>
               <option>Maintenance Mode</option>
               <option>Disabled</option>
@@ -285,12 +285,12 @@ export async function renderModules(area) {
           <!-- Applicable Class Disciplines -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:6px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ASSIGNED CLASS DISCIPLINES</label>
-            <div style="display:flex; flex-direction:column; gap:8px; background:var(--admin-bg-card, #0f172a); padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; flex-direction:column; gap:8px; background:var(--admin-bg-card, #111111); padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
               ${CLASS_DISCIPLINES.map(d => {
                 const checked = currentAssigned.includes(d.key);
                 return `
                   <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin:0; user-select:none;">
-                    <input type="checkbox" class="drawer-disc-chk" data-disc="${d.key}" ${checked ? 'checked' : ''} style="margin-top:2px; accent-color: #38bdf8; width:15px; height:20px; cursor:pointer;">
+                    <input type="checkbox" class="drawer-disc-chk" data-disc="${d.key}" ${checked ? 'checked' : ''} style="margin-top:2px; accent-color: var(--quad-c); width:15px; height:20px; cursor:pointer;">
                     <div style="display:flex; flex-direction:column;">
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:${d.color};">${d.label}</span>
                       <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); line-height:1.3;">${d.desc}</span>
@@ -304,19 +304,19 @@ export async function renderModules(area) {
           <!-- System Prompt Instructions -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">SYSTEM PROMPT / INSTRUCTIONS (ENGLISH ONLY)</label>
-            <textarea class="form-control" rows="5" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
+            <textarea class="form-control" rows="5" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
           </div>
           
           <!-- Teacher Override Checkbox -->
-          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
             <label style="margin:0; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); font-size: 12px;">ALLOW TEACHER MANUAL OVERRIDE</label>
-            <input type="checkbox" checked style="accent-color:#38bdf8; width:16px; height:20px; cursor:pointer;">
+            <input type="checkbox" checked style="accent-color:var(--quad-c); width:16px; height:20px; cursor:pointer;">
           </div>
           
           <!-- Tolerance Engine -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">TOLERANCE ENGINE (EDIT-DISTANCE)</label>
-            <select class="form-control" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option>Default (0 err = 1pt, 1-2 err = 0.5pt, 3+ = 0)</option>
               <option>Strict (0 err = 1pt, else 0)</option>
               <option>Custom Engine Settings...</option>

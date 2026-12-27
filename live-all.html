@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TopsCore — 5-Portal Live Launcher</title>
+  <title>TopsCore — Live Launcher</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -19,7 +19,7 @@
     .launcher-card {
       width: 100%;
       max-width: 480px;
-      background: #131c31;
+      background: #011724;
       border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);
       border-radius: 16px;
       padding: 20px;
@@ -59,33 +59,25 @@
 </head>
 <body>
   <div class="launcher-card">
-    <h1>TopsCore 5-Portal Live Launcher</h1>
-    <p id="launcher-status">Opening all 5 TopsCore portals...</p>
-    <button type="button" class="btn-open-all" id="btn-open-all">Open All 5 Portals</button>
+    <h1>TopsCore Live Launcher</h1>
+    <p id="launcher-status">Opening Tutor's Room &amp; Desk + Lobby (4)...</p>
+    <button type="button" class="btn-open-all" id="btn-open-all">Open Room &amp; Desk + Lobby</button>
     <div class="portal-list">
-      <a class="portal-link" href="room.html" target="_blank" rel="noopener noreferrer"><span>Tutor's Room (Admin)</span><span class="portal-tag">room.html</span></a>
-      <a class="portal-link" href="top-desk.html" target="_blank" rel="noopener noreferrer"><span>TOP-Desk (Tutor)</span><span class="portal-tag">top-desk.html</span></a>
-      <a class="portal-link" href="cec-desk.html" target="_blank" rel="noopener noreferrer"><span>CEC-Desk (Tutor)</span><span class="portal-tag">cec-desk.html</span></a>
-      <a class="portal-link" href="top-gate.html" target="_blank" rel="noopener noreferrer"><span>TOP-Lobby (Student)</span><span class="portal-tag">top-gate.html</span></a>
-      <a class="portal-link" href="cec-gate.html" target="_blank" rel="noopener noreferrer"><span>CEC-Lobby (Student)</span><span class="portal-tag">cec-gate.html</span></a>
+      <a class="portal-link" href="room.html?autologin=1" target="_blank" rel="noopener noreferrer"><span>Tutor's Room (Admin)</span><span class="portal-tag">room.html</span></a>
+      <a class="portal-link" href="phone-preview.html?group=desk-lobby" target="_blank" rel="noopener noreferrer"><span>Desk + Lobby (4) — TOP &amp; CEC</span><span class="portal-tag">phone-preview.html?group=desk-lobby</span></a>
     </div>
   </div>
   <script>
     (function () {
-      const others = ['top-desk.html', 'cec-desk.html', 'top-gate.html', 'cec-gate.html'];
       function launchAll(redirectSelf) {
-        let blocked = false;
-        others.forEach((url) => {
-          const w = window.open(url, '_blank');
-          if (!w) blocked = true;
-        });
-        if (!blocked && redirectSelf) {
-          window.location.replace('room.html');
+        const w = window.open('phone-preview.html?group=desk-lobby', '_blank');
+        if (w && redirectSelf) {
+          window.location.replace('room.html?autologin=1');
           return;
         }
         const statusEl = document.getElementById('launcher-status');
-        if (blocked && statusEl) {
-          statusEl.textContent = 'Browser blocked multiple tabs. Click "Open All 5 Portals" below (or allow pop-ups for this localhost address once).';
+        if (!w && statusEl) {
+          statusEl.textContent = 'Browser blocked pop-up tab. Click "Open Room & Desk + Lobby" below (or allow pop-ups for this localhost address once).';
         }
       }
       document.getElementById('btn-open-all')?.addEventListener('click', () => launchAll(true));

@@ -321,13 +321,13 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
     const objPos = curPhoto ? getAvatarObjectPosition(curPhoto, '50% 0%') : '50% 0%';
 
     overlay.innerHTML = `
-      <div style="width:100%;max-width:440px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:flex;flex-direction:column;">
-        <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#141414);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="width:100%;max-width:440px;background:var(--admin-bg-card, #111111);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:flex;flex-direction:column;">
+        <div style="height:50px;padding:0 10px;background:var(--admin-header-bg, #111111);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span style="font-size:12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15);color:#38bdf8;flex-shrink:0;">${esc(tutor.code)}</span>
-            <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tutor.full_name)}</span>
+            <span style="font-size:12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15);color:var(--quad-c);flex-shrink:0;">${esc(tutor.code)}</span>
+            <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;">${esc(tutor.full_name)}</span>
           </div>
-          <button type="button" id="tpzm-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#94a3b8;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
+          <button type="button" id="tpzm-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#94a3b8;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
         </div>
 
         <div style="padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center;">
@@ -336,27 +336,27 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
               <img id="tpzm-preview-img" src="${esc(displaySrc)}" referrerpolicy="no-referrer" alt="${esc(tutor.full_name)}" style="width:100%;height:100%;object-fit:cover;object-position:${objPos};display:block;" />
             </div>
             <div style="font-size:12px;color:#94a3b8;text-align:center;">
-              Synced to <strong style="color:#38bdf8;">Google Drive (Tutor Photos)</strong> &amp; <strong style="color:var(--quad-c);">${esc(inst)}</strong>
+              Synced to <strong style="color:var(--quad-c);">Google Drive (Tutor Photos)</strong> &amp; <strong style="color:var(--quad-c);">${esc(inst)}</strong>
             </div>
           ` : `
             <div id="tpzm-crop-stage" style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.55);background:#020617;position:relative;"></div>
             <div style="width:100%;display:flex;align-items:center;gap:10px;padding:0 10px;">
               <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;">Zoom</span>
-              <input id="tpzm-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#38bdf8;" />
-              <span id="tpzm-zoom-val" style="font-size:12px;font-weight:var(--fw-strong);color:#38bdf8;min-width:40px;text-align:right;">100%</span>
-              <button type="button" id="tpzm-crop-reset" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Reset</button>
+              <input id="tpzm-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:var(--quad-c);" />
+              <span id="tpzm-zoom-val" style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);min-width:40px;text-align:right;">100%</span>
+              <button type="button" id="tpzm-crop-reset" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Reset</button>
             </div>
           `}
         </div>
 
-        <div style="height:60px;padding:0 10px;background:var(--admin-header-bg,#141414);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="height:60px;padding:0 10px;background:var(--admin-header-bg, #111111);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <input type="file" id="tpzm-file-input" accept="image/*" style="display:none;" />
           ${!isReplaceMode ? `
-            <button type="button" id="tpzm-btn-choose" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);color:#38bdf8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">Replace / Upload Photo</button>
-            <button type="button" id="tpzm-btn-done" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Close</button>
+            <button type="button" id="tpzm-btn-choose" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);color:var(--quad-c);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">Replace / Upload Photo</button>
+            <button type="button" id="tpzm-btn-done" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #222222);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Close</button>
           ` : `
-            <button type="button" id="tpzm-btn-cancel" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
-            <button type="button" id="tpzm-btn-save" ${isSaving ? 'disabled' : ''} style="height:40px;padding:0 10px;border-radius:8px;border:none;background:#38bdf8;color:#090d16;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">${isSaving ? 'Uploading to Drive…' : 'Save & Upload Photo'}</button>
+            <button type="button" id="tpzm-btn-cancel" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #222222);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
+            <button type="button" id="tpzm-btn-save" ${isSaving ? 'disabled' : ''} style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--quad-c);color:#090d16;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">${isSaving ? 'Uploading to Drive…' : 'Save & Upload Photo'}</button>
           `}
         </div>
       </div>
@@ -595,7 +595,7 @@ export async function renderBoardTutorsView(area, ctx) {
     const leftHtml = `
       <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;">
         <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
-        <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
         <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">TEACHING (${cntTeach})</button>
         <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#facc15;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#facc15;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
         <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#cccccc;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
@@ -603,13 +603,13 @@ export async function renderBoardTutorsView(area, ctx) {
     `;
     const centerHtml = `
       <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:var(--fw-strong);">
-        <span style="color:var(--admin-text-main,#f8fafc);">${esc(inst)} Tutors: <strong style="color:#38bdf8;">${filteredTutors.length}</strong></span>
+        <span style="color:var(--admin-text-main,#f8fafc);">${esc(inst)} Tutors: <strong style="color:var(--quad-c);">${filteredTutors.length}</strong></span>
         <span style="color:#475569;">·</span>
         <span style="color:var(--admin-text-main,#f8fafc);">Teaching: <strong style="color:var(--quad-c);">${cntTeach}</strong></span>
       </div>
     `;
     const editBtnStyle = isEditMode
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#060b18;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#060b18;'
       : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;';
     const rightHtml = `
       <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:var(--fw-strong);white-space:nowrap;">
@@ -707,7 +707,7 @@ export async function renderBoardTutorsView(area, ctx) {
 
           ${classCellsHtml}
 
-          <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:#38bdf8;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
+          <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--quad-c);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `<input type="text" size="1" value="${esc(t.code)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','code',this.value)" style="${inpStyle}width:56px;text-align:center;" />` : esc(t.code)}
           </td>
           <td style="text-align:center;padding:0 10px;white-space:nowrap;">
@@ -727,11 +727,11 @@ export async function renderBoardTutorsView(area, ctx) {
         #board-tutors-table { width: max-content !important; min-width: 100% !important; max-width: none !important; table-layout: auto !important; }
         #board-tutors-table th, #board-tutors-table td { overflow: visible !important; text-overflow: clip !important; }
       </style>
-      <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card,#0f172a);border:2px solid var(--admin-border-perimeter,rgba(255,255,255,0.28)) !important;border-radius:6px;">
+      <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid var(--admin-border-perimeter,rgba(255,255,255,0.28)) !important;border-radius:6px;">
         <table id="board-tutors-table" class="datagrid-table has-super-headers super-wide-matrix" style="width:max-content !important;min-width:100% !important;max-width:none !important;table-layout:auto !important;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-          <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg,#0f172a);color:#cccccc;">
+          <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #111111);color:#cccccc;">
             <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
-              <th colspan="3" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg,#0e1b2f) !important;color:#38bdf8 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">TUTOR IDENTITY</th>
+              <th colspan="3" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg,#0e1b2f) !important;color:var(--quad-c) !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">TUTOR IDENTITY</th>
               <th colspan="5" class="super-hdr" style="color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">DEMOGRAPHIC</th>
               <th colspan="4" class="super-hdr" style="color:#cbd5e1 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">RESIDENCE ADDRESS</th>
               ${stepGroups.map((g) => `
@@ -739,7 +739,7 @@ export async function renderBoardTutorsView(area, ctx) {
               `).join('')}
               <th colspan="2" class="super-hdr" style="color:#a5b4fc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;">CODE &amp; STATUS</th>
             </tr>
-            <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg,#0f172a);color:#cccccc;">
+            <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #111111);color:#cccccc;">
               <th style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">PIC</th>
               <th style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">FULL NAME</th>
               <th style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">NICKNAME</th>
@@ -797,7 +797,7 @@ export async function renderBoardTutorsView(area, ctx) {
         pop.style.minWidth = `${Math.max(280, rect.width)}px`;
         pop.innerHTML = hits.map((h, i) => `
           <button type="button" data-hit-idx="${i}" style="display:flex;flex-direction:column;width:100%;text-align:left;padding:6px 10px;border:none;border-radius:6px;background:transparent;color:#f8fafc;cursor:pointer;font-size:12px;">
-            <strong style="color:#38bdf8;">${esc(h.main)}</strong>
+            <strong style="color:var(--quad-c);">${esc(h.main)}</strong>
             <span style="color:#94a3b8;font-size:12px;">${esc(h.sub)}</span>
           </button>
         `).join('');

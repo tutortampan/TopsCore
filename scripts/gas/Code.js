@@ -444,8 +444,9 @@ function getRootFolder_() {
 function ensureBatchFolderAndPhotos_(inst, program, batch) {
   const instClean = String(inst || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-  const progClean = clean(program || 'General');
-  const batchClean = clean(batch || 'General');
+  const stripInstPrefix = s => clean(s).replace(new RegExp(`^${instClean}\\s+`, 'i'), '').trim();
+  const progClean = stripInstPrefix(program || 'General') || 'General';
+  const batchClean = stripInstPrefix(batch || 'General').replace(new RegExp(`^${progClean}\\s+`, 'i'), '').trim() || 'General';
 
   const progFolderName = `${instClean} ${progClean}`;
   const batchFolderName = `${progFolderName} ${batchClean}`;

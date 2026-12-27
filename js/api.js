@@ -19,7 +19,7 @@ export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, get
 
 const MOCK_INSTITUTIONS = [
   { id: '11111111-1111-1111-1111-111111111111', code: 'CEC', name: 'CEC', full_name: 'Cake English Course' },
-  { id: '11111111-1111-1111-1111-222222222222', code: 'TOP', name: 'TOP', full_name: 'Top Occupational Program' }
+  { id: '11111111-1111-1111-1111-222222222222', code: 'TOP', name: 'TOP', full_name: 'Top English Class' }
 ];
 
 const MOCK_PROGRAMS = [
@@ -32,7 +32,7 @@ export function cleanStudentName(name) {
   const cleaned = stripHonorific(name);
   return cleaned.replace(/\s+/g, ' ').trim().toLowerCase().split(' ').map(word => {
     if (!word) return '';
-    return word.charAt(0).toUpperCase() + word.slice(1);
+    return word.split('-').map(part => part ? part.charAt(0).toUpperCase() + part.slice(1) : '').join('-');
   }).join(' ');
 }
 
@@ -183,35 +183,53 @@ const _TWO_WORD_PREFIX_MAP = [
   [/^ni$/i, /^gusti$/i, 'Ni Gst.']
 ];
 
+const _COMPOUND_NICKNAME_PAIRS = [
+  [/^ida$/i, /^ayu$/i],
+  [/^ida$/i, /^bagus$/i],
+  [/^anak$/i, /^agung$/i],
+  [/^dewa$/i, /^ayu$/i],
+  [/^gusti$/i, /^ayu$/i],
+  [/^desak$/i, /^(?:ayu|putu|made)$/i],
+  [/^raden$/i, /^(?:mas|ajeng|roro|ayu|bagus)$/i],
+  [/^(?:la|wa)$/i, /^ode$/i],
+  [/^(?:al|el)$/i, /^[a-z]{2,}$/i]
+];
+
 /**
- * Returns non-title candidate words from a student's full name for nickname selection.
- * Excludes cultural/nobility prefixes at the first word (Lalu, Baiq, Raden, I, Ni, I Gusti, etc.)
- * and academic/religious titles (Drs, Dr, Ir, Haji, Hajjah), while allowing given names such as
- * Ahmad, Muhammad (and their variants), and Wayan/Balinese names.
+ * Returns selectable candidate words (and recognized 2-word compound titles) from a student's full name.
+ * Excludes only gender marker prefixes ("I", "Ni") at the first word, academic/religious titles
+ * (Drs, Dr, Ir, H/Haji, Hj/Hajjah/Hajah), and single-letter initials.
+ * Allows all cultural/nobility/Hindu/Balinese/Sasak names (e.g. Nyoman, Komang, Desak, Dewa,
+ * Gusti, Cokorda, Ida, Bagus, Ayu, Agung, Lalu, Baiq, Raden, Dende, Denda, Lale, Mamiq, Datu)
+ * and Islamic given names (Ahmad, Muhammad, etc.).
  */
 export function getNicknameCandidateWords(fullName) {
   const clean = cleanStudentName(fullName || '').trim();
   if (!clean) return { cleanFull: '', words: [], candidates: [] };
   const words = clean.split(/\s+/).filter(Boolean);
-  const skipIndices = new Set();
-
-  if (words.length >= 2) {
-    const matchedTwo = _TWO_WORD_PREFIX_MAP.find(([r1, r2]) => r1.test(words[0]) && r2.test(words[1]));
-    if (matchedTwo) {
-      skipIndices.add(0);
-      skipIndices.add(1);
-    }
-  }
 
   const candidates = [];
-  words.forEach((w, idx) => {
-    if (skipIndices.has(idx)) return;
-    if (/^(?:i|ni)$/i.test(w) && idx === 0 && words.length >= 2) return;
-    if (idx === 0 && words.length >= 2 && _abbreviateCulturalTitleWord(w)) return;
-    if (/^(?:drs|dr|ir|hj|h|haji|hajjah|hajah)\.?$/i.test(w)) return;
-    if (w.replace(/\./g, '').length <= 1) return;
-    candidates.push({ word: w, index: idx });
-  });
+  const seen = new Set();
+  const pushCandidate = (word, index) => {
+    const key = word.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push({ word, index });
+  };
+
+  for (let idx = 0; idx < words.length; idx++) {
+    if (idx + 1 < words.length) {
+      const matchedPair = _COMPOUND_NICKNAME_PAIRS.find(([r1, r2]) => r1.test(words[idx]) && r2.test(words[idx + 1]));
+      if (matchedPair) {
+        pushCandidate(`${words[idx]} ${words[idx + 1]}`, idx);
+      }
+    }
+    const w = words[idx];
+    if (/^(?:i|ni)$/i.test(w) && idx === 0 && words.length >= 2) continue;
+    if (/^(?:drs|dr|ir|hj|h|haji|hajjah|hajah)\.?$/i.test(w)) continue;
+    if (w.replace(/\./g, '').length <= 1) continue;
+    pushCandidate(w, idx);
+  }
 
   return { cleanFull: clean, words, candidates };
 }
@@ -219,7 +237,7 @@ export function getNicknameCandidateWords(fullName) {
 /**
  * Smart conditional abbreviation for student names displayed in narrow columns or tight spaces.
  * Rule 1: "Kalau tidak sempit, jangan disingkat" — if cleanName.length <= maxChars, returns full name intact.
- * Rule 2: Protected nickname word (if matching a word in name) is NEVER abbreviated unless impossible.
+ * Rule 2: Protected nickname word/phrase (if matching consecutive words in name) is NEVER abbreviated unless impossible.
  * Rule 3: Priority order when too long:
  *   1. Middle name(s) first (abbreviated to X., right-to-left)
  *   2. First name / prefix second
@@ -232,11 +250,33 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   if (!clean) return cleanNick || '';
 
   let words = clean.split(/\s+/).filter(Boolean);
-  const nickLower = cleanNick.toLowerCase();
-  const protectedIdx = cleanNick
-    ? words.findIndex((w) => w.toLowerCase() === nickLower)
-    : -1;
-  const isExternalNick = Boolean(cleanNick && protectedIdx === -1);
+  const nickParts = cleanNick ? cleanNick.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const getProtectedIndices = (arr) => {
+    const set = new Set();
+    if (!nickParts.length || nickParts.length > arr.length) return set;
+    for (let i = 0; i <= arr.length - nickParts.length; i++) {
+      let allMatch = true;
+      for (let j = 0; j < nickParts.length; j++) {
+        if (arr[i + j].toLowerCase() !== nickParts[j]) { allMatch = false; break; }
+      }
+      if (allMatch) {
+        for (let j = 0; j < nickParts.length; j++) set.add(i + j);
+        break;
+      }
+    }
+    return set;
+  };
+  let protectedSet = getProtectedIndices(words);
+  const isExternalNick = Boolean(cleanNick && protectedSet.size === 0);
+
+  // Display rule: leading "M." / "Moh." expands to "Muhammad" (double M) when space allows; stays/abbreviates to "M." when tight.
+  // Never mutates stored DB value.
+  if (words.length >= 2 && /^(?:M|Moh)\.$/i.test(words[0]) && !protectedSet.has(0)) {
+    const expandedWords = ['Muhammad', ...words.slice(1)];
+    const expandedStr = expandedWords.join(' ');
+    if (!isExternalNick && expandedStr.length <= maxChars) return expandedStr;
+    if (isExternalNick && `${expandedStr} (${cleanNick})`.length <= maxChars) return `${expandedStr} (${cleanNick})`;
+  }
 
   if (!isExternalNick && clean.length <= maxChars) return clean;
   if (isExternalNick) {
@@ -266,9 +306,9 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   // Helper to abbreviate words matching a specific tier (left-to-right, skipping protected nickname)
   const applyTierAbbrev = (tierFn) => {
     for (let i = 0; i < words.length; i++) {
-      if (i === protectedIdx || isAbbrevToken(words[i]) || countFullWords(words) <= 1) continue;
+      if (protectedSet.has(i) || countFullWords(words) <= 1) continue;
       const mapped = tierFn(words[i]);
-      if (mapped) {
+      if (mapped && mapped !== words[i]) {
         words[i] = mapped;
         if (words.join(' ').length <= maxChars) return true;
       }
@@ -277,7 +317,7 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   };
 
   // Priority 1: Gelar Adat / Kebangsawanan (2-word prefixes first, then single-word cultural titles)
-  if (matchedTwoWord && protectedIdx !== 0 && protectedIdx !== 1 && countFullWords(words) > 2) {
+  if (matchedTwoWord && !protectedSet.has(0) && !protectedSet.has(1) && countFullWords(words) > 2) {
     words.splice(0, 2, matchedTwoWord[2]);
     if (words.join(' ').length <= maxChars) return words.join(' ');
   }
@@ -289,17 +329,15 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   // Priority 3: Nama Umum Islam
   if (applyTierAbbrev(_abbreviateIslamicNameWord)) return words.join(' ');
 
-  // Re-evaluate protectedIdx in case two-word prefix was spliced
-  const curProtectedIdx = cleanNick
-    ? words.findIndex((w) => w.toLowerCase() === nickLower)
-    : -1;
+  // Re-evaluate protectedSet in case two-word prefix was spliced
+  protectedSet = getProtectedIndices(words);
 
   // Priority 4: Middle Name(s) (between first name/title and last name, right-to-left)
   if (words.length >= 3 && words.join(' ').length > maxChars) {
     const middleStart = hasGenderMarkerPrefix ? 2 : 1;
     const middleEnd = words.length - 2;
     for (let i = middleEnd; i >= middleStart; i--) {
-      if (i === curProtectedIdx) continue;
+      if (protectedSet.has(i)) continue;
       if (!isAbbrevToken(words[i]) && countFullWords(words) > 1) {
         const known = abbreviateKnownWord(words[i]);
         words[i] = known || (words[i].charAt(0).toUpperCase() + '.');
@@ -311,10 +349,10 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
 
   // Priority 5: First Name / Prefix (skip if protected)
   if (words.join(' ').length > maxChars && countFullWords(words) > 1) {
-    if (hasGenderMarkerPrefix && !isAbbrevToken(words[1]) && curProtectedIdx !== 1) {
+    if (hasGenderMarkerPrefix && !isAbbrevToken(words[1]) && !protectedSet.has(1)) {
       const knownSecond = abbreviateKnownWord(words[1]);
       words[1] = knownSecond || (words[1].charAt(0).toUpperCase() + '.');
-    } else if (!isAbbrevToken(words[0]) && curProtectedIdx !== 0) {
+    } else if (!isAbbrevToken(words[0]) && !protectedSet.has(0)) {
       const knownFirst = abbreviateKnownWord(words[0]);
       words[0] = knownFirst || (words[0].charAt(0).toUpperCase() + '.');
     }
@@ -325,7 +363,7 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   // Priority 6: Last Name (strictly guarded: NEVER abbreviate protected nickname or leave 0 full words)
   if (words.join(' ').length > maxChars && words.length >= 2 && countFullWords(words) > 1) {
     const lastIdx = words.length - 1;
-    if (lastIdx !== curProtectedIdx && !isAbbrevToken(words[lastIdx])) {
+    if (!protectedSet.has(lastIdx) && !isAbbrevToken(words[lastIdx])) {
       words[lastIdx] = words[lastIdx].charAt(0).toUpperCase() + '.';
     }
   }
@@ -355,9 +393,9 @@ function ensureSmartStudentNameStyle() {
   if (document.getElementById('smart-student-name-style')) return;
   const style = document.createElement('style');
   style.id = 'smart-student-name-style';
-  style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
-    + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);}`
-    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#0369a1;font-weight:var(--fw-strong);}`
+  style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;vertical-align:bottom;}`
+    + `td .student-nickname-hl{color:var(--bev-purple-dark,#c084fc);font-weight:var(--fw-strong);}`
+    + `body.theme-light td .student-nickname-hl,body.admin-body[data-theme="light"] td .student-nickname-hl{color:var(--bev-purple,#6b21a8);font-weight:var(--fw-strong);}`
     + `.smart-student-name.is-nick-editable{cursor:pointer;}`
     + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
@@ -3216,7 +3254,7 @@ export async function startTest(studentId, testId, section = '') {
   }
 
   const isStorytellingTest = Boolean(
-    String(asmData.shell_code || asmData.payload?.shell_code || '').toUpperCase().includes('STT') ||
+    /(?:STR|STT|STORY)/i.test(String(asmData.shell_code || asmData.payload?.shell_code || '')) ||
     ['monologue', 'dialogue'].includes(String(asmData.payload?.module || '').toLowerCase()) ||
     ['monologue', 'dialogue'].includes(String(asmData.answer_type || asmData.payload?.answer_type || '').toLowerCase())
   );
@@ -3831,6 +3869,15 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       const forceZero = Boolean(options?.forceFailZero);
       let rawMonoScore = holisticMonologue ? Number(holisticMonologue.final_score || 0) : 0;
+      let passThresholdSnapshot = isMonologueAttempt ? 40 : 60;
+      let isExMeta = false;
+      if (attempt?.test_id) {
+        try {
+          const { data: tMeta } = await sb.from('tests').select('minimum_required_score, payload, test_type, test_subtype').eq('id', attempt.test_id).maybeSingle();
+          isExMeta = (tMeta?.test_type || '').toLowerCase() === 'exam' || (tMeta?.test_subtype || '').toUpperCase().includes('EXAM');
+          passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isMonologueAttempt ? 40 : (isExMeta ? 60 : 50));
+        } catch (_) {}
+      }
       if (holisticMonologue && isMonologueAttempt) {
         const compQ = Number(holisticMonologue.completed_questions ?? monologueEntries.filter(e => String(e.raw || '').trim().length > 0).length);
         const totQ = Math.max(1, Number(holisticMonologue.total_questions ?? monologueEntries.length ?? 1));
@@ -3841,15 +3888,6 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       const pct = forceZero
         ? 0
         : (holisticMonologue ? rawMonoScore : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0));
-      let passThresholdSnapshot = isMonologueAttempt ? 40 : 60;
-      let isExMeta = false;
-      if (attempt?.test_id) {
-        try {
-          const { data: tMeta } = await sb.from('tests').select('minimum_required_score, payload, test_type, test_subtype').eq('id', attempt.test_id).maybeSingle();
-          isExMeta = (tMeta?.test_type || '').toLowerCase() === 'exam' || (tMeta?.test_subtype || '').toUpperCase().includes('EXAM');
-          passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isMonologueAttempt ? 40 : (isExMeta ? 60 : 50));
-        } catch (_) {}
-      }
       const isRemAttempt = Boolean(attempt?.is_remedial_unlocked && !forceZero);
       const remRes = applyRemedialPenalty(pct, isRemAttempt, { passThreshold: passThresholdSnapshot });
       const effectiveScore = forceZero ? 0 : remRes.finalPct;

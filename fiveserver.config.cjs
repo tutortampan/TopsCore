@@ -1,13 +1,10 @@
-// Five Server configuration — auto-opens all 5 TopsCore portals on Go Live
+// Five Server configuration — auto-opens Tutor's Room & Desk + Lobby (4) on Go Live
 module.exports = {
   port: 5500,
   host: '0.0.0.0',
   open: [
-    'room.html',
-    'phone-preview.html?page=top-desk.html',
-    'phone-preview.html?page=cec-desk.html',
-    'phone-preview.html?page=top-gate.html',
-    'phone-preview.html?page=cec-gate.html',
+    'room.html?autologin=1',
+    'phone-preview.html?group=desk-lobby',
   ],
   highlight: true,
   openTerminal: false,

@@ -283,8 +283,8 @@ Question: ${question}
 ${answerRaw ? `Browser STT Hint (may contain homophone errors): """${answerRaw}"""` : ''}
 
 ${audioBase64
-  ? 'Listen directly to the attached student audio recording. First transcribe verbatim every English word the student actually said (tolerant of Indonesian-English accent/grammar and fixing any browser STT homophone errors; never return an empty transcript if speech is audible). Then evaluate their spoken response.'
-  : 'Evaluate the student transcript above (being tolerant of minor browser STT homophone glitches).'}
+  ? 'Listen directly to the attached student audio recording. First transcribe verbatim every English word the student actually said (tolerant of Indonesian-English accent/grammar and fixing any browser STT homophone errors; never return an empty transcript if speech is audible). Then evaluate their spoken response, paying close attention to INTONATION (natural pitch variation, word/sentence stress, rhythm, and expressive delivery vs flat/monotone script-reading), pacing, hesitation, and whether the student is speaking spontaneously or repeating/looping prepared sentences.'
+  : 'Evaluate the student transcript above (being tolerant of minor browser STT homophone glitches, while penalizing obvious repetitive looping of identical sentences).'}
 
 Return JSON with:
 {
@@ -409,10 +409,10 @@ Questions Completed (${minWords}+ words): ${completedCount} / ${cleanedEntries.l
 ${avgAudio ? `Verified Per-Question Audio Sub-Scores Average (${audioEntries.length} clips heard by Gemini): FC=${avgAudio.fluency_coherence}, GR=${avgAudio.grammar}, VC=${avgAudio.vocabulary}, PR=${avgAudio.pronunciation}` : 'Evaluation Mode: Transcript-based (no raw audio clips attached; tolerate minor STT homophones/mic glitches).'}
 
 Evaluate holistically on a 0–100 scale using the 4 EQUAL-WEIGHT (25% each) international criteria:
-1. fluency_coherence (25%): Fluency, natural flow, logical idea sequencing, discourse markers, and relevance to each specific question.
+1. fluency_coherence (25%): Fluency, natural conversational flow, logical idea sequencing, discourse markers, and relevance to each specific question. STRICTLY penalize repetitive looping (repeating the same sentences/paragraphs just to fill time) or reading disconnected bullet-point notes aloud.
 2. grammar (25%): Grammatical range & accuracy, and TENSE APPROPRIATENESS per question (expect Past Tense ONLY when the question asks about past events/experiences; accept Present Simple/Continuous for habits, descriptions, facts, and opinions; accept Future/Modal "would/will" for future plans or hypothetical questions — do NOT penalize Present/Future answers on non-past prompts).
-3. vocabulary (25%): Lexical resource, descriptive precision, and Target Vocabulary usage.
-4. pronunciation (25%): ${avgAudio ? 'Use the verified audio pronunciation score as primary anchor (~' + avgAudio.pronunciation + ') for intelligibility, word stress, and intonation.' : 'Estimate intelligibility & phonological clarity from transcript readability and phrasing (note that raw audio was absent).'}
+3. vocabulary (25%): Lexical resource, descriptive precision, and Target Vocabulary usage (penalize heavily if the student recycles the exact same few phrases repeatedly).
+4. pronunciation (25%): ${avgAudio ? 'Use the verified audio pronunciation score as primary anchor (~' + avgAudio.pronunciation + ') for intelligibility, INTONATION (natural pitch rise/fall, sentence stress, expressive tone vs flat/monotone reading), and pacing.' : 'Estimate intelligibility & phonological clarity from transcript readability and phrasing (note that raw audio was absent).'}
 
 TopsCore Indonesian EFL Camp Calibration Guide — ${levelCalibration}
 - 80–100 (A / ★): Strong, fluent, coherent, on-topic responses calibrated to the student's level (minor grammatical slips are acceptable at 80–92).

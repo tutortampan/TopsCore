@@ -257,21 +257,34 @@ export function clearAdminSession() {
 const TUTOR_SESSION_KEY = 'topscore_tutor_session';
 
 export function setTutorSession(data) {
+  const inst = String(data.institution || 'CEC').toUpperCase();
   const payload = JSON.stringify({
     tutor_id: data.tutor_id,
     full_name: data.full_name,
     nickname: data.nickname || data.full_name,
     photo_url: data.photo_url || null,
     specialty: data.specialty || '',
-    institution: String(data.institution || 'CEC').toUpperCase(),
+    institution: inst,
     authenticated_at: data.authenticated_at || new Date().toISOString()
   });
+  const scopedKey = `${TUTOR_SESSION_KEY}_${inst}`;
+  try { sessionStorage.setItem(scopedKey, payload); } catch (_) {}
+  try { localStorage.setItem(scopedKey, payload); } catch (_) {}
   try { sessionStorage.setItem(TUTOR_SESSION_KEY, payload); } catch (_) {}
   try { localStorage.setItem(TUTOR_SESSION_KEY, payload); } catch (_) {}
 }
 
 export function getTutorSession(requiredInstitution = null) {
   try {
+    if (requiredInstitution) {
+      const inst = String(requiredInstitution).toUpperCase();
+      const scopedKey = `${TUTOR_SESSION_KEY}_${inst}`;
+      const scopedRaw = sessionStorage.getItem(scopedKey) || localStorage.getItem(scopedKey);
+      if (scopedRaw) {
+        const parsedScoped = JSON.parse(scopedRaw);
+        if (parsedScoped?.tutor_id) return parsedScoped;
+      }
+    }
     const raw = sessionStorage.getItem(TUTOR_SESSION_KEY) || localStorage.getItem(TUTOR_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
@@ -285,9 +298,30 @@ export function getTutorSession(requiredInstitution = null) {
   }
 }
 
-export function clearTutorSession() {
+export function clearTutorSession(requiredInstitution = null) {
+  if (requiredInstitution) {
+    const inst = String(requiredInstitution).toUpperCase();
+    const scopedKey = `${TUTOR_SESSION_KEY}_${inst}`;
+    try { sessionStorage.removeItem(scopedKey); } catch (_) {}
+    try { localStorage.removeItem(scopedKey); } catch (_) {}
+    try {
+      const raw = sessionStorage.getItem(TUTOR_SESSION_KEY) || localStorage.getItem(TUTOR_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (String(parsed?.institution || '').toUpperCase() === inst) {
+          sessionStorage.removeItem(TUTOR_SESSION_KEY);
+          localStorage.removeItem(TUTOR_SESSION_KEY);
+        }
+      }
+    } catch (_) {}
+    return;
+  }
   try { sessionStorage.removeItem(TUTOR_SESSION_KEY); } catch (_) {}
   try { localStorage.removeItem(TUTOR_SESSION_KEY); } catch (_) {}
+  try { sessionStorage.removeItem(`${TUTOR_SESSION_KEY}_CEC`); } catch (_) {}
+  try { localStorage.removeItem(`${TUTOR_SESSION_KEY}_CEC`); } catch (_) {}
+  try { sessionStorage.removeItem(`${TUTOR_SESSION_KEY}_TOP`); } catch (_) {}
+  try { localStorage.removeItem(`${TUTOR_SESSION_KEY}_TOP`); } catch (_) {}
 }
 
 // ─── Global Master Edit Mode (AGENTS.md Rule 2.24) ───────────

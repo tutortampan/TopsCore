@@ -58,7 +58,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
     const LOCKED_INSTITUTION = resolveLockedInstitution();
     if (LOCKED_INSTITUTION) {
-      document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC-Lobby — Cake English Course' : 'TOP-Lobby — TOP English Class';
+      document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC Lobby' : 'TOP Lobby';
       applyInstitutionTheme(LOCKED_INSTITUTION, 'light', 'student');
     }
 

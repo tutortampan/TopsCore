@@ -798,7 +798,7 @@ async function _getCachedFaceScan(imageSource) {
   }
 
   const promise = (async () => {
-    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
+    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement && imageSource.complete && imageSource.naturalWidth > 0)
       ? imageSource
       : await loadImageSource(imageSource);
     return await detectPrimaryFace(img, 480);
@@ -921,7 +921,7 @@ export function hydrateAvatarFaceFocus(imgEl) {
   }
 }
 
-const _CROWN_CACHE_KEY = 'topscore_head_crown_v2';
+const _CROWN_CACHE_KEY = 'topscore_head_crown_v16';
 let _crownCacheObj = null;
 const _failedCrownUrls = new Set();
 const _crownScanQueue = [];
@@ -939,13 +939,18 @@ function _loadCrownCache() {
 
 function _saveCrownCache(cleanKey, anchor) {
   if (!cleanKey || !anchor) return;
-  const cache = _loadCrownCache();
+  let disk = {};
+  try {
+    disk = JSON.parse(localStorage.getItem(_CROWN_CACHE_KEY) || '{}') || {};
+  } catch {}
+  const cache = { ...disk, ..._loadCrownCache() };
   cache[cleanKey] = {
     x: Math.round(anchor.x * 1000) / 1000,
     y: Math.round(anchor.y * 1000) / 1000,
     w: Math.round(anchor.w * 1000) / 1000,
     a: Math.round(anchor.a * 10) / 10
   };
+  _crownCacheObj = cache;
   const keys = Object.keys(cache);
   if (keys.length > 500) {
     keys.slice(0, keys.length - 500).forEach(k => delete cache[k]);
@@ -989,21 +994,28 @@ export async function detectHeadCrownAnchor(imageSource) {
         angleDeg = Math.max(-24, Math.min(24, angleDeg));
       }
 
-      const rad = (angleDeg * Math.PI) / 180;
       const eyeMidX = ((left.x + right.x) / 2) * imgW;
       const eyeMidY = ((left.y + right.y) / 2) * imgH;
-      // Rotation- & expression-invariant distance from eye midpoint to top of hair/hijab crest
-      const upFromEyes = Math.max(eyeDist * 1.12, face.height * 0.48);
-      headTopX = (eyeMidX + Math.sin(rad) * upFromEyes) / imgW;
-      headTopY = (eyeMidY - Math.cos(rad) * upFromEyes) / imgH;
-      wFrac = Math.max(0.32, Math.min(0.58, (eyeDist * 1.85) / imgW));
+
+      // Follow real head tilt cleanly (only snap microscopic jitter < 3° to 0°)
+      if (Math.abs(angleDeg) < 3) {
+        angleDeg = 0;
+      } else {
+        angleDeg = Math.max(-20, Math.min(20, angleDeg));
+      }
+      const effRad = (angleDeg * Math.PI) / 180;
+      // Sweet-spot vertical seat right at the upper hair/hijab crest along the true tilted head axis
+      const upFromEyes = Math.max(eyeDist * 1.03, face.height * 0.51);
+      headTopX = (eyeMidX + Math.sin(effRad) * upFromEyes) / imgW;
+      headTopY = (eyeMidY - Math.cos(effRad) * upFromEyes) / imgH;
+      wFrac = Math.max(0.38, Math.min(0.56, (face.width / imgW) * 0.92));
     } else {
       const cx = face.x + face.width / 2;
       const cy = face.y + face.height / 2;
-      const upDist = face.height * 0.78;
+      const upDist = face.height * 0.57;
       headTopX = cx / imgW;
       headTopY = (cy - upDist) / imgH;
-      wFrac = Math.max(0.30, Math.min(0.55, (face.width / imgW) * 0.85));
+      wFrac = Math.max(0.38, Math.min(0.56, (face.width / imgW) * 0.92));
     }
 
     return {
@@ -1036,12 +1048,36 @@ function _parseObjectPositionPct(posStr) {
   };
 }
 
+const _crownResizeObserver = (typeof ResizeObserver !== 'undefined')
+  ? new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const imgEl = entry.target;
+        const crownEl = _imgCrownMap.get(imgEl);
+        if (!crownEl || !crownEl.isConnected || crownEl.classList.contains('hidden')) {
+          _crownResizeObserver.unobserve(imgEl);
+          continue;
+        }
+        const rect = entry.contentRect;
+        if (rect && rect.width >= 16 && rect.height >= 16) {
+          const cleanKey = _stripUrlQueryAndHash(imgEl.src);
+          const cached = cleanKey ? _loadCrownCache()[cleanKey] : null;
+          if (cached) {
+            _applyCrownAnchorToElement(crownEl, imgEl, cached);
+          }
+        }
+      }
+    })
+  : null;
+
 function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
   if (!crownEl || !imgEl || !anchor || !crownEl.isConnected) return;
   const imgRect = imgEl.getBoundingClientRect();
   const parent = crownEl.offsetParent || crownEl.parentElement;
   if (!parent || imgRect.width < 16 || imgRect.height < 16) {
-    // Fallback to pure normalized % when layout isn't measured yet
+    // Watch hidden-tab images so we apply exact pixel geometry the instant they become visible
+    if (_crownResizeObserver) {
+      try { _crownResizeObserver.observe(imgEl); } catch {}
+    }
     crownEl.style.left = `${(anchor.x * 100).toFixed(2)}%`;
     crownEl.style.top = `${Math.max(6, anchor.y * 100).toFixed(2)}%`;
     crownEl.style.setProperty('--crown-angle', `${anchor.a.toFixed(1)}deg`);
@@ -1068,11 +1104,15 @@ function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
   const targetX = (imgRect.left - parentRect.left) + pxInImgX;
   const targetY = (imgRect.top - parentRect.top) + pxInImgY;
 
-  const CROWN_SCALE_BOOST = 1.32;
-  const crownPx = Math.max(24, Math.min(58, Math.round(drawW * (anchor.w || 0.36) * CROWN_SCALE_BOOST)));
-  const minTopPx = Math.round(crownPx * 0.46) + 1;
-  const clampedX = Math.max(crownPx * 0.42, Math.min(parentRect.width - crownPx * 0.42, targetX));
-  const clampedY = Math.max(minTopPx, Math.min(parentRect.height - 4, targetY));
+  const isKing = crownEl.classList.contains('is-king');
+  // Override: King crown (+60% size, +6% right shift, +10% down); Queen tiara (+40% size, +10% down)
+  const CROWN_SCALE_BOOST = isKing ? (0.96 * 1.60) : (0.98 * 1.40);
+  const crownPx = Math.max(isKing ? 38 : 34, Math.min(isKing ? 86 : 73, Math.round(drawW * (anchor.w || 0.44) * CROWN_SCALE_BOOST)));
+  const adjustedX = isKing ? (targetX + (crownPx * 0.06)) : targetX;
+  const adjustedY = targetY + (crownPx * 0.10);
+  const minTopPx = Math.round(crownPx * 0.42) + 1;
+  const clampedX = Math.max(crownPx * 0.42, Math.min(parentRect.width - crownPx * 0.42, adjustedX));
+  const clampedY = Math.max(minTopPx, Math.min(parentRect.height - 4, adjustedY));
 
   crownEl.style.setProperty('left', `${clampedX.toFixed(1)}px`, 'important');
   crownEl.style.setProperty('top', `${clampedY.toFixed(1)}px`, 'important');
@@ -1098,7 +1138,6 @@ async function _drainCrownScanQueue() {
       const { crownEl, imgEl, cleanKey } = _crownScanQueue.shift();
       if (!crownEl || !imgEl || !crownEl.isConnected || !imgEl.isConnected) continue;
       if (crownEl.classList.contains('hidden')) continue;
-      if (_failedCrownUrls.has(cleanKey)) continue;
       const cached = _loadCrownCache()[cleanKey];
       if (cached) {
         _applyCrownAnchorToElement(crownEl, imgEl, cached);
@@ -1110,8 +1149,6 @@ async function _drainCrownScanQueue() {
         if (crownEl.isConnected && imgEl.isConnected && !crownEl.classList.contains('hidden')) {
           _applyCrownAnchorToElement(crownEl, imgEl, anchor);
         }
-      } else {
-        _failedCrownUrls.add(cleanKey);
       }
     }
   } finally {
@@ -1137,6 +1174,11 @@ export function hydrateAvatarCrown(crownEl, imgEl) {
   }
 
   _imgCrownMap.set(imgEl, crownEl);
+
+  // One-time cleanup of stale older crown cache keys
+  try {
+    for (let v = 2; v <= 15; v++) localStorage.removeItem(`topscore_head_crown_v${v}`);
+  } catch {}
 
   const cached = _loadCrownCache()[cleanKey];
   if (cached) {

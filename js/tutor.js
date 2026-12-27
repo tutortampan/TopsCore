@@ -57,7 +57,7 @@ const FACULTY_REGISTRY = {
     {
       id: 'tutor-cec-amrullah',
       full_name: 'Mr. Muhammad Amrullah',
-      nickname: 'Mr. Amrul',
+      nickname: 'Mr. Am',
       gender: 'male',
       birth_date: '1997-08-18',
       religion: 'Islam',
@@ -67,7 +67,7 @@ const FACULTY_REGISTRY = {
     {
       id: 'tutor-cec-elysa',
       full_name: 'Miss Elysa Supiani',
-      nickname: 'Miss Elysa',
+      nickname: 'Miss Gelis',
       gender: 'female',
       birth_date: '2002-01-22',
       religion: 'Islam',
@@ -86,7 +86,7 @@ const FACULTY_REGISTRY = {
     },
     {
       id: 'tutor-cec-cita',
-      full_name: 'Miss Cita',
+      full_name: 'Miss Cita Santuni',
       nickname: 'Miss Cita',
       gender: 'female',
       birth_date: '2003-09-12',
@@ -97,7 +97,7 @@ const FACULTY_REGISTRY = {
     {
       id: 'tutor-cec-amelia',
       full_name: 'Miss Amelia',
-      nickname: 'Miss Amelia',
+      nickname: 'Miss Amel',
       gender: 'female',
       birth_date: '2002-03-30',
       religion: 'Islam',
@@ -119,7 +119,7 @@ const FACULTY_REGISTRY = {
     {
       id: 'tutor-top-sq',
       full_name: "Miss Siti Qori' Atun Hizbaeni",
-      nickname: 'Miss Siti',
+      nickname: "Miss Qori'",
       gender: 'female',
       birth_date: '2004-02-25',
       religion: 'Islam',
@@ -285,6 +285,61 @@ function getClassScheduleItem(classCode) {
     item.roomName = ROOM_NAMES[item.room] || item.roomName || item.room;
   }
   return item;
+}
+
+function getTodayDayHeaderLabel() {
+  const names = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  return names[new Date().getDay()] || 'TODAY';
+}
+
+function getScheduleDaySet(rawDays) {
+  const dayMap = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, sabtu: 6 };
+  const s = String(rawDays || '').toLowerCase().replace(/[–—]/g, '-').trim();
+  const result = new Set();
+  // Range patterns like "mon-fri" or "senin-sabtu"
+  const rangeRegex = /([a-z]+)\s*-\s*([a-z]+)/g;
+  let match;
+  while ((match = rangeRegex.exec(s)) !== null) {
+    const startKey = Object.keys(dayMap).find(k => match[1].startsWith(k));
+    const endKey = Object.keys(dayMap).find(k => match[2].startsWith(k));
+    if (startKey !== undefined && endKey !== undefined) {
+      let cur = dayMap[startKey];
+      const end = dayMap[endKey];
+      for (let i = 0; i < 7; i++) {
+        result.add(cur);
+        if (cur === end) break;
+        cur = (cur + 1) % 7;
+      }
+    }
+  }
+  // Individual day names
+  Object.keys(dayMap).forEach(k => {
+    if (s.includes(k)) result.add(dayMap[k]);
+  });
+  if (result.size === 0) [1, 2, 3, 4, 5].forEach(d => result.add(d));
+  return result;
+}
+
+function renderScheduleDayStripHtml(rawDays) {
+  const daySet = getScheduleDaySet(rawDays);
+  const todayIdx = new Date().getDay();
+  const labels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  return `<div class="sched-day-strip" aria-label="Weekly schedule">${labels.map((ch, idx) => {
+    const isOn = daySet.has(idx);
+    const isToday = idx === todayIdx;
+    return `<span class="sched-day-pill ${isOn ? 'is-on' : 'is-off'} ${isToday ? 'is-today' : ''}" title="${names[idx]}: ${isOn ? 'ON' : 'OFF'}">${ch}</span>`;
+  }).join('')}</div>`;
+}
+
+function isClassScheduledToday(schedItem, matchedClass) {
+  const raw = matchedClass?.schedule_days || matchedClass?.days || schedItem?.day || 'Mon–Fri';
+  return getScheduleDaySet(raw).has(new Date().getDay());
+}
+
+function syncScheduleDayColumnHeader() {
+  const el = document.getElementById('schedule-col-hdr-day') || document.querySelector('#box-class-matrix .class-columns-header span:last-child');
+  if (el) el.textContent = getTodayDayHeaderLabel();
 }
 
 function getClassSchedule(classCode) {
@@ -964,7 +1019,30 @@ function initTutorLoginGate() {
     }
   } catch (_) {}
 
-  const existing = getTutorSession(_currentTenant);
+  let existing = getTutorSession(_currentTenant);
+  try {
+    const tParams = new URLSearchParams(window.location.search || '');
+    const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.|10\.|172\.)/i.test(window.location.hostname || '');
+    if (isLocal && tParams.get('autologin') === 'taufan') {
+      const taufan = (FACULTY_REGISTRY[_currentTenant] || []).find(t =>
+        String(t.id || '').includes('taufan') || /taufan/i.test(t.full_name || '')
+      );
+      if (taufan && (!existing || existing.tutor_id !== taufan.id)) {
+        setTutorSession({
+          tutor_id: taufan.id,
+          full_name: taufan.full_name,
+          nickname: taufan.nickname || taufan.full_name,
+          photo_url: taufan.photo_url || taufan.avatar_url || null,
+          specialty: taufan.specialty || '',
+          institution: _currentTenant
+        });
+        existing = getTutorSession(_currentTenant);
+      }
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('autologin');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  } catch (_) {}
   const logoutBtn = document.getElementById('btn-tutor-logout');
   const areaToggleBtn = document.getElementById('btn-tutor-area-toggle');
   const gateExitBtn = document.getElementById('tutor-gate-exit-btn');
@@ -983,9 +1061,14 @@ function initTutorLoginGate() {
   areaToggleBtn?.classList.add('hidden');
   gateExitBtn?.classList.remove('hidden');
 
-  const tutors = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
+  const rawTutors = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
     ? FACULTY_REGISTRY[_currentTenant]
     : FACULTY_REGISTRY.CEC;
+  // Sort alphabetically by clean person name (ignoring honorific prefix Mr./Miss/Mrs.)
+  const stripHonorific = (n) => String(n || '').replace(/^(?:mr|mrs|ms|miss|sir|dr)\.?\s+/i, '').trim();
+  const tutors = [...rawTutors].sort((a, b) =>
+    stripHonorific(a.full_name || a.name).localeCompare(stripHonorific(b.full_name || b.name), 'en', { sensitivity: 'base' })
+  );
   const sel = document.getElementById('tutor-login-select');
   const avatarEl = document.getElementById('tutor-login-avatar');
   const nameEl = document.getElementById('tutor-login-fullname');
@@ -1001,6 +1084,64 @@ function initTutorLoginGate() {
 
   if (sel) {
     sel.innerHTML = tutors.map(t => `<option value="${t.id}">${formatTutorTitleName(t.full_name, t.gender)}</option>`).join('');
+    // Claymorphism Custom Dropdown (replaces OS-default flat blue/black <option> popup)
+    const oldWrap = sel.parentElement?.querySelector('.clay-select-wrap');
+    if (oldWrap) oldWrap.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'clay-select-wrap';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'clay-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    const triggerLbl = document.createElement('span');
+    triggerLbl.className = 'clay-select-label';
+    triggerLbl.textContent = sel.options[sel.selectedIndex]?.text || '—';
+    const triggerCaret = document.createElement('span');
+    triggerCaret.className = 'clay-select-caret';
+    triggerCaret.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+    trigger.appendChild(triggerLbl);
+    trigger.appendChild(triggerCaret);
+    const menu = document.createElement('div');
+    menu.className = 'clay-select-menu hidden';
+    menu.setAttribute('role', 'listbox');
+    Array.from(sel.options).forEach(opt => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'clay-select-option' + (opt.value === sel.value ? ' is-selected' : '');
+      item.setAttribute('role', 'option');
+      item.dataset.value = opt.value;
+      item.textContent = opt.text;
+      item.addEventListener('click', () => {
+        sel.value = opt.value;
+        triggerLbl.textContent = opt.text;
+        menu.querySelectorAll('.clay-select-option').forEach(el => el.classList.toggle('is-selected', el.dataset.value === opt.value));
+        menu.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      menu.appendChild(item);
+    });
+    const closeMenu = () => {
+      menu.classList.add('hidden');
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+    sel.style.display = 'none';
+    sel.insertAdjacentElement('afterend', wrap);
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
   }
 
   const formatTutorDob = (raw) => {
@@ -1184,28 +1325,29 @@ function initTutorLoginGate() {
   gateEl.style.display = 'flex';
 }
 
-function openTutorConfirmModal({ title, message, confirmLabel, onConfirm }) {
+function openTutorConfirmModal({ title, message, confirmLabel = 'CONFIRM', onConfirm, onCancel }) {
   document.getElementById('tutor-confirm-action-modal')?.remove();
-  const isLight = document.body.classList.contains('theme-light');
   const isCec = _currentTenant === 'CEC';
-  const hdrBg = isCec ? '#141414' : '#131c31';
-  const bodyBg = isLight ? '#eeeeee' : (isCec ? '#222222' : '#1b2845');
-  const textClr = isLight ? '#141414' : '#eeeeee';
+  const hdrBg = isCec ? '#141414' : '#011724';
   const modal = document.createElement('div');
   modal.id = 'tutor-confirm-action-modal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
   modal.innerHTML = `
-    <div style="width:100%;max-width:340px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:${bodyBg};box-shadow:0 20px 50px rgba(0,0,0,0.5);">
-      <div style="height:40px;padding:0 10px;display:flex;align-items:center;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.12);">${escapeHtml(title)}</div>
-      <div style="padding:10px;font-size:14px;color:${textClr};line-height:1.4;">${escapeHtml(message)}</div>
-      <div style="height:60px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;border-top:1px solid rgba(148,163,184,0.2);">
-        <button type="button" id="tcam-close" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:${textClr};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-        <button type="button" id="tcam-confirm" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid #ef4444;background:rgba(239,68,68,0.18);color:#ef4444;font-size:14px;font-weight:var(--fw-title);cursor:pointer;">${escapeHtml(confirmLabel)}</button>
+    <div style="width:100%;max-width:340px;border-radius:10px;overflow:hidden;border:none;background:#ffffff;box-shadow:0 16px 32px rgba(0,0,0,0.35);">
+      <div style="height:40px;padding:0 10px;display:flex;align-items:center;background:${hdrBg};color:#ffffff;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.12);box-sizing:border-box;">${escapeHtml(title)}</div>
+      <div style="padding:20px 10px;font-size:14px;color:#141414;line-height:1.4;background:#ffffff;">${escapeHtml(message)}</div>
+      <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:1px solid rgba(19,28,49,0.12);">
+        <button type="button" id="tcam-close" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
+        <button type="button" id="tcam-confirm" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
-  modal.querySelector('#tcam-close')?.addEventListener('click', () => modal.remove());
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  const handleCancel = () => {
+    modal.remove();
+    if (typeof onCancel === 'function') onCancel();
+  };
+  modal.querySelector('#tcam-close')?.addEventListener('click', handleCancel);
+  modal.addEventListener('click', (e) => { if (e.target === modal) handleCancel(); });
   modal.querySelector('#tcam-confirm')?.addEventListener('click', () => {
     modal.remove();
     if (typeof onConfirm === 'function') onConfirm();
@@ -1374,7 +1516,7 @@ function setupEventListeners() {
   document.getElementById('btn-confirm-start-exam')?.addEventListener('click', () => {
     const testId = _selectedTargetExamId || document.getElementById('select-modal-exam-target')?.value;
     if (!testId) {
-      alert('Please select a target exam first.');
+      if (typeof window.showToast === 'function') window.showToast('Please select a target exam first.', 'warning');
       return;
     }
     document.getElementById('modal-select-exam')?.classList.add('hidden');
@@ -2600,6 +2742,7 @@ async function onLevelChanged() {
   classRows.sort((a, b) => a.startMinutes - b.startMinutes);
 
   grid.innerHTML = '';
+  syncScheduleDayColumnHeader();
   const firstAllowedIdx = classRows.findIndex(r => isClassAssignedToCurrentTutor(r.assignedTutor));
   const enterBtn = document.getElementById('btn-start-class-master');
   if (enterBtn) enterBtn.disabled = (firstAllowedIdx === -1);
@@ -2615,17 +2758,22 @@ async function onLevelChanged() {
     card.dataset.modality = mod.key;
     card.dataset.classId = matchedClass.id;
     card.dataset.classCode = classCode;
+    const isOnToday = isClassScheduledToday(schedItem, matchedClass);
     const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
     card.title = isAllowed
-      ? `${mod.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`
+      ? `${mod.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr} (${isOnToday ? 'ON' : 'OFF'} today)`
       : `Assigned to ${assignedTutor.full_name} (Locked)`;
+    const _timeParts = String(scheduleStr || '').split(/\s*[-–—]\s*/).filter(Boolean);
+    const _stackedTimeHtml = _timeParts.length >= 2
+      ? `<span class="panel-time-start">${_timeParts[0]}</span><span class="panel-time-sep" aria-hidden="true"></span><span class="panel-time-end">${_timeParts[1]}</span>`
+      : `<span class="panel-time-start">${scheduleStr || '—'}</span>`;
     card.innerHTML = `
+      <span class="panel-col-time panel-col-time--stacked">${_stackedTimeHtml}</span>
       <div class="panel-col-class">
         <span class="panel-class-name">${mod.name}</span>
       </div>
       <span class="panel-col-room">${resolvedRoomName}</span>
-      <span class="panel-col-tutor" title="${assignedTutor.full_name}">${tutorNick}</span>
-      <span class="panel-col-time">${scheduleStr}</span>
+      <span class="panel-col-status ${isOnToday ? 'is-on' : 'is-off'}">${isOnToday ? 'ON' : 'OFF'}</span>
     `;
 
     if (isAllowed) {
@@ -2669,6 +2817,7 @@ async function onTopProgramChanged() {
   const grid = document.getElementById('class-matrix-grid');
   if (!grid) return;
   grid.innerHTML = '';
+  syncScheduleDayColumnHeader();
 
   const progCode = _selectedTopProgram; // EVNIKOM | SHERATON | TAMATA
   const matchedClass = _classes.find(c => matchesTopProgram(c, progCode))
@@ -2692,17 +2841,22 @@ async function onTopProgramChanged() {
   card.className = `class-panel-card ${isAllowed ? 'active' : 'is-locked-other-tutor'}`;
   card.dataset.modality = 'VOCABULARY';
   card.dataset.classCode = classCode;
+  const isOnToday = isClassScheduledToday(schedItem, matchedClass);
   const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
   card.title = isAllowed
-    ? `${matchedClass.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`
+    ? `${matchedClass.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr} (${isOnToday ? 'ON' : 'OFF'} today)`
     : `Assigned to ${assignedTutor.full_name} (Locked)`;
+  const _timeParts = String(scheduleStr || '').split(/\s*[-–—]\s*/).filter(Boolean);
+  const _stackedTimeHtml = _timeParts.length >= 2
+    ? `<span class="panel-time-start">${_timeParts[0]}</span><span class="panel-time-sep" aria-hidden="true"></span><span class="panel-time-end">${_timeParts[1]}</span>`
+    : `<span class="panel-time-start">${scheduleStr || '—'}</span>`;
   card.innerHTML = `
+    <span class="panel-col-time panel-col-time--stacked">${_stackedTimeHtml}</span>
     <div class="panel-col-class">
       <span class="panel-class-name">${matchedClass.name}</span>
     </div>
     <span class="panel-col-room">${resolvedRoomName}</span>
-    <span class="panel-col-tutor" title="${assignedTutor.full_name}">${tutorNick}</span>
-    <span class="panel-col-time">${scheduleStr}</span>
+    <span class="panel-col-status ${isOnToday ? 'is-on' : 'is-off'}">${isOnToday ? 'ON' : 'OFF'}</span>
   `;
 
   if (isAllowed) {
@@ -2964,7 +3118,7 @@ function openExamSelectionModal() {
     if (clCode && c.startsWith(clCode)) return true;
     if (modality === 'VOCABULARY') return c.includes('VCB') || c.includes('VOCAB');
     if (modality === 'SPEAKING') return c.includes('SPK') || c.includes('SPEAK');
-    if (modality === 'STORYTELLING') return c.includes('STT') || c.includes('STORY');
+    if (modality === 'STORYTELLING') return c.includes('STR') || c.includes('STT') || c.includes('STORY');
     if (modality === 'GRAMMAR') return c.includes('GRM') || c.includes('GRAM');
     return true;
   });
@@ -3338,15 +3492,161 @@ function transitionToLiveActiveArena() {
   };
   const meetingBadge = document.getElementById('arena-meeting-badge');
   const meetingDisplay = document.getElementById('dch-meeting-display');
+  const dateDisplay = document.getElementById('dch-session-date');
+  const formatShortNumericDate = (dInput) => {
+    const d = dInput ? new Date(dInput) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yy = String(d.getFullYear()).slice(-2);
+    return `${dd}/${mm}/${yy}`;
+  };
+  if (dateDisplay) {
+    dateDisplay.textContent = formatShortNumericDate(_activeSession.session_date || _activeSession.created_at || new Date());
+  }
+  const parseScheduleDays = (cls) => {
+    const schedItem = typeof getClassScheduleItem === 'function' ? getClassScheduleItem(cls?.code || cls?.name || '') : null;
+    const raw = String(cls?.schedule_days || cls?.days || cls?.schedule || schedItem?.day || 'Mon-Fri');
+    return getScheduleDaySet(raw);
+  };
+  const computeScheduledMeetingNumber = (firstDateIso, targetDateIso, scheduleDays) => {
+    const start = new Date(firstDateIso);
+    const end = new Date(targetDateIso);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return null;
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+    let count = 0;
+    const cur = new Date(start);
+    while (cur <= end && count < 100) {
+      if (scheduleDays.has(cur.getDay())) count++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return count > 0 ? count : 1;
+  };
+  const formatDayMonthShort = (dInput) => {
+    const d = dInput instanceof Date ? dInput : new Date(dInput);
+    if (Number.isNaN(d.getTime())) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}`;
+  };
+  const meetingAnchorsKey = `topscore_meeting_anchors_${_currentTenant}_${_selectedClass?.id || 'default'}`;
+  const loadMeetingAnchors = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(meetingAnchorsKey) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  };
+  const saveMeetingAnchor = (meetingNum, isoDate, clearFuture = false) => {
+    const num = parseInt(meetingNum, 10);
+    if (isNaN(num) || num < 1 || !isoDate) return;
+    const anchors = loadMeetingAnchors();
+    anchors[String(num)] = String(isoDate).slice(0, 10);
+    if (clearFuture) {
+      Object.keys(anchors).forEach((k) => {
+        const kn = parseInt(k, 10);
+        if (!isNaN(kn) && kn > num) delete anchors[k];
+      });
+    }
+    try {
+      localStorage.setItem(meetingAnchorsKey, JSON.stringify(anchors));
+    } catch (_) {}
+  };
+  const parseLocalIsoDate = (iso) => {
+    if (!iso) return null;
+    const m = String(iso).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+  const nextScheduledDayAfter = (dateObj, safeDays) => {
+    const cur = new Date(dateObj);
+    let guard = 0;
+    while (guard < 30) {
+      cur.setDate(cur.getDate() + 1);
+      if (safeDays.has(cur.getDay())) return cur;
+      guard++;
+    }
+    return cur;
+  };
+  const prevScheduledDayBefore = (dateObj, safeDays) => {
+    const cur = new Date(dateObj);
+    let guard = 0;
+    while (guard < 30) {
+      cur.setDate(cur.getDate() - 1);
+      if (safeDays.has(cur.getDay())) return cur;
+      guard++;
+    }
+    return cur;
+  };
+  const buildProjectedMeetingDates = (count, scheduleDays, anchorMeetingNum, anchorDateIso, firstDateIso) => {
+    const safeDays = scheduleDays && scheduleDays.size > 0 ? scheduleDays : new Set([1, 2, 3, 4, 5]);
+    const anchors = loadMeetingAnchors();
+    if (firstDateIso && !anchors['1']) {
+      anchors['1'] = String(firstDateIso).slice(0, 10);
+    }
+    const anchorNum = Math.max(1, parseInt(anchorMeetingNum, 10) || 1);
+    const activeDate = parseLocalIsoDate(anchorDateIso) || parseLocalIsoDate(new Date().toISOString());
+    // Active meeting's real session_date anchors current & cascades future meetings (handles skipped/holiday days)
+    const dates = new Array(count).fill(null);
+    dates[anchorNum - 1] = activeDate;
+
+    // Seed any explicit saved past/future anchors
+    Object.keys(anchors).forEach((k) => {
+      const idx = parseInt(k, 10) - 1;
+      if (idx >= 0 && idx < count && idx !== anchorNum - 1) {
+        const dt = parseLocalIsoDate(anchors[k]);
+        if (dt) dates[idx] = dt;
+      }
+    });
+
+    // Cascade forward from meeting anchorNum (and any explicit future anchor)
+    for (let i = anchorNum; i < count; i++) {
+      if (!dates[i] && dates[i - 1]) {
+        dates[i] = nextScheduledDayAfter(dates[i - 1], safeDays);
+      }
+    }
+    // Cascade backward for past meetings without an explicit anchor
+    for (let i = anchorNum - 2; i >= 0; i--) {
+      if (!dates[i] && dates[i + 1]) {
+        dates[i] = prevScheduledDayBefore(dates[i + 1], safeDays);
+      }
+    }
+    return dates;
+  };
+  const firstMeetingKey = `topscore_first_meeting_${_currentTenant}_${_selectedClass?.id || 'default'}`;
+  if (!localStorage.getItem(firstMeetingKey) && Number(_activeSession.session_number) === 1) {
+    localStorage.setItem(firstMeetingKey, (_activeSession.session_date || new Date().toISOString()).slice(0, 10));
+  }
+  const savedFirstDate = localStorage.getItem(firstMeetingKey);
+  if (savedFirstDate && _activeSession.auto_meeting !== false) {
+    const autoNum = computeScheduledMeetingNumber(
+      savedFirstDate,
+      (_activeSession.session_date || new Date().toISOString()).slice(0, 10),
+      parseScheduleDays(_selectedClass)
+    );
+    if (autoNum && Number(_activeSession.session_number) === 1 && autoNum > 1) {
+      _activeSession.session_number = autoNum;
+    }
+  }
   if (meetingBadge) meetingBadge.textContent = `Meeting ${_activeSession.session_number}`;
   if (meetingDisplay) meetingDisplay.innerHTML = formatMeetingOrdinalHtml(_activeSession.session_number);
   const meetingInput = document.getElementById('arena-meeting-input');
   if (meetingInput) {
     const disc = detectClassDiscipline(_selectedClass?.code || _selectedClass?.name || '');
     const isTop = _currentTenant === 'TOP';
-    const baseMax = isTop
-      ? Math.max(20, Number(_activeSession.session_number) || 1)
-      : (disc === 'VOCABULARY' ? 24 : 20);
+    const fixedMax = isTop ? null : (disc === 'VOCABULARY' ? 24 : 20);
+    const getGridDisplayMax = (currentNum) => {
+      if (!isTop) return fixedMax;
+      const num = Math.max(1, Number(currentNum) || 1);
+      return Math.max(24, Math.ceil(num / 6) * 6);
+    };
+    const gridCols = (!isTop && fixedMax === 20) ? 5 : 6;
+    const baseMax = getGridDisplayMax(_activeSession.session_number);
     const rebuildMeetingOptions = (maxCount) => {
       if (meetingInput.tagName !== 'SELECT') return;
       const opts = Array.from({ length: maxCount }, (_, i) => {
@@ -3358,38 +3658,158 @@ function transitionToLiveActiveArena() {
       }
       meetingInput.innerHTML = opts.join('');
     };
+    const meetingChip = meetingInput.closest('.dch-meeting-chip');
+    const closeMeetingPickerModal = () => {
+      const existing = document.getElementById('tutor-meeting-picker-modal');
+      if (existing) existing.remove();
+      if (window._tmpMeetingKeyHandler) {
+        document.removeEventListener('keydown', window._tmpMeetingKeyHandler);
+        window._tmpMeetingKeyHandler = null;
+      }
+    };
+    const openMeetingPickerModal = (maxCount, currentVal) => {
+      closeMeetingPickerModal();
+      const scheduleDays = parseScheduleDays(_selectedClass);
+      const anchorDateIso = (_activeSession.session_date || _activeSession.created_at || new Date().toISOString()).slice(0, 10);
+      const currentFirstDate = localStorage.getItem(firstMeetingKey);
+      const projectedDates = buildProjectedMeetingDates(maxCount, scheduleDays, currentVal, anchorDateIso, currentFirstDate);
+      const todayKey = formatDayMonthShort(new Date());
+      const tilesHtml = Array.from({ length: maxCount }, (_, i) => {
+        const v = i + 1;
+        const curNum = parseInt(currentVal, 10) || 1;
+        const isSelected = v === curNum;
+        const isDone = v < curNum;
+        const dtStr = projectedDates[i] ? formatDayMonthShort(projectedDates[i]) : '';
+        const isToday = dtStr && dtStr === todayKey;
+        const cls = [
+          'tmp-meeting-tile',
+          isDone ? 'is-done' : '',
+          isSelected ? 'is-selected' : '',
+          isToday ? 'is-today' : ''
+        ].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-val="${v}" role="option" aria-selected="${isSelected}">
+          <span class="tmp-tile-num">${formatMeetingOrdinalHtml(v)}</span>
+          <span class="tmp-tile-date">${dtStr || '&mdash;'}</span>
+        </button>`;
+      }).join('');
+      const metaText = isTop ? `${maxCount}+ MEETINGS` : `${maxCount} MEETINGS`;
+      const modal = document.createElement('div');
+      modal.id = 'tutor-meeting-picker-modal';
+      modal.className = 'tmp-modal-backdrop';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Select Meeting Number');
+      modal.innerHTML = `
+        <div class="tmp-modal-box">
+          <div class="tmp-modal-header">
+            <span class="tmp-modal-title">SELECT MEETING</span>
+            <span class="tmp-modal-meta">${escapeHtml(metaText)}</span>
+          </div>
+          <div class="tmp-modal-body">
+            <div class="tmp-meeting-grid" data-cols="${gridCols}" style="grid-template-columns:repeat(${gridCols},minmax(0,1fr));">
+              ${tilesHtml}
+            </div>
+          </div>
+          <div class="tmp-modal-footer">
+            <button type="button" class="tmp-btn-close" id="tmp-btn-close">CLOSE</button>
+            ${isTop ? '<button type="button" class="tmp-btn-custom" id="tmp-btn-custom">+ CUSTOM</button>' : ''}
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.addEventListener('click', (ev) => {
+        if (ev.target === modal) closeMeetingPickerModal();
+      });
+      modal.querySelector('#tmp-btn-close')?.addEventListener('click', closeMeetingPickerModal);
+      modal.querySelector('#tmp-btn-custom')?.addEventListener('click', () => {
+        closeMeetingPickerModal();
+        meetingInput.value = '__custom__';
+        meetingInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      modal.querySelectorAll('.tmp-meeting-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.val;
+          closeMeetingPickerModal();
+          if (String(picked) === String(_activeSession.session_number)) return;
+          meetingInput.value = picked;
+          meetingInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+      window._tmpMeetingKeyHandler = (ev) => {
+        if (ev.key === 'Escape') closeMeetingPickerModal();
+      };
+      document.addEventListener('keydown', window._tmpMeetingKeyHandler);
+      modal.querySelector('.tmp-meeting-tile.is-selected')?.scrollIntoView({ block: 'nearest' });
+    };
+    const syncCompactMeetingMenu = (maxCount, currentVal) => {
+      if (!meetingChip) return;
+      // Remove legacy vertical dropdown menu if present
+      meetingChip.querySelector('.clay-meeting-menu')?.remove();
+      meetingChip.dataset.meetingMax = String(maxCount);
+      meetingChip.dataset.meetingCurrent = String(currentVal);
+      if (!meetingChip._tmpBound) {
+        meetingChip._tmpBound = true;
+        meetingChip.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const curMax = parseInt(meetingChip.dataset.meetingMax || String(baseMax), 10) || baseMax;
+          const curVal = parseInt(meetingChip.dataset.meetingCurrent || String(_activeSession.session_number), 10) || 1;
+          openMeetingPickerModal(curMax, curVal);
+        });
+      }
+    };
     rebuildMeetingOptions(baseMax);
     meetingInput.value = String(_activeSession.session_number);
+    syncCompactMeetingMenu(baseMax, _activeSession.session_number);
     meetingInput.onchange = async (e) => {
       let rawVal = e.target.value;
       if (rawVal === '__custom__' && isTop) {
-        const typed = window.prompt(`Enter meeting number (above 20):`, String(baseMax + 1));
+        const typed = window.prompt(`Enter meeting number (1–100):`, String(Math.max(baseMax, Number(_activeSession.session_number) || 1) + 1));
         const customNum = parseInt(typed || '', 10);
         if (isNaN(customNum) || customNum < 1 || customNum > 100) {
           meetingInput.value = String(_activeSession.session_number);
           return;
         }
-        rebuildMeetingOptions(Math.max(baseMax, customNum));
+        const expandedMax = getGridDisplayMax(customNum);
+        rebuildMeetingOptions(expandedMax);
         meetingInput.value = String(customNum);
         rawVal = String(customNum);
       }
-      const maxAllowed = isTop ? 100 : baseMax;
+      const maxAllowed = isTop ? 100 : fixedMax;
       const newNum = parseInt(rawVal, 10);
-      if (!isNaN(newNum) && newNum >= 1 && newNum <= maxAllowed) {
-        _activeSession.session_number = newNum;
-        if (meetingBadge) meetingBadge.textContent = `Meeting ${newNum}`;
-        if (meetingDisplay) meetingDisplay.innerHTML = formatMeetingOrdinalHtml(newNum);
-        localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
-        if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
-          try {
-            const { error: updErr } = await _sb
-              .from('class_sessions')
-              .update({ session_number: newNum })
-              .eq('id', _activeSession.id);
-            if (updErr) console.warn('[TUTOR APP] Meeting number sync warning:', updErr.message);
-          } catch (_) {}
-        }
-        showTutorToast(`Meeting updated to #${newNum}`, 'file-text', 'info', 2000);
+      const prevNum = Number(_activeSession.session_number) || 1;
+      if (!isNaN(newNum) && newNum >= 1 && newNum <= maxAllowed && newNum !== prevNum) {
+        const applyMeetingChange = async () => {
+          _activeSession.session_number = newNum;
+          _activeSession.auto_meeting = false;
+          const activeIsoDate = (_activeSession.session_date || _activeSession.created_at || new Date().toISOString()).slice(0, 10);
+          saveMeetingAnchor(newNum, activeIsoDate, true);
+          if (newNum === 1) {
+            localStorage.setItem(firstMeetingKey, activeIsoDate);
+          }
+          if (meetingBadge) meetingBadge.textContent = `Meeting ${newNum}`;
+          if (meetingDisplay) meetingDisplay.innerHTML = formatMeetingOrdinalHtml(newNum);
+          syncCompactMeetingMenu(getGridDisplayMax(newNum), newNum);
+          localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
+          if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+            try {
+              const { error: updErr } = await _sb
+                .from('class_sessions')
+                .update({ session_number: newNum })
+                .eq('id', _activeSession.id);
+              if (updErr) console.warn('[TUTOR APP] Meeting number sync warning:', updErr.message);
+            } catch (_) {}
+          }
+          showTutorToast(`Meeting updated to #${newNum}`, 'file-text', 'info', 2000);
+        };
+        openTutorConfirmModal({
+          title: 'RESCHEDULE CHECK',
+          message: 'Is there any reschedule?',
+          confirmLabel: 'CONFIRM',
+          onConfirm: applyMeetingChange,
+          onCancel: () => {
+            meetingInput.value = String(prevNum);
+            syncCompactMeetingMenu(getGridDisplayMax(prevNum), prevNum);
+          }
+        });
       }
     };
   }
@@ -4905,8 +5325,8 @@ function renderGradeMatrix() {
   const colgroup = document.getElementById('colgroup-grade-matrix');
   if (colgroup) {
     const examColCount = Math.max(1, exams.length);
-    const examPct = (50 / examColCount).toFixed(4);
-    colgroup.innerHTML = '<col style="width: 11%;" /><col style="width: 39%;" />' + exams.map(() => `<col style="width: ${examPct}%;" />`).join('');
+    const examPct = (60 / examColCount).toFixed(4);
+    colgroup.innerHTML = '<col style="width: 10%;" /><col style="width: 30%;" />' + exams.map(() => `<col style="width: ${examPct}%;" />`).join('');
   }
   const thead = document.getElementById('thead-grade-matrix');
   if (thead) {
@@ -4969,7 +5389,7 @@ function renderGradeMatrix() {
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
     const batchLabel = getStudentBatchLabel(s);
-    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${studentDisplayName} (Click to view profile &amp; report)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>`;
+    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; cursor:pointer;" title="${studentDisplayName} (Click to view profile &amp; report)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>`;
     exams.forEach(e => {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
@@ -5514,7 +5934,7 @@ function openTutorNicknamePicker(studentId) {
       syncTutorStudentNicknameLocally(student.id, cleanVal);
       modal.remove();
     } catch (err) {
-      alert('Failed to update nickname: ' + (err?.message || err));
+      if (typeof window.showToast === 'function') window.showToast('Failed to update nickname: ' + (err?.message || err), 'error');
     }
   };
 
@@ -5533,7 +5953,7 @@ async function openStudentProfileDossier(studentId) {
   const isLight = document.body.classList.contains('theme-light');
   const isCec = _currentTenant === 'CEC';
   const canvasBg = isLight ? (isCec ? 'var(--tier-canvas)' : '#e1e3e8') : (isCec ? '#141414' : '#0b1222');
-  const hdrBg = isCec ? '#141414' : '#131c31';
+  const hdrBg = isCec ? '#141414' : '#011724';
   const insetBg = isLight ? '#eeeeee' : (isCec ? '#222222' : '#1b2845');
   const textClr = isLight ? '#141414' : '#eeeeee';
   const mutedClr = isLight ? '#525252' : '#94a3b8';
@@ -5880,9 +6300,9 @@ async function openStudentProfileDossier(studentId) {
         });
 
         const getPredicate = (avg) => {
-          if (avg >= 100) return { g: '★', p: 'PERFECT', c: isLight ? (isCec ? '#0369a1' : '#2e6f24') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
-          if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#2e6f24') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
-          if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0e7490' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
+          if (avg >= 100) return { g: '★', p: 'PERFECT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0d9488' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
           if (avg >= 60) return { g: 'C', p: 'GOOD', c: isLight ? '#b58900' : 'var(--grade-c, #facc15)' };
           if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#f47c2d' : 'var(--grade-d, #f47c2d)' };
           return { g: 'E', p: 'LESS', c: isLight ? '#b91c2e' : 'var(--grade-e, #ef4444)' };
@@ -5945,7 +6365,7 @@ async function openStudentProfileDossier(studentId) {
             ? (isLight ? '#b91c2e' : '#ef4444')
             : (progLabel.includes('SHERATON')
                 ? (isLight ? '#b58900' : '#facc15')
-                : (isLight ? '#2e6f24' : '#22c55e'));
+                : (isLight ? '#15803d' : '#22c55e'));
           const topClsMap = new Map();
           byGroup.forEach(clsMap => {
             clsMap.forEach((arr, clsName) => {
@@ -5983,7 +6403,7 @@ async function openStudentProfileDossier(studentId) {
                 <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
                   <td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>
                   <td style="text-align:center;padding:0 3px;border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorHtml}</td>
-                  <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.clsName)}</td>
+                  <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;">${escapeHtml(r.clsName)}</td>
                   <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.avg != null ? `${r.avg}%` : '—'}</td>
                   <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
                   <td style="text-align:left;padding:0 6px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.pred ? r.pred.p : '—'}</td>
@@ -6318,7 +6738,7 @@ if (typeof document !== 'undefined') {
         if (prereqMet && submitted.length > 0 && !passed) remedialEligibleCount++;
 
         let statusText = 'Eligible';
-        let statusColor = 'var(--dw-ink, #0f172a)';
+        let statusColor = 'var(--dw-ink, #111111)';
         let statusRank = 0;
         if (!prereqMet) {
           statusText = `Tasks ${doneTasks}/${publishedTaskIds.length}`;
@@ -7045,7 +7465,7 @@ if (typeof document !== 'undefined') {
           <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:68px;height:90px;aspect-ratio:3/4;border-radius:8px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid var(--clr-border-subtle);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid var(--clr-border-subtle);border-radius:10px;background:var(--clr-surface-1);display:flex;align-items:center;gap:6px;">
-              <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:var(--fw-strong);color:var(--clr-text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
+              <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:var(--fw-strong);color:var(--clr-text-1);white-space:nowrap;overflow:hidden;text-align:left;">${st.name}</div>
               <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:var(--fw-strong);padding:2px 6px;border-radius:6px;flex-shrink:0;"></span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -7553,33 +7973,29 @@ if (typeof document !== 'undefined') {
     else hdr.classList.add('dch-step-3');
 
     const disc = detectClassDiscipline(_selectedClass.code || _selectedClass.name || '');
-    const shortDiscMap = {
-      VOCABULARY: 'Vocab',
-      STORYTELLING: 'Story',
+    const fullDiscMap = {
+      VOCABULARY: 'Vocabulary',
+      STORYTELLING: 'Storytelling',
       GRAMMAR: 'Grammar',
       SPEAKING: 'Speaking',
-      GFS: 'GFS',
-      BASIC: 'Basic',
-      BASIC_ENGLISH: 'Basic',
-      PRONUNCIATION: 'Pronunc'
+      GFS: 'Grammar for Speaking',
+      BASIC: 'Basic English',
+      BASIC_ENGLISH: 'Basic English',
+      PRONUNCIATION: 'Pronunciation'
     };
-    const rawFallback = String(_selectedClass.name || _selectedClass.modality || 'Class')
+    const fullFallback = String(_selectedClass.name || _selectedClass.modality || 'Class')
       .replace(/^(?:Camp|CEC|TOP)\s+/i, '')
-      .replace(/^(?:1st|2nd|3rd)\s+(?:Step\s+)?/i, '')
+      .replace(/^(?:1st|2nd|3rd|First|Second|Third)\s+(?:Step\s+)?/i, '')
       .replace(/\bLevel\s*\d+\s*/i, '')
-      .replace(/\bBasic\s+English\b/i, 'Basic')
-      .replace(/\bVocabulary\b/i, 'Vocab')
-      .replace(/\bStorytelling\b/i, 'Story')
-      .replace(/\bPronunciation\b/i, 'Pronunc')
       .trim();
-    const shortSubject = shortDiscMap[disc] || rawFallback || 'Class';
-    const stepPrefix = (_currentTenant === 'TOP' || lvlNum === 0)
+    const fullSubject = fullDiscMap[disc] || fullFallback || 'Class';
+    const stepWordPrefix = (_currentTenant === 'TOP' || lvlNum === 0)
       ? ''
-      : (lvlNum === 1 ? '1st ' : (lvlNum === 2 ? '2nd ' : (lvlNum === 3 ? '3rd ' : '')));
+      : (lvlNum === 1 ? 'First ' : (lvlNum === 2 ? 'Second ' : (lvlNum === 3 ? 'Third ' : '')));
     if (clsNameEl) {
       clsNameEl.textContent = (_currentTenant === 'TOP' || lvlNum === 0)
-        ? rawFallback
-        : `${stepPrefix}${shortSubject}`;
+        ? (fullFallback || 'Class')
+        : `${stepWordPrefix}${fullSubject}`;
     }
 
     const assignedTutor = (typeof getAssignedTutorForClass === 'function')

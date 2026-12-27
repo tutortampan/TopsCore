@@ -246,7 +246,7 @@ async function runTestSuite() {
       opts.filter(o => o.value).map(o => o.textContent.trim())
     );
     console.log('  Batches under Evnikom:', batchOptions);
-    assert(batchOptions.some(b => b.includes('EV-07')), 'FAIL: Batch EV-07 not found in Evnikom batches');
+    assert(batchOptions.some(b => b.includes('EV07')), 'FAIL: Batch EV07 not found in Evnikom batches');
     assert(!batchOptions.some(b => b.includes('134')), 'FAIL: Batch 134 (Camp) leaked into Evnikom batches');
     console.log('  ✓ PASS: Batch dropdown strictly cascades to Evnikom batches.');
 
