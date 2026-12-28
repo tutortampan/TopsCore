@@ -359,17 +359,96 @@ body.admin-body[data-theme="light"] .glass-card h3 span:first-child {
   color: #0f172a !important;
 }
 
+body.admin-body[data-theme="light"] .allocation-right-card {
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background-color: var(--tier-card, #ffffff) !important;
+  border: 1px solid var(--admin-border-divider, rgba(0, 0, 0, 0.16)) !important;
+  border-radius: 6px !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .allocation-card-hdr {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 0 !important;
+  background: var(--hdr-dark, #111111) !important;
+  background-color: var(--hdr-dark, #111111) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
 body.admin-body[data-theme="light"] .allocation-card-hdr h3,
 body.admin-body[data-theme="light"] .allocation-card-hdr h3 span,
 body.admin-body[data-theme="light"] .allocation-right-card .allocation-card-hdr h3,
 body.admin-body[data-theme="light"] .allocation-right-card .allocation-card-hdr h3 span {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
   color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .allocation-card-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 
 body.admin-body[data-theme="light"] .allocation-right-card .dashboard-academic-table,
 body.admin-body[data-theme="light"] .allocation-right-card .datagrid-table {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  table-layout: auto !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .dashboard-academic-table thead tr {
+  height: 30px !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .dashboard-academic-table tbody tr {
+  height: auto !important;
+  min-height: 40px !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .dashboard-academic-table tbody tr td {
+  min-height: 40px !important;
+  vertical-align: middle !important;
+}
+
+body.admin-body[data-theme="light"] .allocation-right-card .dashboard-academic-table tbody tr:last-child td {
+  border-bottom: none !important;
 }
 
 /* 6. Table Data Rows & Cells in Light Mode: Clean White with Dark Slate Text & Adaptive Gridlines */

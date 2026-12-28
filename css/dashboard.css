@@ -11094,6 +11094,12 @@ html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab
 /* Tactile button press feedback across ALL Lobby buttons */
 html[data-theme="light"] body.dashboard-page .dock-tab-btn,
 html[data-theme="light"] body.dashboard-page .classmate-card,
+html[data-theme="light"] body.dashboard-page .lobby-schedule-row,
+html[data-theme="light"] body.dashboard-page .completed-row,
+html[data-theme="light"] body.dashboard-page .class-select-item,
+html[data-theme="light"] body.dashboard-page .btn-open-pin-modal,
+html[data-theme="light"] body.dashboard-page .gender-square-card,
+html[data-theme="light"] body.dashboard-page .camera-square-btn,
 html[data-theme="light"] body.dashboard-page .btn-modal-close-left,
 html[data-theme="light"] body.dashboard-page .classes-selector-btn-confirm,
 html[data-theme="light"] body.dashboard-page .custom-confirm-btn-cancel,
@@ -11107,6 +11113,12 @@ html[data-theme="light"] body.dashboard-page #logout-btn {
 }
 html[data-theme="light"] body.dashboard-page .dock-tab-btn:active,
 html[data-theme="light"] body.dashboard-page .classmate-card:active,
+html[data-theme="light"] body.dashboard-page .lobby-schedule-row:active,
+html[data-theme="light"] body.dashboard-page .completed-row:active,
+html[data-theme="light"] body.dashboard-page .class-select-item:active,
+html[data-theme="light"] body.dashboard-page .btn-open-pin-modal:active,
+html[data-theme="light"] body.dashboard-page .gender-square-card:active,
+html[data-theme="light"] body.dashboard-page .camera-square-btn:active,
 html[data-theme="light"] body.dashboard-page .btn-modal-close-left:active,
 html[data-theme="light"] body.dashboard-page .classes-selector-btn-confirm:active,
 html[data-theme="light"] body.dashboard-page .custom-confirm-btn-cancel:active,
@@ -11117,6 +11129,11 @@ html[data-theme="light"] body.dashboard-page #btn-confirm-introduce:not(:disable
 html[data-theme="light"] body.dashboard-page #btn-confirm-photo-setup:not(:disabled):active,
 html[data-theme="light"] body.dashboard-page #logout-btn:active {
   transform: scale(0.96) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.dashboard-page .modal-backdrop:not(.hidden) .modal-box {
+    animation: lobbyMorphEnter 0.36s ease-in-out both;
+  }
 }
 
 /* EVALUATION -> REPORT CARD: Flush full-bleed inside card shell (ZERO outer gray padding ring) */

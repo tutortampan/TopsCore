@@ -10611,28 +10611,69 @@ html[data-theme="light"] .desk-exam-swipe-pill.is-active {
     transform: translateY(0) scale(1);
   }
 }
+@keyframes deskBarMorphIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.in-arena-session) #launcher-setup-card:not(.hidden),
+  body:not(.in-arena-session) #tutor-login-preview:not(.hidden),
   body.in-arena-session #blade-attendance:not(.hidden),
+  body.in-arena-session #live-active-arena-card:not(.hidden),
   body.in-arena-session #blade-grade:not(.hidden),
   body.in-arena-session #blade-discipline:not(.hidden),
   body.in-arena-session #exam-session-panel:not(.hidden) {
-    animation: deskMorphEnter 0.38s ease-in-out both;
+    animation: deskMorphEnter 0.4s ease-in-out both;
+  }
+  body.in-arena-session #desk-classroom-header:not(.hidden),
+  #tutor-master-dock:not(.hidden) {
+    animation: deskBarMorphIn 0.36s ease-in-out both;
+  }
+  .tutor-modal-overlay:not(.hidden) .tutor-modal-box,
+  .tutor-modal-overlay:not(.hidden) .modal-box,
+  .tutor-modal-overlay:not(.hidden) .desk-wiz-modal-box,
+  #tutor-meeting-picker-modal:not(.hidden) .tutor-meeting-picker-box,
+  #tutor-confirm-modal:not(.hidden) .desk-wiz-modal-box {
+    animation: deskMorphEnter 0.36s ease-in-out both;
   }
 }
 html[data-theme="light"] #tutor-master-dock .dock-switch-btn:not(.hidden),
 html[data-theme="light"] .btn-segment.level-card,
 html[data-theme="light"] .desk-exam-swipe-pill,
+html[data-theme="light"] .class-panel-card,
+html[data-theme="light"] .desk-wiz-btn,
+html[data-theme="light"] .desk-meeting-cell,
+html[data-theme="light"] .btn-modal-cancel,
+html[data-theme="light"] .btn-modal-confirm,
+html[data-theme="light"] .tutor-gate-pin-key,
+html[data-theme="light"] .tutor-meeting-picker-btn,
 html[data-theme="light"] #btn-start-class-master,
 html[data-theme="light"] #btn-tutor-logout,
-html[data-theme="light"] #btn-tutor-area-toggle {
+html[data-theme="light"] #btn-tutor-area-toggle,
+html[data-theme="light"] #btn-tutor-confirm-yes,
+html[data-theme="light"] #btn-tutor-confirm-no {
   transition: transform 0.22s ease-in-out, box-shadow 0.24s ease-in-out, background 0.24s ease-in-out, color 0.24s ease-in-out !important;
 }
 html[data-theme="light"] #tutor-master-dock .dock-switch-btn:not(.hidden):active,
 html[data-theme="light"] .btn-segment.level-card:active,
 html[data-theme="light"] .desk-exam-swipe-pill:active,
+html[data-theme="light"] .class-panel-card:active,
+html[data-theme="light"] .desk-wiz-btn:active,
+html[data-theme="light"] .desk-meeting-cell:active,
+html[data-theme="light"] .btn-modal-cancel:active,
+html[data-theme="light"] .btn-modal-confirm:active,
+html[data-theme="light"] .tutor-gate-pin-key:active,
+html[data-theme="light"] .tutor-meeting-picker-btn:active,
 html[data-theme="light"] #btn-start-class-master:not(:disabled):active,
 html[data-theme="light"] #btn-tutor-logout:active,
-html[data-theme="light"] #btn-tutor-area-toggle:active {
+html[data-theme="light"] #btn-tutor-area-toggle:active,
+html[data-theme="light"] #btn-tutor-confirm-yes:active,
+html[data-theme="light"] #btn-tutor-confirm-no:active {
   transform: scale(0.96) !important;
 }

@@ -22,6 +22,7 @@ import { initPWA } from './pwa.js?v=20261222_v368';
 import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
 import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
 import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261228_v1';
 
 // Configuration & Constants
 const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
@@ -51,7 +52,7 @@ const FACULTY_REGISTRY = {
       gender: 'male',
       birth_date: '1987-11-07',
       religion: 'Islam',
-      address: 'Jl. Brawijaya No. 12, Pare, Kediri',
+      address: 'Gunungsari, Gunungsari, Kab. Lombok Barat, West Nusa Tenggara',
       specialty: 'Lead Academic Director & Speaking Specialist'
     },
     {
@@ -71,7 +72,7 @@ const FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '2002-01-22',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Beleka, Praya Timur, Kab. Lombok Tengah, West Nusa Tenggara',
       specialty: 'Vocabulary & Monologue Specialist'
     },
     {
@@ -91,7 +92,7 @@ const FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '2003-09-12',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Tebaban, Suralaga, Kab. Lombok Timur, West Nusa Tenggara',
       specialty: 'Interactive Speaking & Dialogue Coach'
     },
     {
@@ -113,7 +114,7 @@ const FACULTY_REGISTRY = {
       gender: 'male',
       birth_date: '1987-11-07',
       religion: 'Islam',
-      address: 'Jl. Brawijaya No. 12, Pare, Kediri',
+      address: 'Gunungsari, Gunungsari, Kab. Lombok Barat, West Nusa Tenggara',
       specialty: 'Corporate Training & Hospitality Director'
     },
     {
@@ -123,66 +124,66 @@ const FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '2004-02-25',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Tumbuh Mulia, Suralaga, Kab. Lombok Timur, West Nusa Tenggara',
       specialty: 'Hospitality & Tourism English Lead'
     }
   ]
 };
 
-// Default Class-to-Tutor mapping (Persistent in LocalStorage and synced with Admin Panel SSOT — 0 Clashes)
+// Default Class-to-Tutor mapping (Synced 100% with live Supabase site_settings.deck_class_tutor_map)
 const DEFAULT_CLASS_TUTOR_MAP = {
-  // Level 1 — Real CEC Schedule (Room R-01 / CEC Hall)
+  // Level 1 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-1VOCAB': 'tutor-cec-elysa',
-  'CAMP-1STORY': 'tutor-cec-amelia',
-  'CAMP-1GRAM':  'tutor-cec-amrullah',
-  'CAMP-1GRMMR': 'tutor-cec-amrullah',
-  'CAMP-1BASIC': 'tutor-cec-amrullah',
-  'CAMP-1SPEAK': 'tutor-cec-nizan',
+  'CAMP-1STORY': 'tutor-cec-elysa',
+  'CAMP-1GRAM':  'tutor-cec-nizan',
+  'CAMP-1GRMMR': 'tutor-cec-nizan',
+  'CAMP-1BASIC': 'tutor-cec-taufan',
+  'CAMP-1SPEAK': 'tutor-cec-elysa',
 
-  // Level 2 — Real CEC Schedule (Room R-02 / R-03 / R-01)
+  // Level 2 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-2VOCAB': 'tutor-cec-amrullah',
-  'CAMP-2STORY': 'tutor-cec-cita',
-  'CAMP-2GFS':   'tutor-cec-taufan',
-  'CAMP-2GFORS': 'tutor-cec-taufan',
+  'CAMP-2STORY': 'tutor-cec-taufan',
+  'CAMP-2GFS':   'tutor-cec-elysa',
+  'CAMP-2GFORS': 'tutor-cec-elysa',
   'CAMP-2GRAM':  'tutor-cec-amrullah',
   'CAMP-2GRMMR': 'tutor-cec-amrullah',
   'CAMP-2SPEAK': 'tutor-cec-taufan',
 
-  // Level 3 — Real CEC Schedule (Room R-03 / R-02)
+  // Level 3 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-3VOCAB': 'tutor-cec-taufan',
-  'CAMP-3STORY': 'tutor-cec-nizan',
-  'CAMP-3PRON':  'tutor-cec-nizan',
-  'CAMP-3PRONC': 'tutor-cec-nizan',
+  'CAMP-3STORY': 'tutor-cec-amelia',
+  'CAMP-3PRON':  'tutor-cec-amelia',
+  'CAMP-3PRONC': 'tutor-cec-amelia',
   'CAMP-3SPEAK': 'tutor-cec-taufan',
-  'CAMP-3GRAM':  'tutor-cec-amelia',
-  'CAMP-3GRMMR': 'tutor-cec-amelia',
+  'CAMP-3GRAM':  'tutor-cec-amrullah',
+  'CAMP-3GRMMR': 'tutor-cec-amrullah',
 
-  // TOP Corporate Programs
+  // TOP Corporate Programs — Synced with live Supabase site_settings.deck_class_tutor_map
   'EVNK-VOCAB':  'tutor-top-taufan',
-  'SHRT-VOCAB':  'tutor-top-sq',
-  'TPTC-VOCAB':  'tutor-top-sq',
+  'SHRT-VOCAB':  'tutor-top-taufan',
+  'TPTC-VOCAB':  'tutor-top-taufan',
 
   // Backward compatibility aliases
-  'CMP-1BASIC': 'tutor-cec-amrullah',
+  'CMP-1BASIC': 'tutor-cec-taufan',
   'CMP-1VOCAB': 'tutor-cec-elysa',
-  'CMP-1STORY': 'tutor-cec-amelia',
-  'CMP-1SPEAK': 'tutor-cec-nizan',
-  'CMP-1GRAM':  'tutor-cec-amrullah',
+  'CMP-1STORY': 'tutor-cec-elysa',
+  'CMP-1SPEAK': 'tutor-cec-elysa',
+  'CMP-1GRAM':  'tutor-cec-nizan',
   'CMP-2BASIC': 'tutor-cec-amrullah',
-  'CMP-2GFS':   'tutor-cec-taufan',
+  'CMP-2GFS':   'tutor-cec-elysa',
   'CMP-2VOCAB': 'tutor-cec-amrullah',
-  'CMP-2STORY': 'tutor-cec-cita',
+  'CMP-2STORY': 'tutor-cec-taufan',
   'CMP-2SPEAK': 'tutor-cec-taufan',
   'CMP-2GRAM':  'tutor-cec-amrullah',
   'CMP-3BASIC': 'tutor-cec-nizan',
-  'CMP-3PRON':  'tutor-cec-nizan',
+  'CMP-3PRON':  'tutor-cec-amelia',
   'CMP-3VOCAB': 'tutor-cec-taufan',
-  'CMP-3STORY': 'tutor-cec-nizan',
+  'CMP-3STORY': 'tutor-cec-amelia',
   'CMP-3SPEAK': 'tutor-cec-taufan',
-  'CMP-3GRAM':  'tutor-cec-amelia',
+  'CMP-3GRAM':  'tutor-cec-amrullah',
   'EVN-VOCAB':  'tutor-top-taufan',
-  'SHR-VOCAB':  'tutor-top-sq',
-  'TMT-VOCAB':  'tutor-top-sq'
+  'SHR-VOCAB':  'tutor-top-taufan',
+  'TMT-VOCAB':  'tutor-top-taufan'
 };
 
 // Authoritative Daily Class Schedule Mapping (Synchronized with Admin Deck DEFAULT_CLASS_SCHEDULE_MAP)
@@ -198,81 +199,72 @@ const ROOM_NAMES = {
 };
 
 const DEFAULT_CLASS_SCHEDULE_MAP = {
-  // Level 1 — Real CEC Schedule (Room R-01 / CEC Hall)
+  // Level 1 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-1VOCAB': { room: 'R-01', roomName: 'CEC Hall', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1STORY': { room: 'R-01', roomName: 'CEC Hall', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-1GRAM':  { room: 'R-01', roomName: 'CEC Hall', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-1GRMMR': { room: 'R-01', roomName: 'CEC Hall', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-1GRAM':  { room: 'R-01', roomName: 'CEC Hall', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-1GRMMR': { room: 'R-01', roomName: 'CEC Hall', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1BASIC': { room: 'R-01', roomName: 'CEC Hall', start: '17:00', end: '18:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1SPEAK': { room: 'R-01', roomName: 'CEC Hall', start: '20:00', end: '21:00', duration: 60, day: 'Mon–Fri' },
 
-  // Level 2 — Real CEC Schedule (Room R-02 / R-03 / R-01)
+  // Level 2 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-2VOCAB': { room: 'R-03', roomName: 'Grass Room', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-2STORY': { room: 'R-02', roomName: 'New Room',   start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-2GFS':   { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GFORS': { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GRAM':  { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GRMMR': { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GFS':   { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GFORS': { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GRAM':  { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GRMMR': { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-2SPEAK': { room: 'R-01', roomName: 'CEC Hall',   start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
 
-  // Level 3 — Real CEC Schedule (Room R-03 / R-02)
+  // Level 3 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-3VOCAB': { room: 'R-02', roomName: 'New Room',   start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-3STORY': { room: 'R-03', roomName: 'Grass Room', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
   'CAMP-3PRON':  { room: 'R-03', roomName: 'Grass Room', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-3PRONC': { room: 'R-03', roomName: 'Grass Room', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-3SPEAK': { room: 'R-03', roomName: 'Grass Room', start: '13:30', end: '15:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-3GRAM':  { room: 'R-03', roomName: 'Grass Room', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-3GRMMR': { room: 'R-03', roomName: 'Grass Room', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-3SPEAK': { room: 'R-04', roomName: 'AC Room',    start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-3GRAM':  { room: 'R-03', roomName: 'Grass Room', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-3GRMMR': { room: 'R-03', roomName: 'Grass Room', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
 
-  // TOP Classes
-  'EVNK-VOCAB':  { room: 'HAL-0A', roomName: 'Executive Hall A', start: '08:30', end: '10:00', duration: 90, day: 'Mon–Fri' },
-  'SHRT-VOCAB':  { room: 'HAL-0B', roomName: 'Banquet Hall B',   start: '13:00', end: '14:30', duration: 90, day: 'Mon–Fri' },
-  'TPTC-VOCAB':  { room: 'HAL-0C', roomName: 'Seminar Hall C',   start: '16:00', end: '17:30', duration: 90, day: 'Mon–Fri' },
+  // TOP Classes — Synced with live Supabase site_settings.deck_class_schedule_map
+  'EVNK-VOCAB':  { room: 'EVNIKOM',        roomName: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'SHRT-VOCAB':  { room: 'SHERATON',       roomName: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'TPTC-VOCAB':  { room: 'TAMATA PERSADA', roomName: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' },
 
   // Backward compatibility aliases
   'CMP-1VOCAB': { room: 'R-01', roomName: 'CEC Hall', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1STORY': { room: 'R-01', roomName: 'CEC Hall', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-1GRAM':  { room: 'R-01', roomName: 'CEC Hall', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-1GRAM':  { room: 'R-01', roomName: 'CEC Hall', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1BASIC': { room: 'R-01', roomName: 'CEC Hall', start: '17:00', end: '18:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1SPEAK': { room: 'R-01', roomName: 'CEC Hall', start: '20:00', end: '21:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2VOCAB': { room: 'R-03', roomName: 'Grass Room', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2STORY': { room: 'R-02', roomName: 'New Room',   start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-2GFS':   { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CMP-2GRAM':  { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-2GFS':   { room: 'R-02', roomName: 'New Room',   start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-2GRAM':  { room: 'R-02', roomName: 'New Room',   start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2SPEAK': { room: 'R-01', roomName: 'CEC Hall',   start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
   'CMP-3VOCAB': { room: 'R-02', roomName: 'New Room',   start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-3STORY': { room: 'R-03', roomName: 'Grass Room', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
   'CMP-3PRON':  { room: 'R-03', roomName: 'Grass Room', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CMP-3SPEAK': { room: 'R-03', roomName: 'Grass Room', start: '13:30', end: '15:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-3GRAM':  { room: 'R-03', roomName: 'Grass Room', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'EVN-VOCAB':  { room: 'HAL-0A', roomName: 'Executive Hall A', start: '08:30', end: '10:00', duration: 90, day: 'Mon–Fri' },
-  'SHR-VOCAB':  { room: 'HAL-0B', roomName: 'Banquet Hall B',   start: '13:00', end: '14:30', duration: 90, day: 'Mon–Fri' },
-  'TMT-VOCAB':  { room: 'HAL-0C', roomName: 'Seminar Hall C',   start: '16:00', end: '17:30', duration: 90, day: 'Mon–Fri' }
+  'CMP-3SPEAK': { room: 'R-04', roomName: 'AC Room',    start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-3GRAM':  { room: 'R-03', roomName: 'Grass Room', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
+  'EVN-VOCAB':  { room: 'EVNIKOM',        roomName: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'SHR-VOCAB':  { room: 'SHERATON',       roomName: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'TMT-VOCAB':  { room: 'TAMATA PERSADA', roomName: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' }
 };
 
-// Purge any stale / corrupted browser cache of tutor map & schedule map
-const TUTOR_MAP_SYNC_VERSION = '20261123_v45';
-const SCHEDULE_MAP_SYNC_VERSION = '20261123_v45';
+// Initialize maps only when missing so hardcoded defaults never overwrite live Supabase data
 try {
   if (typeof localStorage !== 'undefined') {
-    if (localStorage.getItem('topscore_class_tutor_map_version') !== TUTOR_MAP_SYNC_VERSION) {
+    if (!localStorage.getItem('topscore_class_tutor_map')) {
       localStorage.setItem('topscore_class_tutor_map', JSON.stringify(DEFAULT_CLASS_TUTOR_MAP));
-      localStorage.setItem('topscore_class_tutor_map_version', TUTOR_MAP_SYNC_VERSION);
     }
-    if (localStorage.getItem('topscore_class_schedule_map_version') !== SCHEDULE_MAP_SYNC_VERSION) {
+    if (!localStorage.getItem('topscore_class_schedule_map')) {
       localStorage.setItem('topscore_class_schedule_map', JSON.stringify(DEFAULT_CLASS_SCHEDULE_MAP));
-      localStorage.setItem('topscore_class_schedule_map_version', SCHEDULE_MAP_SYNC_VERSION);
     }
   }
 } catch (_) {}
 
 function getClassScheduleItem(classCode) {
-  let normCode = String(classCode || '').toUpperCase().trim();
-  normCode = normCode.replace('CAMP-1GRAM', 'CAMP-1GRMMR')
-                     .replace('CAMP-2GRAM', 'CAMP-2GRMMR')
-                     .replace('CAMP-3GRAM', 'CAMP-3GRMMR')
-                     .replace('CAMP-2GFS', 'CAMP-2GFORS')
-                     .replace('CAMP-3PRON', 'CAMP-3PRONC');
+  const normCode = normalizeClassCode(classCode);
 
   let scheduleMap = Object.assign({}, DEFAULT_CLASS_SCHEDULE_MAP);
   try {
@@ -280,7 +272,9 @@ function getClassScheduleItem(classCode) {
     if (saved) Object.assign(scheduleMap, JSON.parse(saved));
   } catch (_) {}
 
-  const item = scheduleMap[normCode] || DEFAULT_CLASS_SCHEDULE_MAP[normCode] || { room: 'R-01', roomName: 'CEC Hall', start: '08:00', end: '09:30', day: 'Mon–Fri' };
+  const item = lookupClassMapEntry(scheduleMap, { classCode: normCode })
+    || lookupClassMapEntry(DEFAULT_CLASS_SCHEDULE_MAP, { classCode: normCode })
+    || { room: 'R-01', roomName: 'CEC Hall', start: '08:00', end: '09:30', day: 'Mon–Fri' };
   if (item && item.room && (!item.roomName || item.roomName === item.room)) {
     item.roomName = ROOM_NAMES[item.room] || item.roomName || item.room;
   }
@@ -351,12 +345,7 @@ function getClassSchedule(classCode) {
 }
 
 function getAssignedTutorForClass(classCode) {
-  let normCode = String(classCode || '').toUpperCase().trim();
-  normCode = normCode.replace('CAMP-1GRAM', 'CAMP-1GRMMR')
-                     .replace('CAMP-2GRAM', 'CAMP-2GRMMR')
-                     .replace('CAMP-3GRAM', 'CAMP-3GRMMR')
-                     .replace('CAMP-2GFS', 'CAMP-2GFORS')
-                     .replace('CAMP-3PRON', 'CAMP-3PRONC');
+  const normCode = normalizeClassCode(classCode);
 
   let map = Object.assign({}, DEFAULT_CLASS_TUTOR_MAP);
   try {
@@ -367,7 +356,8 @@ function getAssignedTutorForClass(classCode) {
     }
   } catch (_) {}
 
-  let tutorId = map[normCode] || map[classCode] || DEFAULT_CLASS_TUTOR_MAP[normCode] || DEFAULT_CLASS_TUTOR_MAP[classCode];
+  let tutorId = lookupClassMapEntry(map, { classCode: normCode })
+    || lookupClassMapEntry(DEFAULT_CLASS_TUTOR_MAP, { classCode: normCode });
 
   const allTutors = _currentTenant === 'TOP'
     ? [...FACULTY_REGISTRY.TOP, ...FACULTY_REGISTRY.CEC]
@@ -553,73 +543,7 @@ try {
   console.warn('[TUTOR APP] Error restoring fines data:', e);
 }
 
-// Authoritative Fallback Cohorts for Levels 1, 2, and 3 (Zero-Truncation SSOT)
-const COHORT_STUDENTS_BY_LEVEL = {
-  1: [
-    { id: '82e6da2a-51c9-4516-a440-f8dd7da320c7', name: 'Aditya Royzan Maulana', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '2f5515df-7573-4910-b45a-35e6dca53806', name: 'Aminatuzzohriah', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'ce18456b-d1bf-43b5-8df5-ea20bbb41ce6', name: 'Andre Setiawan', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '180eea9c-6f67-45a6-b82f-5666afdde732', name: 'Arman Algifari', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '85372deb-0458-4bb7-893e-e0e1da269816', name: 'Deswita Mandalika', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'bebe3657-0e58-46db-9900-5acdb768bf64', name: 'Dwiayu Ningrum', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '32dded8e-4942-4bf0-97d1-bd34575adf54', name: 'Eka Septiana Rizki', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '5a13275c-be72-41e4-9a3d-b19482c4237c', name: 'Eni Shufiyanti', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '630d64b7-4dcc-4470-a018-3601892aeaed', name: 'Faesal Ramdani', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '3e7cdf4d-5c23-4dcc-b32a-f9bce43b69be', name: 'Firdasari Risma Cahyani', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'e947da9b-44de-4443-a5e3-46e3f51ad5f2', name: 'Hadid Al - Fatnazi', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'c5fe286d-26eb-4020-8723-74e24a60d49e', name: 'Hafifa Ismarani Putri', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '31ea4dcd-38fa-41b9-b6f4-0439ab947912', name: 'Hakulil Amri', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '79275c7d-27ed-4ed3-be9a-60df960e0146', name: 'Hapipah', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '9b2ac2ed-d84c-40f9-bb33-3aae35719a66', name: 'Holawani', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '038dde15-f843-4b1a-967a-d5f8e9d6443a', name: 'Kinkin Ayu Pramesty', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'b99abd8f-3032-445c-8214-60a17b8f812e', name: 'Lalu Riski Dwi Pwrdana', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'c14fea91-9977-40a5-a363-e457b60bf988', name: 'Lucky Amelia', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '5f064839-21f4-40a2-8c8d-e0f7f3d9589f', name: 'Maria Imakulata Kidi Kerans', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '05e9bea0-1f82-457a-9ce9-e9964955966c', name: 'Mohammad Balyan Ilham Haromain', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '82101b63-8274-4d9c-af17-f629d98fdda3', name: 'Muhammad Husnul Fikri Al Insani', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '2274e763-680c-4374-b7cd-5ce4d436f66c', name: 'Nahyan Samudra Wahyu', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '89800598-de35-4af5-a3f5-85ba9f26ee6a', name: 'Nur Amelia', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'da5deef8-d544-4e16-8d42-bb21ca8dd437', name: 'Raden Dika Wadi', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'a18e3d00-1dd3-4667-a384-d70da9c29ee8', name: 'Shinta Triala Warbianty Putri', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'af87633a-5fcf-407b-87cd-129a11951998', name: 'Singgih Dwi Putra Gunanda', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'f6420c34-3ec8-4f32-9968-de17a48885f0', name: 'Siti Nurhada Zuhaira', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'c114a1a8-4214-4799-b05c-05c30e253937', name: 'Soni', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: '02ce6da0-94ff-4751-b677-9f4be72024cd', name: 'Yola Meilya Saputri', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' },
-    { id: 'fe1731c8-e000-49e7-8327-682ca74dd8c1', name: 'Zahira Mawla Putri', program_status: 'IN_PROGRESS', level_number: 1, batch_id: 'a4ce15e5-32d0-4745-9b99-3004c75ba806' }
-  ],
-  2: [
-    { id: '9061b732-ae90-4786-a781-013b5ee68310', name: 'Abdul Basit', program_status: 'INACTIVE', level_number: 2, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '66d73c5f-3f58-41d0-9be9-aad3158afb62', name: 'Adinda Karunia Farela', program_status: 'INACTIVE', level_number: 2, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'abbfbe3a-272a-4a1d-a57b-49fedb45f384', name: 'Lalu Arman Maulana', program_status: 'IN_PROGRESS', level_number: 2, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '547d7074-01e5-49d3-a0ef-08dbe1268143', name: 'Muhammad Ariwil Asrori', program_status: 'IN_PROGRESS', level_number: 2, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'b3ed594c-6700-4f38-be11-cf3dd6c40c29', name: 'Riska Fetrosia', program_status: 'INACTIVE', level_number: 2, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' }
-  ],
-  3: [
-    { id: 'b64a9245-1630-46f6-bcf3-4e291f4b3f8c', name: 'Abdul Qoyyim Hanif Dahuri', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '4df43f93-048d-426b-a86a-0aab33912329', name: 'Alfina Damayanti', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'f699aaf8-1f97-462a-a7eb-4e29c0928c7d', name: 'Arman Maulana', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'bae52c8d-3456-4334-8f7a-7ba3c268c642', name: 'Ayya Sofyandi Mzeth', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '240b1078-79f8-4158-9298-ffde0addb2e6', name: 'Cinta Laura', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '62b89f13-18f3-41ec-bdfe-802d8a35ce0d', name: 'Dirja Arisandi', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '3e8e4a9c-8d25-4318-b9c6-2d629d0d70b8', name: 'Havvina Solehah', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '6353b138-6bb5-4145-a5a7-d3f34eb760bf', name: 'Ida Wayan Gana Surya Arta', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '2e10e158-1a0a-403f-a4aa-c2f6281eb7d7', name: 'Indah Yulandari', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'b0fce8b7-37c4-41c0-93b9-f3bab8142c83', name: 'Isnantika Salsabila', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'd7ac1635-09d7-481b-a7dd-4eb4f66bf2e7', name: 'Lalu Gde Syailana Patria Fanandy', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e', name: 'Lalu Nune Mubarak', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'd8fc0882-cc75-4aa9-ae46-7a74615b0243', name: 'Lalu Yuda Handika Prawira', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'f44844ae-9612-4b88-ab4c-69d3b5237027', name: 'Lucky Rizky', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '8422cae8-7fe5-45c4-b596-ec6f7bdb7f3c', name: 'Muhamad Alifurrahman', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '60b73aba-b99c-4227-9615-b8e296538d5a', name: 'Muhammad Afyani Farobi', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '1af7225b-4ad8-4634-9ec9-568f59f4affe', name: 'Nadila Fajriani', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '63f0c1af-720e-4ff8-8e27-409b3b9eaaf7', name: 'Sari Hikmah', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '8d223ad0-00f7-46ee-9ae1-7dcbcadb97ac', name: 'Soni', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'bd41f181-1936-42a5-8aba-351c7ab91cc9', name: 'Tino Rajudan Rustiansah', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'e441eb95-0a45-4185-9fa3-c4d1cd60ad88', name: 'Tio Ananta', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: 'eca2a6ae-57b0-4d83-854f-32a9b13ca9ce', name: 'Wildian Yusroni', program_status: 'IN_PROGRESS', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' },
-    { id: '1ed6f83b-38c0-467e-8d61-a40aeeb44893', name: 'Zulfan Hamdani', program_status: 'ACTIVE', level_number: 3, batch_id: '3e7288b7-a90e-4323-9b02-24e73991f0d7' }
-  ]
-};
+// Zero hardcoded student cohorts: all rosters come strictly from live Supabase `students` (SSOT).
 
 let _gpsCoords = null;
 let _isBeaconActive = false;
@@ -944,6 +868,15 @@ async function refreshTutorDeskSync(force = false) {
 
 subscribeEnglishAreaSync(() => {
   preloadViolationsFromCloud(true);
+});
+
+subscribeSsotSync((evt) => {
+  const scope = evt?.scope || 'all';
+  if (scope === 'english_area') {
+    preloadViolationsFromCloud(true);
+    return;
+  }
+  refreshTutorDeskSync(true);
 });
 
 if (_deckSyncChannel) {
@@ -2554,13 +2487,10 @@ function matchesTopProgram(textOrObj, progCode) {
 }
 
 function isStudentInActiveCecBatch(s) {
-  if (!s || s.is_active !== true) return false;
-  const st = (s.program_status || '').toUpperCase();
-  if (st === 'INACTIVE' || st === 'ALUMNI') return false;
+  if (!isActiveEnrolledStudent(s, _batches)) return false;
   if (_batches && _batches.length > 0 && s.batch_id) {
     const batch = _batches.find(b => b.id === s.batch_id);
     if (batch) {
-      if (batch.is_active === false) return false;
       const progName = (batch.programs?.name || '').toUpperCase();
       const progCode = (batch.programs?.code || '').toUpperCase();
       if (progName.includes('EVNIKOM') || progName.includes('SHERATON') || progName.includes('TAMATA') ||
@@ -2573,14 +2503,14 @@ function isStudentInActiveCecBatch(s) {
 }
 
 /**
- * Preload Students for all Levels (Levels 1, 2, 3) to enable instant Grade & Fines roster inspection
+ * Preload Students for all Levels (Levels 1, 2, 3) from live Supabase SSOT (Zero hardcoded fallbacks)
  */
 async function preloadStudentsAllLevels(preloadedRows = null) {
   try {
     let data = preloadedRows;
     if (!Array.isArray(data)) {
       const res = await _sb.from('students')
-        .select('id, name, nickname, level_id, batch_id, is_active, program_status')
+        .select('id, name, nickname, level_id, batch_id, is_active, program_status, deleted_at')
         .eq('is_active', true)
         .is('deleted_at', null)
         .order('name');
@@ -2595,24 +2525,15 @@ async function preloadStudentsAllLevels(preloadedRows = null) {
         const lStudents = (data || [])
           .filter(s => {
             if (!isStudentInActiveCecBatch(s)) return false;
-            const batchObj = (_batches || []).find(b => b.id === s.batch_id);
-            const batchLvlObj = batchObj?.current_level_id ? _levels.find(l => l.id === batchObj.current_level_id) : null;
-            const stuLvlObj = s.level_id ? _levels.find(l => l.id === s.level_id) : null;
-            const effLvlNum = Math.max(Number(stuLvlObj?.level_number) || 0, Number(batchLvlObj?.level_number) || 0);
+            const effLvlNum = resolveStudentStepNumber(s, _batches, _levels);
             if (effLvlNum !== Number(lvl.level_number)) return false;
             if (seenIds.has(s.id)) return false;
             seenIds.add(s.id);
             return true;
           })
           .map(s => enrichStudentBatchMeta(s));
-        if (lStudents.length > 0) {
-          _studentsCacheByLevel[lvl.level_number] = lStudents;
-        } else if (COHORT_STUDENTS_BY_LEVEL[lvl.level_number]) {
-          _studentsCacheByLevel[lvl.level_number] = COHORT_STUDENTS_BY_LEVEL[lvl.level_number].filter(s => {
-            const st = (s.program_status || '').toUpperCase();
-            return st !== 'INACTIVE' && st !== 'ALUMNI';
-          });
-        }
+        _studentsCacheByLevel[lvl.level_number] = lStudents;
+        saveTutorStudentsCache(`cec_${lvl.level_number}`, lStudents);
       }
     });
   } catch (err) {
@@ -2882,38 +2803,30 @@ async function onTopProgramChanged() {
  */
 async function loadStudentsForCecLevel(levelId) {
   try {
-    let query = _sb.from('students')
-      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
+    const targetLvlObj = levelId ? (_levels || []).find(l => l.id === levelId) : null;
+    const targetStepNum = Number(targetLvlObj?.level_number || _selectedLevelNumber || 0);
+
+    const { data } = await _sb.from('students')
+      .select('id, name, nickname, level_id, batch_id, is_active, program_status, deleted_at')
       .eq('is_active', true)
       .is('deleted_at', null)
       .order('name');
 
-    if (levelId) {
-      query = query.eq('level_id', levelId);
-    }
-
-    const { data } = await query;
     const seenIds = new Set();
     _students = (data || [])
       .filter(s => {
         if (!isStudentInActiveCecBatch(s)) return false;
+        if (targetStepNum >= 1 && targetStepNum <= 3) {
+          if (resolveStudentStepNumber(s, _batches, _levels) !== targetStepNum) return false;
+        }
         if (seenIds.has(s.id)) return false;
         seenIds.add(s.id);
         return true;
       })
       .map(s => enrichStudentBatchMeta(s));
 
-    // Fallback if empty in cloud
-    if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
-      _students = COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber].filter(s => {
-        const st = (s.program_status || '').toUpperCase();
-        return st !== 'INACTIVE' && st !== 'ALUMNI';
-      });
-    }
-    if (_students.length > 0) {
-      _studentsCacheByLevel[_selectedLevelNumber] = _students;
-      saveTutorStudentsCache(`cec_${_selectedLevelNumber}`, _students);
-    }
+    _studentsCacheByLevel[_selectedLevelNumber] = _students;
+    saveTutorStudentsCache(`cec_${_selectedLevelNumber}`, _students);
 
     resetAttendanceState();
     if (_activeSession && _activeSession.status === 'ACTIVE') {
@@ -2923,21 +2836,9 @@ async function loadStudentsForCecLevel(levelId) {
   } catch (err) {
     console.warn('[TUTOR APP] loadStudentsForCecLevel error:', err);
     const cachedList = loadTutorStudentsCache(`cec_${_selectedLevelNumber}`);
-    if (cachedList && cachedList.length > 0) {
-      _students = cachedList;
+    if (Array.isArray(cachedList)) {
+      _students = cachedList.filter(s => isActiveEnrolledStudent(s, _batches));
       _studentsCacheByLevel[_selectedLevelNumber] = _students;
-      resetAttendanceState();
-      if (_activeSession && _activeSession.status === 'ACTIVE') {
-        render4ColAttendanceTable();
-        updateArenaPresentCounter();
-      }
-      return;
-    }
-    if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
-      _students = COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber].filter(s => {
-        const st = (s.program_status || '').toUpperCase();
-        return st !== 'INACTIVE' && st !== 'ALUMNI';
-      });
       resetAttendanceState();
       if (_activeSession && _activeSession.status === 'ACTIVE') {
         render4ColAttendanceTable();
@@ -4289,21 +4190,13 @@ async function confirmCloseSession() {
 function getStudentsForLevel(lvlNum) {
   const rawList = _currentTenant === 'TOP'
     ? (Array.isArray(_students) ? _students : [])
-    : ((_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum]))
-        ? _studentsCacheByLevel[lvlNum]
-        : (COHORT_STUDENTS_BY_LEVEL[lvlNum] || []));
+    : (Array.isArray(_studentsCacheByLevel[lvlNum]) ? _studentsCacheByLevel[lvlNum] : []);
   const nickLookup = new Map(_allStudentsNickMap);
   if (Array.isArray(_students)) {
     _students.forEach(st => { if (st?.id && st.nickname) nickLookup.set(st.id, st.nickname); });
   }
   return rawList
-    .filter(s => {
-      if (!s) return false;
-      const st = (s.program_status || '').toUpperCase();
-      if (st === 'INACTIVE' || st === 'ALUMNI') return false;
-      if (typeof s.is_active === 'boolean' && s.is_active !== true) return false;
-      return true;
-    })
+    .filter(s => isActiveEnrolledStudent(s, _batches))
     .map(s => (s.nickname || !nickLookup.has(s.id)) ? s : { ...s, nickname: nickLookup.get(s.id) });
 }
 
@@ -5432,7 +5325,10 @@ function renderGradeMatrix() {
         const examKey = inp.dataset.examKey;
         const targetScore = Number(inp.dataset.targetScore || 100);
         const examType = inp.dataset.examType || 'PERIODIC_EXAM';
-        const batchId = inp.dataset.batchId || (_gradeLevelNumber === 1 ? 'a4ce15e5-32d0-4745-9b99-3004c75ba806' : '3e7288b7-a90e-4323-9b02-24e73991f0d7');
+        const batchId = inp.dataset.batchId
+          || (_studentsCacheByLevel[_gradeLevelNumber] || []).find(st => st.id === studentId)?.batch_id
+          || (_students || []).find(st => st.id === studentId)?.batch_id
+          || '';
         const classId = _gradeSelectedClass?.id && !_gradeSelectedClass.id.startsWith('cls_') ? _gradeSelectedClass.id : null;
         const subjectCode = _gradeSelectedClass.modality || _gradeSelectedClass.code;
 
@@ -7281,7 +7177,7 @@ if (typeof document !== 'undefined') {
     try {
       const sb = await getSupabase();
       if (sb) {
-        let q = sb.from('students').select('id, name, nickname, phone, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true);
+        let q = sb.from('students').select('id, name, nickname, phone, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true).is('deleted_at', null);
         if (cls?.level_id) q = q.eq('level_id', cls.level_id);
         const { data: stRows } = await q;
         const excludedStatuses = new Set(['INACTIVE', 'ALUMNI', 'COMPLETED', 'GRADUATED', 'HOLD']);

@@ -3057,6 +3057,41 @@ body[data-institution="CEC"].theme-light .person-bento-lbl {
   box-shadow: none;
 }
 
+/* ============================================================
+   UNIVERSAL DEFAULT MORPH TRANSITION (SSOT — ui-invariants.md §6.12)
+   All pages, views, pop-ups, windows, wizards, and bottom bars use
+   smooth ease-in-out morph entrances & tactile press feedback.
+   ============================================================ */
+@keyframes topscoreMorphEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes topscoreBarMorphIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop:not(.hidden) .modal-box,
+  .tutor-modal-overlay:not(.hidden) .tutor-modal-box,
+  .tutor-modal-overlay:not(.hidden) .modal-box,
+  .tutor-modal-overlay:not(.hidden) .desk-wiz-modal-box,
+  .wizard-card:not(.hidden) {
+    animation: topscoreMorphEnter 0.36s ease-in-out both;
+  }
+}
+
 
 
 

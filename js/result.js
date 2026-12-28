@@ -2072,7 +2072,8 @@ setTimeout(purgeExternalBadges, 2000);
                 .from('students')
                 .select('id, name, gender, is_active, is_repeat, program_status')
                 .eq('batch_id', batchId)
-                .eq('is_active', true);
+                .eq('is_active', true)
+                .is('deleted_at', null);
 
               // Dual defensive filter: strictly exclude INACTIVE and REPEAT students
               const activeBatchStudents = (batchStudents || []).filter(

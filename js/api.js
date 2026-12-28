@@ -6,6 +6,7 @@ import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFo
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261106_v160';
 import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
+import { notifySsotSync } from './data-ssot.js?v=20261228_v1';
 
 export function getGrade(pct, options) {
   return calculateGrade(pct, options);
@@ -4252,10 +4253,19 @@ export function clearAdminCache(table = null, options = {}) {
   } finally {
     _isClearingAdminCache = false;
   }
-  if (!options?.skipBroadcast && typeof window !== 'undefined' && _adminSyncChannel) {
-    try {
-      _adminSyncChannel.postMessage({ type: 'ADMIN_CACHE_CLEARED', table, ts: Date.now() });
-    } catch (_) {}
+  if (!options?.skipBroadcast && typeof window !== 'undefined') {
+    if (_adminSyncChannel) {
+      try {
+        _adminSyncChannel.postMessage({ type: 'ADMIN_CACHE_CLEARED', table, ts: Date.now() });
+      } catch (_) {}
+    }
+    const normScope = String(table || 'all').toLowerCase().replace('-', '_');
+    const ssotScope = /student/.test(normScope) ? 'student'
+      : (/batch/.test(normScope) ? 'batch'
+        : (/class/.test(normScope) ? 'class'
+          : (/tutor/.test(normScope) ? 'tutor'
+            : (/attempt|grade|assessment/.test(normScope) ? 'grade' : 'all'))));
+    notifySsotSync(ssotScope, { table: normScope, source: 'admin-cache' });
   }
 }
 

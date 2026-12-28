@@ -3335,6 +3335,235 @@ html[data-institution="TOP"] .submit-analysis-overlay {
   font-variant-numeric: tabular-nums;
 }
 
+/* ============================================================
+   CLAYMORPHISM & UNIVERSAL EASE-IN-OUT MORPH (TEST PAGE SSOT)
+   Covers ALL real rendered test containers across Written,
+   MCQ, Phrase Chips, Speech, Monologue, Description & Modals.
+   ============================================================ */
+
+/* Raised Light Clay Surfaces (borderless 10px, outer shadow + soft inner shade) */
+html[data-theme="light"] body.test-page .test-panel-title,
+html[data-theme="light"] body.test-page .test-panel-sync,
+html[data-theme="light"] body.test-page .test-timer,
+html[data-theme="light"] body.test-page .question-card,
+html[data-theme="light"] body.test-page .question-box-prompt,
+html[data-theme="light"] body.test-page .test-main-content > .question-box-prompt,
+html[data-theme="light"] body.test-page #question-box-prompt,
+html[data-theme="light"] body.test-page .speech-question-card,
+html[data-theme="light"] body.test-page #monologue-questions-list,
+html[data-theme="light"] body.test-page .question-counter,
+html[data-theme="light"] body.test-page .modal-box,
+html[data-theme="light"] body.test-page .component-selector-modal-box,
+html[data-theme="light"] body.test-page .hazard-modal-card,
+html[data-theme="light"] body.test-page .cheat-box,
+html[data-theme="light"] body.test-page .submit-analysis-card {
+  background: var(--tier-card, #ffffff) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 18px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+}
+
+/* Student Avatar Panel — zero white corner bleed */
+html[data-theme="light"] body.test-page .test-panel-student {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 18px rgba(19, 28, 49, 0.22) !important;
+}
+
+/* Inset / Sunken Clay Input & Answer Wells */
+html[data-theme="light"] body.test-page #answer-container-written,
+html[data-theme="light"] body.test-page #speech-answer-container,
+html[data-theme="light"] body.test-page .question-stimulus,
+html[data-theme="light"] body.test-page .story-passage,
+html[data-theme="light"] body.test-page .written-answer-input,
+html[data-theme="light"] body.test-page input[type="text"].answer-input,
+html[data-theme="light"] body.test-page .submit-analysis-row {
+  background: var(--tier-card, #ffffff) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.14),
+    inset 0 2px 5px rgba(19, 28, 49, 0.10),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.88) !important;
+}
+html[data-theme="light"] body.test-page #answer-container-written:focus-within {
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.55),
+    0 6px 14px rgba(19, 28, 49, 0.16),
+    inset 0 2px 5px rgba(19, 28, 49, 0.10) !important;
+}
+
+/* Dark Clay Containers (MCQ Tray, Chips Tray, Speech Transcript, Description Cards, Virtual Keyboard) */
+html[data-theme="light"] body.test-page #answer-container-mc,
+html[data-theme="light"] body.test-page #answer-container-chips,
+html[data-theme="light"] body.test-page .speech-transcript-card,
+html[data-theme="light"] body.test-page .desc-card-camera,
+html[data-theme="light"] body.test-page .desc-card-answer,
+html[data-theme="light"] body.test-page .desc-card-mic,
+html[data-theme="light"] body.test-page #virtual-keyboard-container {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+}
+
+/* Interactive Clay Option Tiles & Phrase Chips */
+html[data-theme="light"] body.test-page .mc-option,
+html[data-theme="light"] body.test-page .phrase-chip {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 2px 2px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.test-page .mc-option.selected,
+html[data-theme="light"] body.test-page .phrase-chip.selected {
+  background: var(--primary-tactical, #38bdf8) !important;
+  color: #0f172a !important;
+  box-shadow:
+    0 6px 14px rgba(56, 189, 248, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 5px rgba(3, 105, 161, 0.32) !important;
+}
+html[data-theme="light"] body.test-page .mc-letter {
+  border: none !important;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Raised Clay Choice Cards & Light Option Buttons */
+html[data-theme="light"] body.test-page .option-btn,
+html[data-theme="light"] body.test-page .component-choice-card {
+  background: var(--tier-card, #ffffff) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.15),
+    inset 0 2px 3px rgba(255, 255, 255, 0.94),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.09) !important;
+}
+
+/* Circular Clay Icon Buttons (Give Up Flag, Prev, Next) — Preserve 50% Circle */
+html[data-theme="light"] body.test-page .btn-giveup-flag {
+  background: var(--tier-card, #ffffff) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 50% !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] body.test-page .btn-nav-next,
+html[data-theme="light"] body.test-page .btn-nav-prev {
+  border: none !important;
+  border-radius: 50% !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* Primary Clay CTAs, Mic & Monologue Speak Button */
+html[data-theme="light"] body.test-page .btn-primary,
+html[data-theme="light"] body.test-page .test-submit-btn,
+html[data-theme="light"] body.test-page .monologue-speak-btn,
+html[data-theme="light"] body.test-page .speech-mic-btn-lg,
+html[data-theme="light"] body.test-page .voice-mic-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.26),
+    inset 0 2px 3px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* Virtual Keyboard Clay Keys */
+html[data-theme="light"] body.test-page .vk-key {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.20),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Grace Period Clay Banner */
+html[data-theme="light"] body.test-page .grace-period-banner {
+  border-radius: 10px !important;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* Smooth ease-in-out morph entrances & tactile press feedback */
+@keyframes testMorphEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.test-page #test-top-header,
+  body.test-page .question-card,
+  body.test-page .question-box-prompt,
+  body.test-page #answer-container-written,
+  body.test-page #speech-answer-container,
+  body.test-page #answer-container-mc,
+  body.test-page #answer-container-chips,
+  body.test-page .desc-card,
+  body.test-page .modal-backdrop:not(.hidden) .modal-box,
+  body.test-page .modal-backdrop:not(.hidden) .component-selector-modal-box,
+  body.test-page .submit-analysis-card {
+    animation: testMorphEnter 0.4s ease-in-out both;
+  }
+}
+html[data-theme="light"] body.test-page .option-btn,
+html[data-theme="light"] body.test-page .mc-option,
+html[data-theme="light"] body.test-page .phrase-chip,
+html[data-theme="light"] body.test-page .component-choice-card,
+html[data-theme="light"] body.test-page .btn-giveup-flag,
+html[data-theme="light"] body.test-page .btn-nav-next,
+html[data-theme="light"] body.test-page .btn-nav-prev,
+html[data-theme="light"] body.test-page .test-submit-btn,
+html[data-theme="light"] body.test-page .btn-primary,
+html[data-theme="light"] body.test-page .monologue-speak-btn,
+html[data-theme="light"] body.test-page .speech-mic-btn-lg,
+html[data-theme="light"] body.test-page .vk-key {
+  transition: transform 0.22s ease-in-out, box-shadow 0.24s ease-in-out, background 0.24s ease-in-out, color 0.24s ease-in-out !important;
+}
+html[data-theme="light"] body.test-page .option-btn:active,
+html[data-theme="light"] body.test-page .mc-option:active,
+html[data-theme="light"] body.test-page .phrase-chip:active,
+html[data-theme="light"] body.test-page .component-choice-card:active,
+html[data-theme="light"] body.test-page .btn-giveup-flag:active,
+html[data-theme="light"] body.test-page .btn-nav-next:active,
+html[data-theme="light"] body.test-page .btn-nav-prev:active,
+html[data-theme="light"] body.test-page .test-submit-btn:active,
+html[data-theme="light"] body.test-page .btn-primary:active,
+html[data-theme="light"] body.test-page .monologue-speak-btn:active,
+html[data-theme="light"] body.test-page .speech-mic-btn-lg:active,
+html[data-theme="light"] body.test-page .vk-key:active {
+  transform: scale(0.96) !important;
+}
+
 
 
 

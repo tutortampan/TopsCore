@@ -28,6 +28,17 @@ import {
   fetchBatchScheduleMap,
   getBatchScheduleConfig
 } from './api.js?v=20261127_v689';
+import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261228_v1';
+
+subscribeSsotSync((evt) => {
+  const scope = evt?.scope || 'all';
+  if (scope === 'tutor' || scope === 'schedule' || scope === 'class' || scope === 'all') {
+    window._cachedReportCardTutors = null;
+    if (typeof window.renderLobbyScheduleHome === 'function') {
+      window.renderLobbyScheduleHome();
+    }
+  }
+});
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
@@ -5552,21 +5563,12 @@ import {
             _loadScheduleTutorsOnce();
             return '—';
           }
-          const tMap = cache.tutorMap || {};
           const cNameNorm = String(cls?.name || '').trim().toLowerCase();
-          const normCode = String(cls?.code || fallbackCode || '').toUpperCase().trim();
-          const codeVariants = new Set([normCode].filter(Boolean));
-          if (normCode.includes('GFORS')) codeVariants.add(normCode.replace('GFORS', 'GFS'));
-          if (normCode.includes('GFS')) codeVariants.add(normCode.replace('GFS', 'GFORS'));
-          if (normCode.includes('GRMMR')) codeVariants.add(normCode.replace('GRMMR', 'GRAM'));
-          if (normCode.includes('GRAM')) codeVariants.add(normCode.replace('GRAM', 'GRMMR'));
-          const mapKey = Object.keys(tMap).find(k => {
-            const ku = k.toUpperCase().trim();
-            return (cls?.id && k === String(cls.id)) ||
-                   codeVariants.has(ku) ||
-                   (cNameNorm && k.trim().toLowerCase() === cNameNorm);
+          const mv = lookupClassMapEntry(cache.tutorMap || {}, {
+            classId: cls?.id,
+            classCode: cls?.code || fallbackCode || '',
+            className: cls?.name || ''
           });
-          const mv = mapKey ? tMap[mapKey] : null;
           const mId = typeof mv === 'object' ? (mv?.tutor_id || mv?.id) : mv;
           const mName = typeof mv === 'object' ? (mv?.full_name || mv?.name) : null;
           const pool = [...(cache.facultyList || []), ...(cache.profiles || [])];
@@ -6449,10 +6451,11 @@ import {
 
           const resolveTutorForClass = (cls) => {
             const cNameNorm = String(cls.name || '').trim().toLowerCase();
-            const mapKey = Object.keys(tutorMap || {}).find(k =>
-              k === String(cls.id) || k === String(cls.code) || k.trim().toLowerCase() === cNameNorm
-            );
-            const mappedVal = mapKey ? tutorMap[mapKey] : null;
+            const mappedVal = lookupClassMapEntry(tutorMap || {}, {
+              classId: cls?.id,
+              classCode: cls?.code || '',
+              className: cls?.name || ''
+            });
             const mappedId = typeof mappedVal === 'object' ? (mappedVal?.tutor_id || mappedVal?.id) : mappedVal;
             const mappedName = typeof mappedVal === 'object' ? (mappedVal?.full_name || mappedVal?.name) : null;
 

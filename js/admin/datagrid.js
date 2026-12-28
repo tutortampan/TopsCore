@@ -1306,6 +1306,7 @@ export function initColumnResize(tableElement, storageKey) {
 
 export function autoSizeTableColumns(tableEl) {
   if (!tableEl || typeof tableEl.querySelector !== 'function') return;
+  if (tableEl.hasAttribute('data-dynamic-row-matrix') || tableEl.id === 'board-tutors-table' || tableEl.id === 'board-batches-table') return;
   const thead = tableEl.querySelector('thead');
   if (!thead) return;
   const superTh = thead.querySelector('tr:first-child th.super-hdr-students-data, tr:first-child th.super-hdr-identity');

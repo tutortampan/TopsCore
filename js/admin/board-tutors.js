@@ -9,6 +9,7 @@
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { showToast, calcAge } from '../app.js?v=20261202_v703';
 import { clearAdminCache } from '../api.js?v=20261125_v688';
+import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import {
   uploadTutorAvatar,
@@ -170,10 +171,35 @@ const TOP_PROGRAM_GROUPS = [
 ];
 
 const RELIGION_OPTIONS = ['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist', 'Confucian'];
+const EDUCATION_OPTIONS = [
+  { value: 'kindergarten', label: 'Kindergarten' },
+  { value: 'elementary', label: 'Elementary School' },
+  { value: 'junior_high', label: 'Junior High School' },
+  { value: 'senior_high', label: 'Senior High School' },
+  { value: 'diploma', label: 'Diploma Degree' },
+  { value: 'bachelor', label: "Bachelor's Degree" },
+  { value: 'master', label: "Master's Degree" },
+  { value: 'doctorate', label: 'Doctorate Degree' }
+];
+function _formatEducationLabel(edu) {
+  const raw = String(edu || '').trim();
+  if (!raw || raw === '—') return '—';
+  const lower = raw.toLowerCase();
+  const match = EDUCATION_OPTIONS.find(o => o.value === lower || o.label.toLowerCase() === lower);
+  if (match) return match.label;
+  if (lower === 'sd' || lower === 'mi') return 'Elementary School';
+  if (lower === 'smp' || lower === 'mts') return 'Junior High School';
+  if (lower === 'sma' || lower === 'smk' || lower === 'ma' || lower === 'high school') return 'Senior High School';
+  if (lower.startsWith('d1') || lower.startsWith('d2') || lower.startsWith('d3') || lower.includes('diploma')) return 'Diploma Degree';
+  if (lower === 's1' || lower === 'd4' || lower.includes('bachelor')) return "Bachelor's Degree";
+  if (lower === 's2' || lower.includes('master')) return "Master's Degree";
+  if (lower === 's3' || lower === 'phd' || lower.includes('doctorate')) return 'Doctorate Degree';
+  return raw;
+}
 const STATUS_OPTIONS = [
-  { value: 'TEACHING', label: 'TEACHING', color: 'var(--grade-b, #6ce615)' },
-  { value: 'NON_TEACHING', label: 'NON-TEACHING', color: 'var(--grade-c, #facc15)' },
-  { value: 'INACTIVE', label: 'INACTIVE', color: 'var(--grade-e, #ff0000)' }
+  { value: 'TEACHING', label: 'TEACHING', color: 'var(--admin-text-main, #f8fafc)' },
+  { value: 'NON_TEACHING', label: 'NON-TEACHING', color: 'var(--admin-text-main, #f8fafc)' },
+  { value: 'INACTIVE', label: 'INACTIVE', color: 'var(--admin-text-muted, #94a3b8)' }
 ];
 
 const _normName = (n) => String(n || '').replace(/^(Mr\.|Miss|Mrs\.|Ms\.)\s+/i, '').trim().toLowerCase();
@@ -249,6 +275,7 @@ async function _loadTutorBoardState() {
         religion: item.religion || 'Islam',
         birth_place: item.birth_place || '',
         birth_date: item.birth_date || tp?.birth_date || '',
+        education: item.education || '',
         village: item.village ?? addrParts.village,
         district: item.district ?? addrParts.district,
         regency: item.regency ?? addrParts.regency,
@@ -276,6 +303,7 @@ async function _persistTutorBoardState(state) {
   ], { onConflict: 'key' });
   if (error) throw error;
   clearAdminCache();
+  notifySsotSync('tutor', { source: 'board-tutors' });
 }
 
 async function _syncTutorProfileRow(sb, tutor) {
@@ -487,6 +515,7 @@ export async function renderBoardTutorsView(area, ctx) {
       religion: 'Islam',
       birth_place: '',
       birth_date: '',
+      education: '',
       village: '',
       district: '',
       regency: '',
@@ -539,7 +568,6 @@ export async function renderBoardTutorsView(area, ctx) {
     const tutor = (state.registry[inst] || []).find(t => t.id === tutorId);
     if (!tutor) return;
     tutor[field] = value;
-    if (field === 'full_name') tutor.nickname = value;
     if (field === 'teaching_status' && value !== 'TEACHING') {
       (tutor.assigned_classes || []).forEach(c => {
         if (state.classMap[c] === tutor.id) delete state.classMap[c];
@@ -595,10 +623,10 @@ export async function renderBoardTutorsView(area, ctx) {
     const leftHtml = `
       <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;">
         <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
-        <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">TEACHING (${cntTeach})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#facc15;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#facc15;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#cccccc;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">ALL (${allTutors.length})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">TEACHING (${cntTeach})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">NON-TEACHING (${cntNon})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">INACTIVE (${cntInact})</button>
       </div>
     `;
     const centerHtml = `
@@ -613,7 +641,7 @@ export async function renderBoardTutorsView(area, ctx) {
       : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;';
     const rightHtml = `
       <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:var(--fw-strong);white-space:nowrap;">
-        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(108, 230, 21,0.45);background:rgba(108, 230, 21,0.12);color:var(--quad-c);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
+        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:var(--admin-text-main,#f8fafc);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
         <button type="button" id="btn-toggle-board-edit-mode" onclick="window.toggleBoardEditMode()" style="${editBtnStyle}">${isEditMode ? `${getSvgIcon('check', 14)} Done Editing` : `${getSvgIcon('edit', 14)} Edit Mode`}</button>
       </div>
     `;
@@ -623,7 +651,7 @@ export async function renderBoardTutorsView(area, ctx) {
   const inpStyle = 'width:100%;height:20px;padding:0 4px;font-size:12px;background:transparent;color:var(--admin-text-main,#f8fafc);border:1px solid rgba(255,255,255,0.22);border-radius:3px;box-sizing:border-box;';
 
   const rowsHtml = filteredTutors.length === 0
-    ? `<tr><td colspan="${14 + totalClassCols}" style="text-align:center;padding:20px;color:#94a3b8;">No tutors match the selected filter.</td></tr>`
+    ? `<tr><td colspan="${15 + totalClassCols}" style="text-align:center;padding:20px;color:#94a3b8;">No tutors match the selected filter.</td></tr>`
     : filteredTutors.map((t, idx) => {
       const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
       const photoSrc = t.photo_url || t.avatar_url || '';
@@ -660,9 +688,9 @@ export async function renderBoardTutorsView(area, ctx) {
       ].filter(Boolean).join(', ');
 
       return `
-        <tr style="height:40px;min-height:40px;border-bottom:1px solid rgba(255,255,255,0.05);background:${rowBg};">
-          <td style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
-            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;object-fit:cover;object-position:${objPos};border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);cursor:pointer;display:block;margin:0 auto;" />
+        <tr style="height:var(--tutor-row-h, 40px);min-height:40px;max-height:200px;border-bottom:1px solid rgba(255,255,255,0.05);background:${rowBg};">
+          <td class="board-tutor-pic-col" style="width:var(--tutor-pic-col-w, 44px) !important;min-width:var(--tutor-pic-col-w, 44px) !important;max-width:var(--tutor-pic-col-w, 44px) !important;text-align:center;padding:5px 8px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;vertical-align:middle;box-sizing:border-box;">
+            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:var(--tutor-pic-w, 23px) !important;height:var(--tutor-pic-h, 30px) !important;max-width:none !important;aspect-ratio:3/4;border-radius:4px;object-fit:cover;object-position:${objPos};border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);cursor:pointer;display:block;margin:0 auto;" />
           </td>
           <td style="text-align:left;padding:0 10px;font-weight:var(--fw-strong);color:var(--admin-text-main,#f8fafc);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `<input type="text" size="1" value="${esc(t.full_name)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','full_name',this.value)" style="${inpStyle}" />` : esc(t.full_name)}
@@ -679,6 +707,13 @@ export async function renderBoardTutorsView(area, ctx) {
               </select>
             ` : (t.gender === 'female' ? 'Female' : 'Male')}
           </td>
+          <td style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
+            ${isEditMode ? `<input type="text" size="1" value="${esc(t.birth_place)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','birth_place',this.value)" style="${inpStyle}" />` : esc(t.birth_place || '—')}
+          </td>
+          <td style="text-align:center;padding:0 6px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
+            ${isEditMode ? `<input type="date" value="${esc(t.birth_date || '')}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','birth_date',this.value)" style="${inpStyle}width:104px;" />` : _formatDobShort(t.birth_date)}
+          </td>
+          <td style="text-align:center;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">${ageStr}</td>
           <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `
               <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','religion',this.value)" style="${inpStyle}">
@@ -686,13 +721,14 @@ export async function renderBoardTutorsView(area, ctx) {
               </select>
             ` : esc(t.religion)}
           </td>
-          <td style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
-            ${isEditMode ? `<input type="text" size="1" value="${esc(t.birth_place)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','birth_place',this.value)" style="${inpStyle}" />` : esc(t.birth_place || '—')}
+          <td style="text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">
+            ${isEditMode ? `
+              <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','education',this.value)" style="${inpStyle}">
+                <option value="" ${!t.education ? 'selected' : ''} style="background:var(--hdr-dark);">—</option>
+                ${EDUCATION_OPTIONS.map(o => `<option value="${o.value}" ${String(t.education || '').toLowerCase() === o.value ? 'selected' : ''} style="background:var(--hdr-dark);">${o.label}</option>`).join('')}
+              </select>
+            ` : esc(_formatEducationLabel(t.education))}
           </td>
-          <td style="text-align:center;padding:0 6px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
-            ${isEditMode ? `<input type="date" value="${esc(t.birth_date || '')}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','birth_date',this.value)" style="${inpStyle}width:104px;" />` : _formatDobShort(t.birth_date)}
-          </td>
-          <td style="text-align:center;padding:0 8px;font-variant-numeric:tabular-nums;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">${ageStr}</td>
 
           ${isEditMode ? `
             <td colspan="4" style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">
@@ -707,12 +743,12 @@ export async function renderBoardTutorsView(area, ctx) {
 
           ${classCellsHtml}
 
-          <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--quad-c);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
+          <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--admin-text-main,#f8fafc);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `<input type="text" size="1" value="${esc(t.code)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','code',this.value)" style="${inpStyle}width:56px;text-align:center;" />` : esc(t.code)}
           </td>
-          <td style="text-align:center;padding:0 10px;white-space:nowrap;">
+          <td style="text-align:center;padding:0 10px;color:var(--admin-text-main,#f8fafc);white-space:nowrap;">
             ${isEditMode ? `
-              <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','teaching_status',this.value)" style="${inpStyle}color:${stOpt.color};font-weight:var(--fw-strong);">
+              <select onchange="window._onBoardTutorFieldChange('${esc(t.id)}','teaching_status',this.value)" style="${inpStyle}color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);">
                 ${STATUS_OPTIONS.map(o => `<option value="${o.value}" ${t.teaching_status === o.value ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${o.label}</option>`).join('')}
               </select>
             ` : `<span style="font-weight:var(--fw-strong);color:${stOpt.color};">${stOpt.label}</span>`}
@@ -726,13 +762,15 @@ export async function renderBoardTutorsView(area, ctx) {
       <style>
         #board-tutors-table { width: max-content !important; min-width: 100% !important; max-width: none !important; table-layout: auto !important; }
         #board-tutors-table th, #board-tutors-table td { overflow: visible !important; text-overflow: clip !important; }
+        #board-tutors-table .board-tutor-pic-col { width: var(--tutor-pic-col-w, 44px) !important; min-width: var(--tutor-pic-col-w, 44px) !important; max-width: var(--tutor-pic-col-w, 44px) !important; box-sizing: border-box !important; }
+        #board-tutors-table .board-tutor-pic { width: var(--tutor-pic-w, 23px) !important; height: var(--tutor-pic-h, 30px) !important; max-width: none !important; display: block !important; margin: 0 auto !important; }
       </style>
       <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid var(--admin-border-perimeter,rgba(255,255,255,0.28)) !important;border-radius:6px;">
-        <table id="board-tutors-table" class="datagrid-table has-super-headers super-wide-matrix" style="width:max-content !important;min-width:100% !important;max-width:none !important;table-layout:auto !important;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
+        <table id="board-tutors-table" data-dynamic-row-matrix="true" class="datagrid-table has-super-headers super-wide-matrix" style="width:max-content !important;min-width:100% !important;max-width:none !important;table-layout:auto !important;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
           <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #111111);color:#cccccc;">
             <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
               <th colspan="3" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg,#0e1b2f) !important;color:var(--quad-c) !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">TUTOR IDENTITY</th>
-              <th colspan="5" class="super-hdr" style="color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">DEMOGRAPHIC</th>
+              <th colspan="6" class="super-hdr" style="color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">DEMOGRAPHIC</th>
               <th colspan="4" class="super-hdr" style="color:#cbd5e1 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">RESIDENCE ADDRESS</th>
               ${stepGroups.map((g) => `
                 <th colspan="${g.classes.length}" class="super-hdr" style="color:${g.color} !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">${g.label}</th>
@@ -740,15 +778,16 @@ export async function renderBoardTutorsView(area, ctx) {
               <th colspan="2" class="super-hdr" style="color:#a5b4fc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;">CODE &amp; STATUS</th>
             </tr>
             <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #111111);color:#cccccc;">
-              <th style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">PIC</th>
+              <th class="board-tutor-pic-col" style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">PIC</th>
               <th style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">FULL NAME</th>
               <th style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">NICKNAME</th>
 
               <th style="text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">SEX</th>
-              <th style="text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">REL</th>
               <th style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">BIRTH PLACE</th>
               <th style="text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">DOB</th>
-              <th style="text-align:center;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">AGE</th>
+              <th style="text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">AGE</th>
+              <th style="text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">REL</th>
+              <th style="text-align:center;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">EDUCATION</th>
 
               ${isEditMode ? `
                 <th colspan="4" style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">ADDRESS SEARCH</th>
@@ -776,6 +815,44 @@ export async function renderBoardTutorsView(area, ctx) {
   `;
 
   area.querySelectorAll('.board-tutor-pic').forEach(hydrateAvatarFaceFocus);
+
+  // Dynamic row-height scaling invariant (min 40px, max 200px, ZERO bottom remainder) with proportional 3:4 photo scaling
+  const matrixEl = area.querySelector('.board-workspace-matrix');
+  const wrapEl = matrixEl?.querySelector('.table-wrap');
+  const tableEl = area.querySelector('#board-tutors-table');
+  const rowCount = Math.max(1, filteredTutors.length);
+  const applyDynamicTutorRowHeight = () => {
+    if (!matrixEl || !wrapEl || !tableEl) return;
+    const theadH = tableEl.querySelector('thead')?.offsetHeight || 60;
+    const tfootH = tableEl.querySelector('tfoot')?.offsetHeight || 0;
+    const borderV = Math.max(0, wrapEl.offsetHeight - wrapEl.clientHeight);
+    const availH = Math.max(0, matrixEl.clientHeight - theadH - tfootH - borderV);
+    const exactRowH = availH / rowCount;
+    const rowH = Math.max(40, Math.min(200, Math.floor(exactRowH)));
+    const picH = Math.max(30, Math.min(190, rowH - 10));
+    const picW = Math.round(picH * 0.75); // exact 3:4 portrait width
+    const picColW = Math.max(44, picW + 16); // photo width + 8px left/right cell padding
+    tableEl.style.setProperty('--tutor-row-h', `${rowH}px`);
+    tableEl.style.setProperty('--tutor-pic-h', `${picH}px`);
+    tableEl.style.setProperty('--tutor-pic-w', `${picW}px`);
+    tableEl.style.setProperty('--tutor-pic-col-w', `${picColW}px`);
+    if (exactRowH >= 40 && exactRowH <= 200) {
+      wrapEl.style.flex = '1 1 auto';
+      tableEl.style.height = '100%';
+    } else {
+      wrapEl.style.flex = '0 1 auto';
+      tableEl.style.height = 'auto';
+    }
+  };
+  applyDynamicTutorRowHeight();
+  if (window._boardTutorResizeObs) {
+    try { window._boardTutorResizeObs.disconnect(); } catch (_) {}
+    window._boardTutorResizeObs = null;
+  }
+  if (typeof ResizeObserver === 'function' && matrixEl) {
+    window._boardTutorResizeObs = new ResizeObserver(applyDynamicTutorRowHeight);
+    window._boardTutorResizeObs.observe(matrixEl);
+  }
 
   if (isEditMode) {
     let pop = document.getElementById('board-tutor-addr-popover');

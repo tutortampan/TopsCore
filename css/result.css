@@ -2854,3 +2854,135 @@ html[data-institution="TOP"] .submit-analysis-overlay {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================
+   CLAYMORPHISM & UNIVERSAL EASE-IN-OUT MORPH (RESULT PAGE SSOT)
+   Matches Tutor Desk & Student Lobby: borderless 10px rounded clay,
+   zero outer white corner bleed, white text on Grade C, ease-in-out.
+   ============================================================ */
+html[data-theme="light"] body.result-page .person-bento-card,
+html[data-theme="light"] body.result-page .result-identity-card.person-bento-card {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 22px rgba(19, 28, 49, 0.20) !important;
+}
+html[data-theme="light"] body.result-page .person-bento-card .person-bento-head {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 10px 10px 0 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.result-page .person-bento-card .person-bento-body {
+  background: var(--tier-card, #ffffff) !important;
+  border: none !important;
+  border-radius: 0 0 10px 10px !important;
+}
+html[data-theme="light"] body.result-page .person-bento-inst-logo--cec,
+html[data-theme="light"] body.result-page .person-bento-inst-logo--top {
+  border-radius: 0 !important;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)) !important;
+}
+html[data-theme="light"] body.result-page .result-avatar-stage {
+  position: relative !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 14px rgba(19, 28, 49, 0.22) !important;
+}
+html[data-theme="light"] body.result-page .result-avatar-stage::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 10px !important;
+  pointer-events: none !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.46),
+    inset 0 -4px 10px rgba(19, 28, 49, 0.24) !important;
+}
+html[data-theme="light"] body.result-page .result-metrics-composite-card,
+html[data-theme="light"] body.result-page .result-score-unified-panel,
+html[data-theme="light"] body.result-page .answers-modal-card,
+html[data-theme="light"] body.result-page .submit-analysis-card {
+  background: var(--tier-card, #ffffff) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 18px rgba(19, 28, 49, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+}
+html[data-theme="light"] body.result-page .metric-stacked-row,
+html[data-theme="light"] body.result-page .score-grade-box,
+html[data-theme="light"] body.result-page .result-grade-desc-card,
+html[data-theme="light"] body.result-page .submit-analysis-row {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 10px rgba(19, 28, 49, 0.10),
+    inset 0 2px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 5px rgba(19, 28, 49, 0.08) !important;
+}
+html[data-theme="light"] body.result-page #back-dashboard-btn,
+html[data-theme="light"] body.result-page #try-again-btn,
+html[data-theme="light"] body.result-page .answers-modal-done-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.24),
+    inset 0 2px 3px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.result-page #grade-box-c,
+html[data-theme="light"] body.result-page .grade-box[data-grade="C"],
+html[data-theme="light"] body.result-page .grade-box[data-grade="C"] * {
+  color: #ffffff !important;
+}
+
+/* Smooth ease-in-out morph entrances & tactile press feedback */
+@keyframes resultMorphEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.result-page .result-identity-card,
+  body.result-page .result-metrics-composite-card,
+  body.result-page .result-score-unified-panel,
+  body.result-page #back-dashboard-btn,
+  body.result-page #try-again-btn:not(.hidden),
+  body.result-page .answers-modal-backdrop:not(.hidden) .answers-modal-card,
+  body.result-page .submit-analysis-card {
+    animation: resultMorphEnter 0.4s ease-in-out both;
+  }
+  body.result-page .result-metrics-composite-card {
+    animation-delay: 0.06s;
+  }
+  body.result-page .result-score-unified-panel {
+    animation-delay: 0.12s;
+  }
+  body.result-page #back-dashboard-btn,
+  body.result-page #try-again-btn {
+    animation-delay: 0.18s;
+  }
+}
+html[data-theme="light"] body.result-page .metric-stacked-row,
+html[data-theme="light"] body.result-page #back-dashboard-btn,
+html[data-theme="light"] body.result-page #try-again-btn,
+html[data-theme="light"] body.result-page .answers-modal-done-btn {
+  transition: transform 0.22s ease-in-out, box-shadow 0.24s ease-in-out, background 0.24s ease-in-out, color 0.24s ease-in-out !important;
+}
+html[data-theme="light"] body.result-page .metric-stacked-row:active,
+html[data-theme="light"] body.result-page #back-dashboard-btn:active,
+html[data-theme="light"] body.result-page #try-again-btn:active,
+html[data-theme="light"] body.result-page .answers-modal-done-btn:active {
+  transform: scale(0.96) !important;
+}

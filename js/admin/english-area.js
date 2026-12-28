@@ -21,6 +21,7 @@ import {
   computeRowTotals,
   subscribeEnglishAreaSync
 } from '../english-area-store.js?v=20261205_v8';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, formatStepLabel, notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 
 const TOTAL_WEEKS = MAX_ENGLISH_AREA_WEEKS || 12;
 const DAY_DEFS = [
@@ -115,10 +116,7 @@ export async function renderEnglishArea(container, opts = {}) {
 
       if (stuErr) throw stuErr;
 
-      cecStudents = (stuData || []).filter(s => {
-        const st = (s.program_status || '').toUpperCase();
-        return s.is_active === true && !s.deleted_at && st !== 'INACTIVE' && st !== 'ALUMNI' && st !== 'GRADUATED';
-      });
+      cecStudents = (stuData || []).filter(s => isActiveEnrolledStudent(s, batchMap));
     }
 
     // 3. Fetch English Area ledger from Supabase (12-week aggregate per student; fresh on view open)
@@ -126,33 +124,12 @@ export async function renderEnglishArea(container, opts = {}) {
     const aggMap = res.map || new Map();
     const stepMaps = res.stepMaps || new Map();
 
-    // Enrich student rows with Google Sheets ledger data
-    const resolveStepNum = (lvlObj) => {
-      if (lvlObj?.level_number != null && Number(lvlObj.level_number) > 0) {
-        return Number(lvlObj.level_number);
-      }
-      const nm = String(lvlObj?.name || '').toLowerCase();
-      if (/3|3rd|three/.test(nm)) return 3;
-      if (/2|2nd|two/.test(nm)) return 2;
-      return 1;
-    };
-
-    // Fallback batch-name map ONLY if database level metadata is missing
-    const BATCH_STEP_FALLBACK = { '134': 3, '135': 1 };
-
+    // Enrich student rows using shared SSOT step resolution (zero hardcoded batch fallbacks)
     const enriched = cecStudents.map(s => {
       const batch = batchMap.get(s.batch_id);
       const bName = String(batch?.name || '').trim();
-      const stuLvl = s.level_id ? levelMap.get(s.level_id) : null;
-      const batchLvl = batch?.current_level_id ? levelMap.get(batch.current_level_id) : null;
-      const lvl = stuLvl || batchLvl;
-
-      let lvlNum = lvl ? resolveStepNum(lvl) : (BATCH_STEP_FALLBACK[bName] ?? 1);
-      if (batchLvl) {
-        const batchStep = resolveStepNum(batchLvl);
-        if (batchStep > lvlNum) lvlNum = batchStep;
-      }
-      const lvlLabel = lvlNum === 1 ? '1st' : lvlNum === 2 ? '2nd' : lvlNum === 3 ? '3rd' : (lvl?.name || '1st');
+      const lvlNum = resolveStudentStepNumber(s, batchMap, levelMap) || 1;
+      const lvlLabel = formatStepLabel(lvlNum);
       const stepNumNormalized = (lvlNum >= 1 && lvlNum <= 3) ? lvlNum : 1;
       const sheetRow = aggMap.get(String(s.id)) || stepMaps.get(stepNumNormalized)?.get(String(s.id)) || {};
       const totals = computeRowTotals(sheetRow);
@@ -610,6 +587,7 @@ function openPaymentSettlementModal(stu, onSaved) {
         recorded_by: stu.sheetRow?.recorded_by || getCurrentAdminLabel()
       };
       await upsertEnglishAreaRow(updatedRow);
+      notifySsotSync('english_area', { student_id: stu.id, step: stu.lvlNum });
       overlay.remove();
       showToast('Payment saved.', 'success');
       if (onSaved) onSaved();

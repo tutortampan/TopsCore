@@ -17,7 +17,7 @@ const C = {
   B: 'var(--grade-b, #70e000)',
   C: 'var(--grade-c, #facc15)',
   D: 'var(--grade-d, #f47c2d)',
-  E: 'var(--grade-e, #ff0000)',
+  E: 'var(--grade-e)',
   TACT: 'var(--quad-c)',
   MUTED: '#94a3b8',
   BG_CARD: '#0f172a',
@@ -362,7 +362,7 @@ export async function renderCurriculum(area) {
         const topbarTabs = [
           { id: 'CEC', label: 'CEC', icon: '', val: `${cecCount} Batches`, valColor: C.TACT },
           { id: 'TOP', label: 'TOP', icon: '', val: `${topCount} Batches`, valColor: C.ORANGE },
-          { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b, #6ce615)' },
+          { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b)' },
           { id: 'TOP_TUTORS', label: 'TOP — Tutors', icon: '', val: 'TOP', valColor: 'var(--quad-a, #ef4444)' }
         ];
         const visibleTabs = activeTenant === 'ALL'
@@ -563,18 +563,20 @@ export async function renderCurriculum(area) {
         const l2 = computeLevelMetrics(b, 2, bStus, lvlNum ?? -1, cleanBatch, passRate);
         const l3 = computeLevelMetrics(b, 3, bStus, lvlNum ?? -1, cleanBatch, passRate);
 
-        // Status badge & tagging
-        let statusBadge = `<span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e, #ff0000);font-size: 12px;font-weight:var(--fw-strong);">Inactive</span>`;
+        // Status badge & tagging (also detect ended batches by end_date vs today)
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const isEndedByDate = Boolean(rawEnd && rawEnd < todayIso);
+        let statusBadge = `<span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e);font-size: 12px;font-weight:var(--fw-strong);">Inactive</span>`;
         let statusTag = 'Inactive';
-        if (b.is_active && activeStudentCount > 0) {
+        if (b.is_active && !isEndedByDate && activeStudentCount > 0) {
           statusTag = 'Active';
-          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Active</span>`;
-        } else if (b.is_active && studentCount === 0) {
+          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a);font-size: 12px;font-weight:var(--fw-strong);">Active</span>`;
+        } else if (b.is_active && !isEndedByDate && studentCount === 0) {
           statusTag = 'Ongoing';
           statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical);font-size: 12px;font-weight:var(--fw-strong);">Ongoing</span>`;
         } else {
           statusTag = 'Completed';
-          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Completed</span>`;
+          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--admin-text-muted, #64748b);font-size: 12px;font-weight:var(--fw-strong);">Completed</span>`;
         }
 
         const schedCfg = getBatchScheduleConfig(b);
@@ -602,7 +604,7 @@ export async function renderCurriculum(area) {
           queen,
           statusTag,
           statusBadge,
-          isActive: b.is_active && studentCount > 0
+          isActive: b.is_active && !isEndedByDate && studentCount > 0
         };
       });
 
@@ -699,10 +701,10 @@ export async function renderCurriculum(area) {
         const leftHtml = `
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
-            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:var(--admin-text-muted, #94a3b8);border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--quad-b);color:#060b18;border:none;' : 'background:rgba(244, 124, 45,0.1);color:var(--quad-b);border:1px solid rgba(244, 124, 45,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">ALL (${processedBatches.length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
           </div>
         `;
 
@@ -752,7 +754,7 @@ export async function renderCurriculum(area) {
               <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--cyan-adaptive);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
                 ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
               </select>
-              <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--grade-b,#6ce615);border:1px solid rgba(108, 230, 21,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
+              <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--grade-b);border:1px solid rgba(255,255,255,0.25);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
                 ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
               </select>
             </div>`;
@@ -769,7 +771,7 @@ export async function renderCurriculum(area) {
             : `<span style="color:var(--admin-text-dim,#64748b);">—</span>`;
 
           return `
-            <tr style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
+            <tr style="height:var(--batch-row-h, 40px);min-height:40px;max-height:200px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
               <!-- Batch Identity: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
               ${showProgramCol ? `<td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-body);border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.progName)}</td>` : ''}
               <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--cyan-adaptive);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
@@ -780,7 +782,7 @@ export async function renderCurriculum(area) {
               ${isEditMode ? `<td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${durCellHtml}</td>` : ''}
 
               <!-- 1st Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-b, #6ce615);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l1.std}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-b);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l1.std}</td>
               <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l1.attHtml}</td>
 
               <!-- 2nd Level -->
@@ -812,11 +814,11 @@ export async function renderCurriculum(area) {
       // 5. RENDER FULL SINGLE-TABLE WORKSPACE (100% CONTAINER HEIGHT)
       // ────────────────────────────────────────────────────────────
       area.innerHTML = `
-        <div style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden;">
+        <div class="board-batches-matrix" style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden;">
 
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
             <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important;border-radius:6px;">
-              <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
+              <table id="board-batches-table" data-dynamic-row-matrix="true" class="datagrid-table has-super-headers" style="width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
                 <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #111111);color:#cccccc;">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
@@ -887,8 +889,8 @@ export async function renderCurriculum(area) {
                     ${isEditMode ? `<td style="text-align:center;padding:0 6px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">—</td>` : ''}
 
                     <!-- 1st Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--grade-b, #6ce615);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL1Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--grade-b, #6ce615);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--grade-b);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL1Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--grade-b);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
 
                     <!-- 2nd Level Totals -->
                     <td style="text-align:center;padding:0 8px;color:var(--grade-d, #f47c2d);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL2Students}</td>
@@ -913,12 +915,45 @@ export async function renderCurriculum(area) {
 
         </div>
       `;
+
+      // Dynamic row-height scaling invariant (min 40px, max 200px, ZERO bottom remainder)
+      const batchMatrixEl = area.querySelector('.board-batches-matrix');
+      const batchWrapEl = batchMatrixEl?.querySelector('.table-wrap');
+      const batchTableEl = area.querySelector('#board-batches-table');
+      const batchRowCount = Math.max(1, filteredBatches.length);
+      const applyDynamicBatchRowHeight = () => {
+        if (!batchMatrixEl || !batchWrapEl || !batchTableEl) return;
+        const theadH = batchTableEl.querySelector('thead')?.offsetHeight || 60;
+        const tfootH = batchTableEl.querySelector('tfoot')?.offsetHeight || 40;
+        const borderV = Math.max(0, batchWrapEl.offsetHeight - batchWrapEl.clientHeight);
+        const availH = Math.max(0, batchMatrixEl.clientHeight - theadH - tfootH - borderV);
+        const exactRowH = availH / batchRowCount;
+        const rowH = Math.max(40, Math.min(200, Math.floor(exactRowH)));
+        batchTableEl.style.setProperty('--batch-row-h', `${rowH}px`);
+        if (exactRowH >= 40 && exactRowH <= 200) {
+          // Fill container to exact 0px bottom gap; browser distributes sub-pixel remainder evenly
+          batchWrapEl.style.flex = '1 1 auto';
+          batchTableEl.style.height = '100%';
+        } else {
+          batchWrapEl.style.flex = '0 1 auto';
+          batchTableEl.style.height = 'auto';
+        }
+      };
+      applyDynamicBatchRowHeight();
+      if (window._boardBatchResizeObs) {
+        try { window._boardBatchResizeObs.disconnect(); } catch (_) {}
+        window._boardBatchResizeObs = null;
+      }
+      if (typeof ResizeObserver === 'function' && batchMatrixEl) {
+        window._boardBatchResizeObs = new ResizeObserver(applyDynamicBatchRowHeight);
+        window._boardBatchResizeObs.observe(batchMatrixEl);
+      }
     }
 
     renderBoardView();
 
   } catch (error) {
     console.error('[BoardHub] Load error:', error);
-    area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e, #ff0000);">Error loading Board Data: ${error.message}</p></div>`;
+    area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error loading Board Data: ${error.message}</p></div>`;
   }
 }

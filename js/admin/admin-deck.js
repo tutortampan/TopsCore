@@ -2,6 +2,7 @@ import { adminFetchAll } from '../api.js?v=20261125_v688';
 import { escHtml, showToast, calcAge } from '../app.js?v=20261106_v160';
 import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
+import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 
 // ═══════════════════════════════════════════════════════════════
 // TOPSCORE ADMIN — EXECUTIVE MASTER DASHBOARD
@@ -63,6 +64,10 @@ async function saveSettingToSupabase(key, value) {
     }, { onConflict: 'key' });
     if (error) {
       console.warn(`[admin-deck] site_settings upsert error for ${key}:`, error.message);
+    } else {
+      const scope = key.includes('tutor') || key.includes('faculty') ? 'tutor'
+        : (key.includes('schedule') || key.includes('room') ? 'schedule' : 'all');
+      notifySsotSync(scope, { key });
     }
   } catch (err) {
     console.warn(`[admin-deck] saveSettingToSupabase error for ${key}:`, err);
@@ -112,7 +117,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       gender: 'male',
       birth_date: '1987-11-07',
       religion: 'Islam',
-      address: 'Jl. Brawijaya No. 12, Pare, Kediri',
+      address: 'Gunungsari, Gunungsari, Kab. Lombok Barat, West Nusa Tenggara',
       specialty: 'Lead Academic Director & Speaking Specialist',
       institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-2GFORS', 'CAMP-2SPEAK', 'CAMP-3VOCAB', 'CAMP-3SPEAK']
@@ -138,7 +143,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '1998-06-22',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Beleka, Praya Timur, Kab. Lombok Tengah, West Nusa Tenggara',
       specialty: 'Vocabulary & Monologue Specialist',
       institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-1VOCAB']
@@ -164,7 +169,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '2003-09-12',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Tebaban, Suralaga, Kab. Lombok Timur, West Nusa Tenggara',
       specialty: 'Interactive Speaking & Dialogue Coach',
       institution_name: 'CAKE ENGLISH COURSE (CEC)',
       assigned_classes: ['CAMP-2STORY']
@@ -192,7 +197,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       gender: 'male',
       birth_date: '1987-11-07',
       religion: 'Islam',
-      address: 'Jl. Brawijaya No. 12, Pare, Kediri',
+      address: 'Gunungsari, Gunungsari, Kab. Lombok Barat, West Nusa Tenggara',
       specialty: 'Corporate Training & Hospitality Director',
       institution_name: 'TOP ENGLISH CLASS (TOP)',
       assigned_classes: ['EVNK-VOCAB', 'SHRT-VOCAB']
@@ -205,7 +210,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       gender: 'female',
       birth_date: '2004-02-25',
       religion: 'Islam',
-      address: 'Mataram, Lombok Barat',
+      address: 'Tumbuh Mulia, Suralaga, Kab. Lombok Timur, West Nusa Tenggara',
       specialty: 'Hospitality & Tourism English Lead',
       institution_name: 'TOP ENGLISH CLASS (TOP)',
       assigned_classes: ['SHRT-VOCAB', 'TPTC-VOCAB']
@@ -360,58 +365,58 @@ function saveClassModeMap() {
   saveSettingToSupabase('deck_class_mode_map', _classModeMap);
 }
 
-// Default Class-to-Tutor mapping (Persistent in Supabase & LocalStorage — 0 Clashes SSOT)
+// Default Class-to-Tutor mapping (Synced 100% with live Supabase site_settings.deck_class_tutor_map)
 const DEFAULT_CLASS_TUTOR_MAP = {
-  // Level 1 — Real CEC Schedule (Room R-01 / CEC Hall)
+  // Level 1 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-1VOCAB': 'tutor-cec-elysa',
-  'CAMP-1STORY': 'tutor-cec-amelia',
-  'CAMP-1GRAM':  'tutor-cec-amrullah',
-  'CAMP-1GRMMR': 'tutor-cec-amrullah',
-  'CAMP-1BASIC': 'tutor-cec-amrullah',
-  'CAMP-1SPEAK': 'tutor-cec-nizan',
+  'CAMP-1STORY': 'tutor-cec-elysa',
+  'CAMP-1GRAM':  'tutor-cec-nizan',
+  'CAMP-1GRMMR': 'tutor-cec-nizan',
+  'CAMP-1BASIC': 'tutor-cec-taufan',
+  'CAMP-1SPEAK': 'tutor-cec-elysa',
 
-  // Level 2 — Real CEC Schedule (Room R-02 / R-03 / R-01)
+  // Level 2 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-2VOCAB': 'tutor-cec-amrullah',
-  'CAMP-2STORY': 'tutor-cec-cita',
-  'CAMP-2GFS':   'tutor-cec-taufan',
-  'CAMP-2GFORS': 'tutor-cec-taufan',
+  'CAMP-2STORY': 'tutor-cec-taufan',
+  'CAMP-2GFS':   'tutor-cec-elysa',
+  'CAMP-2GFORS': 'tutor-cec-elysa',
   'CAMP-2GRAM':  'tutor-cec-amrullah',
   'CAMP-2GRMMR': 'tutor-cec-amrullah',
   'CAMP-2SPEAK': 'tutor-cec-taufan',
 
-  // Level 3 — Real CEC Schedule (Room R-03 / R-02)
+  // Level 3 — Synced with live Supabase site_settings.deck_class_tutor_map
   'CAMP-3VOCAB': 'tutor-cec-taufan',
-  'CAMP-3STORY': 'tutor-cec-nizan',
-  'CAMP-3PRON':  'tutor-cec-nizan',
-  'CAMP-3PRONC': 'tutor-cec-nizan',
+  'CAMP-3STORY': 'tutor-cec-amelia',
+  'CAMP-3PRON':  'tutor-cec-amelia',
+  'CAMP-3PRONC': 'tutor-cec-amelia',
   'CAMP-3SPEAK': 'tutor-cec-taufan',
-  'CAMP-3GRAM':  'tutor-cec-amelia',
-  'CAMP-3GRMMR': 'tutor-cec-amelia',
+  'CAMP-3GRAM':  'tutor-cec-amrullah',
+  'CAMP-3GRMMR': 'tutor-cec-amrullah',
 
-  // TOP Corporate Programs
+  // TOP Corporate Programs — Synced with live Supabase site_settings.deck_class_tutor_map
   'EVNK-VOCAB':  'tutor-top-taufan',
-  'SHRT-VOCAB':  'tutor-top-sq',
-  'TPTC-VOCAB':  'tutor-top-sq',
+  'SHRT-VOCAB':  'tutor-top-taufan',
+  'TPTC-VOCAB':  'tutor-top-taufan',
 
   // Backward compatibility aliases
-  'CMP-1BASIC': 'tutor-cec-amrullah',
+  'CMP-1BASIC': 'tutor-cec-taufan',
   'CMP-1VOCAB': 'tutor-cec-elysa',
-  'CMP-1STORY': 'tutor-cec-amelia',
-  'CMP-1SPEAK': 'tutor-cec-nizan',
-  'CMP-1GRAM':  'tutor-cec-amrullah',
-  'CMP-2GFS':   'tutor-cec-taufan',
+  'CMP-1STORY': 'tutor-cec-elysa',
+  'CMP-1SPEAK': 'tutor-cec-elysa',
+  'CMP-1GRAM':  'tutor-cec-nizan',
+  'CMP-2GFS':   'tutor-cec-elysa',
   'CMP-2VOCAB': 'tutor-cec-amrullah',
-  'CMP-2STORY': 'tutor-cec-cita',
+  'CMP-2STORY': 'tutor-cec-taufan',
   'CMP-2SPEAK': 'tutor-cec-taufan',
   'CMP-2GRAM':  'tutor-cec-amrullah',
-  'CMP-3PRON':  'tutor-cec-nizan',
+  'CMP-3PRON':  'tutor-cec-amelia',
   'CMP-3VOCAB': 'tutor-cec-taufan',
-  'CMP-3STORY': 'tutor-cec-nizan',
+  'CMP-3STORY': 'tutor-cec-amelia',
   'CMP-3SPEAK': 'tutor-cec-taufan',
-  'CMP-3GRAM':  'tutor-cec-amelia',
+  'CMP-3GRAM':  'tutor-cec-amrullah',
   'EVN-VOCAB':  'tutor-top-taufan',
-  'SHR-VOCAB':  'tutor-top-sq',
-  'TMT-VOCAB':  'tutor-top-sq'
+  'SHR-VOCAB':  'tutor-top-taufan',
+  'TMT-VOCAB':  'tutor-top-taufan'
 };
 
 function getSavedTutorMap() {
@@ -733,54 +738,54 @@ function auditScheduleAndCapacity(classesList, activeRooms, activeTutors) {
   };
 }
 
-// Default Room & Daily Schedule mapping (Strict Hyphenated Room Codes SSOT: R-01, R-02, R-03, R-04, R-05, HAL-0A, HAL-0B, HAL-0C)
+// Default Room & Daily Schedule mapping (Synced 100% with live Supabase site_settings.deck_class_schedule_map)
 const DEFAULT_CLASS_SCHEDULE_MAP = {
-  // Level 1 — Real CEC Schedule (06:00 Vocab, 07:30 Story, 10:00 Grammar, 17:00 Basic, 20:00 Speak)
+  // Level 1 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-1VOCAB': { room: 'R-01', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1STORY': { room: 'R-01', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-1GRAM':  { room: 'R-01', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-1GRMMR': { room: 'R-01', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-1GRAM':  { room: 'R-01', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-1GRMMR': { room: 'R-01', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1BASIC': { room: 'R-01', start: '17:00', end: '18:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-1SPEAK': { room: 'R-01', start: '20:00', end: '21:00', duration: 60, day: 'Mon–Fri' },
-  // Level 2 — Real CEC Schedule (06:00 Vocab, 07:30 Story, 10:00 GFS, 15:00 Grammar, 16:00 Speak)
+  // Level 2 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-2VOCAB': { room: 'R-03', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-2STORY': { room: 'R-02', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-2GFS':   { room: 'R-02', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GFORS': { room: 'R-02', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GRAM':  { room: 'R-02', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-2GRMMR': { room: 'R-02', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GFS':   { room: 'R-02', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GFORS': { room: 'R-02', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GRAM':  { room: 'R-02', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-2GRMMR': { room: 'R-02', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-2SPEAK': { room: 'R-01', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
-  // Level 3 — Real CEC Schedule (06:00 Vocab, 07:30 Story, 10:00 Pronunciation, 13:30 Speak, 15:00 Grammar)
+  // Level 3 — Synced with live Supabase site_settings.deck_class_schedule_map
   'CAMP-3VOCAB': { room: 'R-02', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-3STORY': { room: 'R-03', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
   'CAMP-3PRON':  { room: 'R-03', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CAMP-3PRONC': { room: 'R-03', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-3SPEAK': { room: 'R-03', start: '13:30', end: '15:00', duration: 90, day: 'Mon–Fri' },
-  'CAMP-3GRAM':  { room: 'R-03', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'CAMP-3GRMMR': { room: 'R-03', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  // TOP Classes — 1.5 hrs average
-  'EVNK-VOCAB':  { room: 'HAL-0A', start: '08:30', end: '10:00', duration: 90, day: 'Mon–Fri' },
-  'SHRT-VOCAB':  { room: 'HAL-0B', start: '13:00', end: '14:30', duration: 90, day: 'Mon–Fri' },
-  'TPTC-VOCAB':  { room: 'HAL-0C', start: '16:00', end: '17:30', duration: 90, day: 'Mon–Fri' },
+  'CAMP-3SPEAK': { room: 'R-04', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-3GRAM':  { room: 'R-03', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
+  'CAMP-3GRMMR': { room: 'R-03', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
+  // TOP Classes — Synced with live Supabase site_settings.deck_class_schedule_map
+  'EVNK-VOCAB':  { room: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'SHRT-VOCAB':  { room: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'TPTC-VOCAB':  { room: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' },
   // Backward compatibility aliases
   'CMP-1VOCAB': { room: 'R-01', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1STORY': { room: 'R-01', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-1GRAM':  { room: '—',    start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-1GRAM':  { room: 'R-01', start: '19:00', end: '20:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1BASIC': { room: 'R-01', start: '17:00', end: '18:00', duration: 60, day: 'Mon–Fri' },
   'CMP-1SPEAK': { room: 'R-01', start: '20:00', end: '21:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2VOCAB': { room: 'R-03', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2STORY': { room: 'R-02', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-2GFS':   { room: '—',    start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CMP-2GRAM':  { room: '—',    start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-2GFS':   { room: 'R-02', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-2GRAM':  { room: 'R-02', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
   'CMP-2SPEAK': { room: 'R-01', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
   'CMP-3VOCAB': { room: 'R-02', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
   'CMP-3STORY': { room: 'R-03', start: '07:30', end: '09:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-3PRON':  { room: '—',    start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
-  'CMP-3SPEAK': { room: 'R-03', start: '13:30', end: '15:00', duration: 90, day: 'Mon–Fri' },
-  'CMP-3GRAM':  { room: '—',    start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
-  'EVN-VOCAB':  { room: 'HAL-0A', start: '08:30', end: '10:00', duration: 90, day: 'Mon–Fri' },
-  'SHR-VOCAB':  { room: 'HAL-0B', start: '13:00', end: '14:30', duration: 90, day: 'Mon–Fri' },
-  'TMT-VOCAB':  { room: 'HAL-0C', start: '16:00', end: '17:30', duration: 90, day: 'Mon–Fri' }
+  'CMP-3PRON':  { room: 'R-03', start: '10:00', end: '11:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-3SPEAK': { room: 'R-04', start: '15:00', end: '16:00', duration: 60, day: 'Mon–Fri' },
+  'CMP-3GRAM':  { room: 'R-03', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
+  'EVN-VOCAB':  { room: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'SHR-VOCAB':  { room: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'TMT-VOCAB':  { room: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' }
 };
 
 function getSavedScheduleMap() {
@@ -1106,6 +1111,28 @@ window._openEditTutorModal = (tutorId) => {
               </select>
             </div>
           </div>
+          <div style="margin-bottom:10px;display:flex;gap:10px;">
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">BIRTH PLACE</label>
+              <input type="text" id="tutor-edit-birthplace" value="${escHtml(tutor.birth_place || '')}" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            </div>
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">EDUCATION</label>
+              <select id="tutor-edit-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                <option value="" ${!tutor.education ? 'selected' : ''}>— Select —</option>
+                ${[
+                  ['kindergarten', 'Kindergarten'],
+                  ['elementary', 'Elementary School'],
+                  ['junior_high', 'Junior High School'],
+                  ['senior_high', 'Senior High School'],
+                  ['diploma', 'Diploma Degree'],
+                  ['bachelor', "Bachelor's Degree"],
+                  ['master', "Master's Degree"],
+                  ['doctorate', 'Doctorate Degree']
+                ].map(([val, lbl]) => `<option value="${val}" ${String(tutor.education || '').toLowerCase() === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
             <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:6px;padding:8px 10px;">
@@ -1153,6 +1180,8 @@ window._saveTutorEdit = (tutorId) => {
   const gender = document.getElementById('tutor-edit-gender')?.value;
   const dob = document.getElementById('tutor-edit-dob')?.value.trim();
   const religion = document.getElementById('tutor-edit-religion')?.value.trim();
+  const birthPlace = document.getElementById('tutor-edit-birthplace')?.value.trim();
+  const education = document.getElementById('tutor-edit-education')?.value.trim();
   const photo = document.getElementById('tutor-edit-photo-val')?.value.trim();
 
   if (code) tutor.code = code;
@@ -1161,6 +1190,8 @@ window._saveTutorEdit = (tutorId) => {
   if (gender) tutor.gender = gender;
   if (dob) tutor.birth_date = dob;
   if (religion) tutor.religion = religion;
+  tutor.birth_place = birthPlace || '';
+  tutor.education = education || '';
   tutor.avatar_url = photo || '';
 
   saveFacultyRegistry();
@@ -1222,6 +1253,26 @@ window._openAddTutorModal = () => {
               </select>
             </div>
           </div>
+          <div style="margin-bottom:10px;display:flex;gap:10px;">
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">BIRTH PLACE</label>
+              <input type="text" id="tutor-add-birthplace" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            </div>
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">EDUCATION</label>
+              <select id="tutor-add-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                <option value="" selected>— Select —</option>
+                <option value="kindergarten">Kindergarten</option>
+                <option value="elementary">Elementary School</option>
+                <option value="junior_high">Junior High School</option>
+                <option value="senior_high">Senior High School</option>
+                <option value="diploma">Diploma Degree</option>
+                <option value="bachelor">Bachelor's Degree</option>
+                <option value="master">Master's Degree</option>
+                <option value="doctorate">Doctorate Degree</option>
+              </select>
+            </div>
+          </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
             <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:6px;padding:8px 10px;">
@@ -1266,6 +1317,8 @@ window._saveNewTutor = () => {
   const gender = document.getElementById('tutor-add-gender')?.value || 'female';
   const dob = document.getElementById('tutor-add-dob')?.value.trim();
   const religion = document.getElementById('tutor-add-religion')?.value.trim() || 'Islam';
+  const birthPlace = document.getElementById('tutor-add-birthplace')?.value.trim() || '';
+  const education = document.getElementById('tutor-add-education')?.value.trim() || '';
   const photo = document.getElementById('tutor-add-photo-val')?.value.trim();
 
   if (!nick || !full) return;
@@ -1278,6 +1331,8 @@ window._saveNewTutor = () => {
     gender,
     birth_date: dob || '2000-01-01',
     religion,
+    birth_place: birthPlace,
+    education,
     address: 'Pare, Kediri',
     specialty: 'Faculty Instructor',
     institution_name: tab === 'CEC' ? 'CAKE ENGLISH COURSE (CEC)' : 'TOP ENGLISH CLASS (TOP)',
@@ -2264,20 +2319,20 @@ export async function renderDashboard(container) {
         <div style="display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box;overflow:hidden;min-width:0;">
 
           <!-- 1. UPPER CARD: FACULTY & TUTORS -->
-          <div class="table-wrap allocation-right-card" style="padding:0 !important;margin:0 !important;display:flex;flex-direction:column;flex:1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;background:var(--admin-surface-card,#ffffff);border:1px solid var(--admin-border-divider,rgba(0,0,0,0.16)) !important;border-radius:6px;">
-            <div class="allocation-card-hdr" style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:0;background:var(--admin-header-bg,#011724);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
-                <span style="color:#ffffff !important;">${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
+          <div class="table-wrap allocation-right-card">
+            <div class="allocation-card-hdr">
+              <h3>
+                <span>${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
               </h3>
               ${isEditOn ? `
                 <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
               ` : ''}
             </div>
 
-            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Name + DoB + Age + Rel) -->
-            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:auto;margin:0 !important;padding:0 !important;">
-              <table class="dashboard-academic-table faculty-table datagrid-table" style="width:100%;height:auto;border-collapse:separate;border-spacing:0;border:none !important;margin:0 !important;table-layout:auto !important;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #111111);">
+            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Nickname + DoB + Age + Rel) -->
+            <div class="allocation-card-body">
+              <table class="dashboard-academic-table faculty-table datagrid-table">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--hdr-dark, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
                     <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">TUTOR IDENTITY</th>
                     <th colspan="3" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">DEMOGRAPHIC</th>
@@ -2286,7 +2341,7 @@ export async function renderDashboard(container) {
                   <tr class="datagrid-sub-header-row" style="height:30px;">
                     <th style="padding:0 6px;text-align:left;white-space:nowrap;">CODE</th>
                     <th style="padding:0 4px;text-align:center;white-space:nowrap;">PIC</th>
-                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">NAME</th>
+                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">NICKNAME</th>
                     <th style="padding:0 4px;text-align:center;white-space:nowrap;">DOB</th>
                     <th style="padding:0 4px;text-align:center;white-space:nowrap;">AGE</th>
                     <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;white-space:nowrap;">REL</th>
@@ -2302,7 +2357,7 @@ export async function renderDashboard(container) {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
 
                     return `
-                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
+                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
 
                         <!-- 1. CODE -->
                         <td class="col-tutor-code" style="padding:0 6px;text-align:left;font-family:'Inter',sans-serif;font-size:12px;color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);white-space:nowrap;vertical-align:middle;">
@@ -2356,10 +2411,10 @@ export async function renderDashboard(container) {
           </div>
 
           <!-- 2. LOWER CARD: CAMP ROOMS & VENUES -->
-          <div class="table-wrap allocation-right-card" style="padding:0 !important;margin:0 !important;display:flex;flex-direction:column;flex:1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;background:var(--admin-surface-card,#ffffff);border:1px solid var(--admin-border-divider,rgba(0,0,0,0.16)) !important;border-radius:6px;">
-            <div class="allocation-card-hdr" style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:0;background:var(--admin-header-bg,#011724);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
-                <span style="color:#ffffff !important;">${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
+          <div class="table-wrap allocation-right-card">
+            <div class="allocation-card-hdr">
+              <h3>
+                <span>${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
               </h3>
               ${isEditOn ? `
                 <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
@@ -2367,9 +2422,9 @@ export async function renderDashboard(container) {
             </div>
 
             <!-- Rooms Datagrid Table (Code + Room Name + Capacity + Type) -->
-            <div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:auto;margin:0 !important;padding:0 !important;">
-              <table class="dashboard-academic-table room-table datagrid-table" style="width:100%;height:auto;border-collapse:separate;border-spacing:0;border:none !important;margin:0 !important;table-layout:auto !important;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--admin-header-bg, #111111);">
+            <div class="allocation-card-body">
+              <table class="dashboard-academic-table room-table datagrid-table">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--hdr-dark, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
                     <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">ROOM IDENTITY</th>
                     <th colspan="2" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">SPECIFICATION</th>
@@ -2387,7 +2442,7 @@ export async function renderDashboard(container) {
                   ${activeRooms.map((r, idx) => {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
                     return `
-                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
+                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;">
                         <!-- CODE (12px) -->
                         <td class="col-room-code" style="padding:0 6px;text-align:left;font-family:'Inter',sans-serif;font-size:12px;color:var(--admin-text-main,#0f172a);font-weight:var(--fw-strong);white-space:nowrap;vertical-align:middle;">
                           ${escHtml(r.code)}
