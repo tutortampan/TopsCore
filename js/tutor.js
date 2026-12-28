@@ -5812,8 +5812,8 @@ function openTutorNicknamePicker(studentId) {
           : `<div style="opacity:0.7;">No selectable name parts available.</div>`
         }
       </div>
-      <div class="tutor-modal-footer" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
-        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:var(--fw-strong);border-radius:10px;">CLOSE</button>
+      <div class="tutor-modal-footer" style="height:50px;min-height:50px;max-height:50px;flex-shrink:0;padding:0 10px;gap:10px;border-top:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
+        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:30px;padding:0 20px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;">CLOSE</button>
       </div>
     </div>
   `;

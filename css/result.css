@@ -532,7 +532,7 @@
       background: var(--bg-canvas, #111111) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
-      transition: opacity 0.35s ease, visibility 0.35s ease !important;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
       box-sizing: border-box !important;
       padding: 10px !important;
     }
@@ -614,7 +614,7 @@
       justify-content: flex-start !important;
       gap: 10px !important;
       overflow: hidden !important;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     .result-identity-card[data-tier="S"],
@@ -807,7 +807,7 @@
       align-items: center !important;
       justify-content: center !important;
       box-sizing: border-box !important;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     .result-identity-card #result-avatar-img {
@@ -1243,7 +1243,7 @@
       border: 1px solid rgba(var(--tier-rgb, 255, 255, 255), 0.35) !important;
       background: var(--bg-surface, #111111) !important;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
-      transition: all 0.4s ease !important;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
       opacity: 0;
       overflow: hidden !important;
     }

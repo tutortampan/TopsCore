@@ -4375,15 +4375,16 @@ body.dashboard-page .completed-summary-val {
 }
 
 .setup-modal-footer {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
   padding: 0 10px !important;
+  gap: 10px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: none !important;
   background: var(--hdr-dark) !important;
   width: 100% !important;
   flex-shrink: 0 !important;

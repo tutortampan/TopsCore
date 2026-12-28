@@ -20,3 +20,12 @@ TopsCore has **only 2 themes** (`CEC Theme` & `TOP Theme`, Single Hybrid Light a
 3. **Zero Deprecated Terms (`AGENTS.md` §0.2.4)**: `FAIL` and `LEGEND` are permanently retired — never revive them as grade labels or predicates.
 4. **Zero Legacy Fruit/Rose Tokens**: Never use Pomegranate/Papaya/Durian/Pear/Juniper Berry/Kiwi/Blue Java labels or old TOP Dusty Rose (`#9F465C` / `#E08FA3` / `#F7E8EC`).
 5. **Zero Raw Hexes**: Always bind to CSS variables (`--grade-*`, `--quad-*`, `--primary-tactical`) or `TOPSCORE_COLORS`.
+
+## 3. Storytelling Speaking & Re-Evaluation Guardrails
+1. **Mandatory All-Questions Gate (`js/test.js`)**: Siswa WAJIB menjawab seluruh soal sebelum submit manual (`unanswered > 0` ditolak dan diarahkan ke soal kosong berikutnya).
+2. **Proportional Completeness Scaling (`js/api.js`, `js/admin/app.js`)**: Pada seluruh tes Monologue (Task & Exam), jika `completed_questions < total_questions` (mis. auto-submit), skor akhir WAJIB dikalikan `completed_questions / total_questions`.
+3. **Batch Re-Evaluation Safety (Zero Silent Wipeout)**:
+   - **Protect `MANUAL_OVERRIDE`**: Dilarang keras menimpa attempt yang memiliki `forgiven_reason IS NOT NULL` (`MANUAL_OVERRIDE`).
+   - **Zero Silent `> 0 → 0` Drops**: Jika hasil re-evaluasi menjatuhkan nilai lama `> 0` menjadi `0` (akibat placeholder `[Audio Recorded]`, JSON kosong `"[]"`, atau jawaban `< 30` kata pada data historis), **wajib** menahan/mengembalikan nilai tersebut dan melaporkannya ke pengguna.
+   - **Legacy Prerequisite Protection**: Pada Task historis yang sudah lulus (`>= 40`) sebelum gate wajib-jawab aktif, evaluasi hanya dari soal yang terisi agar prasyarat ke tes berikutnya tidak terputus.
+4. **CEC System Color & Unified `test.html` Routing**: Monologue (`?monologue=1`) dan Dialogue (`?dialogue=1`) wajib melalui `test.html`. Pada `data-institution="CEC"`, elemen sistem (overlay analisa `1%–100%`, tombol siap, dan status peer) dilarang menggunakan warna biru/navy/teal.

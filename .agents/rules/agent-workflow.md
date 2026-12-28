@@ -122,4 +122,12 @@
 - **Official Birthplace Validation**: Field `birthplace` (Tempat Lahir) **WAJIB** divalidasi secara aktif menggunakan `isValidIndonesianBirthplace(place)` di [`js/indonesia-regions.js`](file:///js/indonesia-regions.js) terhadap daftar resmi 514 Kabupaten/Kota Indonesia, ibu kota kabupaten, serta Kecamatan/Desa terverifikasi, guna mencegah typo, tanggal yang nyasar ke tempat lahir, atau nama tempat asal-asalan.
 - **Proper Title Case Invariant**: Seluruh penulisan nama tempat (baik `birthplace`, `village`, `district`, `city`, maupun `province`) **WAJIB** menggunakan ejaan huruf kapital yang baku (*Proper Title Case* melalui `toProperPlaceCase(str)` — contoh: `PRAYA` → `Praya`, `mataram` → `Mataram`, `Lombok tengah` → `Lombok Tengah`), kecuali akronim resmi (`DKI`, `DI`, `NTB`, `NTT`) dan kata penghubung (`dan`, `di`, `ke`, `dari`). Dilarang keras menyimpan ALL-CAPS atau lowercase penuh.
 
+## 14. CSS Override, Inline-Style & Shared-Component Verification Protocol
+Saat memperbaiki tampilan atau ukuran elemen UI, agen WAJIB memeriksa 4 sumber bug berulang sebelum menyatakan selesai:
+1. **Audit Inline JS Styles**: Sebelum mengubah `font-size`, `background`, atau `box-shadow` di CSS, cari apakah JS terkait menyuntikkan `style.cssText` / `style.*` dengan nilai inline atau `!important` (mis. `js/result.js` pernah menimpa `20px` menjadi `30px`/`40px`; `js/test.js` pernah menimpa clay surface).
+2. **Audit Base vs Page CSS untuk Shared Components**: Saat komponen seperti `.person-bento-cell` dipakai ulang di halaman baru (mis. `auth.css`), pastikan gaya clay/shadow tidak hanya hidup di stylesheet halaman lain (`dashboard.css`/`tutor.css`).
+3. **Collapsible Container Guard**: Dilarang memasang `display: flex !important` secara tanpa syarat pada `.cascade-body` atau kontainer yang bisa collapse; selalu lindungi state `.selected`/collapsed.
+4. **Rebuild & Cache-Bust Parity**: Setelah mengedit file `css/*.css`, wajib jalankan `npm.cmd run build:css` dan pastikan tag `?v=` di file HTML terkait ikut diperbarui agar perubahan tidak tertahan cache.
+
+
 

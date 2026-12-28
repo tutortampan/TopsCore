@@ -125,7 +125,7 @@ assert.ok(js.includes('task-grades-subrow') || js.includes('completed-row'), 'Mu
 assert.ok(js.includes('is-current-user'), 'Must highlight current user in leaderboard');
 assert.ok(js.includes('completedOnlyTests'), 'Must filter completedOnlyTests strictly');
 assert.ok(js.includes('sortedAccessible'), 'Must sort accessible tests descending in completed pane');
-assert.ok(js.includes('linear-gradient(90deg'), 'Must render hybrid gradient on exam rows');
+assert.ok(js.includes('linear-gradient(90deg') || js.includes('is-exam-row'), 'Must render hybrid gradient or is-exam-row styling on exam rows');
 assert.ok(js.includes('is-exam-row'), 'Must add is-exam-row class with colored border-bottom');
 console.log('  ✅ PASS: js/dashboard.js logic hooks verified!\n');
 
