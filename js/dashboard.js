@@ -27,7 +27,7 @@ import {
   getRemedialCooldownStatus,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from './api.js?v=20261127_v689';
+} from './api.js?v=20261228_v725';
 import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261228_v1';
 
 subscribeSsotSync((evt) => {
@@ -36,6 +36,11 @@ subscribeSsotSync((evt) => {
     window._cachedReportCardTutors = null;
     if (typeof window.renderLobbyScheduleHome === 'function') {
       window.renderLobbyScheduleHome();
+    }
+  }
+  if (scope === 'attendance' || scope === 'all') {
+    if (typeof _cachedAttendanceData === 'object' && _cachedAttendanceData) {
+      Object.keys(_cachedAttendanceData).forEach(k => delete _cachedAttendanceData[k]);
     }
   }
 });
@@ -98,7 +103,7 @@ subscribeSsotSync((evt) => {
         };
       }
       const LIGHT_MAP = {
-        '#38bdf8': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
+        'var(--quad-c)': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
         '#0369a1': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
         '#2dd4bf': { textClr: '#0d9488', badgeBg: '#0d9488', badgeTxt: '#cccccc', tintRgb: '13, 148, 136', tintAlpha: 0.09 },
         '#0d9488': { textClr: '#0d9488', badgeBg: '#0d9488', badgeTxt: '#cccccc', tintRgb: '13, 148, 136', tintAlpha: 0.09 },
@@ -266,7 +271,7 @@ subscribeSsotSync((evt) => {
       if (gRaw === 'female') {
         genderEl.style.color = 'var(--quad-a, #ef4444)';
       } else if (gRaw === 'male') {
-        genderEl.style.color = 'var(--primary-tactical, #38bdf8)';
+        genderEl.style.color = 'var(--primary-tactical, var(--quad-c))';
       } else {
         genderEl.style.color = '#f8fafc';
       }
@@ -665,12 +670,12 @@ subscribeSsotSync((evt) => {
           modalEl.id = 'student-nickname-prompt-modal';
           modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
-            <div style="width:100%;max-width:420px;background:var(--bg-card, #111111);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
+            <div style="width:100%;max-width:420px;background:var(--bg-card, #111111);border:1.5px solid var(--primary-tactical,var(--quad-c));border-radius:10px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
               <div style="font-size:16px;font-weight:var(--fw-strong);margin-bottom:10px;">Choose Your Nickname</div>
               <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select the call-name from your name that tutors should use for you in class:</div>
               <div style="display:flex;flex-direction:column;gap:10px;">
                 ${candidates.map(c => `
-                  <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeHtml(c.word)}</button>
+                  <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:10px;border:1.5px solid var(--primary-tactical,var(--quad-c));background:transparent;color:var(--primary-tactical,var(--quad-c));font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeHtml(c.word)}</button>
                 `).join('')}
               </div>
             </div>
@@ -949,7 +954,7 @@ subscribeSsotSync((evt) => {
           if (!isEduValid) missingLabels.push('Education');
           if (!isProvValid || !isCityValid || !isDistValid || !isVillValid) missingLabels.push('Address');
           if (missingLabels.length > 0) {
-            missingBannerEl.innerHTML = `<strong style="color:var(--primary-tactical,#38bdf8);">Required to continue:</strong> Please fill ${escapeHtml(missingLabels.join(', '))}.`;
+            missingBannerEl.innerHTML = `<strong style="color:var(--primary-tactical,var(--quad-c));">Required to continue:</strong> Please fill ${escapeHtml(missingLabels.join(', '))}.`;
             missingBannerEl.classList.remove('hidden');
           } else {
             missingBannerEl.classList.add('hidden');
@@ -1342,10 +1347,10 @@ subscribeSsotSync((evt) => {
                 <div style="font-size:12px;color:#94a3b8;">Required before entering exams &amp; speaking tasks</div>
               </div>
             </div>
-            <div id="mic-gate-status-msg" style="font-size:12px;line-height:1.5;color:#facc15;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;">
+            <div id="mic-gate-status-msg" style="font-size:12px;line-height:1.5;color:#facc15;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:10px;">
               Your microphone is not active yet. Please allow microphone access to continue.
             </div>
-            <button type="button" id="btn-mic-gate-enable" style="width:100%;height:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--grade-a, #22c55e);background:var(--grade-a, #22c55e);color:#090D16;font-size:12px;font-weight:800;letter-spacing:0.4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button type="button" id="btn-mic-gate-enable" style="width:100%;height:40px;min-height:40px;border-radius:10px;border:1.5px solid var(--grade-a, #22c55e);background:var(--grade-a, #22c55e);color:#ffffff;font-size:12px;font-weight:800;letter-spacing:0.4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
               ${getSvgIcon('mic', 16)}
               <span>ALLOW &amp; TEST MICROPHONE</span>
             </button>
@@ -1851,7 +1856,7 @@ subscribeSsotSync((evt) => {
                 title: 'Level Up!',
                 text: `Congratulations! You have unlocked ${celebration}.`,
                 icon: 'success',
-                confirmButtonColor: '#38bdf8'
+                confirmButtonColor: 'var(--quad-c)'
               });
             } else {
               showToast(`Congratulations! You have unlocked ${celebration}.`, 'success');
@@ -2554,7 +2559,7 @@ subscribeSsotSync((evt) => {
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 60;
           subIndicatorHtml = `
             <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin:0;">
-              <span style="color:#38bdf8; font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
+              <span style="color:var(--quad-c); font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
               <span>1x Pass Required &bull; Monologue &amp; Dialogue</span>
             </div>
           `;
@@ -2563,7 +2568,7 @@ subscribeSsotSync((evt) => {
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 50;
           subIndicatorHtml = `
             <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin:0;">
-              <span style="color:#38bdf8; font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
+              <span style="color:var(--quad-c); font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
               <span>Module M1 &bull; ${targetReps}x Repetitions Required</span>
             </div>
           `;
@@ -2928,7 +2933,7 @@ subscribeSsotSync((evt) => {
       let html = '';
       (activeClasses || []).forEach((c, idx) => {
         const isSelected = c.id === window._selectedClassId;
-        const strokeColor = (isSelected && window._tierColor) ? window._tierColor : '#38bdf8';
+        const strokeColor = (isSelected && window._tierColor) ? window._tierColor : 'var(--quad-c)';
         const iconSvg = getClassSvgIcon(c.name, 16, strokeColor);
         const pct = c._pct != null ? c._pct : 0;
         const activeStyle = (isSelected && window._tierColor)
@@ -3086,7 +3091,7 @@ subscribeSsotSync((evt) => {
       let html = '';
       sortedClasses.forEach(c => {
         const isSelected = c.id === (window._candidateClassId || window._selectedClassId);
-        const iconSvg = getClassSvgIcon(c.name, 20, isSelected ? '#38bdf8' : '#94a3b8');
+        const iconSvg = getClassSvgIcon(c.name, 20, isSelected ? 'var(--quad-c)' : '#94a3b8');
         const examStats = (c._examPredicate && c._examColor)
           ? { predicateText: c._examPredicate, targetColor: c._examColor, hasExam: false, avgPct: null }
           : computeClassExamMasteryStats(c, window._allTests || [], window._allAttempts || []);
@@ -3249,7 +3254,7 @@ subscribeSsotSync((evt) => {
           if (mParts.length > 1) {
             const mLine1 = mParts[0].trim();
             const mLine2 = mParts.slice(1).join(' - ').trim();
-            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, #38bdf8);line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
+            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, var(--quad-c));line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
           } else {
             titleEl.textContent = rawMTitle;
           }
@@ -3289,8 +3294,8 @@ subscribeSsotSync((evt) => {
         const wordsTargetReps = (data.wordsTarget != null && !isNaN(Number(data.wordsTarget))) ? Math.max(0, Number(data.wordsTarget)) : compTargetReps;
         const phrasesTargetReps = (data.phrasesTarget != null && !isNaN(Number(data.phrasesTarget))) ? Math.max(0, Number(data.phrasesTarget)) : compTargetReps;
 
-        if (wordsIconEl) wordsIconEl.innerHTML = getSvgIcon('book-open', 18, '#38bdf8');
-        if (phrasesIconEl) phrasesIconEl.innerHTML = getSvgIcon('book-open', 18, '#38bdf8');
+        if (wordsIconEl) wordsIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--quad-c)');
+        if (phrasesIconEl) phrasesIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--quad-c)');
 
         const hasPhrasesOption = Boolean(data.phrasesTestId) && (Boolean(data.isExam) || phrasesTargetReps > 0);
         const effectivePhrasesTestId = hasPhrasesOption ? data.phrasesTestId : null;
@@ -5817,17 +5822,8 @@ subscribeSsotSync((evt) => {
           }, 1000);
         }
 
-        // Auto-enter directly into the class (TESTS tab) when student has only 1 active class (e.g., Sheraton)
-        if (rows.length === 1 && !window._didAutoEnterSingleClass && rows[0]?.isCbt && rows[0]?.id) {
-          window._didAutoEnterSingleClass = true;
-          const only = rows[0];
-          const titleEl = document.getElementById('classroom-active-title');
-          if (titleEl) titleEl.textContent = only.name || 'Class';
-          if (typeof window.selectDashboardClassById === 'function') window.selectDashboardClassById(only.id);
-          showScheduleHome(false);
-          document.getElementById('btn-dock-completed')?.click();
-          return;
-        }
+        // Single-class programs (e.g., TOP Sheraton/Tamata) stay on the schedule/summary screen
+        // until the student explicitly clicks the class row or summary card.
 
         const summaryEl = listEl.querySelector('.lobby-single-summary');
         if (summaryEl) {
@@ -6145,7 +6141,7 @@ subscribeSsotSync((evt) => {
           `
           : `
             <div style="padding:20px 10px;background:rgba(255,255,255,0.04);border:none;border-radius:10px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;box-shadow:inset 0 2px 5px rgba(0,0,0,0.28),0 4px 10px rgba(0,0,0,0.18);">
-              <span style="display:block;font-weight:var(--fw-title,800);color:#38bdf8;margin-bottom:4px;letter-spacing:0.03em;">CLASS SCHEDULE STANDBY</span>
+              <span style="display:block;font-weight:var(--fw-title,800);color:var(--quad-c);margin-bottom:4px;letter-spacing:0.03em;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>
           `;
@@ -6201,14 +6197,35 @@ subscribeSsotSync((evt) => {
       }
 
       const sessionMap = new Map();
+      const sessionIdsByNum = new Map();
       (matrixData.sessions || []).forEach(s => {
-        if (s.session_number) sessionMap.set(s.session_number, s);
+        if (!s.session_number) return;
+        const mKey = Number(s.session_number);
+        if (!sessionIdsByNum.has(mKey)) sessionIdsByNum.set(mKey, []);
+        sessionIdsByNum.get(mKey).push(s.id);
+        const prev = sessionMap.get(mKey);
+        if (!prev || isSessionStillAlive(s) || !isSessionStillAlive(prev)) {
+          sessionMap.set(mKey, s);
+        }
       });
 
       const attMap = new Map();
       (matrixData.attList || []).forEach(a => {
         if (a.session_id) attMap.set(a.session_id, a.status);
       });
+
+      const resolveMeetingAttStatus = (mNum) => {
+        const ids = sessionIdsByNum.get(Number(mNum)) || [];
+        let fallback = null;
+        for (const sid of ids) {
+          const st = attMap.get(sid);
+          if (!st) continue;
+          const up = String(st).toUpperCase();
+          if (up === 'PRESENT' || up.startsWith('PRESENT') || up === 'LATE') return st;
+          fallback = st;
+        }
+        return fallback;
+      };
 
       let presentCount = 0;
       let excusedCount = 0;
@@ -6229,7 +6246,7 @@ subscribeSsotSync((evt) => {
 
           if (sess) {
             const isAlive = isSessionStillAlive(sess);
-            const rawStatus = attMap.get(sess.id);
+            const rawStatus = resolveMeetingAttStatus(mNum);
 
             if (isAlive) {
               if (rawStatus && (rawStatus === 'PRESENT' || rawStatus.startsWith('PRESENT'))) {
@@ -6619,8 +6636,8 @@ subscribeSsotSync((evt) => {
                     ${reportRows.map((r, i) => {
                       const tInit = r.tutor.name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.)\s+/i, '').charAt(0).toUpperCase() || 'T';
                       const tutorAvatarHtml = r.tutor.photo
-                        ? `<img src="${escHtml(r.tutor.photo)}" data-rc-tutor-idx="${i}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:4px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;cursor:pointer;" onerror="this.outerHTML='<span data-rc-tutor-idx=\\'${i}\\' title=\\'View ${escHtml(r.tutor.name)} profile\\' style=\\'width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;\\'>${tInit}</span>'" />`
-                        : `<span data-rc-tutor-idx="${i}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">${tInit}</span>`;
+                        ? `<img src="${escHtml(r.tutor.photo)}" data-rc-tutor-idx="${i}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;cursor:pointer;" onerror="this.outerHTML='<span data-rc-tutor-idx=\\'${i}\\' title=\\'View ${escHtml(r.tutor.name)} profile\\' style=\\'width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;\\'>${tInit}</span>'" />`
+                        : `<span data-rc-tutor-idx="${i}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">${tInit}</span>`;
                       return `
                       <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
                         ${showStepCol ? `<td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
@@ -6847,7 +6864,7 @@ subscribeSsotSync((evt) => {
             let histHtml = '<div style="display:flex;flex-direction:column;gap:6px;">';
             dailyEntries.forEach(entry => {
               histHtml += `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:6px;font-size: 12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:10px;font-size: 12px;">
                   <div>
                     <strong style="color:#cccccc;">${entry.words} Words</strong>
                     <span style="color:#64748b;margin-left:4px;">(${entry.label})</span>
@@ -7690,7 +7707,7 @@ subscribeSsotSync((evt) => {
         lb.id = 'student-photo-lightbox';
         lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter: none;-webkit-backdrop-filter: none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
-          <div style="width:min(84vw,300px);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
+          <div style="width:min(84vw,300px);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
             <div style="position:relative;width:100%;aspect-ratio:1/1;background:#111111;display:flex;align-items:center;justify-content:center;overflow:hidden;">
               <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
               <div id="student-photo-lightbox-fallback" style="display:none;color:#ffffff;font-size:48px;font-weight:800;letter-spacing:0.04em;"></div>
@@ -7870,7 +7887,7 @@ subscribeSsotSync((evt) => {
           gradeText = pal.predicate || pal.label || gradeSymbol;
         } else if (c._statusText && c._statusText !== 'In Progress') {
           gradeText = c._statusText;
-          gradeColor = '#38bdf8';
+          gradeColor = 'var(--quad-c)';
         }
 
         return `

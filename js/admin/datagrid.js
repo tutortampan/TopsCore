@@ -196,7 +196,7 @@ export class DataGrid {
           </div>
           <div class="datagrid-columns-dropdown" style="position:relative;">
             <button class="btn btn-secondary btn-sm datagrid-cols-btn" style="height:100%;">Columns</button>
-            <div class="datagrid-cols-menu hidden" style="position:absolute; top:100%; left:0; background:var(--clr-bg-2); border:1px solid var(--clr-border); padding:0.5rem; border-radius:8px; z-index:100; min-width:180px; max-height:320px; overflow-y:auto; box-shadow:0 10px 20px rgba(0,0,0,0.3);">
+            <div class="datagrid-cols-menu hidden" style="position:absolute; top:100%; left:0; background:var(--clr-bg-2); border:1px solid var(--clr-border); padding:0.5rem; border-radius:10px; z-index:100; min-width:180px; max-height:320px; overflow-y:auto; box-shadow:0 10px 20px rgba(0,0,0,0.3);">
             </div>
           </div>
         </div>
@@ -1360,7 +1360,10 @@ export function autoSizeTableColumns(tableEl) {
     if (/^(STEP|LVL)$/.test(label)) return measureMinColW(th, idx, 52, 12);
     if (/^(BTC|BATCH)$/.test(label)) return measureMinColW(th, idx, 60, 12);
     if (/^NIS$/.test(label)) return measureMinColW(th, idx, 88, 16);
-    if (/^(PIC|PHOTO|PICTURE)$/.test(label)) return 44;
+    if (/^(PIC|PHOTO|PICTURE)$/.test(label)) {
+      const dynPicW = parseInt(tableEl.style.getPropertyValue('--dyn-pic-col-w') || '', 10);
+      return Number.isFinite(dynPicW) && dynPicW > 44 ? dynPicW : 44;
+    }
     return measureMinColW(th, idx, 60, 12);
   });
 
@@ -1468,11 +1471,80 @@ export function initAllTablesColumnResize() {
         requestAnimationFrame(() => window.autoSizeTableColumns(table));
       }
     }
+    // Universal 40px–200px zero-gap dynamic row height for all non-modal admin datagrid tables
+    if (
+      !table.dataset.dynRowInit &&
+      !table.hasAttribute('data-dynamic-row-matrix') &&
+      !table.closest('.modal-box, .modal-backdrop, .no-dyn-row') &&
+      table.closest('.table-wrap') &&
+      table.querySelector('tbody tr')
+    ) {
+      const wrapEl = table.closest('.table-wrap');
+      const hostEl = wrapEl.parentElement || wrapEl;
+      bindDynamicRowMatrix(hostEl, table, { minRowH: 40, maxRowH: 200, picAspect: 0.75 });
+    }
   });
 }
 
 if (typeof window !== 'undefined') {
   window.initAllTablesColumnResize = initAllTablesColumnResize;
+}
+
+/**
+ * Shared Dynamic Row Matrix Helper (SSOT per ui-invariants.md §2.8.3)
+ * Dynamically scales tbody row height between [minRowH, maxRowH] (default 40–200px)
+ * with zero bottom gap remainder and optional proportional square/portrait photo scaling.
+ */
+export function bindDynamicRowMatrix(containerEl, tableEl, options = {}) {
+  if (!containerEl || !tableEl) return;
+  const minRowH = Number(options.minRowH) || 40;
+  const maxRowH = Number(options.maxRowH) || 200;
+  const picAspect = Number(options.picAspect) || 0.75; // Universal 3:4 portrait ratio (SSOT)
+  const wrapEl = tableEl.closest('.table-wrap') || containerEl;
+  const bodyRows = tableEl.querySelectorAll('tbody tr');
+  const rowCount = Math.max(1, bodyRows.length);
+
+  if (tableEl._dynRowObs) {
+    try { tableEl._dynRowObs.disconnect(); } catch (_) {}
+    tableEl._dynRowObs = null;
+  }
+
+  const apply = () => {
+    const measureEl = (containerEl && containerEl !== wrapEl && containerEl.clientHeight > 0) ? containerEl : wrapEl;
+    if (!measureEl || !measureEl.clientHeight) return;
+    const theadH = tableEl.querySelector('thead')?.offsetHeight || 60;
+    const tfootH = tableEl.querySelector('tfoot')?.offsetHeight || 0;
+    const borderV = Math.max(0, wrapEl.offsetHeight - wrapEl.clientHeight);
+    const availH = Math.max(0, measureEl.clientHeight - theadH - tfootH - borderV);
+    const exactRowH = availH / rowCount;
+    const rowH = Math.max(minRowH, Math.min(maxRowH, Math.floor(exactRowH)));
+    const picH = Math.max(30, Math.min(maxRowH - 10, rowH - 10));
+    const picW = Math.round(picH * picAspect);
+    const picColW = Math.max(44, picW + 12);
+    tableEl.style.setProperty('--dyn-row-h', `${rowH}px`);
+    tableEl.style.setProperty('--dyn-pic-h', `${picH}px`);
+    tableEl.style.setProperty('--dyn-pic-w', `${picW}px`);
+    tableEl.style.setProperty('--dyn-pic-col-w', `${picColW}px`);
+    if (exactRowH >= minRowH && exactRowH <= maxRowH) {
+      wrapEl.style.flex = '1 1 auto';
+      tableEl.style.height = '100%';
+    } else {
+      wrapEl.style.flex = '0 1 auto';
+      tableEl.style.height = 'auto';
+    }
+  };
+
+  apply();
+  tableEl.dataset.dynRowInit = 'true';
+  if (typeof ResizeObserver === 'function') {
+    const target = (containerEl && containerEl !== wrapEl) ? containerEl : wrapEl.parentElement || wrapEl;
+    tableEl._dynRowObs = new ResizeObserver(() => requestAnimationFrame(apply));
+    tableEl._dynRowObs.observe(target);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.bindDynamicRowMatrix = bindDynamicRowMatrix;
 }
 
 if (typeof document !== 'undefined') {

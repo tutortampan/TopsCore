@@ -441,7 +441,7 @@ export async function renderClassesHub(area) {
       // ── 1. Compact Official Grading System Standard Card (~68px) ────
       const gradingScale = INSTITUTION_GRADING_SCALES[activeTenant] || INSTITUTION_GRADING_SCALES.CEC;
       const gradingCardHtml = `
-        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:10px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${activeTenant === 'CEC' ? 'var(--quad-a, #ef4444)' : 'var(--primary-tactical)'};"></span>
@@ -451,7 +451,7 @@ export async function renderClassesHub(area) {
           </div>
           <div class="room-grading-scale-grid" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
             ${gradingScale.map(g => `
-              <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-top:2px solid ${g.color}; border-radius:4px; padding:4px 4px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:1px;">
+              <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-top:2px solid ${g.color}; border-radius:10px; padding:4px 4px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:1px;">
                 <div style="display:flex; align-items:center; gap:3px;">
                   <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight:var(--fw-strong); line-height:1; color:${g.color};">${g.symbol}</span>
                   <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-main);">${g.label}</span>
@@ -466,31 +466,31 @@ export async function renderClassesHub(area) {
 
       // ── 2. Compact Step Composite Scoring & Rules Card (~68px) ────
       const stepScoringCardHtml = activeTenant === 'CEC' ? `
-        <div style="background:var(--admin-surface-card); border:1px solid rgba(239, 68, 68,0.28); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid rgba(239, 68, 68,0.28); border-radius:10px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); text-transform:uppercase; letter-spacing:0.04em;">2. Step Composite Scoring &amp; Promotion Rules</span>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); background:rgba(239, 68, 68,0.12); border:1px solid rgba(239, 68, 68,0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Tiered Steps 1–3</span>
           </div>
           <div class="room-rules-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--quad-a, #ef4444); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
+            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--quad-a, #ef4444); border-radius:0 10px 10px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Passing Standard:</strong> Step Composite Average <strong style="color:var(--grade-c);">&ge; 60% (Grade C)</strong> with zero unresolved fails.
             </div>
-            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
+            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical); border-radius:0 10px 10px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Formula:</strong> <code>Avg(Milestone Exams)</code>. Remedial ceiling: <strong style="color:var(--grade-c);">60%</strong> clean score. 3rd Step &rarr; <strong style="color:var(--grade-star, #a855f7);">Alumni (Level X)</strong>.
             </div>
           </div>
         </div>
       ` : `
-        <div style="background:var(--admin-surface-card); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.28); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.28); border-radius:10px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--primary-tactical); text-transform:uppercase; letter-spacing:0.04em;">2. Program Completion, Passing Standards &amp; Alumni Status</span>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--primary-tactical); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Level 0 (Non-Level)</span>
           </div>
           <div class="room-rules-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
+            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical); border-radius:0 10px 10px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Graduation Standard:</strong> Final Composite <strong style="color:var(--grade-c);">&ge; 60% (Grade C)</strong>. Passing graduates officially become <strong style="color:var(--grade-star, #a855f7);">Alumni (Level X)</strong>.
             </div>
-            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--grade-b); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
+            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--grade-b); border-radius:0 10px 10px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Formula:</strong> <code>Avg(Milestone Exams)</code>. Remedial ceiling: <strong style="color:var(--grade-c);">60%</strong> clean score. Single-tier completion.
             </div>
           </div>
@@ -559,7 +559,7 @@ export async function renderClassesHub(area) {
         const taskMinScore = tasks.length > 0 ? Math.round(getTestMinScore(tasks[0])) : 60;
 
         return `
-          <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-sizing:border-box; transition:border-color 0.15s ease;" onmouseenter="this.style.borderColor='rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)'" onmouseleave="this.style.borderColor='var(--admin-border-subtle)'">
+          <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:10px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-sizing:border-box; transition:border-color 0.15s ease;" onmouseenter="this.style.borderColor='rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)'" onmouseleave="this.style.borderColor='var(--admin-border-subtle)'">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:4px;">
                 <div style="min-width:0; overflow:hidden;">
@@ -577,7 +577,7 @@ export async function renderClassesHub(area) {
               </div>
 
               <!-- Rules Matrix -->
-              <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size: 12px;">
+              <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size: 12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted);">Milestone Exams:</span>
                   <span style="font-weight:var(--fw-strong); color:var(--quad-a, #ef4444);">${examCountLabel}</span>
@@ -608,13 +608,13 @@ export async function renderClassesHub(area) {
 
             <!-- Action Ribbon -->
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid var(--admin-border-subtle); padding-top:8px;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="window.openClassTestSettingsFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Configure Test & Scoring Rules for this class">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.openClassTestSettingsFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Configure Test & Scoring Rules for this class">
                 ${getSvgIcon('award', 12)} Rules
               </button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="window.openClassTestBuilderFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:var(--primary-tactical); color:#090D16; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6);" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.openClassTestBuilderFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:var(--primary-tactical); color:#ffffff; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6);" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">
                 ${getSvgIcon('plus', 12)} Test Builder
               </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="if(typeof window.loadSection==='function'){window.loadSection('class-hub');}else{window.location.hash='#class-hub';}" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; color:var(--cyan-adaptive); border-color:var(--cyan-adaptive, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4));" title="Open Workstation Binder">
+              <button type="button" class="btn btn-outline btn-sm" onclick="if(typeof window.loadSection==='function'){window.loadSection('class-hub');}else{window.location.hash='#class-hub';}" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; color:var(--cyan-adaptive); border-color:var(--cyan-adaptive, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4));" title="Open Workstation Binder">
                 Workspace ↗
               </button>
             </div>
@@ -847,7 +847,7 @@ export async function renderClassesHub(area) {
       area.innerHTML = `
         <div id="classes-hub-container" class="classes-hub-workspace" style="display:flex; flex-direction:column; flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; height:100% !important; overflow:hidden !important; gap:10px; padding:0; box-sizing:border-box;">
           <!-- TABLE CONTAINER -->
-          <div class="table-wrap sticky-first" style="flex:0 1 auto; min-height:0 !important; max-height:100% !important; overflow-y:auto !important; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important; border-radius:6px; margin:0;">
+          <div class="table-wrap sticky-first" style="flex:0 1 auto; min-height:0 !important; max-height:100% !important; overflow-y:auto !important; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important; border-radius:10px; margin:0;">
             <table class="datagrid-table has-super-headers" style="width:100%; table-layout:auto; border-collapse:separate; border-spacing:0; font-size:12px;">
               <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:20; background:var(--admin-header-bg, #111111);">
                 <tr class="datagrid-super-header-row" style="height:30px;">
@@ -910,17 +910,17 @@ export async function renderClassesHub(area) {
       if (window.setBottomInfobar) {
         const currentGlobalTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
         const tenantPillHtml = currentGlobalTenant === 'ALL' ? `
-          <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
+          <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:10px; padding:2px; margin-right:6px;">
             <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(239, 68, 68,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ef4444' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
             <button type="button" onclick="window.switchClassesHubTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'TOP' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2)' : 'transparent'}; color:${activeTenant === 'TOP' ? 'var(--quad-c)' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topClasses.length})</button>
           </div>
         ` : '';
         const stepButtonsHtml = activeTenant === 'CEC' ? `
           <div style="display:inline-flex; align-items:center; gap:4px; margin-left:6px;">
-            <button type="button" onclick="window.setClassesHubStepFilter('ALL')" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 'ALL' ? 'rgba(239, 68, 68,0.15)' : 'transparent'}; color:${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-text-muted,#94a3b8)'};">ALL (${stepCounts.ALL})</button>
-            <button type="button" onclick="window.setClassesHubStepFilter(1)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 1 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 1 ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15)' : 'transparent'}; color:${activeStepFilter === 1 ? 'var(--cyan-adaptive)' : 'var(--admin-text-muted,#94a3b8)'};">1ST (${stepCounts[1]})</button>
-            <button type="button" onclick="window.setClassesHubStepFilter(2)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 2 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 2 ? 'rgba(108, 230, 21,0.15)' : 'transparent'}; color:${activeStepFilter === 2 ? 'var(--grade-b,#6ce615)' : 'var(--admin-text-muted,#94a3b8)'};">2ND (${stepCounts[2]})</button>
-            <button type="button" onclick="window.setClassesHubStepFilter(3)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 3 ? 'var(--grade-star,#a855f7)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 3 ? 'rgba(168,85,247,0.15)' : 'transparent'}; color:${activeStepFilter === 3 ? 'var(--alumni-tag-color,#a855f7)' : 'var(--admin-text-muted,#94a3b8)'};">3RD (${stepCounts[3]})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter('ALL')" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 'ALL' ? 'rgba(239, 68, 68,0.15)' : 'transparent'}; color:${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-text-muted,#94a3b8)'};">ALL (${stepCounts.ALL})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter(1)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${activeStepFilter === 1 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 1 ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15)' : 'transparent'}; color:${activeStepFilter === 1 ? 'var(--cyan-adaptive)' : 'var(--admin-text-muted,#94a3b8)'};">1ST (${stepCounts[1]})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter(2)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${activeStepFilter === 2 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 2 ? 'rgba(108, 230, 21,0.15)' : 'transparent'}; color:${activeStepFilter === 2 ? 'var(--grade-b,#6ce615)' : 'var(--admin-text-muted,#94a3b8)'};">2ND (${stepCounts[2]})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter(3)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${activeStepFilter === 3 ? 'var(--grade-star,#a855f7)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 3 ? 'rgba(168,85,247,0.15)' : 'transparent'}; color:${activeStepFilter === 3 ? 'var(--alumni-tag-color,#a855f7)' : 'var(--admin-text-muted,#94a3b8)'};">3RD (${stepCounts[3]})</button>
           </div>
         ` : '';
         const leftHtml = `
@@ -937,10 +937,10 @@ export async function renderClassesHub(area) {
         `;
         const rightHtml = `
           <div style="display:flex; align-items:center; gap:10px; white-space:nowrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-open-vault" onclick="window.openVocabVaultFromClassHub()" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:5px; border-radius:4px; cursor:pointer; background:var(--dark-chrome, #222222); border:none); color:var(--admin-text-main, #cbd5e1);" title="Open Topic Blueprint & Vocabulary Vault">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-open-vault" onclick="window.openVocabVaultFromClassHub()" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:5px; border-radius:10px; cursor:pointer; background:var(--dark-chrome, #222222); border:none); color:var(--admin-text-main, #cbd5e1);" title="Open Topic Blueprint & Vocabulary Vault">
               ${getSvgIcon('book-open', 14)} Open Vault
             </button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-add-class" onclick="window.openClassesHubAddClass(null)" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none); color:var(--admin-text-main, #cbd5e1);" title="Add New Class">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-add-class" onclick="window.openClassesHubAddClass(null)" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none); color:var(--admin-text-main, #cbd5e1);" title="Add New Class">
               ${getSvgIcon('plus', 14)} Add Class
             </button>
           </div>

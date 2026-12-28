@@ -12,6 +12,7 @@ import { getSupabase } from '../supabase.js';
 import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261202_v703';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
 import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
+import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 
 export function normalizeAttendanceUiStatus(rawStatus) {
   const s = String(rawStatus || '').trim().toUpperCase();
@@ -99,12 +100,19 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
   try {
     const sb = await getSupabase();
-    // 1. Fetch class sessions
+    // 1. Fetch class sessions (scoped to active batch when available to prevent cross-batch truncation)
+    const activeBatchIds = batchId
+      ? [batchId]
+      : [...new Set((activeBatchStudents || []).map(s => s?.batch_id).filter(Boolean))];
     let sessQuery = sb
       .from('class_sessions')
       .select('id, class_id, batch_id, session_number, session_type, status, created_at, closed_at')
       .eq('class_id', classId);
-    if (batchId) sessQuery = sessQuery.eq('batch_id', batchId);
+    if (activeBatchIds.length === 1) {
+      sessQuery = sessQuery.eq('batch_id', activeBatchIds[0]);
+    } else if (activeBatchIds.length > 1) {
+      sessQuery = sessQuery.in('batch_id', activeBatchIds);
+    }
     const { data: sessions, error: sessErr } = await sessQuery.order('session_number', { ascending: true });
 
     if (sessErr) {
@@ -118,23 +126,28 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
     });
 
-    // 2. Fetch session attendance for existing sessions
+    // 2. Fetch session attendance for existing sessions (scoped to active students + paginated past 1000 rows)
     const sessionIds = (sessions || []).map(s => s.id);
+    const activeStudentIds = (activeBatchStudents || []).map(s => s?.id).filter(Boolean);
     const attMap = new Map(); // key: `${student_id}::${session_number}`
-    if (sessionIds.length > 0) {
-      const { data: attList, error: attErr } = await sb
-        .from('session_attendance')
-        .select('id, session_id, student_id, status, created_at')
-        .in('session_id', sessionIds);
-
-      if (!attErr && attList) {
-        const sessIdToNum = new Map((sessions || []).map(s => [s.id, Number(s.session_number)]));
+    if (sessionIds.length > 0 && activeStudentIds.length > 0) {
+      const sessIdToNum = new Map((sessions || []).map(s => [s.id, Number(s.session_number)]));
+      const PAGE_SIZE = 1000;
+      for (let from = 0; from < 10000; from += PAGE_SIZE) {
+        const { data: attList, error: attErr } = await sb
+          .from('session_attendance')
+          .select('id, session_id, student_id, status, created_at')
+          .in('session_id', sessionIds)
+          .in('student_id', activeStudentIds)
+          .range(from, from + PAGE_SIZE - 1);
+        if (attErr || !attList || attList.length === 0) break;
         attList.forEach(a => {
           const sNum = sessIdToNum.get(a.session_id);
           if (sNum) {
             attMap.set(`${a.student_id}::${sNum}`, a);
           }
         });
+        if (attList.length < PAGE_SIZE) break;
       }
     }
 
@@ -173,21 +186,24 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     `;
     let subSubHeadersHtml = `<tr class="datagrid-sub-sub-header-row">`;
     const scheduleDayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].slice(0, Math.max(1, cfg.weekDays));
+    const scheduleDayFullNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].slice(0, Math.max(1, cfg.weekDays));
     for (let m = 1; m <= cfg.totalMeetings; m++) {
       const isWeekEnd = (m % cfg.weekDays === 0) || (m === cfg.totalMeetings);
       const isCurMeeting = cfg.currentMeeting === m;
       const sess = sessionByNum.get(m);
-      const dayLabel = scheduleDayLabels[(m - 1) % scheduleDayLabels.length] || `D${m}`;
-      let sessionTooltip = `Meeting ${m} (${dayLabel})`;
+      const dayIdx = (m - 1) % scheduleDayLabels.length;
+      const dayLabel = scheduleDayLabels[dayIdx] || `D${m}`;
+      const dayFull = scheduleDayFullNames[dayIdx] || dayLabel;
+      let sessionTooltip = `Meeting ${m} (${dayFull})`;
       if (sess && sess.created_at) {
         const d = new Date(sess.created_at);
         const dtStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
         const tmStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-        sessionTooltip = `Meeting ${m} (${dayLabel}) · ${sess.session_type || 'REGULAR'} Session · ${dtStr} ${tmStr}`;
+        sessionTooltip = `Meeting ${m} (${dayFull}) · ${sess.session_type || 'REGULAR'} Session · ${dtStr} ${tmStr}`;
       }
       const dayColorStyle = isCurMeeting
-        ? 'color:#ffffff;font-weight:var(--fw-title);'
-        : 'color:#cbd5e1;font-weight:var(--fw-strong);';
+        ? 'color:#ffffff;font-weight:400;'
+        : 'color:#cbd5e1;font-weight:400;';
       const colW = cfg.totalMeetings >= 24 ? '30px' : '32px';
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';
@@ -210,11 +226,11 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     }
 
     subHeadersHtml += `
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ffffff; background:var(--hdr-dark, #111111);" title="Present">P</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#facc15; background:var(--hdr-dark, #111111);" title="Excused">E</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#f47c2d; background:var(--hdr-dark, #111111);" title="Sick">S</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ef4444; background:var(--hdr-dark, #111111);" title="Absent">A</th>
-      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--hdr-dark, #111111);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Present">P</th>
+      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-c); background:var(--hdr-dark, #111111);" title="Excused">E</th>
+      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-d); background:var(--hdr-dark, #111111);" title="Sick">S</th>
+      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-e); background:var(--hdr-dark, #111111);" title="Absent">A</th>
+      <th rowspan="2" style="width:56px; min-width:52px; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Attendance Rate">RATE</th>
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
@@ -258,8 +274,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
-        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:10px; object-fit:cover; object-position:50% 15%;" />`
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:10px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let presentCount = 0;
       let excusedCount = 0;
@@ -280,7 +296,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         let badgeChar = '—';
         if (status === 'PRESENT' || status.startsWith('PRESENT')) {
           badgeClass = 'badge-p';
-          badgeChar = 'P';
+          badgeChar = '✓';
           presentCount++;
           weekPresent++;
           weekRecorded++;
@@ -363,11 +379,28 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       `;
     }
 
+    const attAvailW = Math.max(900, (container.clientWidth || window.innerWidth || 1280) - 4);
+    const attStepW = 42, attBtcW = 42, attNisW = 62, attRateW = 56, attRecapW = 34, attTotW = 38;
+    const attFixedOther = attStepW + attBtcW + attNisW + (cfg.weekCount * attTotW) + (4 * attRecapW) + attRateW;
+    const attNameW = Math.max(150, Math.min(230, Math.round(attAvailW * 0.165)));
+    const attDayW = Math.max(22, Math.floor((attAvailW - attFixedOther - attNameW) / Math.max(1, cfg.totalMeetings)));
+    const attUsedW = attFixedOther + attNameW + (attDayW * cfg.totalMeetings);
+    const attFinalNameW = attNameW + Math.max(0, attAvailW - attUsedW);
+    let attColsHtml = `<col style="width:${attStepW}px;"><col style="width:${attBtcW}px;"><col style="width:${attNisW}px;"><col style="width:${attFinalNameW}px;">`;
+    for (let m = 1; m <= cfg.totalMeetings; m++) {
+      attColsHtml += `<col style="width:${attDayW}px;">`;
+      if ((m % cfg.weekDays === 0) || (m === cfg.totalMeetings)) {
+        attColsHtml += `<col style="width:${attTotW}px;">`;
+      }
+    }
+    attColsHtml += `<col style="width:${attRecapW}px;"><col style="width:${attRecapW}px;"><col style="width:${attRecapW}px;"><col style="width:${attRecapW}px;"><col style="width:${attRateW}px;">`;
+
     container.innerHTML = `
       <div class="attendance-grid-container" style="flex:1 1 0; min-height:0; height:100%; display:flex; flex-direction:column;">
         <!-- Table Viewport (Strict Top Element Invariant & Direct Ceiling Docking SSOT) -->
-        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:var(--admin-bg-card, #111111);">
-          <table class="attendance-grid-table no-pic" id="class-meetings-attendance-table">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow-y:auto; overflow-x:hidden; background:var(--admin-bg-card, #111111);">
+          <table class="attendance-grid-table no-pic" id="class-meetings-attendance-table" style="table-layout:fixed; width:100% !important; max-width:100% !important; min-width:0;">
+            <colgroup>${attColsHtml}</colgroup>
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
               ${subHeadersHtml}
@@ -395,7 +428,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1; font-weight:var(--fw-strong);">
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:#ffffff;font-weight:var(--fw-title);">P</span> Present</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:#ffffff;font-weight:var(--fw-title);">✓</span> Present</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15);font-weight:var(--fw-title);">E</span> Excused</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-d, #f47c2d);font-weight:var(--fw-title);">S</span> Sick</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-a, #ef4444);font-weight:var(--fw-title);">A</span> Absent</span>
@@ -404,8 +437,11 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       window.setBottomInfobar(leftHtml, rightHtml);
     }
 
-    // 5. Wire Interactive Sel Click for Manual Attendance
+    // 5. Wire Interactive Sel Click for Manual Attendance & Dynamic Row Height (40–200px zero-gap)
     const tableEl = container.querySelector('#class-meetings-attendance-table');
+    if (tableEl && typeof window.bindDynamicRowMatrix === 'function') {
+      window.bindDynamicRowMatrix(container, tableEl, { minRowH: 40, maxRowH: 200 });
+    }
     if (tableEl) {
       tableEl.addEventListener('click', async (e) => {
         const badge = e.target.closest('.att-cell-badge');
@@ -484,7 +520,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           nextStatus === 'SICK' ? 'badge-s' :
           nextStatus === 'ABSENT' ? 'badge-a' : 'badge-empty'
         );
-        badge.textContent = nextStatus ? nextStatus.charAt(0) : '—';
+        badge.textContent = nextStatus === 'PRESENT' ? '✓' : (nextStatus ? nextStatus.charAt(0) : '—');
         badge.title = `Click to change: M${sessionNum} - ${nextStatus || 'Unrecorded'}`;
         recalcRowSummary();
 
@@ -562,6 +598,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             if (delErr) throw delErr;
           }
 
+          notifySsotSync('attendance', { class_id: classId, batch_id: resolvedBatchId, session_number: sessionNum });
           import('../sheets-sync.js').then(({ syncToSheets }) => {
             const cName = currentClass?.name || className || '';
             const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
@@ -921,8 +958,8 @@ export async function renderBatchAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
-        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:10px; object-fit:cover; object-position:50% 15%;" />`
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:10px; background:var(--admin-bg-card, #111111); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let allWeeksTotalPresent = 0;
       let allWeeksTotalRecorded = 0;
@@ -1045,8 +1082,8 @@ export async function renderBatchAttendance(container, context = {}) {
     container.innerHTML = `
       <div class="attendance-grid-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; overflow:hidden;">
         <!-- Table Viewport (Ceiling Docked with 10px perimeter gap) -->
-        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow-y:auto; overflow-x:${totalTableW > availW ? 'auto' : 'hidden'};">
-          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table" data-autofit-skip="1" style="table-layout:fixed; width:${totalTableW > availW ? totalTableW + 'px' : '100%'} !important; max-width:none !important; min-width:0;">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow-y:auto; overflow-x:hidden;">
+          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table" data-autofit-skip="1" style="table-layout:fixed; width:100% !important; max-width:100% !important; min-width:0;">
             ${colgroupHtml}
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
@@ -1062,6 +1099,10 @@ export async function renderBatchAttendance(container, context = {}) {
       </div>
     `;
     autoFitStudentNames(container);
+    const batchAttTable = container.querySelector('#batch-weekly-attendance-table');
+    if (batchAttTable && typeof window.bindDynamicRowMatrix === 'function') {
+      window.bindDynamicRowMatrix(container, batchAttTable, { minRowH: 40, maxRowH: 200 });
+    }
 
     // Dock Batch Info & Legend into Lower Sub Panel (Sole SSOT Domain for Legends & Triage)
     if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
@@ -1081,7 +1122,7 @@ export async function renderBatchAttendance(container, context = {}) {
           <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); text-transform:uppercase; letter-spacing:0.04em;">
             ${escapeHtml(batchName)} — ${levelTitle}Weekly Attendance Recap
           </span>
-          <span style="font-size: 12px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--primary-tactical); padding:2px 8px; border-radius:12px; font-weight:var(--fw-strong);">
+          <span style="font-size: 12px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--primary-tactical); padding:2px 8px; border-radius:10px; font-weight:var(--fw-strong);">
             ${classesForBatch.length} Classes • ${maxWeeks} Weeks Matrix
           </span>
         </div>
@@ -1092,7 +1133,7 @@ export async function renderBatchAttendance(container, context = {}) {
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">●</span> Partial</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong);">●</span> Missed</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><strong style="color:var(--quad-c);">TOTAL</strong> = Weekly Accumulation</span>
-          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
+          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
             Sync Attendances
           </button>
         </div>
@@ -1144,17 +1185,17 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
     <div style="width:100%;max-width:520px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);color:#0f172a;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <h3 style="margin:0;font-size:16px;font-weight:var(--fw-strong);color:#0f172a;">Sync Attendances from Google Sheets</h3>
-        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:pointer;font-weight:var(--fw-strong);font-size:14px;line-height:1;">✕</button>
+        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:pointer;font-weight:var(--fw-strong);font-size:14px;line-height:1;">✕</button>
       </div>
       <p style="margin:0 0 10px 0;font-size:12px;color:#475569;line-height:1.5;">
         Paste the Google Sheets link containing <strong style="color:#0f172a;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#0369a1;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
         Unchecked (<code style="color:#15803d;font-weight:700;">False</code>) = Present, Checked (<code style="color:#b91c1c;font-weight:700;">True</code> / <code style="color:#b91c1c;">❌</code>) = Absent.
       </p>
-      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
+      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
       <div id="att-sync-status" style="font-size:12px;color:#475569;min-height:20px;margin-bottom:10px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#0369a1;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
+        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:10px;border:none;background:#0369a1;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
       </div>
     </div>
   `;
@@ -1198,9 +1239,11 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
         if (c.code) classByNorm.set(normalizeAttKey(c.code), c);
       });
 
+      const stuById = new Map();
       const stuByNis = new Map();
       const stuByName = new Map();
       (students || []).forEach(s => {
+        if (s.id) stuById.set(String(s.id).trim(), s);
         if (s.nis) stuByNis.set(String(s.nis).trim(), s);
         const cName = cleanStudentName(s.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         if (cName) stuByName.set(cName, s);
@@ -1211,7 +1254,8 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
       let skippedCount = 0;
       for (const r of res.rows) {
         const cls = classByNorm.get(normalizeAttKey(r.className || r.materi));
-        const stu = (r.nis && stuByNis.get(String(r.nis).trim()))
+        const stu = (r.student_id && stuById.get(String(r.student_id).trim()))
+          || (r.nis && stuByNis.get(String(r.nis).trim()))
           || stuByName.get(cleanStudentName(r.name || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
         const mNum = parseInt(r.meetingNumber, 10);
         if (!cls || !stu || !mNum || mNum < 1) {
@@ -1295,6 +1339,7 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
         if (upErr) throw upErr;
       }
 
+      notifySsotSync('attendance', { batch_id: context.batchId, source: 'sheets-sync' });
       showToast(`Synced ${upsertRows.length} attendance records from Google Sheets${skippedCount ? ` (${skippedCount} skipped)` : ''}.`, 'success');
       closeModal();
       if (typeof window._rerenderBatchAttendanceFast === 'function') {

@@ -12,7 +12,7 @@ import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 const C = {
   STAR:    'var(--grade-star, #22c55e)',   // ★ Excellent 100% (Green in Admin Workstation)
   A:       'var(--grade-a, #22c55e)',   // A Very Good 90–99%
-  B:       'var(--grade-b, #6ce615)',   // B Very Good 80–89%
+  B:       'var(--grade-b)',   // B Very Good 80–89%
   C:       'var(--grade-c, #facc15)',   // C Enough 60–79%
   D:       'var(--grade-d, #f47c2d)',   // D Less 30–59%
   E:       'var(--grade-e, #ef4444)',   // E Fail 0–29%
@@ -594,7 +594,7 @@ function renderQuarterHourTimeSelect(selectedValue, onchangeCode, customStyle = 
     : '';
 
   const borderStyle = isWarning
-    ? 'border:1px solid var(--grade-e, #ff0000) !important;background:rgba(255,0,0,0.15) !important;color:var(--grade-e, #ff0000) !important;'
+    ? 'border:1px solid var(--grade-e) !important;background:rgba(185,28,46,0.14) !important;color:var(--grade-e) !important;'
     : 'border:none;background:transparent;color:var(--admin-text-main, #f8fafc);';
 
   return `
@@ -1073,7 +1073,7 @@ window._openEditTutorModal = (tutorId) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:8px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
+      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:10px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">EDIT TUTOR · ${escHtml(tutor.nickname)}</h4>
         </div>
@@ -1081,32 +1081,32 @@ window._openEditTutorModal = (tutorId) => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">TUTOR CODE</label>
-              <input type="text" id="tutor-edit-code" value="${escHtml(tutor.code || '')}" placeholder="e.g. T-TOP" required maxlength="10" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:var(--fw-strong);box-sizing:border-box;outline:none;text-transform:uppercase;" />
+              <input type="text" id="tutor-edit-code" value="${escHtml(tutor.code || '')}" placeholder="e.g. T-TOP" required maxlength="10" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:var(--fw-strong);box-sizing:border-box;outline:none;text-transform:uppercase;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">NICKNAME / CALLOUT</label>
-              <input type="text" id="tutor-edit-nickname" value="${escHtml(tutor.nickname || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="text" id="tutor-edit-nickname" value="${escHtml(tutor.nickname || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">FULL NAME</label>
-            <input type="text" id="tutor-edit-fullname" value="${escHtml(tutor.full_name || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="tutor-edit-fullname" value="${escHtml(tutor.full_name || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 110px;">
-              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">GENDER (SEX)</label>
-              <select id="tutor-edit-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">M/F</label>
+              <select id="tutor-edit-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 <option value="male" ${String(tutor.gender || '').toLowerCase() === 'male' ? 'selected' : ''}>Male</option>
                 <option value="female" ${String(tutor.gender || '').toLowerCase() !== 'male' ? 'selected' : ''}>Female</option>
               </select>
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
-              <input type="date" id="tutor-edit-dob" value="${escHtml(tutor.birth_date || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="date" id="tutor-edit-dob" value="${escHtml(tutor.birth_date || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
             <div style="flex:0 0 110px;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">RELIGION</label>
-              <select id="tutor-edit-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <select id="tutor-edit-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 ${['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist', 'Confucian'].map(r => `<option value="${r}" ${(tutor.religion || 'Islam') === r ? 'selected' : ''}>${r}</option>`).join('')}
               </select>
             </div>
@@ -1114,11 +1114,11 @@ window._openEditTutorModal = (tutorId) => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">BIRTH PLACE</label>
-              <input type="text" id="tutor-edit-birthplace" value="${escHtml(tutor.birth_place || '')}" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="text" id="tutor-edit-birthplace" value="${escHtml(tutor.birth_place || '')}" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">EDUCATION</label>
-              <select id="tutor-edit-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <select id="tutor-edit-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 <option value="" ${!tutor.education ? 'selected' : ''}>— Select —</option>
                 ${[
                   ['kindergarten', 'Kindergarten'],
@@ -1135,8 +1135,8 @@ window._openEditTutorModal = (tutorId) => {
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
-            <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:6px;padding:8px 10px;">
-              <div id="tutor-edit-preview-box" style="width:42px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);overflow:hidden;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:10px;padding:8px 10px;">
+              <div id="tutor-edit-preview-box" style="width:42px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);overflow:hidden;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <img id="tutor-edit-preview-img" src="${escHtml(tutor.avatar_url || '')}" alt="${escHtml(tutor.nickname)}" style="width:100%;height:100%;object-fit:cover;display:${tutor.avatar_url ? 'block' : 'none'};" />
                 <span id="tutor-edit-preview-mono" style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:${tutor.avatar_url ? 'none' : 'block'};">
                   ${tutor.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}
@@ -1146,11 +1146,11 @@ window._openEditTutorModal = (tutorId) => {
                 <input type="file" id="tutor-edit-photo-file" accept="image/*" style="display:none;" onchange="window._handleTutorPhotoUpload(this, 'tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" />
                 <input type="hidden" id="tutor-edit-photo-val" value="${escHtml(tutor.avatar_url || '')}" />
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                     <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
                     <span>Upload Image</span>
                   </button>
-                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
+                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;cursor:pointer;">
                     Remove
                   </button>
                 </div>
@@ -1159,8 +1159,8 @@ window._openEditTutorModal = (tutorId) => {
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
           </div>
         </form>
       </div>
@@ -1210,7 +1210,7 @@ window._openAddTutorModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:8px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
+      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:10px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">ADD NEW TUTOR (${tab})</h4>
         </div>
@@ -1218,32 +1218,32 @@ window._openAddTutorModal = () => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">TUTOR CODE</label>
-              <input type="text" id="tutor-add-code" placeholder="e.g. T-AME" required maxlength="10" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:var(--fw-strong);box-sizing:border-box;outline:none;text-transform:uppercase;" />
+              <input type="text" id="tutor-add-code" placeholder="e.g. T-AME" required maxlength="10" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:var(--fw-strong);box-sizing:border-box;outline:none;text-transform:uppercase;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">NICKNAME / CALLOUT</label>
-              <input type="text" id="tutor-add-nickname" placeholder="e.g. Miss Sarah" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="text" id="tutor-add-nickname" placeholder="e.g. Miss Sarah" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">FULL NAME</label>
-            <input type="text" id="tutor-add-fullname" placeholder="e.g. Sarah Azhari" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="tutor-add-fullname" placeholder="e.g. Sarah Azhari" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 110px;">
-              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">GENDER (SEX)</label>
-              <select id="tutor-add-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">M/F</label>
+              <select id="tutor-add-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 <option value="male">Male</option>
                 <option value="female" selected>Female</option>
               </select>
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
-              <input type="date" id="tutor-add-dob" value="2000-01-01" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="date" id="tutor-add-dob" value="2000-01-01" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
             <div style="flex:0 0 110px;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">RELIGION</label>
-              <select id="tutor-add-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <select id="tutor-add-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 <option value="Islam" selected>Islam</option>
                 <option value="Christian">Christian</option>
                 <option value="Catholic">Catholic</option>
@@ -1256,11 +1256,11 @@ window._openAddTutorModal = () => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">BIRTH PLACE</label>
-              <input type="text" id="tutor-add-birthplace" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+              <input type="text" id="tutor-add-birthplace" placeholder="e.g. Mataram" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">EDUCATION</label>
-              <select id="tutor-add-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+              <select id="tutor-add-education" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:10px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
                 <option value="" selected>— Select —</option>
                 <option value="kindergarten">Kindergarten</option>
                 <option value="elementary">Elementary School</option>
@@ -1275,8 +1275,8 @@ window._openAddTutorModal = () => {
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
-            <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:6px;padding:8px 10px;">
-              <div id="tutor-add-preview-box" style="width:42px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);overflow:hidden;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:10px;padding:8px 10px;">
+              <div id="tutor-add-preview-box" style="width:42px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);overflow:hidden;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <img id="tutor-add-preview-img" src="" alt="Preview" style="width:100%;height:100%;object-fit:cover;display:none;" />
                 <span id="tutor-add-preview-mono" style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:block;">
                   TU
@@ -1286,11 +1286,11 @@ window._openAddTutorModal = () => {
                 <input type="file" id="tutor-add-photo-file" accept="image/*" style="display:none;" onchange="window._handleTutorPhotoUpload(this, 'tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" />
                 <input type="hidden" id="tutor-add-photo-val" value="" />
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" onclick="document.getElementById('tutor-add-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="document.getElementById('tutor-add-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                     <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
                     <span>Upload Image</span>
                   </button>
-                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;cursor:pointer;">
+                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-add-preview-img', 'tutor-add-preview-mono', 'tutor-add-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;cursor:pointer;">
                     Remove
                   </button>
                 </div>
@@ -1299,8 +1299,8 @@ window._openAddTutorModal = () => {
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
           </div>
         </form>
       </div>
@@ -1363,30 +1363,30 @@ window._openEditRoomModal = (roomCode) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">EDIT ROOM · ${escHtml(room.code)}</h4>
         </div>
         <form id="form-edit-room" onsubmit="event.preventDefault(); window._saveRoomEdit('${escHtml(room.code)}');">
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM CODE</label>
-            <input type="text" id="room-edit-code" value="${escHtml(room.code || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-code" value="${escHtml(room.code || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM NAME</label>
-            <input type="text" id="room-edit-name" value="${escHtml(room.name || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-name" value="${escHtml(room.name || '')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">CAPACITY (STUDENTS)</label>
-            <input type="number" id="room-edit-cap" value="${room.capacity || 30}" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="number" id="room-edit-cap" value="${room.capacity || 30}" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
-            <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
           </div>
         </form>
       </div>
@@ -1442,30 +1442,30 @@ window._openAddRoomModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">ADD NEW ROOM (${tab})</h4>
         </div>
         <form id="form-add-room" onsubmit="event.preventDefault(); window._saveNewRoom();">
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM CODE</label>
-            <input type="text" id="room-add-code" placeholder="e.g. R-104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-code" placeholder="e.g. R-104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM NAME</label>
-            <input type="text" id="room-add-name" placeholder="e.g. Room 104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-name" placeholder="e.g. Room 104" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">CAPACITY (STUDENTS)</label>
-            <input type="number" id="room-add-cap" value="35" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="number" id="room-add-cap" value="35" min="1" max="500" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
-            <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
           </div>
         </form>
       </div>
@@ -1978,7 +1978,7 @@ export async function renderDashboard(container) {
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
             <span>Cake English Course</span>
-            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-c);color:#0f172a;padding:1px 6px;border-radius:3px;">CEC</span>
+            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-c);color:#ffffff;padding:1px 6px;border-radius:3px;">CEC</span>
           </span>
           <span style="color:#475569;">·</span>
           <span style="color:var(--quad-c);font-weight:var(--fw-strong);">${cecTotalStudents} Students</span>
@@ -1988,7 +1988,7 @@ export async function renderDashboard(container) {
               <span>●</span> Schedule Clear
             </span>
           ` : `
-            <span style="color:var(--grade-e, #ff0000);background:rgba(255,0,0,0.15);border:1px solid rgba(255,0,0,0.35);padding:1px 7px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
+            <span style="color:var(--grade-e);background:rgba(185,28,46,0.14);border:1px solid rgba(185,28,46,0.35);padding:1px 7px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
               ⚠ ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
             </span>
           `}
@@ -1997,7 +1997,7 @@ export async function renderDashboard(container) {
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
             <span>Top English Class</span>
-            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-b);color:#0f172a;padding:1px 6px;border-radius:3px;">TOP</span>
+            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-b);color:#ffffff;padding:1px 6px;border-radius:3px;">TOP</span>
           </span>
           <span style="color:#475569;">·</span>
           <span style="color:var(--quad-b);font-weight:var(--fw-strong);">${topTotalStudents} Students</span>
@@ -2007,7 +2007,7 @@ export async function renderDashboard(container) {
               <span>●</span> Schedule Clear
             </span>
           ` : `
-            <span style="color:var(--grade-e, #ff0000);background:rgba(255,0,0,0.15);border:1px solid rgba(255,0,0,0.35);padding:1px 7px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
+            <span style="color:var(--grade-e);background:rgba(185,28,46,0.14);border:1px solid rgba(185,28,46,0.35);padding:1px 7px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
               ⚠ ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
             </span>
           `}
@@ -2024,7 +2024,7 @@ export async function renderDashboard(container) {
 
       const rightToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:var(--quad-c);border:none;color:#090d16;' : 'background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
+          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:var(--quad-c);border:none;color:#ffffff;' : 'background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:10px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
         </div>
       `;
 
@@ -2039,7 +2039,7 @@ export async function renderDashboard(container) {
         <!-- ────────────────────────────────────────────────────────── -->
         <!-- PANEL KIRI (LARGER): 15 KELAS CEC / TOP CLASSES MATRIX     -->
         <!-- ────────────────────────────────────────────────────────── -->
-        <div class="table-wrap" style="display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:auto;min-width:0;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
+        <div class="table-wrap" style="display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:auto;min-width:0;margin:0 !important;background:var(--admin-bg-card, #111111);border:2px solid rgba(255,255,255,0.28) !important;border-radius:10px;">
             <style>
               .dashboard-academic-table {
                 width: 100%;
@@ -2152,7 +2152,7 @@ export async function renderDashboard(container) {
                   ].join('; ');
 
                   const rowBorderLeft = (hasTutorClash || hasRoomClash)
-                    ? 'border-left:3px solid var(--grade-e, #ff0000) !important;'
+                    ? 'border-left:3px solid var(--grade-e) !important;'
                     : hasCapIssue
                     ? 'border-left:3px solid var(--grade-c, #facc15) !important;'
                     : '';
@@ -2190,7 +2190,7 @@ export async function renderDashboard(container) {
                         ${isEditOn ? `
                           ${renderQuarterHourTimeSelect(sched.start || '07:30', `window._onDashboardScheduleChange('${escHtml(item.code)}', 'start', this.value)`, '', hasTimeClash)}
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e, #ff0000)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.start || '—')}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.start || '—')}</span>
                         `}
                       </td>
 
@@ -2199,7 +2199,7 @@ export async function renderDashboard(container) {
                         ${isEditOn ? `
                           ${renderQuarterHourTimeSelect(sched.end || '09:00', `window._onDashboardScheduleChange('${escHtml(item.code)}', 'end', this.value)`, '', hasTimeClash)}
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e, #ff0000)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.end || '—')}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.end || '—')}</span>
                         `}
                       </td>
 
@@ -2222,13 +2222,13 @@ export async function renderDashboard(container) {
                       <!-- 8. ROOM (Room Name Display, Dropdown with Capacity in Edit Mode) -->
                       <td style="text-align:left;font-weight:var(--fw-body);font-size:12px;color:var(--admin-text-main, #f8fafc);white-space:nowrap;">
                         ${isEditOn ? `
-                          <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'room', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:${hasRoomClash ? '1px solid var(--grade-e, #ff0000) !important' : hasCapIssue ? '1px solid var(--grade-c, #facc15) !important' : 'none'};outline:none;color:${hasRoomClash ? 'var(--grade-e, #ff0000)' : hasCapIssue ? 'var(--grade-c, #facc15)' : 'var(--admin-text-main, #f8fafc)'};box-sizing:border-box;text-align:left;cursor:pointer;" title="${hasRoomClash ? `⚠ Room Clash: ${schedRoomName} double-booked at this time!` : hasCapIssue ? `⚠ Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)` : 'Select Room'}">
+                          <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'room', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:${hasRoomClash ? '1px solid var(--grade-e) !important' : hasCapIssue ? '1px solid var(--grade-c) !important' : 'none'};outline:none;color:${hasRoomClash ? 'var(--grade-e)' : hasCapIssue ? 'var(--grade-c)' : 'var(--admin-text-main, #f8fafc)'};box-sizing:border-box;text-align:left;cursor:pointer;" title="${hasRoomClash ? `⚠ Room Clash: ${schedRoomName} double-booked at this time!` : hasCapIssue ? `⚠ Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)` : 'Select Room'}">
                             <option value="—" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
                             ${activeRooms.map(r => `<option value="${escHtml(r.code)}" ${schedRoomCode === r.code ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${escHtml(r.name || r.code)} (${r.capacity || '—'})</option>`).join('')}
                           </select>
                         ` : `
                           ${hasRoomClash ? `
-                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-e, #ff0000);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Room Clash: ${escHtml(schedRoomName)} (${escHtml(schedRoomCode)}) is also booked by ${escHtml(rowAudit.roomClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
+                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-e);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Room Clash: ${escHtml(schedRoomName)} (${escHtml(schedRoomCode)}) is also booked by ${escHtml(rowAudit.roomClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
                               <span>⚠</span>
                               <span>${escHtml(schedRoomName)}</span>
                             </span>
@@ -2246,13 +2246,13 @@ export async function renderDashboard(container) {
                       <!-- 9. TUTOR (Tanpa Titik/Dot, Dropdown with Conflict Detection in Edit Mode) -->
                       <td style="text-align:left;white-space:nowrap;">
                         ${isEditOn ? `
-                          <select class="dashboard-tutor-select" onchange="window._onDashboardTutorChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:${hasTutorClash ? '1px solid var(--grade-e, #ff0000) !important' : 'none'};outline:none;color:${hasTutorClash ? 'var(--grade-e, #ff0000)' : 'var(--admin-text-main, #f8fafc)'};cursor:pointer;box-sizing:border-box;" title="${hasTutorClash ? `⚠ Tutor Clash: ${assignedTutor ? assignedTutor.nickname : 'Tutor'} double-booked at this time!` : 'Select Tutor'}">
+                          <select class="dashboard-tutor-select" onchange="window._onDashboardTutorChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:${hasTutorClash ? '1px solid var(--grade-e) !important' : 'none'};outline:none;color:${hasTutorClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};cursor:pointer;box-sizing:border-box;" title="${hasTutorClash ? `⚠ Tutor Clash: ${assignedTutor ? assignedTutor.nickname : 'Tutor'} double-booked at this time!` : 'Select Tutor'}">
                             <option value="" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
                             ${activeTutors.map(t => `<option value="${t.id}" ${assignedTutorId === t.id ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${t.nickname}</option>`).join('')}
                           </select>
                         ` : `
                           ${hasTutorClash ? `
-                            <span style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);font-size:12px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Tutor Clash: ${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')} is also teaching ${escHtml(rowAudit.tutorClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
+                            <span style="color:var(--grade-e);font-weight:var(--fw-strong);font-size:12px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Tutor Clash: ${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')} is also teaching ${escHtml(rowAudit.tutorClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
                               <span>⚠</span>
                               <span>${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')}</span>
                             </span>
@@ -2285,12 +2285,12 @@ export async function renderDashboard(container) {
                         `}
                       </td>
 
-                      <!-- 12. STATUS (Active = #22c55e Green, Inactive = var(--grade-e, #ff0000) Red) -->
+                      <!-- 12. STATUS (Active = Grade A, Inactive = Grade E) -->
                       <td style="text-align:center;white-space:nowrap;">
                         ${item.isActive ? `
                           <span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);font-size:12px;">Active</span>
                         ` : `
-                          <span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);font-size:12px;">Inactive</span>
+                          <span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e);font-weight:var(--fw-strong);font-size:12px;">Inactive</span>
                         `}
                       </td>
 
@@ -2325,7 +2325,7 @@ export async function renderDashboard(container) {
                 <span>${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddTutorModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:10px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Tutor</button>
               ` : ''}
             </div>
 
@@ -2366,7 +2366,7 @@ export async function renderDashboard(container) {
 
                         <!-- 2. PHOTO/PIC DISPLAY (CLICKABLE TO EDIT) -->
                         <td style="padding:0 4px;text-align:center;vertical-align:middle;">
-                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:30px;height:30px;border-radius:4px;border:1px solid var(--admin-border-subtle, rgba(0,0,0,0.18));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(0,0,0,0.04));overflow:hidden;cursor:pointer;margin:0 auto;">
+                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:30px;height:30px;border-radius:10px;border:1px solid var(--admin-border-subtle, rgba(0,0,0,0.18));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(0,0,0,0.04));overflow:hidden;cursor:pointer;margin:0 auto;">
                             ${t.avatar_url ? `
                               <img src="${escHtml(t.avatar_url)}" alt="${escHtml(t.nickname)}" style="width:100%;height:100%;object-fit:cover;">
                             ` : `
@@ -2417,7 +2417,7 @@ export async function renderDashboard(container) {
                 <span>${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
               </h3>
               ${isEditOn ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:4px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window._openAddRoomModal()" style="color:var(--quad-c);font-size:12px;height:30px;line-height:1;padding:0 10px;border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:10px;cursor:pointer;font-weight:var(--fw-strong);">+ Add Room</button>
               ` : ''}
             </div>
 

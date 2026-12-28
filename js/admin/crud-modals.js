@@ -1360,14 +1360,14 @@ async function loadDuplicateStudents(scope = 'all') {
           : `<span style="color: var(--quad-b, #f47c2d); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Cross-Class)</span>`;
 
         html += `
-          <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
+          <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
             <div style="font-size: 14px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
               <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
                 <span>Duplicate Group ${gIdx + 1} &mdash; Name:</span>
                 <span style="color: #cccccc; font-weight:var(--fw-strong);">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
                 ${typeTagHtml}
               </div>
-              <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
+              <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
                 <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em;">RESULT:</span>
                 <strong style="color: #cccccc; font-size: 12px;">${escapeHtml(group.name)}</strong>
                 ${resultSuffixHtml}
@@ -1423,8 +1423,8 @@ async function loadDuplicateStudents(scope = 'all') {
                         <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #22c55e) !important; font-weight:var(--fw-strong) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
                       ` : `
                         <div style="display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap !important;">
-                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
-                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
+                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
+                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
                         </div>
                       `}
                     </td>
@@ -1547,7 +1547,7 @@ async function loadDuplicateQuestions() {
         }
 
         html += `
-          <div class="card p-4 mb-4" style="border-left:4px solid var(--clr-warning); background:var(--clr-surface, #222222); border-radius:8px;">
+          <div class="card p-4 mb-4" style="border-left:4px solid var(--clr-warning); background:var(--clr-surface, #222222); border-radius:10px;">
             <div class="d-flex justify-between align-center mb-2 flex-wrap gap-2">
               <div class="fw-700" style="color:var(--admin-text-main, #f8fafc);">Duplicate Question in: ${escapeHtml(TestTitle)}</div>
               <button class="btn btn-warning btn-sm btn-resolve-q-group" data-primary="${primaryQ.id}" style="font-size: 12px;">Auto-Resolve Group</button>
@@ -1631,7 +1631,7 @@ async function loadDuplicateQuestions() {
       data.sameTestOrderConflicts.forEach((group) => {
         const TestTitle = group.TestTitle || 'Unknown Test';
         html += `
-          <div class="card p-4 mb-4" style="border-left:4px solid var(--clr-info); background:var(--clr-surface, #222222); border-radius:8px;">
+          <div class="card p-4 mb-4" style="border-left:4px solid var(--clr-info); background:var(--clr-surface, #222222); border-radius:10px;">
             <div class="d-flex justify-between align-center mb-2 flex-wrap gap-2">
               <div class="fw-700" style="color:var(--admin-text-main, #f8fafc);">Order Conflict (#${group.order}) in: ${escapeHtml(TestTitle)}</div>
               <button class="btn btn-secondary btn-sm btn-resequence-Test" data-test="${group.testId}" style="font-size: 12px;">Resequence Test (1..N)</button>
@@ -1690,7 +1690,7 @@ async function loadDuplicateQuestions() {
       let html = '';
       data.crossTestDuplicates.forEach((group) => {
         html += `
-          <div class="card p-4 mb-4" style="border-left:4px solid var(--primary-tactical); background:var(--clr-surface, #222222); border-radius:8px;">
+          <div class="card p-4 mb-4" style="border-left:4px solid var(--primary-tactical); background:var(--clr-surface, #222222); border-radius:10px;">
             <div class="fw-700 mb-2" style="color:var(--admin-text-main, #f8fafc);">Identical Text in ${group.TestCount} tests (${group.candidatesCount} instances)</div>
             <div class="text-sm mb-2 px-3 py-2 rounded" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.08);">
               ${escapeHtml(group.questionText)}

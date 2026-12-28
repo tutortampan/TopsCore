@@ -175,7 +175,7 @@ export function updateLoadingProgress(percent, message = null) {
   if (!pbarContainer) {
     pbarContainer = document.createElement('div');
     pbarContainer.className = 'progress-container';
-    pbarContainer.style = 'width:240px;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;margin-top:10px;overflow:hidden;position:relative;';
+    pbarContainer.style = 'width:240px;height:8px;background:rgba(255,255,255,0.1);border-radius:10px;margin-top:10px;overflow:hidden;position:relative;';
     
     const pbarFill = document.createElement('div');
     pbarFill.className = 'progress-fill';
@@ -297,10 +297,10 @@ export function downloadBlob(content, filename, mimeType) {
   URL.revokeObjectURL(url);
 }
 
-/** Canonical tri-color CEC wordmark (C=Red #EF4444, E=Grade C Yellow #FACC15, C=Cyan #38BDF8) */
+/** Canonical tri-color CEC wordmark (C=Red #EF4444, E=Grade C Yellow #FACC15, C=Cyan var(--quad-c)) */
 export function renderCecWordmarkHtml(extraClass = '') {
   const cls = extraClass ? ` ${extraClass}` : '';
-  return `<span class="cec-wordmark${cls}" style="font-weight:var(--fw-strong);letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ef4444;">C</span><span class="cec-tri-e" style="color:#facc15;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
+  return `<span class="cec-wordmark${cls}" style="font-weight:var(--fw-strong);letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ef4444;">C</span><span class="cec-tri-e" style="color:#facc15;">E</span><span class="cec-tri-c2" style="color:var(--quad-c);">C</span></span>`;
 }
 
 /** Default polarity per institution (Single Hybrid Light Theme SSOT) */

@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261228_v411';
+const SW_VERSION = '20261228_v444';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
@@ -579,8 +579,8 @@ function mountBrowserCompatibilityGuard() {
       <div style="height:60px; min-height:60px; padding:10px; background:var(--dark-anchor); border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
         <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
         <div style="display:flex; align-items:center; gap:10px;">
-          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
-          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>
+          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:var(--quad-c); border:1px solid var(--quad-c); color:#ffffff; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
+          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:${compat.isAndroid ? 'transparent' : 'var(--quad-c)'}; border:1px solid var(--quad-c); color:${compat.isAndroid ? 'var(--quad-c)' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>
         </div>
       </div>
     `;

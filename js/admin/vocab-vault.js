@@ -271,14 +271,14 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
 
     let leftHtml = `
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;">
-        <input type="search" id="vault-search" placeholder="Search..." value="${escapeHtml(searchVal)}" style="width: 160px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 8px; outline: none;">
+        <input type="search" id="vault-search" placeholder="Search..." value="${escapeHtml(searchVal)}" style="width: 160px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 8px; outline: none;">
 
-        <select id="vault-level-filter" style="width: 95px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-level-filter" style="width: 95px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 6px; cursor: pointer;">
           <option value="">All Levels</option>
           ${uniqueLevels.map(lvl => `<option value="${lvl}"${lvlVal === String(lvl) ? ' selected' : ''}>${lvl === 0 ? '0 (Non-Level)' : (typeof toShortLevel === 'function' ? toShortLevel(lvl) : (typeof toOrdinalLevel === 'function' ? toOrdinalLevel(lvl) : lvl))}</option>`).join('')}
         </select>
 
-        <select id="vault-topic-filter" style="width: 135px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-topic-filter" style="width: 135px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 6px; cursor: pointer;">
           <option value="">All Topics</option>
           ${topics.map(t => {
             const tName = typeof t === 'string' ? t : (t.name || t.topic || '');
@@ -286,7 +286,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
           }).join('')}
         </select>
 
-        <select id="vault-program-filter" style="width: 105px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-program-filter" style="width: 105px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 6px; cursor: pointer;">
           <option value="">All Programs</option>
           ${(window._vaultMeta?.programs || [])
             .filter(p => !p.deleted_at && p.is_active !== false)
@@ -300,7 +300,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             `}
         </select>
 
-        <select id="vault-wordtype-filter" style="width: 110px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-wordtype-filter" style="width: 110px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 6px; cursor: pointer;">
           <option value="">All Types</option>
           ${mode === 'single_words'
             ? `
@@ -328,9 +328,9 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -1067,10 +1067,10 @@ function openImportModal(existingWords, topics, onSuccess, mode = 'single_words'
 
       const distributionBadge = `
         <div class="d-flex gap-2 flex-wrap mt-2">
-          <span style="background:rgba(var(--grade-a-rgb),0.15);color:var(--grade-a);border:1px solid rgba(var(--grade-a-rgb),0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('book-open', 14)} Single Words: ${vocabRows.length} (${vocabDupes} dupes)</span>
-          <span style="background:rgba(139,92,246,0.15);color:#a855f7;border:1px solid rgba(139,92,246,0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('activity', 14)} Phrases: ${phraseRows.length} (${phraseDupes} dupes)</span>
-          <span style="background:rgba(99,102,241,0.1);color:#a855f7;border:1px solid rgba(99,102,241,0.25);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('search', 14)} Unique Questions: ${uniqueIndoCount}</span>
-          <span style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);color:var(--quad-c);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('layers', 14)} Themes: ${uniqueThemes} | Topics: ${uniqueTopics}</span>
+          <span style="background:rgba(var(--grade-a-rgb),0.15);color:var(--grade-a);border:1px solid rgba(var(--grade-a-rgb),0.3);padding:3px 8px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('book-open', 14)} Single Words: ${vocabRows.length} (${vocabDupes} dupes)</span>
+          <span style="background:rgba(139,92,246,0.15);color:#a855f7;border:1px solid rgba(139,92,246,0.3);padding:3px 8px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('activity', 14)} Phrases: ${phraseRows.length} (${phraseDupes} dupes)</span>
+          <span style="background:rgba(99,102,241,0.1);color:#a855f7;border:1px solid rgba(99,102,241,0.25);padding:3px 8px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('search', 14)} Unique Questions: ${uniqueIndoCount}</span>
+          <span style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);color:var(--quad-c);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);padding:3px 8px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('layers', 14)} Themes: ${uniqueThemes} | Topics: ${uniqueTopics}</span>
         </div>`;
 
       if (!duplicateConflicts.length) {
@@ -2068,22 +2068,22 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
 
     const leftHtml = `
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto;">
-        <input type="search" id="vault-topic-search" placeholder="Search Theme or Topic..." value="${escapeHtml(window._vaultTopicSearchQuery || '')}" style="width: 200px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 6px; padding: 0 10px; outline: none;">
+        <input type="search" id="vault-topic-search" placeholder="Search Theme or Topic..." value="${escapeHtml(window._vaultTopicSearchQuery || '')}" style="width: 200px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 10px; outline: none;">
 
-        <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-          <button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 4px;">${getSvgIcon('target', 14)} ALL (${totalTopicsAll})</button>
+        <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+          <button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 10px;">${getSvgIcon('target', 14)} ALL (${totalTopicsAll})</button>
           ${levels.map(lvl => {
             const isActive = (String(activeLevel) === String(lvl));
             const count = levelStats[lvl]?.topics || 0;
             const shortLbl = typeof toShortLevel === 'function' ? toShortLevel(lvl) : `${lvl}`;
             const displayLbl = lvl === 0 ? '— (NON-LVL)' : shortLbl;
-            return `<button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 4px;">${displayLbl} (${count})</button>`;
+            return `<button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 10px;">${displayLbl} (${count})</button>`;
           }).join('')}
         </div>
 
         <!-- Program Quick Filter Pills (Phase 432) -->
-        <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-          <button type="button" class="btn btn-success btn-sm btn-theme-prog-tab ${(window._vaultActiveProgramFilter || 'ALL') === 'ALL' ? 'active' : ''}" data-prog="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">PROG: ALL</button>
+        <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+          <button type="button" class="btn btn-success btn-sm btn-theme-prog-tab ${(window._vaultActiveProgramFilter || 'ALL') === 'ALL' ? 'active' : ''}" data-prog="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 10px;">PROG: ALL</button>
           ${(() => {
             const seen = new Set();
             const progs = [];
@@ -2097,7 +2097,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             return progs.map(p => {
               const code = (p.code || p.name).toUpperCase().slice(0, 4);
               const isPActive = (curP === p.id || curP === p.name || curP === code);
-              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: var(--admin-text-muted, #94a3b8);'}">${escapeHtml(code)}</button>`;
+              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 10px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: var(--admin-text-muted, #94a3b8);'}">${escapeHtml(code)}</button>`;
             }).join('');
           })()}
         </div>
@@ -2113,9 +2113,9 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -2367,7 +2367,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
                   <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                     ${assignedPillsHtml}
                   </div>
-                  <button type="button" class="btn btn-xs btn-assign-pill edit-mode-only" data-theme-code="${thCode}" data-level="${lvl}" data-theme-name="${escapeHtml(th.name)}" style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;font-size: 12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;cursor:pointer;" title="Assign to Institutions &amp; Programs">
+                  <button type="button" class="btn btn-xs btn-assign-pill edit-mode-only" data-theme-code="${thCode}" data-level="${lvl}" data-theme-name="${escapeHtml(th.name)}" style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;font-size: 12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:10px;cursor:pointer;" title="Assign to Institutions &amp; Programs">
                     ${getSvgIcon('settings', 12)} Assign
                   </button>
                 </div>
@@ -2903,7 +2903,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
 
       <div style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto; padding-right:4px;">
         ${instProgGroups.map(g => `
-          <div style="background:var(--dark-chrome); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px 10px;">
+          <div style="background:var(--dark-chrome); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 10px;">
             <div style="font-size: 12px; font-weight:var(--fw-strong); text-transform:uppercase; color:#a5b4fc; margin-bottom:8px; letter-spacing:0.5px;">
               ${escapeHtml(g.inst.name || g.inst.code)}
             </div>
@@ -2912,7 +2912,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
                 const assignKey = `${themeCode}_${targetLevel}_${p.id}`;
                 const checked = assignSet.has(assignKey);
                 return `
-                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:6px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:var(--fw-strong);">
+                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:10px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:var(--fw-strong);">
                     <input type="checkbox" class="cb-theme-assign-prog" data-prog-id="${p.id}" data-prog-name="${escapeHtml(p.name)}" ${checked ? 'checked' : ''} style="accent-color:var(--grade-a); width:15px; height:20px; cursor:pointer;">
                     <span>${escapeHtml(p.name)}</span>
                   </label>
@@ -3219,20 +3219,20 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       <div style="display: flex; align-items: center; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 5px;">
           <label style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase;">PROGRAM:</label>
-          <select id="bp-program-select" style="height: 30px; font-size: 12px; width: 140px; background: var(--dark-chrome); color: #cccccc; border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; padding: 0 6px; cursor: pointer; outline: none; font-weight:var(--fw-strong);">
+          <select id="bp-program-select" style="height: 30px; font-size: 12px; width: 140px; background: var(--dark-chrome); color: #cccccc; border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 0 6px; cursor: pointer; outline: none; font-weight:var(--fw-strong);">
             ${activeProgs.map(p => `<option value="${p.id}" ${p.id === selectedProgId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
           </select>
         </div>
-        <div style="display: flex; gap: 2px; align-items: center; background: var(--admin-bg-card, #111111); padding: 2px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1);">
-          <button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">ALL LEVELS</button>
+        <div style="display: flex; gap: 2px; align-items: center; background: var(--admin-bg-card, #111111); padding: 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+          <button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 10px;">ALL LEVELS</button>
           ${availableLevels.map(lvl => {
             const isActive = (String(activeLevel) === String(lvl));
             const shortLbl = typeof toShortLevel === 'function' ? toShortLevel(lvl) : `${lvl}`;
             const displayLbl = lvl === 0 ? '— (NON-LVL)' : shortLbl;
-            return `<button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">${displayLbl}</button>`;
+            return `<button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 10px;">${displayLbl}</button>`;
           }).join('')}
         </div>
-        <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 5px; padding: 0 8px; outline: none;">
+        <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); color: #cccccc; border-radius: 10px; padding: 0 8px; outline: none;">
       </div>
     `;
     const centerHtml = `
@@ -3240,7 +3240,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       <div class="bottom-info-chip"><span class="chip-label">Exams:</span><span class="chip-val" style="color: var(--grade-star, #a855f7);">${totalExamsReady}/${totalExamsExpected}</span></div>
       <div class="bottom-info-chip"><span class="chip-label">Readiness:</span><span class="chip-val" style="color: ${getGradeColorByScore(pctReady)}; font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${pctReady}%</span></div>
     `;
-    const neutralGhostBtn = 'height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
+    const neutralGhostBtn = 'height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
     const rightHtml = `
       <button class="btn btn-sm" id="btn-bp-settings" style="${neutralGhostBtn}" title="Test System Settings">${getSvgIcon('settings', 14)} Test Settings</button>
       <button class="btn btn-sm" id="btn-bp-sync-tests" style="${neutralGhostBtn}" title="Synchronize test shells directly with latest Blueprint">${getSvgIcon('refresh', 14)} Sync Tests</button>
@@ -3358,7 +3358,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
                   ${getSvgIcon('layers', 12)} Vocab Mastery
                 </span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center;">
-                  <select class="bp-inline-answer-type" data-topic-code="${escapeHtml(tp.topicCode)}" onchange="window._onBpAnswerTypeChange && window._onBpAnswerTypeChange('${escapeHtml(tp.topicCode)}', this.value)" style="height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:4px; padding:0 2px;">
+                  <select class="bp-inline-answer-type" data-topic-code="${escapeHtml(tp.topicCode)}" onchange="window._onBpAnswerTypeChange && window._onBpAnswerTypeChange('${escapeHtml(tp.topicCode)}', this.value)" style="height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:10px; padding:0 2px;">
                     <option value="spoken" ${ansType === 'spoken' ? 'selected' : ''}>Spoken</option>
                     <option value="written" ${ansType === 'written' ? 'selected' : ''}>Written</option>
                     <option value="hybrid" ${ansType === 'hybrid' ? 'selected' : ''}>Hybrid</option>
@@ -3369,7 +3369,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 82px;">
                 <span class="bp-setting-badge" style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); font-variant-numeric: tabular-nums;">${taskDuration} min</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
-                  <input type="number" class="bp-inline-duration" data-topic="${escapeHtml(tp.name)}" value="${taskDuration}" min="5" max="180" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:4px; padding:0 3px; text-align:center;">
+                  <input type="number" class="bp-inline-duration" data-topic="${escapeHtml(tp.name)}" value="${taskDuration}" min="5" max="180" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:10px; padding:0 3px; text-align:center;">
                   <span style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">m</span>
                 </span>
               </td>
@@ -3377,7 +3377,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <td class="col-bp-sep" style="text-align: center; padding: 8px 6px; white-space: nowrap; min-width: 88px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 <span class="bp-setting-badge" style="font-size: 12px; font-weight:var(--fw-strong); color: var(--grade-c, ${getGradeColorByScore(taskScore)}); font-variant-numeric: tabular-nums;">${taskScore}%</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
-                  <input type="number" class="bp-inline-score" data-topic="${escapeHtml(tp.name)}" value="${taskScore}" min="10" max="100" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:4px; padding:0 3px; text-align:center;">
+                  <input type="number" class="bp-inline-score" data-topic="${escapeHtml(tp.name)}" value="${taskScore}" min="10" max="100" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #111111); color:#cccccc; border:1px solid var(--primary-tactical); border-radius:10px; padding:0 3px; text-align:center;">
                   <span style="font-size: 12px; color:var(--grade-c, ${getGradeColorByScore(taskScore)}); font-weight:var(--fw-strong);">%</span>
                 </span>
               </td>
@@ -3426,7 +3426,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
   let html = `
     <div style="display: flex; flex-direction: column; height: 100%; flex: 1; min-height: 0; box-sizing: border-box; overflow: hidden; font-family: 'Inter', sans-serif;">
       <!-- Batch Configuration Grid (ONLY Container With Vertical Scroll) -->
-      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: var(--admin-bg-card, #111111); border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 8px;">
+      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: var(--admin-bg-card, #111111); border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 10px;">
         <table id="blueprint-matrix-table" style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 12px; table-layout: auto;">
           <colgroup>
             <col style="min-width: 58px;">
@@ -4031,7 +4031,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
 
       <div style="overflow-y:auto; flex-grow:1; display:flex; flex-direction:column; gap:20px;">
         <!-- 1. Automated Detection -->
-        <div style="background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+        <div style="background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px;">
           <div class="text-xs fw-700 uppercase mb-2" style="color:#a5b4fc; letter-spacing:0.4px;">Automated Similarity Scanner</div>
           <div class="table-wrap" style="overflow-x:auto;">
             <table class="table w-100" id="dup-topic-table" style="margin:0;">
@@ -4041,7 +4041,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
         </div>
 
         <!-- 2. Manual Topic Merge Tool -->
-        <div style="background:var(--admin-bg-card, #111111); border:1px solid rgba(99,102,241,0.3); border-radius:8px; padding:10px;">
+        <div style="background:var(--admin-bg-card, #111111); border:1px solid rgba(99,102,241,0.3); border-radius:10px; padding:10px;">
           <div class="d-flex justify-between align-center mb-2">
             <strong style="color:#a5b4fc; font-size: 12px;">${getSvgIcon('zap', 14)} Manual Topic Merge</strong>
             <span class="text-xs text-muted">Merge any two custom topics seamlessly</span>

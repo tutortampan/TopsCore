@@ -1099,44 +1099,55 @@ if (typeof window !== 'undefined') {
         const existing = document.getElementById('admin-nick-picker-modal');
         if (existing) existing.remove();
 
+        // Lightweight anchored popover (zero full-screen dark overlay, zero loading flicker)
+        const rect = nameEl.getBoundingClientRect();
         const modal = document.createElement('div');
         modal.id = 'admin-nick-picker-modal';
-        modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:10px;';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:transparent;';
+        const popW = Math.min(340, Math.max(240, window.innerWidth - 20));
+        const leftPx = Math.max(10, Math.min(rect.left, window.innerWidth - popW - 10));
+        const preferBelow = (window.innerHeight - rect.bottom) >= 140;
+        const topStyle = preferBelow
+          ? `top:${Math.round(rect.bottom + 4)}px;`
+          : `bottom:${Math.round(window.innerHeight - rect.top + 4)}px;`;
+
         modal.innerHTML = `
-          <div style="width:100%;max-width:400px;background:var(--admin-bg-card, #111111);border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
-            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg, #111111);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;">Choose Nickname — ${escapeHtml(fullName)}</span>
-              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#cbd5e1;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
+          <div id="anp-card" style="position:fixed;left:${Math.round(leftPx)}px;${topStyle}width:${popW}px;background:#ffffff;border:none;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.28), inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.08);display:flex;flex-direction:column;">
+            <div style="height:40px;padding:0 10px;background:var(--hdr-dark,#111111);display:flex;align-items:center;justify-content:flex-start;gap:10px;">
+              <span style="font-size:14px;font-weight:var(--fw-title,800);text-transform:uppercase;color:#ffffff;white-space:nowrap;overflow:hidden;">Nickname — ${escapeHtml(fullName)}</span>
             </div>
-            <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;">
               ${candidates.map(c => {
                 const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
-                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">${escapeHtml(c.word)}</button>`;
+                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:${isActive ? '#6b21a8' : 'var(--tier-surface,#f2f2f2)'};color:${isActive ? '#ffffff' : '#141414'};font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
-            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg, #111111);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Clear Nickname</button>
-              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#f8fafc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <div style="height:40px;padding:0 10px;background:var(--hdr-dark,#111111);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLOSE</button>
+              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--dark-chrome,#222222);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLEAR</button>
             </div>
           </div>
         `;
         document.body.appendChild(modal);
         const close = () => modal.remove();
-        modal.querySelector('#anp-close')?.addEventListener('click', close);
         modal.querySelector('#anp-cancel')?.addEventListener('click', close);
         modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 
         const applyNick = async (word) => {
+          const prevNick = currentNick;
+          // Optimistic instant DOM update (zero waiting, zero dimming)
+          const nodes = Array.from(document.querySelectorAll(`.smart-student-name[data-student-id="${studentId}"]`));
+          nodes.forEach(el => el.setAttribute('data-nickname', word || ''));
+          if (typeof window.autoFitStudentNames === 'function') window.autoFitStudentNames(document);
+          close();
           try {
             await updateStudentNickname(studentId, word || '');
-            document.querySelectorAll(`.smart-student-name[data-student-id="${studentId}"]`).forEach(el => {
-              el.setAttribute('data-nickname', word || '');
-            });
-            if (typeof window.autoFitStudentNames === 'function') window.autoFitStudentNames(document);
             if (typeof clearAdminCache === 'function') clearAdminCache('students');
             if (typeof showToast === 'function') showToast(word ? `Nickname set to "${word}"` : 'Nickname cleared', 'success');
-            close();
           } catch (err) {
+            // Rollback on failure
+            nodes.forEach(el => el.setAttribute('data-nickname', prevNick));
+            if (typeof window.autoFitStudentNames === 'function') window.autoFitStudentNames(document);
             if (typeof showToast === 'function') showToast('Failed to update nickname: ' + (err?.message || err), 'error');
           }
         };
@@ -1841,10 +1852,10 @@ if (typeof window !== 'undefined') {
                   const tuTot = fe.tutor_total != null && Number(fe.tutor_total) > 0 ? Math.round(fe.tutor_total) : null;
                   const avg = fe.practice_score != null ? Math.round(Number(fe.practice_score) * 10) / 10 : null;
                   const prd = fe.practice_predicate || (avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null);
-                  const inpStyle = 'width:44px;height:20px;text-align:center;background:var(--hdr-dark);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:var(--fw-strong);font-size:12px;';
+                  const inpStyle = 'width:44px;height:20px;text-align:center;background:var(--hdr-dark);border:1px solid rgba(148,163,184,0.25);border-radius:10px;font-weight:var(--fw-strong);font-size:12px;';
                   const isRecNow = feActiveRec?.student_id === st.id;
                   const recBadge = isRecNow
-                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
+                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
                     : '';
                   return `
                     <tr data-student-id="${st.id}" style="height:30px;">
@@ -3228,7 +3239,7 @@ if (typeof window !== 'undefined') {
             const isThemeOverview = currentTheme === 'ALL' || currentTheme === 'OVERVIEW';
 
             // Authoritative Sub Panel In-Panel Equal-Width Navigation Buttons (30px Height, 95px Equal-Width, Borderless Solid D2→D3)
-            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 6px !important; border: none !important; box-shadow: none !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: background 0.15s ease, color 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
+            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 10px !important; border: none !important; box-shadow: none !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: background 0.15s ease, color 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
 
             let navButtonsHtml = '';
             if (isThemeOverview || isStorytellingClass || (Number(window._classHubCompTargetReps) || 3) <= 3) {
@@ -3327,14 +3338,14 @@ if (typeof window !== 'undefined') {
 
             // 1. Manual / Edit Mode Button (Uniform Neutral Ghost Standby -> Active Cyan)
             const manualBtnStyle = isManualOn
-              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--quad-c); border: 1px solid var(--quad-c); color: #090d16; transition: all 0.15s ease;'
-              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; transition: all 0.15s ease;';
+              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--quad-c); border: 1px solid var(--quad-c); color: #ffffff; transition: all 0.15s ease;'
+              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; transition: all 0.15s ease;';
             const manualBtnLabel = isManualOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
             const speechReevalBtnHtml = isStorytellingClass
-              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: var(--quad-c); transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
+              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: var(--quad-c); transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
               : '';
 
             const rightHtml = `
@@ -3346,9 +3357,9 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'tests') {
             const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
-            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
+            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
             const editBtnStyle = isEditOn
-              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--quad-c); border:1px solid var(--quad-c); color:#090d16; box-shadow: none !important; transition:all 0.15s ease; white-space:nowrap;'
+              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--quad-c); border:1px solid var(--quad-c); color:#ffffff; box-shadow: none !important; transition:all 0.15s ease; white-space:nowrap;'
               : `${neutralGhostStyle} white-space:nowrap;`;
             const editBtnLabel = isEditOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -3356,7 +3367,7 @@ if (typeof window !== 'undefined') {
 
             const leftHtml = `
               <div style="display:inline-flex; align-items:center; position:relative;">
-                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
+                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.18); border-radius:10px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
               </div>
             `;
             const centerHtml = `
@@ -3586,7 +3597,7 @@ if (typeof window !== 'undefined') {
               }).join('');
 
               qbContainer.innerHTML = `
-                <div class="table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; border-radius:6px;">
+                <div class="table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; border-radius:10px;">
                   <table id="storytelling-qb-table" class="datagrid-table" style="width:2290px; min-width:2290px; border-collapse:collapse; table-layout:fixed;">
                     <colgroup>
                       <col style="width:70px;">
@@ -3612,7 +3623,7 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
                     ${weekButtons.map(w => `
                       <button type="button" onclick="window._storyQbWeekFilter='${w.code}'; window.renderClassHub(document.getElementById('admin-content-area'));"
-                        style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(244, 124, 45,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'var(--admin-text-muted, #cbd5e1)'};">
+                        style="height:30px; padding:0 10px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(244, 124, 45,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'var(--admin-text-muted, #cbd5e1)'};">
                         ${escapeHtml(w.label)}
                       </button>
                     `).join('')}
@@ -3628,7 +3639,7 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>
                     <button type="button" onclick="window._refreshStoryQb && window._refreshStoryQb()"
-                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14); color:var(--primary-tactical);">
+                      style="height:30px; padding:0 10px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14); color:var(--primary-tactical);">
                       Sync Questions
                     </button>
                   </div>
@@ -3691,7 +3702,7 @@ if (typeof window !== 'undefined') {
                 const st = String(row.status || 'draft').toLowerCase();
                 const isPub = st === 'published';
                 return isEditOn
-                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
+                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
                       <option value="published" ${isPub ? 'selected' : ''}>Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''}>Draft</option>
                     </select>`
@@ -3699,7 +3710,7 @@ if (typeof window !== 'undefined') {
               };
 
               const renderTitleCell = (row) => isEditOn
-                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
+                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
                 : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>`;
 
               const descRows = testsGridData.filter(r => String(r.answerType || '').toLowerCase() === 'description');
@@ -3938,7 +3949,7 @@ if (typeof window !== 'undefined') {
                     : String(row.title || '');
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
+                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
                   }
                   return `<div class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap; overflow:hidden; min-width:240px;" title="${escapeHtml(dispTitle)}">${escapeHtml(dispTitle)}</div>`;
                 }
@@ -3984,7 +3995,7 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
-                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:var(--fw-strong); color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
+                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:var(--fw-strong); color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; font-size:12px; padding:0 4px;" />
                       <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">%</span>
                     </div>`;
                   }
@@ -4016,7 +4027,7 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   const isRand = String(row.questionOrder || '').toLowerCase().includes('rand');
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:4px; color:${isRand ? 'var(--quad-c)' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:${isRand ? 'var(--quad-c)' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
                       <option value="random" ${isRand ? 'selected' : ''}>Random</option>
                       <option value="sequential" ${!isRand ? 'selected' : ''}>Sequential</option>
                     </select>`;
@@ -4343,7 +4354,7 @@ if (typeof window !== 'undefined') {
                         return `<option value="${t.id}" ${currentSelectVal === t.id ? 'selected' : ''} style="color:${isDraft ? 'var(--grade-c)' : '#eeeeee'}; background:var(--hdr-dark);">${escapeHtml(dispLabel)}${isDraft ? ' [Draft]' : ''}</option>`;
                       }).join('');
 
-                    return `<select class="form-control form-control-sm select-test-prereq" data-test-id="${row.id}" data-original-val="${escapeHtml(currentSelectVal)}" style="height:20px !important; font-size:12px; font-weight:var(--fw-body); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:var(--admin-text-main, var(--clr-text-1)); padding:0 4px; width:100%; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm select-test-prereq" data-test-id="${row.id}" data-original-val="${escapeHtml(currentSelectVal)}" style="height:20px !important; font-size:12px; font-weight:var(--fw-body); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:10px; color:var(--admin-text-main, var(--clr-text-1)); padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="__auto__" ${currentSelectVal === '__auto__' ? 'selected' : ''} style="color:var(--quad-c); background:var(--hdr-dark);">Auto (${escapeHtml(autoPreviewDisplay)})</option>
                       <option value="__none__" ${currentSelectVal === '__none__' ? 'selected' : ''} style="color:#94a3b8; background:var(--hdr-dark);">None</option>
                       ${candidateOptions}
@@ -4371,7 +4382,7 @@ if (typeof window !== 'undefined') {
                   const isPub = st === 'published';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'}; padding:0 4px; width:100%; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:10px; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'}; padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="published" ${isPub ? 'selected' : ''} style="color:#eeeeee; background:var(--hdr-dark);">Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''} style="color:var(--grade-c); background:var(--hdr-dark);">Draft</option>
                       <option value="delete" style="color:var(--grade-e, #ff0000); background:var(--hdr-dark); font-weight:var(--fw-strong);">Delete</option>
@@ -5264,7 +5275,7 @@ if (typeof window !== 'undefined') {
 
             overlay.innerHTML = `
               <div class="modal-card" style="
-                background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius: 12px;
+                background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius: 10px;
                 width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 24px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25);
                 overflow: hidden; display: flex; flex-direction: column;
               ">
@@ -5302,7 +5313,7 @@ if (typeof window !== 'undefined') {
                     padding: 0 20px !important; font-size: 14px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     border: 1px solid rgba(255, 255, 255, 0.2) !important; background: transparent !important;
-                    color: var(--admin-text-muted, #94a3b8) !important; cursor: pointer !important; border-radius: 6px !important;
+                    color: var(--admin-text-muted, #94a3b8) !important; cursor: pointer !important; border-radius: 10px !important;
                     letter-spacing: 0.04em !important; text-transform: uppercase !important; transition: all 0.15s ease;
                   ">
                     CLOSE
@@ -5314,7 +5325,7 @@ if (typeof window !== 'undefined') {
                     padding: 0 20px !important; font-size: 14px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     display: inline-flex !important; align-items: center !important; justify-content: center !important;
-                    gap: 8px !important; border-radius: 6px !important; background: var(--quad-c) !important;
+                    gap: 8px !important; border-radius: 10px !important; background: var(--quad-c) !important;
                     border: 1px solid var(--quad-c) !important; color: #090d16 !important; cursor: pointer !important;
                     box-shadow: none !important; letter-spacing: 0.04em !important;
                     text-transform: uppercase !important; transition: all 0.15s ease;
@@ -8015,7 +8026,7 @@ if (typeof window !== 'undefined') {
             const stMap = Object.fromEntries((stList || []).map(s => [s.id, s.name]));
 
             bodyEl.innerHTML = `
-              <div class="table-wrap" style="flex:1;min-height:0;max-height:100% !important;overflow:auto;border:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-radius:6px;">
+              <div class="table-wrap" style="flex:1;min-height:0;max-height:100% !important;overflow:auto;border:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-radius:10px;">
                 <table class="data-table" style="width:100%;border-collapse:collapse;">
                   <thead>
                     <tr>
@@ -8042,7 +8053,7 @@ if (typeof window !== 'undefined') {
                           <td style="padding:6px 10px;height:40px;text-align:center;font-size:12px;font-weight:var(--fw-strong,600);font-variant-numeric:tabular-nums;color:var(--admin-text-main,#f8fafc);border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));" data-reeval-pct>${pct}%</td>
                           <td style="padding:6px 10px;height:40px;text-align:center;font-size:12px;font-weight:var(--fw-title,800);color:${gBg};border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));" data-reeval-grd>${escapeHtml(g)}</td>
                           <td style="padding:6px 10px;height:40px;text-align:center;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));">
-                            <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;min-width:150px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:var(--fw-strong,600);background:var(--dark-chrome, #222222);border:none;color:var(--quad-c);cursor:pointer;white-space:nowrap;box-shadow:none;">
+                            <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;min-width:150px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:var(--fw-strong,600);background:var(--dark-chrome, #222222);border:none;color:var(--quad-c);cursor:pointer;white-space:nowrap;box-shadow:none;">
                               Speech re-Evaluation
                             </button>
                           </td>
@@ -8405,7 +8416,7 @@ if (typeof window !== 'undefined') {
           backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
           backdrop.innerHTML = `
-            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.16); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
+            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.16); border-radius:10px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
               <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
               <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:var(--dark-chrome) !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
@@ -8419,7 +8430,7 @@ if (typeof window !== 'undefined') {
               <!-- Scrollable Body (§1.5.3 Single-Screen Max Height Limit) -->
               <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px 20px; background:var(--admin-surface-subtle, #0d1424); display:flex; flex-direction:column; gap:20px;">
                 <!-- Header Summary Card -->
-                <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+                <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
                   <div style="display:flex; flex-direction:column; gap:4px; min-width:200px;">
                     <div style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student</div>
                     <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#cccccc;">
@@ -8455,14 +8466,14 @@ if (typeof window !== 'undefined') {
                         if (!bestAttempt) return '<span style="color:#64748b; font-size:16px;">—</span>';
                         const gSym = String(bestAttempt.grade || (typeof calculateGrade === 'function' ? calculateGrade(bestAttempt.pct) : 'C')).trim();
                         const gColor = typeof getGradeColor === 'function' ? getGradeColor(gSym) : (TOPSCORE_COLORS[gSym] || '#94a3b8');
-                        return `<span class="grade-circle" style="display:inline-flex; width:26px; height:30px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#0f172a; background:${gColor}; box-shadow:0 1px 4px rgba(0,0,0,0.3);">${escapeHtml(gSym)}</span>`;
+                        return `<span class="grade-circle" style="display:inline-flex; width:26px; height:30px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#ffffff; background:${gColor}; box-shadow:0 1px 4px rgba(0,0,0,0.3);">${escapeHtml(gSym)}</span>`;
                       })()}
                     </div>
                   </div>
                 </div>
 
                 <!-- Attempts Table Section -->
-                <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden; background:var(--admin-bg-card, #111111);">
+                <div style="border:1px solid rgba(255,255,255,0.08); border-radius:10px; overflow:hidden; background:var(--admin-bg-card, #111111);">
                   <table class="topic-attempts-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr>
@@ -8508,7 +8519,7 @@ if (typeof window !== 'undefined') {
                               ${roundedPts}
                             </td>
                             <td>
-                              <span class="grade-circle" style="display:inline-flex; width:24px; height:20px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#0f172a; background:${gradeBg};">
+                              <span class="grade-circle" style="display:inline-flex; width:24px; height:20px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#ffffff; background:${gradeBg};">
                                 ${escapeHtml(gradeSym)}
                               </span>
                             </td>
@@ -8518,7 +8529,7 @@ if (typeof window !== 'undefined') {
                                   ${getSvgIcon('check-circle', 13)} ${pctVal === 0 ? 'PENDING AI' : 'COMPLETED'}
                                 </span>
                                 ${isStorytellingModal ? `
-                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:var(--quad-c); cursor:pointer; white-space:nowrap;">
+                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:var(--quad-c); cursor:pointer; white-space:nowrap;">
                                     Speech re-Evaluation
                                   </button>
                                 ` : ''}
@@ -8540,7 +8551,7 @@ if (typeof window !== 'undefined') {
 
               <!-- Standardized 60px CTA Area (§1.5.2 & §1.5.4 Centered Single Button SSOT) -->
               <div class="modal-footer cta-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #111111) !important; flex-shrink:0 !important; margin:0 !important; padding: 0 10px !important;">
-                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
+                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:10px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
                   CLOSE
                 </button>
               </div>
@@ -9174,7 +9185,7 @@ window._deleteRecord = async (section, id, name) => {
         _cascadeStudentIds = students.map(s => s.id);
         titleEl.textContent = `Delete Batch "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
-          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:10px; padding:10px; margin-bottom:10px;">
             <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Batch currently has <strong>${students.length} enrolled student(s)</strong>.
@@ -9219,7 +9230,7 @@ window._deleteRecord = async (section, id, name) => {
       if (bIds.length > 0 || studentCount > 0) {
         titleEl.textContent = `Delete Program "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
-          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:10px; padding:10px; margin-bottom:10px;">
             <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Program contains <strong>${bIds.length} batch(es)</strong> and <strong>${studentCount} student(s)</strong>.
@@ -9275,7 +9286,7 @@ window._deleteRecord = async (section, id, name) => {
       if (pIds.length > 0 || bIds.length > 0 || studentCount > 0) {
         titleEl.textContent = `Delete Institution "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
-          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:10px; padding:10px; margin-bottom:10px;">
             <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Hierarchy Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Institution contains <strong>${pIds.length} program(s)</strong>, <strong>${bIds.length} batch(es)</strong>, and <strong>${studentCount} student(s)</strong>.

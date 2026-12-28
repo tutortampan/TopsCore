@@ -28,13 +28,19 @@ const MOCK_PROGRAMS = [
   { id: '22222222-2222-2222-2222-333333333333', institution_id: '11111111-1111-1111-1111-111111111111', name: 'Class B' }
 ];
 
+const MUHAMMAD_VARIANT_RE = /^(?:Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?|Mhd\.?|M\.?)$/i;
+
 export function cleanStudentName(name) {
   if (!name) return '';
   const cleaned = stripHonorific(name);
-  return cleaned.replace(/\s+/g, ' ').trim().toLowerCase().split(' ').map(word => {
+  const words = cleaned.replace(/\s+/g, ' ').trim().toLowerCase().split(' ').map(word => {
     if (!word) return '';
     return word.split('-').map(part => part ? part.charAt(0).toUpperCase() + part.slice(1) : '').join('-');
-  }).join(' ');
+  }).filter(Boolean);
+  if (words.length >= 2) {
+    return words.map(w => MUHAMMAD_VARIANT_RE.test(w) ? 'M.' : w).join(' ');
+  }
+  return words.join(' ');
 }
 
 export function toTitleCase(str) {
@@ -157,7 +163,7 @@ function _abbreviateHinduNameWord(w) {
 // Tier 3: Nama Umum Islam
 function _abbreviateIslamicNameWord(w) {
   if (/^(Ahmad|Achmad|Akhmad|Ahmat)$/i.test(w)) return 'A.';
-  if (/^(Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?)$/i.test(w)) return 'M.';
+  if (/^(Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?|Mhd\.?)$/i.test(w)) return 'M.';
   if (/^(Abdul|Abdur|Abdu)$/i.test(w)) return 'Abd.';
   if (/^Siti$/i.test(w)) return 'St.';
   if (/^(Haji|H\.?)$/i.test(w)) return 'H.';
@@ -270,14 +276,8 @@ export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   let protectedSet = getProtectedIndices(words);
   const isExternalNick = Boolean(cleanNick && protectedSet.size === 0);
 
-  // Display rule: leading "M." / "Moh." expands to "Muhammad" (double M) when space allows; stays/abbreviates to "M." when tight.
-  // Never mutates stored DB value.
-  if (words.length >= 2 && /^(?:M|Moh)\.$/i.test(words[0]) && !protectedSet.has(0)) {
-    const expandedWords = ['Muhammad', ...words.slice(1)];
-    const expandedStr = expandedWords.join(' ');
-    if (!isExternalNick && expandedStr.length <= maxChars) return expandedStr;
-    if (isExternalNick && `${expandedStr} (${cleanNick})`.length <= maxChars) return `${expandedStr} (${cleanNick})`;
-  }
+  // Display rule (User Mandate): ALL variants of Muhammad/Muhamad/Mohammad/Mohamad/Muh/Moh/Mhd ALWAYS display as "M."
+  // Never expands back to "Muhammad" and never mutates stored legal DB value.
 
   if (!isExternalNick && clean.length <= maxChars) return clean;
   if (isExternalNick) {
@@ -475,6 +475,7 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
       }
       if (cellInnerW > 0) availPx = cellInnerW;
     }
+    const isCardHeaderName = Boolean(el.closest && el.closest('.person-bento-head, .person-bento-name, #result-student-name-label, #welcome-student-name'));
     const ecs = window.getComputedStyle(el);
     const font = `${ecs.fontWeight || '600'} ${ecs.fontSize || '12px'} ${ecs.fontFamily || 'Inter, sans-serif'}`;
     items.push({
@@ -483,7 +484,8 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
       nickname: el.getAttribute('data-nickname') || '',
       prefix: el.getAttribute('data-name-prefix') || '',
       availPx,
-      font
+      font,
+      isCardHeaderName
     });
   }
 
@@ -493,12 +495,13 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
   _isFittingSmartNames = true;
   try {
     for (let i = 0; i < items.length; i++) {
-      const { el, full, nickname, prefix, availPx, font } = items[i];
+      const { el, full, nickname, prefix, availPx, font, isCardHeaderName } = items[i];
       const isExternalNick = Boolean(nickname && !full.toLowerCase().split(/\s+/).includes(nickname.toLowerCase()));
       const fullWithNick = isExternalNick ? `${full} (${nickname})` : full;
       const fullWithPrefix = `${prefix}${fullWithNick}`;
 
-      const mobileCapNeeded = isMobileViewport && fullWithNick.length > 17;
+      // Person Identity Card headers (Lobby/Result/Gate/Desk) use actual pixel width, NOT the tight 17-char mobile table cap
+      const mobileCapNeeded = !isCardHeaderName && isMobileViewport && fullWithNick.length > 17;
       const fullPx = measureSmartNameTextPx(fullWithPrefix, font);
       let chosen = fullWithNick;
 

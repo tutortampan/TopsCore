@@ -56,7 +56,7 @@
   font-size: 12px;
   font-weight: var(--fw-strong);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 10px;
   text-transform: uppercase;
 }
 
@@ -67,7 +67,7 @@
   font-size: 12px;
   font-family: 'Inter', sans-serif;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 .conv-topbar-center {
@@ -86,7 +86,7 @@
   font-size: 12px;
   font-weight: var(--fw-strong);
   padding: 4px 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
   color: #64748b;
   border: 1px solid transparent;
@@ -122,7 +122,7 @@
   background: var(--hdr-dark);
   border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .conv-timer-display.warning {
@@ -143,7 +143,7 @@
   font-size: 12px;
   font-weight: var(--fw-strong);
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .conv-network-pill.connected {
@@ -225,7 +225,7 @@
 .conv-topic-banner {
   background: rgba(var(--grade-a-rgb), 0.12);
   border: 1px solid rgba(var(--grade-a-rgb), 0.32);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 20px;
 }
 
@@ -276,7 +276,7 @@
   background: rgba(var(--grade-a-rgb), 0.15);
   border: 1px solid rgba(var(--grade-a-rgb), 0.3);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   margin-bottom: 8px;
 }
 
@@ -338,14 +338,14 @@
   font-size: 12px;
   font-weight: var(--fw-strong);
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   transition: all 0.2s;
 }
 
 .conv-vocab-chip.used {
   background: transparent !important;
   border-color: transparent !important;
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   text-decoration: none !important;
   opacity: 1 !important;
 }
@@ -367,7 +367,7 @@
 .conv-speaker-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 10px;
   display: flex;
   flex-direction: column;
@@ -401,7 +401,7 @@
 }
 
 .conv-avatar-circle.peer-a {
-  background: var(--primary-tactical, #38bdf8);
+  background: var(--primary-tactical, var(--quad-c));
   border-color: #60a5fa;
 }
 
@@ -489,7 +489,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--dark-anchor);
-  border: 2px solid #38bdf8;
+  border: 2px solid var(--quad-c);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -523,7 +523,7 @@
 .avatar-mouth-equalizer span {
   width: 2px;
   height: 2px;
-  background: #38bdf8;
+  background: var(--quad-c);
   border-radius: 1px;
   transition: height 0.15s ease;
 }
@@ -542,7 +542,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: var(--fw-title);
   letter-spacing: 0.05em;
@@ -564,7 +564,7 @@
   height: 30px;
   width: 200px;
   max-width: 100%;
-  border-radius: 4px;
+  border-radius: 10px;
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
@@ -572,16 +572,16 @@
 /* STATE 1: IDLE */
 .conv-living-avatar-stage[data-state="idle"] .living-avatar-core {
   animation: avatarBreathe 3s ease-in-out infinite;
-  border-color: #38bdf8;
+  border-color: var(--quad-c);
 }
 
 .avatar-state-pill.state-idle {
   border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);
-  color: #38bdf8;
+  color: var(--quad-c);
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08);
 }
 .avatar-state-pill.state-idle .state-dot {
-  background: #38bdf8;
+  background: var(--quad-c);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -710,7 +710,7 @@
 .conv-share-container {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -729,7 +729,7 @@
   height: 20px;
   width: 100%;
   background: var(--bg-inset, #222222);
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -739,7 +739,7 @@
 .conv-share-segment-a {
   height: 100%;
   background: var(--grade-b, #6ce615);
-  color: #0f172a;
+  color: #ffffff;
   transition: flex 0.3s ease;
   flex: 50 1 0;
   min-width: 0;
@@ -781,7 +781,7 @@
   min-height: 0;
   background: var(--clr-surface-2, #f1f5f9);
   border: 1px solid var(--clr-border-subtle, #cbd5e1);
-  border-radius: 14px;
+  border-radius: 10px;
   overflow-y: auto;
   padding: 10px;
   display: flex;
@@ -795,7 +795,7 @@
   gap: 4px;
   max-width: 85%;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 12px;
   line-height: 1.4;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
@@ -889,7 +889,7 @@
   justify-content: center;
   gap: 6px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: var(--fw-strong);
   cursor: pointer;
@@ -910,7 +910,7 @@
 }
 
 .conv-btn-primary {
-  background: var(--clr-accent-1, #38bdf8);
+  background: var(--clr-accent-1, var(--quad-c));
   color: #cccccc;
 }
 
@@ -1028,10 +1028,10 @@ html[data-institution="TOP"] .conv-modal-header {
   align-items: center !important;
   gap: 6px !important;
   padding: 6px 10px !important;
-  border-radius: 20px !important;
+  border-radius: 10px !important;
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1) !important;
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3) !important;
-  color: #38BDF8 !important;
+  color: var(--quad-c) !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.5px !important;
@@ -1062,7 +1062,7 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
@@ -1089,15 +1089,15 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
-  background: var(--clr-accent-1, #38bdf8) !important;
+  background: var(--clr-accent-1, var(--quad-c)) !important;
   color: #cccccc !important;
-  border: 1.5px solid var(--clr-accent-1, #38bdf8) !important;
+  border: 1.5px solid var(--clr-accent-1, var(--quad-c)) !important;
   box-shadow: none !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -1127,7 +1127,7 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 40px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: 10px;
   color: #cccccc;
   padding: 0 10px;
   font-size: 12px;
@@ -1136,7 +1136,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-input-text:focus {
-  border-color: var(--clr-accent-1, #38bdf8);
+  border-color: var(--clr-accent-1, var(--quad-c));
   box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
 }
 
@@ -1165,7 +1165,7 @@ html[data-institution="TOP"] .conv-modal-header {
 .conv-pillar-card {
   background: var(--hdr-dark) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   padding: 10px 8px !important;
   text-align: center !important;
   display: flex !important;
@@ -1195,7 +1195,7 @@ html[data-institution="TOP"] .conv-modal-header {
 .conv-feedback-box {
   background: var(--hdr-dark) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   padding: 10px 10px !important;
   text-align: left !important;
   box-sizing: border-box !important;
@@ -1252,7 +1252,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-vocab-chip.used {
-  color: #38bdf8 !important;
+  color: var(--quad-c) !important;
   font-weight: var(--fw-title);
   text-decoration: none !important;
   opacity: 1 !important;
@@ -1320,11 +1320,11 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 40px;
   min-height: 40px;
   padding: 0 !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   white-space: nowrap;
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16);
-  border: 1px solid var(--primary-tactical, #38bdf8);
-  color: #38bdf8;
+  border: 1px solid var(--primary-tactical, var(--quad-c));
+  color: var(--quad-c);
 }
 
 .conv-call-strip-card {
@@ -1429,7 +1429,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-pair-name-top {
-  color: #38bdf8;
+  color: var(--quad-c);
 }
 
 .conv-pair-name-bottom {
@@ -1508,16 +1508,16 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .is-trio-bar .conv-share-segment-b {
   background: var(--grade-a, #22c55e);
-  color: #0f172a;
+  color: #ffffff;
 }
 
 .conv-deadline-pill {
   font-size: 12px;
   font-weight: var(--fw-title);
-  color: #38bdf8;
+  color: var(--quad-c);
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 4px 10px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1555,8 +1555,8 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .conv-btn-mic-on {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16) !important;
-  border: 1px solid var(--primary-tactical, #38bdf8) !important;
-  color: #38bdf8 !important;
+  border: 1px solid var(--primary-tactical, var(--quad-c)) !important;
+  color: var(--quad-c) !important;
 }
 
 .conv-btn-mic-muted {
@@ -1763,7 +1763,7 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .conv-waiting-banner {
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(244, 124, 45, 0.08);
   border: 1px dashed rgba(244, 124, 45, 0.4);
   color: #f47c2d;
@@ -1786,7 +1786,7 @@ html[data-institution="TOP"] .conv-modal-header {
   color: var(--clr-text-1);
   text-align: center;
   padding: 10px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--clr-surface-1);
   border: 1.5px solid var(--clr-border-subtle);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
@@ -1811,7 +1811,7 @@ html[data-institution="TOP"] .conv-modal-header {
   border-radius: 10px;
   background: var(--dark-anchor);
   border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35);
-  color: #38bdf8;
+  color: var(--quad-c);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1918,7 +1918,7 @@ html[data-institution="TOP"] .conv-modal-header {
   .conv-mobile-tab {
     height: 40px;
     min-height: 40px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: var(--clr-bg-1, #0d1424);
     color: #94a3b8;
@@ -1933,7 +1933,7 @@ html[data-institution="TOP"] .conv-modal-header {
 
   .conv-mobile-tab.active {
     background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);
-    border-color: var(--primary-tactical, #38bdf8);
+    border-color: var(--primary-tactical, var(--quad-c));
     color: #cccccc;
   }
 
@@ -2242,7 +2242,7 @@ html[data-institution="TOP"] .conv-modal-header {
   align-items: center;
   gap: 6px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: var(--fw-strong);
   background: rgba(148, 163, 184, 0.16);
@@ -2285,7 +2285,7 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 30px;
   min-height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(var(--grade-a-rgb, 34, 197, 94), 0.16);
   border: 1px solid var(--grade-a, #22c55e);
   color: var(--grade-a, #22c55e);
@@ -2327,7 +2327,7 @@ html[data-institution="TOP"] .conv-modal-header {
   height: 40px;
   min-height: 40px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.25);
   background: rgba(148, 163, 184, 0.10);
   color: #94a3b8;
@@ -2583,7 +2583,7 @@ html[data-institution="TOP"] .conv-modal-header {
 }
 
 .conv-pairing-group.is-my-pair {
-  background: var(--tier-inset, #e4e4e4);
+  background: var(--tier-inset, var(--tier-surface, #f2f2f2));
   border: 2px solid var(--grade-a);
   box-shadow: none;
 }
@@ -2660,7 +2660,7 @@ html[data-theme="light"] .conv-room-layout .conv-card,
 html[data-theme="light"] .conv-room-layout .modal-box {
   background: #ffffff !important;
   color: #141414 !important;
-  border-color: var(--tier-hairline-strong, #e4e4e4) !important;
+  border-color: var(--tier-hairline-strong, var(--tier-surface, #f2f2f2)) !important;
 }
 html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
   background: var(--hdr-dark, var(--dark-anchor)) !important;
@@ -2689,7 +2689,7 @@ html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
 .conv-flow-start {
   background: var(--grade-a, #22c55e) !important;
   border-color: var(--grade-a, #22c55e) !important;
-  color: #090d16 !important;
+  color: #ffffff !important;
   box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35);
 }
 .conv-flow-next {
@@ -2710,7 +2710,7 @@ html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
 .conv-flow-next.is-ready-green {
   background: var(--grade-a, #22c55e) !important;
   border: 1.5px solid var(--grade-a, #22c55e) !important;
-  color: #090d16 !important;
+  color: #ffffff !important;
 }
 
 /* ============================================================
@@ -2853,7 +2853,7 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
   border: none !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
   cursor: default !important;
 }
 .conv-neutral-member-card.is-monochrome .conv-card-avatar,
@@ -2927,19 +2927,17 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
 }
 
 /* ============================================================
-   GLOBAL SATIN 3D EMBOSS & BORDERLESS DIALOGUE ROOM (SSOT)
+   GLOBAL CLAYMORPHISM & BORDERLESS DIALOGUE ROOM (SSOT)
    ============================================================ */
 html[data-theme="light"] #conv-theme-title-bar,
 html[data-theme="light"] .conv-unified-bar {
-  background-image: var(--satin-sheen-hdr) !important;
   border: none !important;
-  box-shadow: var(--satin-shadow-btn-dark) !important;
 }
 html[data-theme="light"] .conv-questions-wrap,
 html[data-theme="light"] #conv-questions-feed {
   border: none !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 
 /* ============================================================
@@ -2995,4 +2993,46 @@ html[data-institution="CEC"] .conv-turn-bubble.peer .conv-turn-meta {
 
 html[data-institution="CEC"] .conv-unified-bar.is-ready-blue {
   background: #15803d !important;
+}
+
+/* ============================================================
+   CLAYMORPHISM & SMOOTH MORPH — CONVERSATION / DIALOGUE (SSOT)
+   ============================================================ */
+html[data-theme="light"] .conv-card,
+html[data-theme="light"] .conv-modal-box,
+html[data-theme="light"] body.test-page.conv-embedded-mode #conv-card-prompts {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 18px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.90),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+}
+html[data-theme="light"] .conv-speaker-card-btn,
+html[data-theme="light"] .conv-turn-bubble,
+html[data-theme="light"] .conv-pillar-card,
+html[data-theme="light"] .conv-feedback-box,
+html[data-theme="light"] .conv-btn-ghost-sec,
+html[data-theme="light"] .conv-btn-solid-glow,
+html[data-theme="light"] .conv-unified-bar {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
+}
+html[data-theme="light"] .conv-input-text {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.24),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] .conv-speaker-card-btn:active,
+html[data-theme="light"] .conv-btn-ghost-sec:active,
+html[data-theme="light"] .conv-btn-solid-glow:active,
+html[data-theme="light"] .conv-unified-bar:active {
+  transform: scale(0.975) !important;
 }

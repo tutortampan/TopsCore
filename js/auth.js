@@ -142,11 +142,18 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
             const formattedInitName = toPersonTitleCase(label);
             const progMeta = [state.programName, state.batchName].filter(Boolean).join(' ');
             const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
+            const isTopInst = String(document.documentElement.getAttribute('data-institution') || window.__FORCED_INSTITUTION || state.institutionName || '').trim().toUpperCase() === 'TOP';
+            const instLogoSrc = isTopInst ? 'icons/top-logo.svg' : 'icons/cec-logo.svg';
+            const instLogoAlt = isTopInst ? 'TOP' : 'CEC';
+            const instLogoCls = isTopInst ? 'person-bento-inst-logo person-bento-inst-logo--top' : 'person-bento-inst-logo person-bento-inst-logo--cec';
             selLabel.innerHTML = `
               <div class="gate-student-card person-bento-card">
-                <div class="person-bento-head">
-                  <div class="gate-student-meta-name person-bento-name">${escHtml(formattedInitName)}</div>
-                  <div class="person-bento-meta">${escHtml(progMeta || 'Student')}</div>
+                <div class="person-bento-head person-bento-head--2line">
+                  <div class="person-bento-head-text">
+                    <div class="gate-student-meta-name person-bento-name">${escHtml(formattedInitName)}</div>
+                    <div class="person-bento-meta">${escHtml(progMeta || 'Student')}</div>
+                  </div>
+                  <img src="${instLogoSrc}" alt="${instLogoAlt}" class="${instLogoCls}" />
                 </div>
                 <div class="person-bento-body">
                   <div class="gate-student-avatar-wrap person-bento-avatar">

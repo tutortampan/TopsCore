@@ -798,12 +798,12 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
           const attId = item.latestAtt?.id || '';
           const isSubmitted = ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(item.latestSt);
           const timeBtnHtml = (attId && !isSubmitted)
-            ? `<button type="button" class="btn-inline-add-time" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Adjust Time (±mins) for ${escapeHtml(item.student.name)}" style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.45); color:#facc15; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">&plusmn;Time</button>`
+            ? `<button type="button" class="btn-inline-add-time" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Adjust Time (±mins) for ${escapeHtml(item.student.name)}" style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.45); color:#facc15; border-radius:10px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">&plusmn;Time</button>`
             : '';
           const reopenBtnHtml = (attId && isSubmitted)
-            ? `<button type="button" class="btn-inline-reopen-attempt" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Reopen Exam (+30m) for ${escapeHtml(item.student.name)}" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:var(--quad-c); border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Reopen</button>`
+            ? `<button type="button" class="btn-inline-reopen-attempt" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Reopen Exam (+30m) for ${escapeHtml(item.student.name)}" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color:var(--quad-c); border-radius:10px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Reopen</button>`
             : '';
-          const expelBtnHtml = `<button type="button" class="btn-inline-expel-student" data-student-id="${escapeHtml(item.student.id)}" data-student-name="${escapeHtml(item.student.name)}" data-theme="${escapeHtml(theme?.code || '')}" data-exam-key="${escapeHtml(cardExamKey)}" title="Expel ${escapeHtml(item.student.name)} from Exam" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); color:#ef4444; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Expel</button>`;
+          const expelBtnHtml = `<button type="button" class="btn-inline-expel-student" data-student-id="${escapeHtml(item.student.id)}" data-student-name="${escapeHtml(item.student.name)}" data-theme="${escapeHtml(theme?.code || '')}" data-exam-key="${escapeHtml(cardExamKey)}" title="Expel ${escapeHtml(item.student.name)} from Exam" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); color:#ef4444; border-radius:10px; padding:2px 6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; line-height:1.2;">Expel</button>`;
           actionCellHtml = `<div style="display:inline-flex; align-items:center; justify-content:center; gap:5px;">${timeBtnHtml}${reopenBtnHtml}${expelBtnHtml}</div>`;
         }
         return `
@@ -816,7 +816,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
       }).join('');
 
   return `
-    <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-surface-card, #ffffff); border: 1px solid var(--admin-border-subtle, rgba(0,0,0,0.08)); border-radius: 8px; box-sizing: border-box;">
+    <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-surface-card, #ffffff); border: 1px solid var(--admin-border-subtle, rgba(0,0,0,0.08)); border-radius: 10px; box-sizing: border-box;">
       <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; margin: 0;">
         <thead>
           <tr style="height: 30px;">
@@ -939,7 +939,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
       }).join('');
 
   return `
-    <div class="card" style="background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+    <div class="card" style="background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
       <div style="font-size: 12px; font-weight:var(--fw-strong); color: #cccccc; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; flex-shrink: 0;">
         <span style="font-size: 12px; font-weight:var(--fw-strong); color: #ef4444; text-transform: uppercase; letter-spacing: 0.04em;">
           EXAM ELIGIBILITY &bull; STUDENT MONITOR
@@ -948,7 +948,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
           ${examThemes.length} Exams &bull; ${eligibleTotal}/${items.length} Eligible
         </span>
       </div>
-      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; position: relative !important; border-radius: 6px;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; position: relative !important; border-radius: 10px;">
         <table class="table admin-standard-table" style="width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
@@ -1244,7 +1244,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 1: Open Test Session (Normal / Remedial) — Standardized Slim Floating Window (Phase 610 Mobile-Ready) -->
     <div id="modal-theme-open-session" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px;">
-      <div class="modal-box" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
+      <div class="modal-box" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
 
         <!-- 1. Header (Standardized 40px Dark Banner, Single-Line ALL CAPS) -->
         <div class="modal-header title-area" style="height:40px; min-height:40px; max-height:40px; padding:0 10px; border-bottom:none; display:flex; justify-content:flex-start; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important; overflow:hidden;">
@@ -1255,12 +1255,12 @@ export async function renderClassTestSessions(container, context = {}) {
         <div style="display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; background:var(--admin-surface-card, #ffffff);">
 
           <!-- TOP CONFIG SECTION: Exam Selector (if >1 exam), Batch, Modules (Dropdowns), Duration, Tutor Override -->
-          <div style="padding:10px; display:flex; flex-direction:column; gap:10px; background:var(--admin-surface-subtle, #e4e4e4); border-bottom:1px solid #cbd5e1; flex-shrink:0;">
+          <div style="padding:10px; display:flex; flex-direction:column; gap:10px; background:var(--admin-surface-subtle, var(--tier-surface, #f2f2f2)); border-bottom:1px solid #cbd5e1; flex-shrink:0;">
 
             <!-- Row 0: Exam Selector (Shown when class has multiple exams) -->
             <div id="open-modal-exam-select-row" style="${themesData.length > 1 ? 'display:block;' : 'display:none;'}">
               <label for="open-modal-exam-select" class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:var(--quad-c); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:block;">1. Select Exam</label>
-              <select id="open-modal-exam-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px; cursor:pointer;">
+              <select id="open-modal-exam-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); color:#cccccc; padding:2px 8px; border-radius:10px; font-weight:var(--fw-strong); font-size:12px; cursor:pointer;">
                 ${themesData.map((t, idx) => {
                   const key = getExamItemKey(t, idx);
                   const label = t.isNonVocab
@@ -1277,21 +1277,21 @@ export async function renderClassTestSessions(container, context = {}) {
               <div>
                 <label class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:#cccccc; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:block;">${themesData.length > 1 ? '2. Target Batch' : '1. Target Batch'}</label>
                 ${isSingleBatch ? `
-                  <div style="height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); border-radius:5px; padding:0 10px; display:flex; align-items:center; color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">
+                  <div style="height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); border-radius:10px; padding:0 10px; display:flex; align-items:center; color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">
                     Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')}
                   </div>
                   <select id="open-modal-batch-select" class="form-control" style="display:none;">
                     <option value="${_selectedBatchId}" selected>Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')}</option>
                   </select>
                 ` : `
-                  <select id="open-modal-batch-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px;">
+                  <select id="open-modal-batch-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:10px; font-weight:var(--fw-strong); font-size:12px;">
                     ${effectiveBatches.map(b => `<option value="${b.id}" ${b.id === _selectedBatchId ? 'selected' : ''}>Batch ${escapeHtml(b.name || b.id)}</option>`).join('')}
                   </select>
                 `}
               </div>
 
               <!-- Enrolled Students Counter Badge -->
-              <div style="height:30px; padding:0 10px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.16); border-radius:5px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-sizing:border-box; white-space:nowrap;">
+              <div style="height:30px; padding:0 10px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.16); border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-sizing:border-box; white-space:nowrap;">
                 <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;">Enrolled</span>
                 <span id="open-modal-student-count" style="color:var(--primary-tactical); font-weight:var(--fw-strong); font-size:12px; white-space:nowrap;">0 / 0 selected</span>
               </div>
@@ -1301,7 +1301,7 @@ export async function renderClassTestSessions(container, context = {}) {
             <div id="open-modal-vocab-modules-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <label class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:var(--primary-tactical); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; display:block;">Words Module</label>
-                <select id="open-modal-words-module-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px;">
+                <select id="open-modal-words-module-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:10px; font-weight:var(--fw-strong); font-size:12px;">
                   <option value="multiple_choice">Recognition Module</option>
                   <option value="spoken">Spoken Module</option>
                   <option value="written" selected>Written Module</option>
@@ -1310,7 +1310,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
               <div>
                 <label class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:var(--quad-d); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; display:block;">Phrases Module</label>
-                <select id="open-modal-phrases-module-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px;">
+                <select id="open-modal-phrases-module-select" class="form-control" style="width:100%; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.22); color:#cccccc; padding:2px 8px; border-radius:10px; font-weight:var(--fw-strong); font-size:12px;">
                   <option value="multiple_choice" selected>Recognition Module</option>
                   <option value="spoken">Spoken Module</option>
                   <option value="written">Written Module</option>
@@ -1319,7 +1319,7 @@ export async function renderClassTestSessions(container, context = {}) {
             </div>
 
             <!-- Row 2B: Non-Vocab Class Exam Details (Dedicated for Basic English, Speaking, Storytelling, etc.) -->
-            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:6px; padding:8px 10px; display:none; flex-direction:column; gap:4px;">
+            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:var(--admin-bg-card, #111111); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:10px; padding:8px 10px; display:none; flex-direction:column; gap:4px;">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                 <span style="color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform:uppercase;">Exam:</span>
                 <span id="open-modal-nonvocab-exam-title" style="color:#cccccc; font-weight:var(--fw-strong); white-space:nowrap; overflow:hidden; max-width:320px;">—</span>
@@ -1334,7 +1334,7 @@ export async function renderClassTestSessions(container, context = {}) {
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
               <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
                 <label class="form-label" style="font-weight:var(--fw-strong); font-size:12px; color:#cccccc; text-transform:uppercase; letter-spacing:0.04em; margin:0; white-space:nowrap;">Duration:</label>
-                <input type="number" id="open-modal-duration-input" class="form-control" value="60" min="5" max="360" step="5" style="width:65px; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.25); color:#cccccc; padding:2px 6px; border-radius:5px; font-weight:var(--fw-strong); font-size:12px; text-align:center; flex-shrink:0;">
+                <input type="number" id="open-modal-duration-input" class="form-control" value="60" min="5" max="360" step="5" style="width:65px; height:30px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.25); color:#cccccc; padding:2px 6px; border-radius:10px; font-weight:var(--fw-strong); font-size:12px; text-align:center; flex-shrink:0;">
                 <span id="open-modal-duration-suggestion-text" style="font-size:12px; color:var(--grade-c); font-weight:var(--fw-strong); white-space:nowrap; overflow:hidden; ">60 min</span>
               </div>
 
@@ -1352,13 +1352,13 @@ export async function renderClassTestSessions(container, context = {}) {
             <!-- Search + sort + select buttons with Strict 10px Gap -->
             <div style="display:flex; gap:10px; align-items:center; flex-shrink:0;">
               <input type="text" id="open-modal-student-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; flex:1; min-width:100px; background:#ffffff; border:1px solid #cbd5e1; color:#141414; border-radius:10px; font-weight:var(--fw-body);">
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-sort" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap; background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">A → Z</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-select-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">All</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-deselect-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">None</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-sort" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap; background:var(--tier-surface, #f2f2f2); border:1px solid #cbd5e1; color:#141414; border-radius:10px;">A → Z</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-select-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--tier-surface, #f2f2f2); border:1px solid #cbd5e1; color:#141414; border-radius:10px;">All</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-deselect-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--tier-surface, #f2f2f2); border:1px solid #cbd5e1; color:#141414; border-radius:10px;">None</button>
             </div>
 
             <!-- Student Table (Scrollable within container) -->
-            <div class="table-wrap" style="flex:1; min-height:180px; overflow-y:auto; border:1px solid rgba(255,255,255,0.12); border-radius:6px; background:var(--admin-surface-subtle, #0d1424);">
+            <div class="table-wrap" style="flex:1; min-height:180px; overflow-y:auto; border:1px solid rgba(255,255,255,0.12); border-radius:10px; background:var(--admin-surface-subtle, #0d1424);">
               <table class="table" style="width:100%; border-collapse:collapse; font-size:12px; display:table; margin:0; table-layout:fixed;">
                 <thead>
                   <tr style="background:var(--admin-bg-card, #111111); border-bottom:1.5px solid rgba(255,255,255,0.18); height:40px;">
@@ -1396,7 +1396,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 2: Add Late Arrival Students to Live Session (Window L3) -->
     <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
@@ -1414,7 +1414,7 @@ export async function renderClassTestSessions(container, context = {}) {
           <!-- Session Info Row (Mode Badge, Remaining Time, Tutor Override) -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap;">
             <div style="display:flex; align-items:center; gap:8px;">
-              <span id="late-modal-mode-badge" style="font-size:12px; font-weight:var(--fw-strong); padding:3px 10px; border-radius:5px; text-transform:uppercase; background:rgba(34, 197, 94,0.12); border:1px solid var(--grade-a); color:var(--grade-a);">
+              <span id="late-modal-mode-badge" style="font-size:12px; font-weight:var(--fw-strong); padding:3px 10px; border-radius:10px; text-transform:uppercase; background:rgba(34, 197, 94,0.12); border:1px solid var(--grade-a); color:var(--grade-a);">
                 EXAM SESSION
               </span>
               <span style="font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:4px;">
@@ -1430,17 +1430,17 @@ export async function renderClassTestSessions(container, context = {}) {
 
           <!-- Search & Selection Toolbar Row (Strict 30px Height Controls) -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <input type="text" id="late-modal-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; flex:1; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:#cccccc; border-radius:5px;">
+            <input type="text" id="late-modal-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; flex:1; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:#cccccc; border-radius:10px;">
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-select-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc;">All</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-deselect-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc;">None</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-select-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc;">All</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-deselect-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc;">None</button>
             </div>
           </div>
         </div>
 
         <!-- Student Table Container (Zero-Truncation & Standardized Dimensions per §4.2) -->
         <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box; min-height:220px;">
-          <div class="table-wrap" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:6px;">
+          <div class="table-wrap" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:10px;">
             <table class="admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:40px;">
@@ -1465,7 +1465,7 @@ export async function renderClassTestSessions(container, context = {}) {
         <!-- Standardized 60px CTA Area Invariant (Solid Navy, Left Red Cancel & Right Green Add) -->
         <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1475,7 +1475,7 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
 
           <!-- Confirm Add Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:12px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:1.5px solid var(--grade-a); box-shadow: none !important; cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:1.5px solid var(--grade-a); box-shadow: none !important; cursor:pointer;">
             Add to Test Now
           </button>
         </div>
@@ -1484,7 +1484,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 3: Live Test Session Monitor & Student Controller (Window L2) -->
     <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
@@ -1501,30 +1501,30 @@ export async function renderClassTestSessions(container, context = {}) {
         <!-- Standardized In-Window Sub-Panel & Toolbar (40px Height, 10px Gap) -->
         <div style="padding:0 20px; height:40px; min-height:40px; max-height:40px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; background:var(--admin-bg-card, #111111); border-bottom:1px solid rgba(255,255,255,0.08); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; gap:8px; flex-wrap:nowrap; align-items:center;" id="live-modal-filter-tabs">
-            <button type="button" class="btn live-filter-btn active" data-filter="all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; white-space:nowrap;">All (<span id="tab-cnt-all">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="in_progress" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; white-space:nowrap;">In Progress (<span id="tab-cnt-in-progress">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="submitted" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; white-space:nowrap;">Submitted (<span id="tab-cnt-submitted">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="not_started" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; white-space:nowrap;">Not Started (<span id="tab-cnt-not-started">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="alarm" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:5px; white-space:nowrap;">Alarm (<span id="tab-cnt-alarm">0</span>)</button>
+            <button type="button" class="btn live-filter-btn active" data-filter="all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; white-space:nowrap;">All (<span id="tab-cnt-all">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="in_progress" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; white-space:nowrap;">In Progress (<span id="tab-cnt-in-progress">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="submitted" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; white-space:nowrap;">Submitted (<span id="tab-cnt-submitted">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="not_started" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; white-space:nowrap;">Not Started (<span id="tab-cnt-not-started">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="alarm" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; white-space:nowrap;">Alarm (<span id="tab-cnt-alarm">0</span>)</button>
           </div>
 
           <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-            <button type="button" class="btn btn-secondary" id="btn-live-modal-refresh" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:6px; border-radius:5px; color:#cccccc; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); white-space:nowrap; cursor:pointer;" title="Manual Refresh">
+            <button type="button" class="btn btn-secondary" id="btn-live-modal-refresh" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:6px; border-radius:10px; color:#cccccc; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); white-space:nowrap; cursor:pointer;" title="Manual Refresh">
               Refresh
             </button>
-            <select id="live-modal-poll-interval" class="form-control" style="font-size:12px; height:30px; padding:0 6px; width:95px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:var(--admin-text-main, #cbd5e1); border-radius:5px; cursor:pointer;" title="Auto-Refresh Interval (Default: Off)">
+            <select id="live-modal-poll-interval" class="form-control" style="font-size:12px; height:30px; padding:0 6px; width:95px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:var(--admin-text-main, #cbd5e1); border-radius:10px; cursor:pointer;" title="Auto-Refresh Interval (Default: Off)">
               <option value="0" selected>Off (Manual)</option>
               <option value="30">Every 30s</option>
               <option value="60">Every 60s</option>
             </select>
             <span id="live-modal-last-refreshed" style="font-size:12px; font-weight:var(--fw-body); color:var(--admin-text-muted, #94a3b8); white-space:nowrap;">Manual Refresh</span>
-            <input type="text" id="live-modal-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; width:130px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:#cccccc; border-radius:5px;">
+            <input type="text" id="live-modal-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; width:130px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.18); color:#cccccc; border-radius:10px;">
           </div>
         </div>
 
         <!-- Sortable Live Monitor Table Container (Zero Horizontal Scroll & Fixed Layout per §1.1 & §4.4) -->
         <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:6px;">
+          <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:10px;">
             <table class="live-monitor-table admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:75px;">
@@ -1557,26 +1557,26 @@ export async function renderClassTestSessions(container, context = {}) {
         <!-- Standardized 60px CTA Panel (Solid Navy, Left Red Close CTA & Right Operational Panel) -->
         <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Left: Bottom-Left Close CTA Invariant (Red Accent) -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
           <!-- Right Operational Controls: NORMAL/REMEDIAL -> EDIT TIME -> TIME (Standard 40px Height) -->
           <div style="display:flex; align-items:center; gap:10px;">
             <!-- 1. Keterangan Normal/Remedial (40px Height) -->
-            <button type="button" class="btn btn-session-mode mode-normal" id="live-modal-mode-badge" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; border:1.5px solid rgba(34, 197, 94,0.4); background:rgba(34, 197, 94,0.08); color:var(--grade-a); cursor:default; text-transform:uppercase; white-space:nowrap;" title="Session Mode">
+            <button type="button" class="btn btn-session-mode mode-normal" id="live-modal-mode-badge" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; border:1.5px solid rgba(34, 197, 94,0.4); background:rgba(34, 197, 94,0.08); color:var(--grade-a); cursor:default; text-transform:uppercase; white-space:nowrap;" title="Session Mode">
               NORMAL (FULL SCORE)
             </button>
 
             <!-- 2. Edit Session Time Button (40px Height) -->
             <div style="position:relative; display:inline-block;" id="live-modal-add-time-wrapper">
-              <button type="button" class="btn btn-session-edit-time" id="btn-live-modal-add-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.22); color:var(--grade-c); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; white-space:nowrap;" title="Adjust Remaining Exam Time (+ / -)">
+              <button type="button" class="btn btn-session-edit-time" id="btn-live-modal-add-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.22); color:var(--grade-c); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; white-space:nowrap;" title="Adjust Remaining Exam Time (+ / -)">
                 <span>EDIT TIME</span>
                 <span style="font-size:12px;">▲</span>
               </button>
-              <div id="live-modal-add-time-menu" class="hidden" style="position:absolute; right:0; bottom:calc(100% + 8px); background:var(--admin-bg-card, #111111); border:2px solid var(--grade-c); border-radius:8px; box-shadow:0 16px 36px rgba(0,0,0,0.92); z-index:99999; width:220px; padding:8px; display:none; flex-direction:column; gap:6px;">
+              <div id="live-modal-add-time-menu" class="hidden" style="position:absolute; right:0; bottom:calc(100% + 8px); background:var(--admin-bg-card, #111111); border:2px solid var(--grade-c); border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92); z-index:99999; width:220px; padding:8px; display:none; flex-direction:column; gap:6px;">
                 <!-- Yellow Header Banner -->
-                <div style="background:rgba(var(--grade-c-rgb), 0.12); border:1px solid rgba(var(--grade-c-rgb), 0.4); color:var(--grade-c); font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:5px; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; justify-content:space-between;">
+                <div style="background:rgba(var(--grade-c-rgb), 0.12); border:1px solid rgba(var(--grade-c-rgb), 0.4); color:var(--grade-c); font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; justify-content:space-between;">
                   <span>ADJUST SESSION TIME</span>
                   <span style="font-size:12px; background:var(--admin-bg-card, #111111); color:var(--grade-c); padding:1px 5px; border-radius:3px;">LIVE</span>
                 </div>
@@ -1587,16 +1587,16 @@ export async function renderClassTestSessions(container, context = {}) {
                     ADD TIME (+)
                   </div>
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <button type="button" class="btn-add-time-option" data-mins="5" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="5" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       +5 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="10" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="10" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       +10 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="15" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="15" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       +15 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="30" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="30" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       +30 Min
                     </button>
                   </div>
@@ -1608,30 +1608,30 @@ export async function renderClassTestSessions(container, context = {}) {
                     REDUCE TIME (-)
                   </div>
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <button type="button" class="btn-add-time-option" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -5 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -10 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -15 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -30 Min
                     </button>
                   </div>
                 </div>
 
                 <!-- Section 3: Custom Button -->
-                <button type="button" id="btn-add-time-custom" style="width:100%; text-align:center; background:rgba(var(--grade-c-rgb), 0.07); border:1px dashed rgba(var(--grade-c-rgb), 0.5); color:var(--grade-c); padding:6px 8px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:2px;">
+                <button type="button" id="btn-add-time-custom" style="width:100%; text-align:center; background:rgba(var(--grade-c-rgb), 0.07); border:1px dashed rgba(var(--grade-c-rgb), 0.5); color:var(--grade-c); padding:6px 8px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:2px;">
                   Custom Minutes (+ / -)...
                 </button>
               </div>
             </div>
 
             <!-- 3. Time Button (40px Height) -->
-            <button type="button" class="btn btn-session-time" id="btn-live-modal-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.15); color:#cccccc; display:inline-flex; align-items:center; gap:6px; cursor:default; white-space:nowrap;" title="Remaining Exam Time">
+            <button type="button" class="btn btn-session-time" id="btn-live-modal-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.15); color:#cccccc; display:inline-flex; align-items:center; gap:6px; cursor:default; white-space:nowrap;" title="Remaining Exam Time">
               <span style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">TIME:</span>
               <span id="live-modal-remaining" style="font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#cccccc;">--m</span>
             </button>
@@ -1644,21 +1644,21 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 4: Kick Student Confirmation Modal -->
     <div id="modal-kick-student-confirm" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:10005; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:2px solid var(--grade-e); border-radius:12px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 20px 50px rgba(var(--grade-e-rgb),0.35);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:2px solid var(--grade-e); border-radius:10px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 20px 50px rgba(var(--grade-e-rgb),0.35);">
         <div style="height:60px; min-height:60px; max-height:60px; padding:0 20px; background:var(--admin-bg-card, #111111); border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-sizing:border-box;">
           <h4 style="margin:0; font-family:'Inter',sans-serif; font-size:16px; font-weight:var(--fw-strong); color:var(--grade-e); text-transform:uppercase; letter-spacing:0.5px;">EXPEL STUDENT FROM EXAM</h4>
           <div id="kick-confirm-student-name" style="font-family:'Inter',sans-serif; font-size:12px; font-weight:var(--fw-body); color:var(--admin-text-muted, #94a3b8); margin-top:2px;">Student Name</div>
         </div>
         <div style="padding:20px 20px; font-size:12px; color:var(--admin-text-main, #cbd5e1); display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
           <div style="font-family:'Inter',sans-serif; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1);">Select an action for the student's active exam attempt:</div>
-          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
             <input type="radio" name="kick_action" value="submit" checked style="margin-top:2px; cursor:pointer;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-weight:var(--fw-strong); color:#cccccc; font-size:12px;">Submit &amp; Grade Current Answers</div>
               <div style="font-family:'Inter',sans-serif; font-size:12px; font-weight:var(--fw-body); color:var(--admin-text-muted, #94a3b8); margin-top:2px;">Student's exam is stopped immediately. Current answers are saved and graded automatically.</div>
             </div>
           </label>
-          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
             <input type="radio" name="kick_action" value="cancel" style="margin-top:2px; cursor:pointer;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-weight:var(--fw-strong); color:var(--grade-e); font-size:12px;">Cancel Exam (Score 0 / Cancelled)</div>
@@ -1667,8 +1667,8 @@ export async function renderClassTestSessions(container, context = {}) {
           </label>
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:var(--dark-anchor); box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-confirm-kick" style="height:30px; min-height:30px; line-height:30px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow: none !important;">
+          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-confirm-kick" style="height:30px; min-height:30px; line-height:30px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow: none !important;">
             Expel Now
           </button>
         </div>
@@ -1677,7 +1677,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 5: Student Alarm Detail & Forgive Modal -->
     <div id="modal-student-alarm-detail" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter: none; display:flex; align-items:center; justify-content:center; z-index:10010; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(var(--grade-e-rgb),0.35); border-radius:12px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(var(--grade-e-rgb),0.35); border-radius:10px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <div style="height:60px; min-height:60px; max-height:60px; padding:0 20px; background:var(--admin-bg-card, #111111); border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-sizing:border-box;">
           <h4 id="alarm-detail-student-name" style="margin:0; font-family:'Inter',sans-serif; font-size:16px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.5px;">STUDENT INTEGRITY &amp; TAB-SWITCH ALARMS</h4>
         </div>
@@ -1685,8 +1685,8 @@ export async function renderClassTestSessions(container, context = {}) {
           <!-- Items injected dynamically -->
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); background:var(--admin-bg-card, #111111); display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-clear-student-alarms" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,255,0,0.12); border:1.5px solid var(--grade-c); color:var(--grade-c); font-size:12px; font-weight:var(--fw-strong); padding:0 20px; border-radius:4px; cursor:pointer; box-sizing:border-box;">
+          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-clear-student-alarms" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,255,0,0.12); border:1.5px solid var(--grade-c); color:var(--grade-c); font-size:12px; font-weight:var(--fw-strong); padding:0 20px; border-radius:10px; cursor:pointer; box-sizing:border-box;">
             Reset / Forgive Student Alarms
           </button>
         </div>
@@ -1913,14 +1913,14 @@ export function renderThemeAnalyticsColumn(theme, questions = []) {
   const countLabel = (!questions || questions.length === 0) ? '0 Missed Items' : `${questions.length} Missed Items`;
 
   return `
-    <div class="card" style="background: var(--admin-bg-card, #111111); border: 1px solid ${borderRgba}; border-radius: 8px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; box-shadow: 0 4px 16px rgba(0,0,0,0.3); flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+    <div class="card" style="background: var(--admin-bg-card, #111111); border: 1px solid ${borderRgba}; border-radius: 10px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; box-shadow: 0 4px 16px rgba(0,0,0,0.3); flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
       <div class="analytics-card-header" style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-main, #cccccc); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; flex-shrink: 0;">
         <span style="white-space: nowrap; overflow: hidden; font-size: 12px; font-weight:var(--fw-strong); color: ${color};">
           <span style="color: ${color};">${code}</span> - ${escapeHtml(name)} <span class="analytics-card-subtitle" style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">Analytics</span>
         </span>
         <span class="analytics-card-count" style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body); flex-shrink: 0;">${countLabel}</span>
       </div>
-      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden; position: relative !important; border-radius: 6px;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden; position: relative !important; border-radius: 10px;">
         <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; display: table; margin: 0; table-layout: fixed;">
           <thead>
             <tr>
@@ -2002,7 +2002,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
 function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}) {
   if (!theme) {
     return `
-      <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #111111); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
+      <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #111111); border: 1px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
         <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em;">No Active Theme Exam</span>
         <span style="font-size: 12px; color: #64748b; margin-top: 4px;">This class does not have thematic exam milestones configured.</span>
       </div>
@@ -2184,7 +2184,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
   const topBlock = `
     <div style="display: flex; flex-direction: column;">
       <!-- Line 1: Canonical 40px Title Area (Zero Pill, 16px Inter 800 ALL CAPS, Left-Aligned + Icon) -->
-      <div class="title-area title-area-board" style="border-radius: 9px 9px 0 0 !important; padding: 0 10px !important;">
+      <div class="title-area title-area-board" style="border-radius: 10px 10px 0 0 !important; padding: 0 10px !important;">
         <div class="title-left-group" style="min-width: 0; flex: 1;">
           <div class="title-icon-box">${getSvgIcon('zap', 16)}</div>
           <h3 class="title-text" style="margin: 0; white-space: nowrap; overflow: hidden; " title="Exam ${resolvedIdx + 1} - ${isNonVocab ? escapeHtml(name) : `${code} - ${escapeHtml(name)}`}">
@@ -2212,7 +2212,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
         </div>
 
         <!-- Line 3: Standard 12px Metadata Box (Shared SSOT renderer: js/components/exam-card.js) -->
-        <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4;">
+        <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4;">
           ${renderExamCardMetaRows([
             { label: 'Question Count:', valueHtml: String(isNonVocab ? questionCountStr : (hasExam ? examQ : (wCount + pCount))) },
             ...(!isNonVocab ? [
@@ -2273,7 +2273,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
             TIME
           </button>
           <div id="card-add-time-menu-${code}" class="card-add-time-menu" style="display:none; position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); background:var(--dark-anchor); border:2px solid var(--grade-c); border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92), 0 0 14px rgba(var(--grade-c-rgb), 0.18); z-index:99999; width:220px; padding:8px; flex-direction:column; gap:6px;">
-            <div style="background:var(--grade-c); color:#ffffff; font-weight:var(--fw-strong); font-size: 12px; padding:5px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
+            <div style="background:var(--grade-c); color:#ffffff; font-weight:var(--fw-strong); font-size: 12px; padding:5px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
               <span>EDIT TIME &bull; THEME ${code}</span>
               <span style="font-size: 12px; background:rgba(0,0,0,0.25); color:#ffffff; padding:1px 5px; border-radius:3px; font-weight:var(--fw-strong);">SESSION</span>
             </div>
@@ -2284,10 +2284,10 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 ADD TIME (+)
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="5" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+5m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="10" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+10m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="15" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+15m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="30" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+30m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="5" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+5m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="10" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+10m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="15" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+15m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="30" style="background:rgba(var(--grade-a-rgb), 0.08); border:1px solid rgba(var(--grade-a-rgb), 0.4); color:var(--grade-a, #22c55e); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">+30m</button>
               </div>
             </div>
 
@@ -2297,14 +2297,14 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 REDUCE TIME (-)
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-5m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-10m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-15m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:5px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-30m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-5m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-10m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-15m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-30m</button>
               </div>
             </div>
 
-            <button type="button" class="btn-card-add-time-custom" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" style="width:100%; text-align:center; background:rgba(var(--grade-c-rgb), 0.07); border:1px dashed rgba(var(--grade-c-rgb), 0.5); color:var(--grade-c); padding:6px 8px; border-radius:6px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:2px;">
+            <button type="button" class="btn-card-add-time-custom" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" style="width:100%; text-align:center; background:rgba(var(--grade-c-rgb), 0.07); border:1px dashed rgba(var(--grade-c-rgb), 0.5); color:var(--grade-c); padding:6px 8px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:2px;">
               Custom Minutes (+ / -)...
             </button>
           </div>
@@ -2316,7 +2316,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
             MODE
           </button>
           <div id="card-edit-mode-menu-${code}" class="card-edit-mode-menu" style="display:none; position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); background:var(--admin-bg-card, #111111); border:2px solid var(--quad-c); border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92), 0 0 14px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); z-index:99999; width:230px; padding:8px; flex-direction:column; gap:6px;">
-            <div style="background:var(--quad-c); color:#0f172a; font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
+            <div style="background:var(--quad-c); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
               <span>LIVE MODALITY &bull; THEME ${code}</span>
               <span style="font-size:12px; background:rgba(0,0,0,0.25); color:#0f172a; padding:1px 5px; border-radius:3px; font-weight:var(--fw-strong);">AUTO NEXT</span>
             </div>
@@ -2328,9 +2328,9 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 <span id="label-live-words-${code}" style="color:#cccccc; font-weight:var(--fw-strong);">${curWordsMode}</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
               </div>
             </div>
 
@@ -2341,9 +2341,9 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 <span id="label-live-phrases-${code}" style="color:#cccccc; font-weight:var(--fw-strong);">${curPhrasesMode}</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="written" style="background:${curPhrasesMode === 'written' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="multiple_choice" style="background:${curPhrasesMode === 'multiple_choice' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="spoken" style="background:${curPhrasesMode === 'spoken' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="written" style="background:${curPhrasesMode === 'written' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="multiple_choice" style="background:${curPhrasesMode === 'multiple_choice' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="spoken" style="background:${curPhrasesMode === 'spoken' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
               </div>
             </div>
 
@@ -4920,12 +4920,12 @@ async function openThemeLiveMonitorModal(container, theme, context) {
           <td style="padding:6px 4px; text-align:center; white-space:nowrap; border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
               ${item.targetAtt?.id && item.status === 'submitted' ? `
-                <button type="button" class="btn btn-xs btn-student-reopen-attempt" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; border:1px solid var(--quad-c); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); color:var(--quad-c); cursor:pointer;" title="Reopen submitted/auto-submitted exam (+30m)">
+                <button type="button" class="btn btn-xs btn-student-reopen-attempt" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; border:1px solid var(--quad-c); background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); color:var(--quad-c); cursor:pointer;" title="Reopen submitted/auto-submitted exam (+30m)">
                   Reopen
                 </button>
               ` : ''}
               ${item.targetAtt?.id && item.status === 'in_progress' ? `
-                <button type="button" class="btn btn-xs btn-student-add-time" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; cursor:pointer;" title="Adjust remaining time for this student">
+                <button type="button" class="btn btn-xs btn-student-add-time" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; cursor:pointer;" title="Adjust remaining time for this student">
                   ±Time
                 </button>
               ` : ''}
@@ -5235,7 +5235,7 @@ function openStudentAlarmDetailModal(container, student, alarmsList = [], theme,
           ? new Date(item.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
           : '-';
         return `
-          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:10px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-sizing:border-box;">
+          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:10px; padding:10px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-sizing:border-box;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-size:12px; display:flex; align-items:center; gap:6px;">
                 <span style="font-weight:var(--fw-strong); color:var(--grade-e);">Incident #${idx + 1}</span>

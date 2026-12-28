@@ -491,7 +491,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       }))
       .join('');
 
-    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
         <select id="be-bank-topic-filter" class="form-control" style="height:30px; font-size:12px; padding:2px 8px; min-width:170px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);">
@@ -562,14 +562,14 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(2,6,23,0.5); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(2,6,23,0.5); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px;">
           <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1);">Topic Questions Distribution</span>
           <span id="be-wiz-topic-total" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Topic Total: ${initialTopicSum} Questions</span>
         </div>
 
         <div class="room-be-topic-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
           ${topicItems.map(item => `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#e2e8f0; white-space:nowrap; overflow:hidden; " title="${item.topic}">${item.topic}</span>
               <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
                 <input type="number" class="be-wiz-quota form-control" data-topic="${item.topic}" min="0" max="${item.avail}" value="${item.avail}" style="width:48px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
@@ -579,7 +579,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           `).join('')}
         </div>
 
-        <div class="room-be-timing-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
+        <div class="room-be-timing-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
             <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Warm-Up (s/Q)</span>
             <input id="be-wiz-warmup-sec" type="number" min="10" max="300" value="60" class="form-control" style="width:56px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
@@ -594,7 +594,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border-radius:6px; padding:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.06); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border-radius:10px; padding:10px;">
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong); cursor:pointer; margin:0;">
             <input id="be-wiz-live" type="checkbox" checked style="accent-color:var(--quad-c);" /> + ${liveAvail} Live Questions (Pinned 1–3, excluded from 100)
           </label>

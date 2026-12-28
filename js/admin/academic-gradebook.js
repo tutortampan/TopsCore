@@ -633,10 +633,20 @@ export async function renderAcademicGradebook({ container, currentClass, student
     g.cols.forEach((c, cIdx) => allCols.push({ ...c, groupTitle: g.title, groupColor: g.colorVar, isGroupEnd: cIdx === g.cols.length - 1 }));
   });
 
+  // Build dynamic <colgroup> so table-layout:fixed never squeezes STUDENT NAME
+  const gbAvailW = Math.max(960, (container?.clientWidth || window.innerWidth || 1280) - 4);
+  const gbDataColCount = allCols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0) + (schema.hideCompositeScoreGrade ? 1 : 2);
+  const gbStepW = 42, gbBtcW = 44;
+  const gbNameW = Math.max(155, Math.min(220, Math.round(gbAvailW * 0.165)));
+  const gbDataW = Math.max(24, Math.floor((gbAvailW - gbStepW - gbBtcW - gbNameW) / Math.max(1, gbDataColCount)));
+  const gbFinalNameW = gbNameW + Math.max(0, gbAvailW - (gbStepW + gbBtcW + gbNameW + gbDataW * gbDataColCount));
+  const gbColgroupHtml = `<colgroup><col style="width:${gbStepW}px;"><col style="width:${gbBtcW}px;"><col style="width:${gbFinalNameW}px;">${'<col style="width:' + gbDataW + 'px;">'.repeat(gbDataColCount)}</colgroup>`;
+
   // Build HTML Table Matrix (Strict Single Perimeter Ownership & 3-Tier Sticky Header with PTS | MIN | MAX)
   let html = `
-    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; position:relative; background:var(--admin-surface-card); border-radius:6px;">
-      <table class="topscore-table gradebook-table datagrid-table" id="academic-gradebook-grid" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:12px !important; text-align:left;">
+    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; position:relative; background:var(--admin-surface-card); border-radius:10px;">
+      <table class="topscore-table gradebook-table datagrid-table" id="academic-gradebook-grid" style="table-layout:fixed; width:100%; max-width:100%; min-width:0; border-collapse:collapse; font-size:12px !important; text-align:left;">
+        ${gbColgroupHtml}
         <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
           <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #111111);">
@@ -788,11 +798,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
   // Sync Authoritative Sub-Panel (40px Lower Panel SSOT)
   if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
-    const neutralGhostStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
-    const editActiveStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;transition:all 0.15s ease;';
+    const neutralGhostStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
+    const editActiveStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="badge" style="background:var(--primary-tactical); color:#000; font-weight:var(--fw-strong); padding:3px 8px; border-radius:4px; font-size: 12px;">
+        <span class="badge" style="background:var(--primary-tactical); color:#ffffff; font-weight:var(--fw-strong); padding:3px 8px; border-radius:10px; font-size: 12px;">
           ${escapeHtml(discipline)} MANUAL GRADEBOOK
         </span>
       </div>
@@ -809,7 +819,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     `;
 
     const speechReevalBtn = discipline === 'STORYTELLING'
-      ? `<button type="button" class="btn btn-sm" id="btn-gb-speech-reeval" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);transition:all 0.15s ease;">${getSvgIcon('mic', 12)} Speech re-Evaluation</button>`
+      ? `<button type="button" class="btn btn-sm" id="btn-gb-speech-reeval" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);transition:all 0.15s ease;">${getSvgIcon('mic', 12)} Speech re-Evaluation</button>`
       : '';
 
     const rightHtml = `

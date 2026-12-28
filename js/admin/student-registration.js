@@ -182,7 +182,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           </div>
 
           <!-- Format Guide -->
-          <div style="padding: 10px; border-radius: 8px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); display: flex; flex-direction: column; justify-content: center; gap: 4px;">
+          <div style="padding: 10px; border-radius: 10px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); display: flex; flex-direction: column; justify-content: center; gap: 4px;">
             <div class="d-flex align-center justify-between gap-2">
               <span class="text-xs fw-700 text-gradient" style="font-size: 12px;">COLUMN HEADERS</span>
               <span class="badge badge-info" style="font-size: 12px;">Case-Insensitive</span>
@@ -1170,7 +1170,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <span style="color:var(--quad-c);font-weight:var(--fw-strong);">Unified Registration</span>
       </div>
     `;
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;cursor:pointer;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:10px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;cursor:pointer;';
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
         <button type="button" class="btn btn-sm" id="btn-export-students-csv" style="${neutralGhostBtn}">

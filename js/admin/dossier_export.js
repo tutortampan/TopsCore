@@ -24,7 +24,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No formal education history recorded.</div>';
 
   const skillHtml = skillsList && skillsList.length > 0
-    ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
+    ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
     : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No skill competencies recorded.</div>';
 
   const testRowsHtml = testList && testList.length > 0
@@ -127,7 +127,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       width: 115px;
       height: 150px;
       border: 2px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 10px;
       overflow: hidden;
       background: #f8fafc;
       display: flex;
@@ -143,7 +143,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     .summary-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 10px 10px;
       margin-bottom: 10px;
       display: grid;

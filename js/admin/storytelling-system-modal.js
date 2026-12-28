@@ -82,19 +82,19 @@ export async function openStorytellingSystemModal(options = {}) {
   overlay.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.78); backdrop-filter: none; display:flex; align-items:center; justify-content:center; padding:10px;';
 
   const labelStyle = 'display:block; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;';
-  const inputStyle = 'width:100%; height:40px; padding:0 10px; border-radius:8px; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.28); background:var(--hdr-dark); color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;';
+  const inputStyle = 'width:100%; height:40px; padding:0 10px; border-radius:10px; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.28); background:var(--hdr-dark); color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;';
   const cardStyle = 'background:var(--dark-chrome); border:1px solid rgba(148,163,184,0.18); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px;';
 
   overlay.innerHTML = `
-    <div style="width:100%; max-width:640px; background:var(--hdr-dark); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:12px; box-shadow:0 24px 60px rgba(0,0,0,0.65); overflow:hidden; display:flex; flex-direction:column;">
+    <div style="width:100%; max-width:640px; background:var(--hdr-dark); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65); overflow:hidden; display:flex; flex-direction:column;">
       <div style="height:50px; padding:0 10px; background:var(--hdr-dark); border-bottom:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:var(--quad-c);">
+          <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:var(--quad-c);">
             ${getSvgIcon('settings', 16)}
           </span>
           <span style="font-size:14px; font-weight:var(--fw-strong); color:#f8fafc;">Storytelling System — ${escapeHtml(className)}</span>
         </div>
-        <button type="button" id="stt-sys-close" style="width:30px; height:30px; border-radius:6px; border:none; background:var(--dark-chrome, #222222); color:#94a3b8; cursor:pointer; font-size:16px; font-weight:var(--fw-strong);">&times;</button>
+        <button type="button" id="stt-sys-close" style="width:30px; height:30px; border-radius:10px; border:none; background:var(--dark-chrome, #222222); color:#94a3b8; cursor:pointer; font-size:16px; font-weight:var(--fw-strong);">&times;</button>
       </div>
 
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px;">
@@ -153,7 +153,7 @@ export async function openStorytellingSystemModal(options = {}) {
                 <option value="RANDOM" ${curOrder === 'RANDOM' ? 'selected' : ''}>Random</option>
               </select>
             </div>
-            <div id="stt-live-summary" style="height:40px; padding:0 10px; border-radius:8px; background:var(--hdr-dark); border:1px solid rgba(148,163,184,0.2); display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#cbd5e1; font-weight:var(--fw-strong);">
+            <div id="stt-live-summary" style="height:40px; padding:0 10px; border-radius:10px; background:var(--hdr-dark); border:1px solid rgba(148,163,184,0.2); display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#cbd5e1; font-weight:var(--fw-strong);">
               <span>Tests in class: <strong style="color:var(--quad-c);">${classTests.length}</strong> (${taskTests.length} Task, ${examTests.length} Exam)</span>
             </div>
           </div>
@@ -161,8 +161,8 @@ export async function openStorytellingSystemModal(options = {}) {
       </div>
 
       <div style="height:50px; padding:0 10px; background:var(--hdr-dark); border-top:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:flex-end; gap:10px;">
-        <button type="button" id="stt-sys-cancel" style="height:30px; padding:0 10px; border-radius:6px; border:none; background:var(--dark-chrome, #222222); color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
-        <button type="button" id="stt-sys-save" style="height:30px; padding:0 10px; border-radius:6px; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6); background:var(--quad-c); color:#090d16; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Save &amp; Apply to All Tests</button>
+        <button type="button" id="stt-sys-cancel" style="height:30px; padding:0 10px; border-radius:10px; border:none; background:var(--dark-chrome, #222222); color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
+        <button type="button" id="stt-sys-save" style="height:30px; padding:0 10px; border-radius:10px; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6); background:var(--quad-c); color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Save &amp; Apply to All Tests</button>
       </div>
     </div>
   `;

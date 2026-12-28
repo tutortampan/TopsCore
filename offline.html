@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261226_v384">
+  <link rel="stylesheet" href="css/style.min.css?v=20261228_v440">
   <style>
     body {
       background: var(--clr-bg, #0f172a);
@@ -28,12 +28,15 @@
     }
     .offline-card {
       background: var(--clr-surface-2, #1b2845);
-      border: 1px solid var(--clr-border-subtle, rgba(255, 255, 255, 0.1));
-      border-radius: 16px;
+      border: none;
+      border-radius: 10px;
       padding: 40px 30px;
       max-width: 430px;
       width: 100%;
-      box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.6);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.34),
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.26);
     }
     .offline-icon {
       font-size: 40px;
@@ -63,18 +66,21 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(var(--grade-c-rgb), 0.15);
-      border: 1px solid rgba(var(--grade-c-rgb), 0.4);
+      background: rgba(var(--grade-c-rgb), 0.18);
+      border: none;
       color: var(--grade-c);
       font-size: 12px;
       font-weight:var(--fw-strong);
       padding: 6px 10px;
-      border-radius: 9999px;
+      border-radius: 10px;
       margin-bottom: 20px;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.20);
     }
     .btn-retry {
-      background: var(--primary-tactical, var(--grade-c, #b58900));
-      color: #0f172a;
+      background: var(--grade-c, #b58900);
+      color: #ffffff;
       border: none;
       padding: 10px 30px;
       font-size: 14px;
@@ -82,13 +88,17 @@
       border-radius: 10px;
       cursor: pointer;
       width: 100%;
-      transition: background 0.2s, transform 0.1s;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.26),
+        inset 0 2px 3px rgba(255, 255, 255, 0.24),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     .btn-retry:hover {
-      background: var(--primary-tactical, var(--grade-c, #b58900));
+      filter: brightness(1.04);
     }
     .btn-retry:active {
-      transform: scale(0.98);
+      transform: scale(0.975);
     }
   </style>
 </head>

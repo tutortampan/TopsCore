@@ -214,7 +214,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
 
     const statusBadge = isThisActive
       ? '<span style="color:var(--grade-b,#6ce615); font-size:12px; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">● ACTIVE</span>'
-      : `<button type="button" class="btn btn-ghost btn-sm btn-unlock-row" data-class-id="${c.id}" style="font-size:12px; padding:2px 8px; color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.12); border-radius:4px; cursor:pointer; white-space:nowrap;" title="Unlock this class for editing">${getSvgIcon('lock', 12)} LOCKED</button>`;
+      : `<button type="button" class="btn btn-ghost btn-sm btn-unlock-row" data-class-id="${c.id}" style="font-size:12px; padding:2px 8px; color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.12); border-radius:10px; cursor:pointer; white-space:nowrap;" title="Unlock this class for editing">${getSvgIcon('lock', 12)} LOCKED</button>`;
 
     const s = c.settings || {};
     const taskReps = s.taskRepetitions === 14 ? 3 : (s.taskRepetitions || 3);
@@ -226,7 +226,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       }
       return `
         <div style="display:inline-flex; align-items:center; justify-content:center; gap:3px;">
-          <input type="${type}" class="form-control form-control-sm matrix-input" data-class-id="${c.id}" data-field="${field}" value="${escapeHtml(String(val))}" style="height:30px !important; width:${width}; font-size:12px; font-weight:var(--fw-strong, 700); text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 3px;" ${extra} />
+          <input type="${type}" class="form-control form-control-sm matrix-input" data-class-id="${c.id}" data-field="${field}" value="${escapeHtml(String(val))}" style="height:30px !important; width:${width}; font-size:12px; font-weight:var(--fw-strong, 700); text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:10px; color:var(--admin-text-main, #cccccc); padding:0 3px;" ${extra} />
           ${suffix ? `<span style="font-size:12px; font-weight:var(--fw-strong, 700); color:var(--admin-text-muted, #94a3b8);">${suffix}</span>` : ''}
         </div>
       `;
@@ -239,7 +239,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         return `<span style="font-size:12px; font-weight:var(--fw-strong, 600); color:var(--admin-text-main, #cbd5e1); white-space:nowrap;">${escapeHtml(label)}</span>`;
       }
       return `
-        <select class="form-control form-control-sm matrix-select" data-class-id="${c.id}" data-field="${field}" style="height:30px !important; width:${width}; min-width:max-content; font-size:12px; font-weight:var(--fw-strong, 600); background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:4px; color:var(--admin-text-main, #cccccc); padding:0 20px 0 8px; white-space:nowrap;">
+        <select class="form-control form-control-sm matrix-select" data-class-id="${c.id}" data-field="${field}" style="height:30px !important; width:${width}; min-width:max-content; font-size:12px; font-weight:var(--fw-strong, 600); background:var(--admin-surface-subtle, #0d1424); border:1px solid var(--admin-border-active, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4)); border-radius:10px; color:var(--admin-text-main, #cccccc); padding:0 20px 0 8px; white-space:nowrap;">
           ${options.map(o => `<option value="${o.value}" ${o.value === currentVal ? 'selected' : ''} style="background:var(--admin-bg-card, #111111); color:var(--admin-text-main, #f8fafc);">${escapeHtml(o.label)}</option>`).join('')}
         </select>
       `;
@@ -389,7 +389,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
   });
 
   return `
-    <div class="table-wrap vocab-matrix-wrap" style="overflow-x:auto !important; overflow-y:auto !important; flex:1 1 0; min-height:0; width:100%; border:1px solid rgba(255,255,255,0.1); border-radius:6px; background:var(--admin-bg-card, #111111);">
+    <div class="table-wrap vocab-matrix-wrap" style="overflow-x:auto !important; overflow-y:auto !important; flex:1 1 0; min-height:0; width:100%; border:1px solid rgba(255,255,255,0.1); border-radius:10px; background:var(--admin-bg-card, #111111);">
       <style>
         .vocab-matrix-wrap {
           overflow-x: auto !important;
@@ -598,12 +598,12 @@ export async function renderVocabularySystemPage(container, options = {}) {
 
       // Sub Panel Monopoly for Status & Actions (AGENTS.md §0.2.3)
       const tenantPillHtml = curGlobalTenant === 'ALL' ? `
-        <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
+        <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:10px; padding:2px; margin-right:6px;">
           <button type="button" onclick="window._switchVocabSystemTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'CEC' ? 'rgba(239, 68, 68,0.2)' : 'transparent'}; color:${activeVocabTenant === 'CEC' ? '#ef4444' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecVocabClasses.length})</button>
           <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? 'var(--quad-c)' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
         </div>
       ` : '';
-      const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
+      const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #222222); border:none; color:#e5e7eb; transition:all 0.15s ease;';
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); white-space:nowrap;">
           ${tenantPillHtml}
@@ -619,7 +619,7 @@ export async function renderVocabularySystemPage(container, options = {}) {
 
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
-          <button type="button" class="btn btn-sm" id="btn-toggle-unlock-all" style="${isAllUnlocked ? 'height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--quad-b); border:1px solid var(--quad-b); color:#090d16;' : neutralGhostBtn}" title="Toggle full matrix editing">
+          <button type="button" class="btn btn-sm" id="btn-toggle-unlock-all" style="${isAllUnlocked ? 'height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--quad-b); border:1px solid var(--quad-b); color:#ffffff;' : neutralGhostBtn}" title="Toggle full matrix editing">
             ${getSvgIcon('unlock', 13)} ${isAllUnlocked ? 'Lock Other Classes' : 'Unlock All Classes'}
           </button>
           <button type="button" class="btn btn-sm" id="btn-page-open-vault" style="${neutralGhostBtn}" title="Open Topic Blueprint &amp; Vocabulary Vault">
@@ -832,7 +832,7 @@ export async function openVocabularySystemModal(options = {}) {
           ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.22); border:1px solid var(--quad-c); color:#cccccc; font-weight:var(--fw-strong);'
           : 'background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong);';
         return `
-          <button type="button" class="wiz-theme-pill-btn ${isSelected ? 'active' : ''}" data-theme-code="${escapeHtml(t.code)}" style="height:30px; padding:0 8px; border-radius:4px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${pillStyle}" title="Toggle Theme ${escapeHtml(t.displayCode)} — ${escapeHtml(t.name)}">
+          <button type="button" class="wiz-theme-pill-btn ${isSelected ? 'active' : ''}" data-theme-code="${escapeHtml(t.code)}" style="height:30px; padding:0 8px; border-radius:10px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${pillStyle}" title="Toggle Theme ${escapeHtml(t.displayCode)} — ${escapeHtml(t.name)}">
             <span style="color:${isSelected ? 'var(--quad-c)' : '#94a3b8'}; font-weight:var(--fw-strong);">${escapeHtml(t.displayCode)}</span>
             <span>— ${escapeHtml(t.name)}</span>
           </button>
@@ -842,7 +842,7 @@ export async function openVocabularySystemModal(options = {}) {
       return `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; overflow-x:auto; min-width:0;">
           <div id="wiz-theme-pills-wrap" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
-            <button type="button" id="wiz-theme-all-btn" class="wiz-theme-all-btn ${isAllMode ? 'active' : ''}" style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${allBtnStyle}">
+            <button type="button" id="wiz-theme-all-btn" class="wiz-theme-all-btn ${isAllMode ? 'active' : ''}" style="height:30px; padding:0 10px; border-radius:10px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.12s ease; ${allBtnStyle}">
               ALL THEMES
             </button>
             ${themePillsHtml}
@@ -882,10 +882,10 @@ export async function openVocabularySystemModal(options = {}) {
           <option value="6"><option value="12"><option value="24"><option value="48">
         </datalist>
         <!-- Wizard Scope, Target Class & Themes (Single Compact Row) -->
-        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#011724; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:8px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
+        <div class="wizard-panel card-scope" style="flex-shrink:0; background:#011724; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); border-radius:10px; padding:6px 10px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;">
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             <span style="color:var(--quad-c); display:inline-flex;">${getSvgIcon('book-open', 15)}</span>
-            <select id="wiz-active-class-select" style="height:30px; width:${longestClassLabel + 4}ch; min-width:280px; max-width:440px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1.5px solid var(--quad-c); border-radius:6px; color:#cccccc; padding:0 8px; cursor:pointer;">
+            <select id="wiz-active-class-select" style="height:30px; width:${longestClassLabel + 4}ch; min-width:280px; max-width:440px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1.5px solid var(--quad-c); border-radius:10px; color:#cccccc; padding:0 8px; cursor:pointer;">
               ${vocabClasses.map(c => `
                 <option value="${c.id}" ${String(c.id) === String(activeClass.id) ? 'selected' : ''}>
                   ${escapeHtml(c.institution || 'CEC')} • ${escapeHtml(c.program || 'Camp')} • ${escapeHtml(c.levelLabel)} — ${escapeHtml(c.name)}
@@ -899,7 +899,7 @@ export async function openVocabularySystemModal(options = {}) {
           </div>
 
           <!-- Segmented Scope Control -->
-          <div class="wiz-scope-segmented" style="display:inline-flex; flex-shrink:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:6px; overflow:hidden; height:30px;">
+          <div class="wiz-scope-segmented" style="display:inline-flex; flex-shrink:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; overflow:hidden; height:30px;">
             <button type="button" class="wiz-scope-btn ${currentScope === 'this' ? 'active' : ''}" data-scope="this" style="padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border:none; background:${currentScope === 'this' ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)' : 'transparent'}; color:${currentScope === 'this' ? 'var(--quad-c)' : '#94a3b8'}; cursor:pointer; white-space:nowrap; transition:all 0.12s ease;">
               Active Class
             </button>
@@ -913,7 +913,7 @@ export async function openVocabularySystemModal(options = {}) {
         <div class="wiz-three-pillar-grid" style="flex-shrink:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; width:100%; box-sizing:border-box;">
           
           <!-- Pillar 1: Formative Tasks Engine (Lime Theme) -->
-          <div class="wizard-panel card-tasks" style="min-width:0; background:#011724; border:1.5px solid rgba(108, 230, 21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-tasks" style="min-width:0; background:#011724; border:1.5px solid rgba(108, 230, 21,0.45); border-radius:10px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:var(--grade-a); border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">FORMATIVE TASKS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('repeat', 16)}</span>
@@ -921,11 +921,11 @@ export async function openVocabularySystemModal(options = {}) {
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
             <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit (Single Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:10px; padding:8px; box-sizing:border-box;">
               <!-- Repetitions Target (Editable Dropdown) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Reps</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-task-reps" list="wiz-dl-reps" value="${taskReps}" min="1" max="7" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">x</span>
                 </div>
@@ -934,7 +934,7 @@ export async function openVocabularySystemModal(options = {}) {
               <!-- Passing Threshold (Editable Dropdown) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Pass</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-task-min-score" list="wiz-dl-pass" value="${s.taskMinScore || 60}" min="1" max="100" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">%</span>
                 </div>
@@ -944,7 +944,7 @@ export async function openVocabularySystemModal(options = {}) {
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Order</label>
                 <input type="hidden" id="wiz-task-order" value="${s.taskQuestionOrder || 'random'}" />
-                <div class="wiz-segmented-order" style="display:flex; height:30px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                <div class="wiz-segmented-order" style="display:flex; height:30px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:10px; overflow:hidden; box-sizing:border-box;">
                   <button type="button" class="wiz-order-task-btn ${(s.taskQuestionOrder || 'random') === 'random' ? 'active' : ''}" data-val="random" style="flex:1; border:none; background:${(s.taskQuestionOrder || 'random') === 'random' ? 'rgba(108, 230, 21,0.22)' : 'transparent'}; color:${(s.taskQuestionOrder || 'random') === 'random' ? 'var(--quad-c)' : '#94a3b8'}; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Rand</button>
                   <button type="button" class="wiz-order-task-btn ${(s.taskQuestionOrder || 'random') === 'sequential' ? 'active' : ''}" data-val="sequential" style="flex:1; border:none; background:${(s.taskQuestionOrder || 'random') === 'sequential' ? 'rgba(108, 230, 21,0.22)' : 'transparent'}; color:${(s.taskQuestionOrder || 'random') === 'sequential' ? 'var(--quad-c)' : '#94a3b8'}; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Seq</button>
                 </div>
@@ -953,7 +953,7 @@ export async function openVocabularySystemModal(options = {}) {
               <!-- Tab Limit -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Tab Limit</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(108, 230, 21,0.4); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-task-tab-limit" value="${s.taskTabSwitchLimit ?? 0}" min="0" max="10" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" title="Tab-switch limit (0 = Off)" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">x</span>
                 </div>
@@ -963,10 +963,10 @@ export async function openVocabularySystemModal(options = {}) {
             <!-- Side-by-Side: Words Task & Phrases Task -->
             <div style="display:grid; grid-template-columns:${activeClass.hasPhrases ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'}; gap:8px; flex:1;">
               <!-- Sub-Card: Words Task -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Words Task <strong id="wiz-words-task-dur-display" style="color:var(--quad-c); font-size:12px; font-weight:var(--fw-strong);">${isWordsTaskCustom ? `(${s.wordsTaskDur || 5}m)` : ''}</strong></span>
-                  <div class="wiz-q-capsule" id="wiz-words-task-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isWordsTaskCustom ? 'var(--quad-c)' : 'rgba(255,255,255,0.2)'}; border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                  <div class="wiz-q-capsule" id="wiz-words-task-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isWordsTaskCustom ? 'var(--quad-c)' : 'rgba(255,255,255,0.2)'}; border-radius:10px; overflow:hidden; box-sizing:border-box;">
                     <button type="button" class="wiz-q-btn-all" id="wiz-words-task-btn-all" data-target-check="wiz-words-task-custom" style="height:100%; border:none; padding:0 8px; font-size:12px; font-weight:${!isWordsTaskCustom ? 'var(--fw-strong)' : 'var(--fw-body)'}; cursor:pointer; background:${!isWordsTaskCustom ? 'rgba(108, 230, 21,0.22)' : 'transparent'}; color:${!isWordsTaskCustom ? 'var(--quad-c)' : '#64748b'}; transition:all 0.12s ease;">ALL</button>
                     <div style="width:1px; height:10px; background:rgba(255,255,255,0.12);"></div>
                     <label id="wiz-words-task-custom-label" style="display:inline-flex; align-items:center; height:100%; padding:0 5px; gap:3px; cursor:pointer; background:${isWordsTaskCustom ? 'rgba(108, 230, 21,0.12)' : 'transparent'}; transition:all 0.12s ease;" title="Check to set custom question count">
@@ -980,7 +980,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-words-task-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-words-task-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="spoken" ${(s.wordsTaskAnswer || 'spoken') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="selection" ${(s.wordsTaskAnswer || 'spoken') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="written" ${(s.wordsTaskAnswer || 'spoken') === 'written' ? 'selected' : ''}>Written</option>
@@ -989,7 +989,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Pace</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-words-task-pace" list="wiz-dl-pace" value="${s.wordsTaskPace || 10}" min="5" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -998,10 +998,10 @@ export async function openVocabularySystemModal(options = {}) {
               </div>
 
               ${activeClass.hasPhrases ? `<!-- Sub-Card: Phrases Task -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.2); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.2); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Phrases Task <strong id="wiz-phrases-task-dur-display" style="color:var(--quad-b); font-size:12px; font-weight:var(--fw-strong);">${isPhrasesTaskCustom ? `(${s.phrasesTaskDur || 4}m)` : ''}</strong></span>
-                  <div class="wiz-q-capsule" id="wiz-phrases-task-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isPhrasesTaskCustom ? 'var(--quad-b)' : 'rgba(255,255,255,0.2)'}; border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                  <div class="wiz-q-capsule" id="wiz-phrases-task-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isPhrasesTaskCustom ? 'var(--quad-b)' : 'rgba(255,255,255,0.2)'}; border-radius:10px; overflow:hidden; box-sizing:border-box;">
                     <button type="button" class="wiz-q-btn-all" id="wiz-phrases-task-btn-all" data-target-check="wiz-phrases-task-custom" style="height:100%; border:none; padding:0 8px; font-size:12px; font-weight:${!isPhrasesTaskCustom ? 'var(--fw-strong)' : 'var(--fw-body)'}; cursor:pointer; background:${!isPhrasesTaskCustom ? 'rgba(244, 124, 45,0.25)' : 'transparent'}; color:${!isPhrasesTaskCustom ? 'var(--quad-b)' : '#64748b'}; transition:all 0.12s ease;">ALL</button>
                     <div style="width:1px; height:10px; background:rgba(255,255,255,0.12);"></div>
                     <label id="wiz-phrases-task-custom-label" style="display:inline-flex; align-items:center; height:100%; padding:0 5px; gap:3px; cursor:pointer; background:${isPhrasesTaskCustom ? 'rgba(244, 124, 45,0.12)' : 'transparent'}; transition:all 0.12s ease;" title="Check to set custom question count">
@@ -1015,7 +1015,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-phrases-task-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-phrases-task-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="spoken" ${(s.phrasesTaskAnswer || 'spoken') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="selection" ${(s.phrasesTaskAnswer || 'spoken') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="written" ${(s.phrasesTaskAnswer || 'spoken') === 'written' ? 'selected' : ''}>Written</option>
@@ -1024,7 +1024,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Pace</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-phrases-task-pace" list="wiz-dl-pace" value="${s.phrasesTaskPace || 20}" min="5" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -1036,7 +1036,7 @@ export async function openVocabularySystemModal(options = {}) {
           </div>
 
           <!-- Pillar 2: Milestone Exams Engine (Pink Theme) -->
-          <div class="wizard-panel card-exams" style="min-width:0; background:#011724; border:1.5px solid rgba(239, 68, 68,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-exams" style="min-width:0; background:#011724; border:1.5px solid rgba(239, 68, 68,0.45); border-radius:10px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#be185d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">MILESTONE EXAMS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('award', 16)}</span>
@@ -1044,11 +1044,11 @@ export async function openVocabularySystemModal(options = {}) {
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
             <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit (Single Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:10px; padding:8px; box-sizing:border-box;">
               <!-- Repetitions (Fixed 1x) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Reps</label>
-                <div style="height:30px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:4px; padding:0 4px; width:100%; box-sizing:border-box;">
+                <div style="height:30px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:10px; padding:0 4px; width:100%; box-sizing:border-box;">
                   1x
                 </div>
               </div>
@@ -1056,7 +1056,7 @@ export async function openVocabularySystemModal(options = {}) {
               <!-- Exam Passing Threshold (Editable Dropdown) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Pass</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-exam-min-score" list="wiz-dl-pass" value="${s.examMinScore || 60}" min="1" max="100" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:#ef4444;">%</span>
                 </div>
@@ -1066,7 +1066,7 @@ export async function openVocabularySystemModal(options = {}) {
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Order</label>
                 <input type="hidden" id="wiz-exam-order" value="${s.examQuestionOrder || 'random'}" />
-                <div class="wiz-segmented-order" style="display:flex; height:30px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                <div class="wiz-segmented-order" style="display:flex; height:30px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:10px; overflow:hidden; box-sizing:border-box;">
                   <button type="button" class="wiz-order-exam-btn ${(s.examQuestionOrder || 'random') === 'random' ? 'active' : ''}" data-val="random" style="flex:1; border:none; background:${(s.examQuestionOrder || 'random') === 'random' ? 'rgba(239, 68, 68,0.22)' : 'transparent'}; color:${(s.examQuestionOrder || 'random') === 'random' ? '#ef4444' : '#94a3b8'}; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Rand</button>
                   <button type="button" class="wiz-order-exam-btn ${(s.examQuestionOrder || 'random') === 'sequential' ? 'active' : ''}" data-val="sequential" style="flex:1; border:none; background:${(s.examQuestionOrder || 'random') === 'sequential' ? 'rgba(239, 68, 68,0.22)' : 'transparent'}; color:${(s.examQuestionOrder || 'random') === 'sequential' ? '#ef4444' : '#94a3b8'}; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Seq</button>
                 </div>
@@ -1075,7 +1075,7 @@ export async function openVocabularySystemModal(options = {}) {
               <!-- Tab Limit -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Tab Limit</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(239, 68, 68,0.4); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-exam-tab-limit" value="${s.examTabSwitchLimit ?? 0}" min="0" max="10" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" title="Tab-switch limit (0 = Off)" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:#ef4444;">x</span>
                 </div>
@@ -1085,10 +1085,10 @@ export async function openVocabularySystemModal(options = {}) {
             <!-- Side-by-Side: Words Exam & Phrases Exam -->
             <div style="display:grid; grid-template-columns:${activeClass.hasPhrases ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'}; gap:8px; flex:1;">
               <!-- Sub-Card: Words Periodic Exam -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Words Exam <strong id="wiz-words-exam-dur-display" style="color:#ef4444; font-size:12px; font-weight:var(--fw-strong);">${isWordsExamCustom ? `(${s.wordsExamDur || 30}m)` : ''}</strong></span>
-                  <div class="wiz-q-capsule" id="wiz-words-exam-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isWordsExamCustom ? '#ef4444' : 'rgba(255,255,255,0.2)'}; border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                  <div class="wiz-q-capsule" id="wiz-words-exam-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isWordsExamCustom ? '#ef4444' : 'rgba(255,255,255,0.2)'}; border-radius:10px; overflow:hidden; box-sizing:border-box;">
                     <button type="button" class="wiz-q-btn-all" id="wiz-words-exam-btn-all" data-target-check="wiz-words-exam-custom" style="height:100%; border:none; padding:0 8px; font-size:12px; font-weight:${!isWordsExamCustom ? 'var(--fw-strong)' : 'var(--fw-body)'}; cursor:pointer; background:${!isWordsExamCustom ? 'rgba(239, 68, 68,0.25)' : 'transparent'}; color:${!isWordsExamCustom ? '#ef4444' : '#64748b'}; transition:all 0.12s ease;">ALL</button>
                     <div style="width:1px; height:10px; background:rgba(255,255,255,0.12);"></div>
                     <label id="wiz-words-exam-custom-label" style="display:inline-flex; align-items:center; height:100%; padding:0 5px; gap:3px; cursor:pointer; background:${isWordsExamCustom ? 'rgba(239, 68, 68,0.12)' : 'transparent'}; transition:all 0.12s ease;" title="Check to set custom question count">
@@ -1102,7 +1102,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-words-exam-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-words-exam-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="spoken" ${(s.wordsExamAnswer || 'spoken') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="selection" ${(s.wordsExamAnswer || 'spoken') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="written" ${(s.wordsExamAnswer || 'spoken') === 'written' ? 'selected' : ''}>Written</option>
@@ -1111,7 +1111,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Pace</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-words-exam-pace" list="wiz-dl-pace" value="${s.wordsExamPace || 10}" min="5" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -1120,10 +1120,10 @@ export async function openVocabularySystemModal(options = {}) {
               </div>
 
               ${activeClass.hasPhrases ? `<!-- Sub-Card: Phrases Periodic Exam -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.2); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.2); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Phrases Exam <strong id="wiz-phrases-exam-dur-display" style="color:var(--quad-b); font-size:12px; font-weight:var(--fw-strong);">${isPhrasesExamCustom ? `(${s.phrasesExamDur || 10}m)` : ''}</strong></span>
-                  <div class="wiz-q-capsule" id="wiz-phrases-exam-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isPhrasesExamCustom ? 'var(--quad-b)' : 'rgba(255,255,255,0.2)'}; border-radius:4px; overflow:hidden; box-sizing:border-box;">
+                  <div class="wiz-q-capsule" id="wiz-phrases-exam-capsule" style="display:inline-flex; align-items:center; height:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid ${isPhrasesExamCustom ? 'var(--quad-b)' : 'rgba(255,255,255,0.2)'}; border-radius:10px; overflow:hidden; box-sizing:border-box;">
                     <button type="button" class="wiz-q-btn-all" id="wiz-phrases-exam-btn-all" data-target-check="wiz-phrases-exam-custom" style="height:100%; border:none; padding:0 8px; font-size:12px; font-weight:${!isPhrasesExamCustom ? 'var(--fw-strong)' : 'var(--fw-body)'}; cursor:pointer; background:${!isPhrasesExamCustom ? 'rgba(244, 124, 45,0.25)' : 'transparent'}; color:${!isPhrasesExamCustom ? 'var(--quad-b)' : '#64748b'}; transition:all 0.12s ease;">ALL</button>
                     <div style="width:1px; height:10px; background:rgba(255,255,255,0.12);"></div>
                     <label id="wiz-phrases-exam-custom-label" style="display:inline-flex; align-items:center; height:100%; padding:0 5px; gap:3px; cursor:pointer; background:${isPhrasesExamCustom ? 'rgba(244, 124, 45,0.12)' : 'transparent'}; transition:all 0.12s ease;" title="Check to set custom question count">
@@ -1137,7 +1137,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-phrases-exam-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-phrases-exam-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="selection" ${(s.phrasesExamAnswer || 'selection') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="spoken" ${(s.phrasesExamAnswer || 'selection') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="written" ${(s.phrasesExamAnswer || 'selection') === 'written' ? 'selected' : ''}>Written</option>
@@ -1146,7 +1146,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Pace</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-phrases-exam-pace" list="wiz-dl-pace" value="${s.phrasesExamPace || 10}" min="5" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -1167,7 +1167,7 @@ export async function openVocabularySystemModal(options = {}) {
             const wRemPace = s.wordsRemedialPace || 5;
             const pRemPace = s.phrasesRemedialPace || 10;
             return `
-          <div class="wizard-panel card-remedial" style="min-width:0; background:#011724; border:1.5px solid rgba(250,204,21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="wizard-panel card-remedial" style="min-width:0; background:#011724; border:1.5px solid rgba(250,204,21,0.45); border-radius:10px; overflow:hidden; display:flex; flex-direction:column;">
             <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:var(--grade-c); border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; text-transform:uppercase; letter-spacing:0.04em;">REMEDIAL EXAMS CONFIGURATION</span>
               <span style="color:#cccccc; display:inline-flex; flex-shrink:0;">${getSvgIcon('zap', 16)}</span>
@@ -1175,31 +1175,31 @@ export async function openVocabularySystemModal(options = {}) {
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
             <!-- Top Controls Grid: Open Window, Max Fails, Cooldown, Tab Limit (Single Compact Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:10px; padding:8px; box-sizing:border-box;">
               <div>
                 <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Window</label>
-                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.45); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.45); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                   <input type="number" id="wiz-rem-window-hours" list="wiz-dl-win" value="${remWinHrs}" min="1" max="168" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:#facc15;">h</span>
                 </div>
               </div>
                 <div>
                   <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Max Fails</label>
-                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                     <input type="number" id="wiz-rem-max-fails" value="${remMaxFails}" min="1" max="10" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                     <span style="font-size:12px; font-weight:var(--fw-strong); color:#facc15;">x</span>
                   </div>
                 </div>
                 <div>
                   <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Cooldown</label>
-                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                     <input type="number" id="wiz-rem-cooldown-mins" value="${remCooldownMins}" min="1" max="1440" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                     <span style="font-size:12px; font-weight:var(--fw-strong); color:#facc15;">m</span>
                   </div>
                 </div>
                 <div>
                   <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Tab Limit</label>
-                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
+                  <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:10px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
                     <input type="number" id="wiz-rem-tab-limit" value="${remTabLimit}" min="1" max="10" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                     <span style="font-size:12px; font-weight:var(--fw-strong); color:#facc15;">x</span>
                   </div>
@@ -1209,7 +1209,7 @@ export async function openVocabularySystemModal(options = {}) {
             <!-- Side-by-Side: Words Remedial & Phrases Remedial -->
             <div style="display:grid; grid-template-columns:${activeClass.hasPhrases ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'}; gap:8px; flex:1;">
               <!-- Sub-Card: Words Remedial -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(250,204,21,0.2); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(250,204,21,0.2); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Words Remedial</span>
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:#facc15; white-space:nowrap;">${wRemPace}s/Q</span>
@@ -1217,7 +1217,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-words-rem-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-words-rem-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="spoken" ${(s.wordsRemedialAnswer || 'spoken') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="selection" ${(s.wordsRemedialAnswer || 'spoken') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="written" ${(s.wordsRemedialAnswer || 'spoken') === 'written' ? 'selected' : ''}>Written</option>
@@ -1226,7 +1226,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Timer</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-words-rem-pace" list="wiz-dl-pace" value="${wRemPace}" min="1" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -1235,7 +1235,7 @@ export async function openVocabularySystemModal(options = {}) {
               </div>
 
               ${activeClass.hasPhrases ? `<!-- Sub-Card: Phrases Remedial -->
-              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.25); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+              <div class="wiz-subcard" style="min-width:0; background:rgba(0,0,0,0.3); border:1px solid rgba(244, 124, 45,0.25); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">Phrases Remedial</span>
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-b); white-space:nowrap;">${pRemPace}s/Q</span>
@@ -1243,7 +1243,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:grid; grid-template-columns:minmax(0, 1fr) 74px; gap:6px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Mode</label>
-                    <select id="wiz-phrases-rem-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#cccccc; padding:0 6px;">
+                    <select id="wiz-phrases-rem-answer" style="height:30px; width:100%; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#cccccc; padding:0 6px;">
                       <option value="spoken" ${(s.phrasesRemedialAnswer || 'spoken') === 'spoken' ? 'selected' : ''}>Spoken</option>
                       <option value="selection" ${(s.phrasesRemedialAnswer || 'spoken') === 'selection' ? 'selected' : ''}>Recognition</option>
                       <option value="written" ${(s.phrasesRemedialAnswer || 'spoken') === 'written' ? 'selected' : ''}>Written</option>
@@ -1252,7 +1252,7 @@ export async function openVocabularySystemModal(options = {}) {
                   </div>
                   <div>
                     <label style="display:block; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px;">Timer</label>
-                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
+                    <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0 5px; height:30px; width:100%; box-sizing:border-box;">
                       <input type="number" id="wiz-phrases-rem-pace" list="wiz-dl-pace" value="${pRemPace}" min="1" max="60" style="width:100%; border:none; background:transparent; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0;" />
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
@@ -1268,7 +1268,7 @@ export async function openVocabularySystemModal(options = {}) {
         </div>
 
         <!-- Panel 3: Live Synchronized Master Matrix Preview -->
-        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#011724; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+        <div class="wizard-panel card-preview" style="flex:1 1 0; min-height:200px; background:#011724; border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; overflow:hidden; display:flex; flex-direction:column;">
           <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; flex-shrink:0; background:#0369a1; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="color:#cccccc; display:inline-flex;">${getSvgIcon('grid', 15)}</span>
@@ -1277,13 +1277,13 @@ export async function openVocabularySystemModal(options = {}) {
 
             <div style="display:flex; align-items:center; gap:8px;">
               <!-- Toggle Preview Scope: Active Class Only vs All Classes -->
-              <div style="display:inline-flex; background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.28); border-radius:4px; overflow:hidden; height:30px;">
+              <div style="display:inline-flex; background:var(--hdr-dark); border:1px solid rgba(255,255,255,0.28); border-radius:10px; overflow:hidden; height:30px;">
                 <button type="button" id="wiz-btn-filter-active" class="btn-preview-filter ${previewFilterMode === 'active' ? 'active' : ''}" style="border:none; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:${previewFilterMode === 'active' ? 'rgba(255,255,255,0.22)' : 'transparent'}; color:${previewFilterMode === 'active' ? '#cccccc' : 'rgba(255,255,255,0.75)'}; cursor:pointer;">Active Class (${activeClass.hasPhrases ? '6' : '3'} Rows)</button>
                 <button type="button" id="wiz-btn-filter-all" class="btn-preview-filter ${previewFilterMode === 'all' ? 'active' : ''}" style="border:none; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:${previewFilterMode === 'all' ? 'rgba(255,255,255,0.22)' : 'transparent'}; color:${previewFilterMode === 'all' ? '#cccccc' : 'rgba(255,255,255,0.75)'}; cursor:pointer;">All 6 Classes</button>
               </div>
 
               <!-- Toggle Collapse/Expand -->
-              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:4px; background:var(--hdr-dark); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer;">
+              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:10px; background:var(--hdr-dark); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer;">
                 ${isPreviewVisible ? '▾ Hide Preview' : '▸ Show Preview'}
               </button>
             </div>
@@ -1341,7 +1341,7 @@ export async function openVocabularySystemModal(options = {}) {
           align-items: center !important; gap: 10px; padding: 0 10px !important; box-sizing: border-box;
         }
         #vocabulary-system-modal-overlay .btn-cta-close {
-          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
+          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 10px !important;
           font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 12px !important;
           font-weight: var(--fw-title, 800) !important; text-transform: uppercase; letter-spacing: 0.03em;
           background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2);
@@ -1351,17 +1351,17 @@ export async function openVocabularySystemModal(options = {}) {
           background: rgba(255,255,255,0.14) !important; color: #cccccc !important;
         }
         #vocabulary-system-modal-overlay .btn-cta-save {
-          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
+          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 10px !important;
           font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 12px !important;
           font-weight: var(--fw-title, 800) !important; text-transform: uppercase; letter-spacing: 0.03em;
           background: transparent; border: 1.5px solid var(--quad-c); color: var(--quad-c); cursor: pointer;
           display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
         }
         #vocabulary-system-modal-overlay .btn-cta-save:hover {
-          background: var(--quad-c); color: #0f172a;
+          background: var(--quad-c); color: #ffffff;
         }
         #vocabulary-system-modal-overlay .btn-cta-sync {
-          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
+          height: 40px !important; line-height: 40px !important; padding: 0 20px !important; border-radius: 10px !important;
           font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 12px !important;
           font-weight: var(--fw-title, 800) !important; text-transform: uppercase; letter-spacing: 0.03em;
           background: transparent; border: 1.5px solid var(--primary-tactical); color: var(--quad-c); cursor: pointer;
@@ -1484,7 +1484,7 @@ export async function openVocabularySystemModal(options = {}) {
         }
         .wiz-preset-pill {
           height: 30px !important; line-height: 30px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important;
-          border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+          border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
           color: var(--admin-text-muted, #94a3b8); cursor: pointer; transition: all 0.12s ease;
         }
         .wiz-preset-pill:hover, .wiz-preset-pill.active {
@@ -1504,7 +1504,7 @@ export async function openVocabularySystemModal(options = {}) {
         }
         .wiz-preset-pill-mini {
           height: 30px !important; line-height: 30px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important;
-          border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+          border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
           color: var(--admin-text-muted, #94a3b8); cursor: pointer; transition: all 0.12s ease;
         }
         .wiz-preset-pill-mini:hover, .wiz-preset-pill-mini.active {

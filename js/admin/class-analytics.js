@@ -528,7 +528,7 @@ function openVocabErrorDetailModal(item) {
   backdrop.innerHTML = `
     <style>
       #vocab-error-details-modal .modal-card {
-        background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
+        background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
         width: 100%; max-width: 680px; display: flex; flex-direction: column;
         max-height: 80vh !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
         overflow: hidden; color: var(--admin-text-main, #f8fafc);
@@ -557,7 +557,7 @@ function openVocabErrorDetailModal(item) {
       }
       #vocab-error-details-modal .btn-cta-close {
         height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-        line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
+        line-height: 40px !important; padding: 0 20px !important; border-radius: 10px !important;
         font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 14px !important;
         font-weight:var(--fw-strong) !important; text-transform: uppercase; letter-spacing: 0.03em;
         background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
@@ -577,7 +577,7 @@ function openVocabErrorDetailModal(item) {
 
       <!-- Modal Body (Strict 10px padding, 10px gap) -->
       <div class="modal-body">
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
           <div>
             <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Meaning &amp; Translation</div>
             <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--quad-c);">${escapeHtml(item.translation || '—')}</div>
@@ -591,7 +591,7 @@ function openVocabErrorDetailModal(item) {
         ${mistakes.length === 0 ? `
           <div style="text-align:center; padding:20px; color:var(--clr-text-muted); font-size:12px;">No students missed this vocabulary item!</div>
         ` : `
-          <div style="border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
+          <div style="border:1px solid rgba(255,255,255,0.12); border-radius:10px; overflow:hidden;">
             <table class="admin-standard-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
                 <tr style="height:30px; background:var(--admin-bg-card, #111111); color:#cccccc; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">

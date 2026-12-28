@@ -1264,12 +1264,12 @@ function openTutorConfirmModal({ title, message, confirmLabel = 'CONFIRM', onCon
   const hdrBg = isCec ? '#141414' : '#011724';
   const modal = document.createElement('div');
   modal.id = 'tutor-confirm-action-modal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
   modal.innerHTML = `
     <div style="width:100%;max-width:340px;border-radius:10px;overflow:hidden;border:none;background:#ffffff;box-shadow:0 16px 32px rgba(0,0,0,0.35);">
-      <div style="height:40px;padding:0 10px;display:flex;align-items:center;background:${hdrBg};color:#ffffff;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.12);box-sizing:border-box;">${escapeHtml(title)}</div>
-      <div style="padding:20px 10px;font-size:14px;color:#141414;line-height:1.4;background:#ffffff;">${escapeHtml(message)}</div>
-      <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:1px solid rgba(19,28,49,0.12);">
+      <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;background:${hdrBg};color:#ffffff;font-size:16px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:none;box-sizing:border-box;">${escapeHtml(title)}</div>
+      <div style="padding:20px;font-size:14px;color:#141414;line-height:1.4;background:#ffffff;text-align:center;">${escapeHtml(message)}</div>
+      <div style="height:50px;min-height:50px;max-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:none;">
         <button type="button" id="tcam-close" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
         <button type="button" id="tcam-confirm" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
       </div>
@@ -3127,9 +3127,9 @@ function openExamSelectionModal() {
         : 'rgba(var(--grade-e-rgb), 0.15)';
 
     container.innerHTML = `
-      <div class="theme-test-card-frame" style="border:1px solid rgba(239, 68, 68,0.4); background:var(--hdr-dark); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+      <div class="theme-test-card-frame" style="border:1px solid rgba(239, 68, 68,0.4); background:var(--hdr-dark); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         ${availableExams.length > 1 ? `
-          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:var(--dark-chrome); color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
+          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:var(--dark-chrome); color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
             ${availableExams.map(ex => `<option value="${ex.id}" ${ex.id === activeTest.id ? 'selected' : ''}>${ex.title || `${_selectedClass.name} Exam`}</option>`).join('')}
           </select>
         ` : ''}
@@ -3138,13 +3138,13 @@ function openExamSelectionModal() {
           <span style="font-size: 12px; font-weight:var(--fw-strong); color:#ef4444; text-transform:uppercase; letter-spacing:0.04em;">
             ${themeCode} - ${topicName}
           </span>
-          <span style="font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; border-radius:4px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
+          <span style="font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; border-radius:10px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
             ${_tutorExamStatus} • ${normalCount}/${totalStudents}
           </span>
         </div>
 
         <!-- Title -->
-        <div style="font-size: 12px; font-weight:var(--fw-strong); color:#38bdf8; line-height:1.4;">
+        <div style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-c); line-height:1.4;">
           ${activeTest.title}
         </div>
 
@@ -3162,13 +3162,13 @@ function openExamSelectionModal() {
 
         <!-- 3-State Exam Control (LOCKED | UNLOCKED | REMEDIAL) -->
         <div style="display:flex; gap:10px;">
-          <button type="button" id="btn-tutor-status-locked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'LOCKED' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'LOCKED' ? 'rgba(239,68,68,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'LOCKED' ? '#ef4444' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-locked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'LOCKED' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'LOCKED' ? 'rgba(239,68,68,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'LOCKED' ? '#ef4444' : '#94a3b8'};">
             LOCKED
           </button>
-          <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(var(--grade-a-rgb),0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(var(--grade-a-rgb),0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : '#94a3b8'};">
             UNLOCKED
           </button>
-          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : '#94a3b8'};">
             REMEDIAL
           </button>
         </div>
@@ -4320,7 +4320,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
 
   // Equivalence Banner
   html += `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="color:#94a3b8; font-weight:var(--fw-strong);">RUBRIC PREDICATE SCALE:</span>
       <span style="color:var(--grade-e); font-weight:var(--fw-strong);">1: LESS</span>
       <span style="color:var(--grade-d); font-weight:var(--fw-strong);">2: ENOUGH</span>
@@ -4349,7 +4349,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
     // 5-Axis Speaking or Generic Rubric
     Object.keys(SPEAKING_RUBRIC_DATA).forEach(paramKey => {
       const p = SPEAKING_RUBRIC_DATA[paramKey];
-      html += `<div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; margin-top:8px; text-transform:uppercase;">${p.name}</div>`;
+      html += `<div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); margin-top:8px; text-transform:uppercase;">${p.name}</div>`;
       p.indicators.forEach(ind => {
         html += `
           <div class="rubric-score-card" data-score="${ind.score}" style="border-left: 4px solid ${ind.color} !important; padding:6px 10px !important;">
@@ -5444,7 +5444,7 @@ function renderFinesTable() {
       ? formatCompactAmount(paid)
       : (debt > 0 && paid === 0 ? 'PAY' : formatCompactAmount(paid));
     const payBtnStyle = (!isPaidFull && debt > 0 && paid === 0)
-      ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:#38bdf8; border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);'
+      ? 'background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:var(--quad-c); border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5);'
       : '';
 
     const tr = document.createElement('tr');
@@ -5792,7 +5792,7 @@ function openTutorNicknamePicker(studentId) {
 
   const chipsHtml = candidates.map(c => {
     const isActive = currentNick.toLowerCase() === c.word.toLowerCase();
-    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:6px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,700);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
+    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:10px;border:1.5px solid ${isActive ? 'var(--primary-tactical,var(--quad-c))' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,var(--quad-c))' : 'inherit'};font-weight:var(--fw-strong,700);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
   }).join('');
 
   const modal = document.createElement('div');
@@ -5813,7 +5813,7 @@ function openTutorNicknamePicker(studentId) {
         }
       </div>
       <div class="tutor-modal-footer" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
-        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:var(--fw-strong);border-radius:6px;">CLOSE</button>
+        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:var(--fw-strong);border-radius:10px;">CLOSE</button>
       </div>
     </div>
   `;
@@ -5866,7 +5866,7 @@ async function openStudentProfileDossier(studentId) {
         <div class="person-bento-head person-bento-head--2line" style="background:${hdrBg};">
           <div class="person-bento-head-text">
             <span class="person-bento-name">${escapeHtml(fullName)}</span>
-            <span class="person-bento-meta" style="color:${isCec ? '#facc15' : '#38bdf8'};">${escapeHtml(progMeta)}</span>
+            <span class="person-bento-meta" style="color:${isCec ? '#facc15' : 'var(--quad-c)'};">${escapeHtml(progMeta)}</span>
           </div>
           <img src="${isCec ? 'icons/cec-logo.svg' : 'icons/top-logo.svg'}" alt="${isCec ? 'CEC' : 'TOP'}" class="person-bento-inst-logo" style="display:block !important;" />
         </div>
@@ -5885,14 +5885,14 @@ async function openStudentProfileDossier(studentId) {
       <div style="flex:1 1 auto;border-radius:10px;background:${insetBg};border:1px solid rgba(148,163,184,0.2);overflow:hidden;display:flex;flex-direction:column;">
         <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
           <span>REPORT CARD</span>
-          <span style="font-size:12px;color:${isCec ? '#facc15' : '#38bdf8'};">${isCec ? '1ST · 2ND · 3RD STEP' : 'TOP PROGRAM'}</span>
+          <span style="font-size:12px;color:${isCec ? '#facc15' : 'var(--quad-c)'};">${isCec ? '1ST · 2ND · 3RD STEP' : 'TOP PROGRAM'}</span>
         </div>
         <div id="tsd-report-body" style="flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;font-size:12px;color:${mutedClr};">
           <div style="padding:20px;text-align:center;">Loading...</div>
         </div>
       </div>
     </div>
-    <button type="button" id="tsd-close" style="flex-shrink:0;width:100%;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;cursor:pointer;">CLOSE</button>`;
+    <button type="button" id="tsd-close" style="flex-shrink:0;width:100%;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;cursor:pointer;">CLOSE</button>`;
   document.body.appendChild(modal);
   modal.querySelector('#tsd-close')?.addEventListener('click', () => modal.remove());
 
@@ -6196,8 +6196,8 @@ async function openStudentProfileDossier(studentId) {
         });
 
         const getPredicate = (avg) => {
-          if (avg >= 100) return { g: '★', p: 'PERFECT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
-          if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 100) return { g: '★', p: 'PERFECT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? 'var(--quad-c)' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? 'var(--quad-c)' : 'var(--grade-a, #22c55e)') };
           if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0d9488' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
           if (avg >= 60) return { g: 'C', p: 'GOOD', c: isLight ? '#b58900' : 'var(--grade-c, #facc15)' };
           if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#f47c2d' : 'var(--grade-d, #f47c2d)' };
@@ -6233,7 +6233,7 @@ async function openStudentProfileDossier(studentId) {
           const cecPlan = [
             { grp: '1st Step', stepNum: 1, stepHtml: '1<sup>st</sup>', stepColor: isLight ? '#b91c2e' : '#ef4444', classes: ['Vocabulary', 'Storytelling', 'Grammar', 'Basic English', 'Speaking'] },
             { grp: '2nd Step', stepNum: 2, stepHtml: '2<sup>nd</sup>', stepColor: isLight ? '#b58900' : '#facc15', classes: ['Vocabulary', 'Storytelling', 'Grammar for Speaking', 'Grammar', 'Speaking'] },
-            { grp: '3rd Step', stepNum: 3, stepHtml: '3<sup>rd</sup>', stepColor: isLight ? '#0369a1' : '#38bdf8', classes: ['Vocabulary', 'Storytelling', 'Pronunciation', 'Speaking', 'Grammar'] }
+            { grp: '3rd Step', stepNum: 3, stepHtml: '3<sup>rd</sup>', stepColor: isLight ? '#0369a1' : 'var(--quad-c)', classes: ['Vocabulary', 'Storytelling', 'Pronunciation', 'Speaking', 'Grammar'] }
           ];
           const codeSuffixMap = {
             'Vocabulary': 'VOCAB',
@@ -6293,8 +6293,8 @@ async function openStudentProfileDossier(studentId) {
             <tbody>
               ${tableRows.map((r, i) => {
                 const tutorHtml = r.tutor?.photo
-                  ? `<img src="${escapeHtml(r.tutor.photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(r.tutor.name)}" title="${escapeHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:4px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;" onerror="this.style.display='none'" />`
-                  : `<span title="${escapeHtml(r.tutor?.name || 'Tutor')}" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;">${escapeHtml(r.tutor?.init || 'T')}</span>`;
+                  ? `<img src="${escapeHtml(r.tutor.photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(r.tutor.name)}" title="${escapeHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:10px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;" onerror="this.style.display='none'" />`
+                  : `<span title="${escapeHtml(r.tutor?.name || 'Tutor')}" style="width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;">${escapeHtml(r.tutor?.init || 'T')}</span>`;
                 return `
                 <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
                   <td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>
@@ -7261,7 +7261,7 @@ if (typeof document !== 'undefined') {
               const totClr = tot !== '—' ? getFeTotalBadge(tot).color : '#64748b';
               const isRecActive = window.__feActiveRecording?.status === 'RECORDING' && window.__feActiveRecording?.student_id === st.id;
               const statusDot = isRecActive
-                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-right:5px;vertical-align:middle;">● REC</span>'
+                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:10px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-right:5px;vertical-align:middle;">● REC</span>'
                 : (hasScore
                   ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grade-a);margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grade-d);margin-right:5px;vertical-align:middle;"></span>')
                   : '');
@@ -7270,7 +7270,7 @@ if (typeof document !== 'undefined') {
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
                   <td style="padding:2px 4px;text-align:center;">
-                    <img class="fe-student-avatar" referrerpolicy="no-referrer" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+                    <img class="fe-student-avatar" referrerpolicy="no-referrer" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:10px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
                     <span class="fe-student-name" style="font-size:12px;font-weight:var(--fw-body);display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
@@ -7358,11 +7358,11 @@ if (typeof document !== 'undefined') {
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 180px);">
         <div style="display:flex;align-items:stretch;gap:10px;flex-shrink:0;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:68px;height:90px;aspect-ratio:3/4;border-radius:8px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid var(--clr-border-subtle);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:68px;height:90px;aspect-ratio:3/4;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid var(--clr-border-subtle);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid var(--clr-border-subtle);border-radius:10px;background:var(--clr-surface-1);display:flex;align-items:center;gap:6px;">
               <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:var(--fw-strong);color:var(--clr-text-1);white-space:nowrap;overflow:hidden;text-align:left;">${st.name}</div>
-              <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:var(--fw-strong);padding:2px 6px;border-radius:6px;flex-shrink:0;"></span>
+              <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:var(--fw-strong);padding:2px 6px;border-radius:10px;flex-shrink:0;"></span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <button type="button" class="btn-exam-back" id="btn-fe-back-list" style="height:40px;min-height:40px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;">← LIST</button>
@@ -7439,7 +7439,7 @@ if (typeof document !== 'undefined') {
         <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:5px 10px;min-height:50px;height:50px;flex-shrink:0;border:1px solid var(--clr-border-subtle);border-radius:10px;background:var(--clr-surface-1);">
           <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
             <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--clr-text-2);letter-spacing:0.04em;flex-shrink:0;">MIC</span>
-            <div style="flex:1;height:10px;background:var(--clr-surface-2);border-radius:5px;overflow:hidden;border:1px solid var(--clr-border-subtle);">
+            <div style="flex:1;height:10px;background:var(--clr-surface-2);border-radius:10px;overflow:hidden;border:1px solid var(--clr-border-subtle);">
               <div id="fe-mic-meter" style="width:0%;height:100%;background:linear-gradient(90deg,var(--grade-a),var(--grade-c),var(--grade-e));transition:width 0.08s linear;"></div>
             </div>
           </div>
@@ -7447,7 +7447,7 @@ if (typeof document !== 'undefined') {
             <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:40px;padding:0 10px;font-size:12px;">↻</button>
             <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:40px;padding:0 10px;font-size:12px;" title="Fallback local audio download">⬇</button>
             <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;line-height:1;text-align:right;color:var(--clr-text-2);">00:00</div>
-            <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:40px;height:40px;padding:0;font-size:12px;line-height:1.1;border-radius:8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">●<br>REC</button>
+            <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:40px;height:40px;padding:0;font-size:12px;line-height:1.1;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">●<br>REC</button>
           </div>
         </div>
       </div>`;
@@ -7480,7 +7480,7 @@ if (typeof document !== 'undefined') {
       });
       if (totalEl) totalEl.textContent = String(sum);
       const b = getFeTotalBadge(sum);
-      if (totalWrap) totalWrap.style.color = sum > 0 ? b.color : '#38bdf8';
+      if (totalWrap) totalWrap.style.color = sum > 0 ? b.color : 'var(--quad-c)';
       if (totalBadge) {
         totalBadge.style.color = b.color;
         totalBadge.textContent = sum > 0 ? `${b.grade} • ${b.predicate}` : '';

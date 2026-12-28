@@ -636,15 +636,29 @@ export async function loadCampBatchSheetLinks(sb, force = false) {
   return _sheetLinksCache;
 }
 
-export async function saveCampBatchSheetLink(sb, batchKey, batchName, url) {
+export async function saveCampBatchSheetLink(sb, batchKey, batchName, url, extraLinks = null) {
   if (!sb || !batchKey) return null;
   const current = await loadCampBatchSheetLinks(sb);
+  const existing = current?.[batchKey] || {};
+  const mergedLinks = extraLinks
+    ? {
+        attendance: {
+          1: String(extraLinks?.attendance?.[1] ?? existing?.links?.attendance?.[1] ?? '').trim(),
+          2: String(extraLinks?.attendance?.[2] ?? existing?.links?.attendance?.[2] ?? '').trim(),
+          3: String(extraLinks?.attendance?.[3] ?? existing?.links?.attendance?.[3] ?? '').trim()
+        }
+      }
+    : (existing.links || {
+        attendance: { 1: '', 2: '', 3: '' }
+      });
+  const primaryUrl = String(url || existing.url || '').trim();
   const next = {
     ...current,
     [batchKey]: {
-      url: String(url || '').trim(),
-      batchName: String(batchName || ''),
-      sheetId: extractGoogleSheetId(url),
+      url: primaryUrl,
+      batchName: String(batchName || existing.batchName || ''),
+      sheetId: extractGoogleSheetId(primaryUrl),
+      links: mergedLinks,
       updatedAt: new Date().toISOString()
     }
   };
@@ -684,7 +698,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       #camp-sheet-translator-modal .cst-box {
         background: var(--admin-surface-card, #111111);
         border: 1px solid var(--admin-border-perimeter, rgba(255,255,255,0.28));
-        border-radius: 8px;
+        border-radius: 10px;
         width: 100%;
         max-width: 780px;
         max-height: 80vh;
@@ -727,7 +741,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       }
       #camp-sheet-translator-modal .cst-card {
         padding: 10px;
-        border-radius: 6px;
+        border-radius: 10px;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -753,7 +767,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         min-width: 240px;
         height: 30px;
         padding: 0 10px;
-        border-radius: 4px;
+        border-radius: 10px;
         border: 1px solid var(--admin-input-border, rgba(255,255,255,0.16));
         background: var(--admin-input-bg, #111111);
         color: var(--admin-text-main, #f8fafc);
@@ -770,7 +784,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         padding: 0 10px;
         font-size: 12px;
         font-weight: var(--fw-strong, 700);
-        border-radius: 4px;
+        border-radius: 10px;
         cursor: pointer;
         white-space: nowrap;
         box-sizing: border-box;
@@ -827,7 +841,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         color: var(--admin-text-muted, #94a3b8);
         background: var(--admin-surface-subtle, #0d1424);
         border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));
-        border-radius: 4px;
+        border-radius: 10px;
         padding: 10px;
         min-height: 60px;
         box-sizing: border-box;
@@ -852,7 +866,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         font-size: 14px;
         font-weight:var(--fw-strong);
         text-transform: uppercase;
-        border-radius: 6px;
+        border-radius: 10px;
         cursor: pointer;
         background: transparent;
         transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
@@ -901,20 +915,37 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           <line x1="8" y1="13" x2="16" y2="13"></line>
           <line x1="8" y1="17" x2="16" y2="17"></line>
         </svg>
-        <div class="cst-title-text">SYNC GRADES (${titleProgram} — ${titleBatch})</div>
+        <div class="cst-title-text">SYNC GRADES &amp; ATTENDANCE (${titleProgram} — ${titleBatch})</div>
       </div>
 
       <div class="cst-body">
         <div class="cst-card cst-card-violet">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#7e22ce);">Batch Google Sheet Link (${batchName || 'Selected Batch'})</div>
-            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#64748b);">Loading saved link...</span>
+            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#7e22ce);">Grades Google Sheet Link (${batchName || 'Selected Batch'})</div>
+            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#64748b);">Loading saved links...</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
-            <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Link</button>
+            <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="Grades Sheet URL — 1 file per batch (https://docs.google.com/spreadsheets/d/...)" />
+            <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Links</button>
             <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Fetch &amp; Compare</button>
           </div>
+          <details id="cst-multi-links-panel" open style="margin-top:4px;border:1px solid rgba(3,105,161,0.22);border-radius:10px;padding:10px;background:rgba(255,255,255,0.75);">
+            <summary style="cursor:pointer;font-size:12px;font-weight:var(--fw-strong,700);color:#0369a1;user-select:none;">Attendance Sheet Links (1st / 2nd / 3rd Step)</summary>
+            <div style="display:grid;gap:6px;margin-top:10px;">
+              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
+                <span>1st</span>
+                <input type="url" id="cst-link-att-1" class="cst-input" style="height:30px;font-size:12px;" placeholder="1st Step Attendance Sheet URL" />
+              </label>
+              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
+                <span>2nd</span>
+                <input type="url" id="cst-link-att-2" class="cst-input" style="height:30px;font-size:12px;" placeholder="2nd Step Attendance Sheet URL" />
+              </label>
+              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
+                <span>3rd</span>
+                <input type="url" id="cst-link-att-3" class="cst-input" style="height:30px;font-size:12px;" placeholder="3rd Step Attendance Sheet URL" />
+              </label>
+            </div>
+          </details>
         </div>
 
         <div class="cst-card cst-card-neutral">
@@ -927,11 +958,11 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Final Exam</label>
           </div>
           <div id="cst-preview-box" class="cst-preview-box" style="display:grid;gap:10px;">
-            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
               <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
               <div id="cst-pull-status" style="font-size:12px;color:#475569;">Checking Google Sheet...</div>
             </div>
-            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
               <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
               <div id="cst-push-status" style="font-size:12px;color:#475569;">Checking system scores...</div>
             </div>
@@ -1248,7 +1279,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           }).join('');
         lines.push(`
           <div style="color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
-          <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:6px;">
+          <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:10px;">
             <table style="width:100%;border-collapse:collapse;font-size:12px;">
               <thead style="position:sticky;top:0;background:var(--admin-header-bg, #111111);">
                 <tr>
@@ -1331,11 +1362,11 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       } else {
         previewBox.innerHTML = `
           <div style="display:grid;gap:10px;">
-            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
               <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
               ${msgHtml}
             </div>
-            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
               <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
               <div id="cst-push-status-fb" style="font-size:12px;color:#475569;">${(Array.isArray(students) && students.length > 0) ? `Ready to push system/CBT scores for <strong>${students.length}</strong> student(s) via <strong>SYNC</strong>.` : 'Nothing to push.'}</div>
             </div>
@@ -1355,19 +1386,47 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     }
   };
 
+  const attInputs = {
+    1: modal.querySelector('#cst-link-att-1'),
+    2: modal.querySelector('#cst-link-att-2'),
+    3: modal.querySelector('#cst-link-att-3')
+  };
+  const readMultiLinks = () => ({
+    attendance: {
+      1: attInputs[1]?.value.trim() || '',
+      2: attInputs[2]?.value.trim() || '',
+      3: attInputs[3]?.value.trim() || ''
+    }
+  });
+  const countConfiguredLinks = (gradeUrl, ml) => {
+    let n = extractGoogleSheetId(gradeUrl) ? 1 : 0;
+    [1, 2, 3].forEach(s => {
+      if (extractGoogleSheetId(ml?.attendance?.[s])) n++;
+    });
+    return n;
+  };
+
   saveLinkBtn.onclick = async () => {
+    const ml = readMultiLinks();
     const rawUrl = urlInput.value.trim();
-    if (!extractGoogleSheetId(rawUrl)) {
-      showToast?.('Invalid Google Sheets URL.', 'warning');
+    const allUrls = [rawUrl, ...Object.values(ml.attendance)].filter(Boolean);
+    if (allUrls.length === 0) {
+      showToast?.('Enter at least one Google Sheets URL.', 'warning');
+      return;
+    }
+    const invalid = allUrls.find(u => !extractGoogleSheetId(u));
+    if (invalid) {
+      showToast?.('One or more Google Sheets URLs are invalid.', 'warning');
       return;
     }
     try {
-      await saveCampBatchSheetLink(sb, batchKey, batchName, rawUrl);
-      linkStatus.textContent = 'Saved';
+      await saveCampBatchSheetLink(sb, batchKey, batchName, rawUrl, ml);
+      const total = countConfiguredLinks(rawUrl, ml);
+      linkStatus.textContent = `Saved (${total}/4 links)`;
       linkStatus.style.color = 'var(--grade-a, #22c55e)';
-      showToast?.(`Saved Sheet link for ${batchName || 'batch'}.`, 'success');
+      showToast?.(`Saved ${total} Sheet link(s) for ${batchName || 'batch'}.`, 'success');
     } catch (err) {
-      showToast?.('Failed to save link: ' + err.message, 'error');
+      showToast?.('Failed to save links: ' + err.message, 'error');
     }
   };
 
@@ -1375,13 +1434,18 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
 
   loadCampBatchSheetLinks(sb).then(map => {
     const rec = map?.[batchKey];
-    if (rec?.url) {
-      urlInput.value = rec.url;
-      linkStatus.textContent = `Saved (${new Date(rec.updatedAt).toLocaleDateString()})`;
+    const savedLinks = rec?.links || {};
+    [1, 2, 3].forEach(s => {
+      if (attInputs[s]) attInputs[s].value = savedLinks?.attendance?.[s] || '';
+    });
+    if (rec?.url) urlInput.value = rec.url;
+    const total = countConfiguredLinks(rec?.url || '', savedLinks);
+    if (total > 0) {
+      linkStatus.textContent = `Saved (${total}/4 links · ${new Date(rec.updatedAt).toLocaleDateString()})`;
       linkStatus.style.color = 'var(--grade-a, #22c55e)';
-      if (autoFetchFromLink) fetchFromGoogleSheetUrl();
+      if (autoFetchFromLink && rec?.url) fetchFromGoogleSheetUrl();
     } else {
-      linkStatus.textContent = 'No link saved for this batch yet';
+      linkStatus.textContent = 'No links saved for this batch yet';
       linkStatus.style.color = 'var(--admin-text-muted, #94a3b8)';
       if (autoFetchFromLink) urlInput.focus();
     }

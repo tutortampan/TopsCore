@@ -37,7 +37,7 @@ export async function renderRecycleBin(container) {
     </div>
 
     <!-- Aggregated Table (100vh workstation height lock, table-wrap scroll only) -->
-    <div class="table-wrap" id="recycle-results-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
+    <div class="table-wrap" id="recycle-results-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.12) !important; border-radius:10px; margin:0;">
       ${(window.getLoadingStateHtml || ((msg) => `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">${msg}</p></div>`))('Scanning Recycle Bin...')}
     </div>
 
@@ -74,9 +74,9 @@ export async function renderRecycleBin(container) {
       const syncRecycleSubPanel = () => {
         if (typeof window.setBottomInfobar !== 'function') return;
         const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
+        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
         const editBtnStyle = isEditOn
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;transition:all 0.15s ease;'
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;transition:all 0.15s ease;'
           : neutralGhostBtn;
         const editBtnLabel = isEditOn
           ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -84,11 +84,11 @@ export async function renderRecycleBin(container) {
 
         const leftHtml = `
           <div class="d-flex gap-1 align-center" id="recycle-type-tabs" style="flex-wrap:nowrap;">
-            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">All Entities</button>
-            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Students</button>
-            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Classes</button>
-            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Tests</button>
-            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Vocabulary</button>
+            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;">All Entities</button>
+            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;">Students</button>
+            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;">Classes</button>
+            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;">Tests</button>
+            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;">Vocabulary</button>
           </div>
         `;
         const centerHtml = `
@@ -339,7 +339,7 @@ export async function renderAuditLog(area) {
     </div>
 
     <!-- Audit Events Grid/Table (100vh workstation height lock, table-wrap scroll only) -->
-    <div class="table-wrap" id="audit-table-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
+    <div class="table-wrap" id="audit-table-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.12) !important; border-radius:10px; margin:0;">
       ${(window.getLoadingStateHtml || ((msg) => `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">${msg}</p></div>`))('Fetching audit trail...')}
     </div>
   `;
@@ -504,7 +504,7 @@ export async function renderAuditLog(area) {
 
     const leftHtml = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap;">
-        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:4px;padding:0 8px;outline:none;">
+        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:10px;padding:0 8px;outline:none;">
           <option value="" ${currentCat === '' ? 'selected' : ''}>All Categories</option>
           <option value="AUTH" ${currentCat === 'AUTH' ? 'selected' : ''}>Logins &amp; Auth</option>
           <option value="CRUD" ${currentCat === 'CRUD' ? 'selected' : ''}>CRUD Actions</option>
@@ -515,16 +515,16 @@ export async function renderAuditLog(area) {
           <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted, #94a3b8);font-size:12px;display:inline-flex;align-items:center;pointer-events:none;">
             ${getSvgIcon('search', 12)}
           </span>
-          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 30px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:4px;width:240px;outline:none;box-sizing:border-box;" />
+          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 30px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:10px;width:240px;outline:none;box-sizing:border-box;" />
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="audit-reset-btn" style="height:30px;font-size:12px;color:var(--admin-text-muted, #94a3b8);padding:0 8px;">Reset</button>
       </div>
     `;
 
     const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#e5e7eb;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#090d16;transition:all 0.15s ease;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;transition:all 0.15s ease;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -616,10 +616,10 @@ export async function renderDataHealth(container) {
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px;">
 
       <!-- Panel 1: Students Duplicate Engine -->
-      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:10px;">
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div style="background:rgba(59,130,246,0.12);color:var(--quad-c);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('users', 20)}</div>
+            <div style="background:rgba(59,130,246,0.12);color:var(--quad-c);padding:8px;border-radius:10px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('users', 20)}</div>
             <div>
               <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Student Profile Duplicates</h3>
               <div class="text-xs text-muted">Identical names within the same batch</div>
@@ -635,10 +635,10 @@ export async function renderDataHealth(container) {
       </div>
 
       <!-- Panel 2: Question Duplicate Engine -->
-      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:10px;">
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div style="background:rgba(250,204,21,0.12);color:var(--grade-c);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('zap', 20)}</div>
+            <div style="background:rgba(250,204,21,0.12);color:var(--grade-c);padding:8px;border-radius:10px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('zap', 20)}</div>
             <div>
               <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Question Bank Duplicates</h3>
               <div class="text-xs text-muted">Duplicate text or order conflicts</div>
@@ -654,10 +654,10 @@ export async function renderDataHealth(container) {
       </div>
 
       <!-- Panel 3: Orphaned Records & Integrity Scanner -->
-      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:10px;">
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div style="background:rgba(16,185,129,0.12);color:var(--grade-a);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('shield', 20)}</div>
+            <div style="background:rgba(16,185,129,0.12);color:var(--grade-a);padding:8px;border-radius:10px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('shield', 20)}</div>
             <div>
               <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Orphaned Records &amp; Integrity</h3>
               <div class="text-xs text-muted">Audits relational foreign keys &amp; integrity</div>
@@ -678,7 +678,7 @@ export async function renderDataHealth(container) {
     <div class="antigravity-card" id="card-test-recalibration" style="padding:10px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(245, 158, 11, 0.35);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="background:rgba(245, 158, 11, 0.12);padding:8px;border-radius:8px;line-height:1;color:var(--grade-c);display:flex;align-items:center;">${getSvgIcon('zap', 20)}</div>
+          <div style="background:rgba(245, 158, 11, 0.12);padding:8px;border-radius:10px;line-height:1;color:var(--grade-c);display:flex;align-items:center;">${getSvgIcon('zap', 20)}</div>
           <div>
             <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Test Engine Recalibration</h3>
             <p class="text-xs text-muted" style="margin:0;">
@@ -689,7 +689,7 @@ export async function renderDataHealth(container) {
         <span class="badge badge-warning" style="font-weight:var(--fw-strong,600);font-size:12px;">Domain D Maintenance</span>
       </div>
 
-      <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:var(--admin-surface-subtle, rgba(255, 255, 255, 0.02));padding:10px;border-radius:8px;border:1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08));">
+      <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:var(--admin-surface-subtle, rgba(255, 255, 255, 0.02));padding:10px;border-radius:10px;border:1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08));">
         <div style="flex:1;min-width:260px;">
           <label class="form-label text-xs fw-700 text-muted" style="display:block;margin-bottom:4px;">Select Target Test</label>
           <select class="form-control" id="recalibrator-Test-select" style="height:40px;">
@@ -1133,7 +1133,7 @@ export async function renderDataHealth(container) {
       </div>
     `;
     const rightHtml = `
-      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;cursor:pointer;">
+      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;cursor:pointer;">
         ${getSvgIcon('activity', 14)} Ping Database
       </button>
     `;
@@ -1337,7 +1337,7 @@ export async function renderSettings(area) {
 
         <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Master Username</label>
-          <input class="form-control" value="admin" disabled style="background:#e4e4e4; color:#64748b;" />
+          <input class="form-control" value="admin" disabled style="background:var(--tier-surface, #f2f2f2); color:#64748b;" />
         </div>
 
         <div class="form-group" style="margin:0;">
@@ -1367,7 +1367,7 @@ export async function renderSettings(area) {
 
         <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Tutor Username</label>
-          <input class="form-control" value="tutor" disabled style="background:#e4e4e4; color:#64748b;" />
+          <input class="form-control" value="tutor" disabled style="background:var(--tier-surface, #f2f2f2); color:#64748b;" />
           <div class="text-xs text-muted" style="margin-top:4px;">Supported aliases: tutor, guru, proctor, pengawas</div>
         </div>
 
@@ -1394,7 +1394,7 @@ export async function renderSettings(area) {
             <div class="text-xs text-muted">Jot down quick notes, queries, or reminders.</div>
           </div>
         </div>
-        <textarea id="admin-scratchpad" style="width:100%;height:160px;background:rgba(0,0,0,0.1);border:1px solid var(--clr-border);border-radius:8px;padding:10px;color:var(--clr-text-1);font-family:inherit;resize:none;" placeholder="Start typing..."></textarea>
+        <textarea id="admin-scratchpad" style="width:100%;height:160px;background:rgba(0,0,0,0.1);border:1px solid var(--clr-border);border-radius:10px;padding:10px;color:var(--clr-text-1);font-family:inherit;resize:none;" placeholder="Start typing..."></textarea>
       </div>
 
       <!-- 6. Danger Zone: Vocabulary Vault Master Reset -->
@@ -1743,7 +1743,7 @@ export async function renderSettings(area) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
+        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
           ${getSvgIcon('save', 14)} Save Settings
         </button>
       </div>

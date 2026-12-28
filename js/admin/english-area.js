@@ -375,11 +375,11 @@ export async function renderEnglishArea(container, opts = {}) {
       });
 
       if (typeof window.setBottomInfobar === 'function') {
-        const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#e5e7eb;cursor:pointer;';
+        const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;border:none;background:var(--dark-chrome, #222222);color:#e5e7eb;cursor:pointer;';
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
-            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
-            <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:30px;width:160px;padding:0 10px;font-size:12px;border-radius:4px;border:1px solid rgba(255,255,255,0.16);background:var(--hdr-dark);color:var(--admin-text-main, #f8fafc);" />
+            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
+            <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:30px;width:160px;padding:0 10px;font-size:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:var(--hdr-dark);color:var(--admin-text-main, #f8fafc);" />
           </div>
         `;
         const centerHtml = `
@@ -458,16 +458,16 @@ function openViolationEditorModal(stu, week, day, onSaved) {
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)} · <strong>Week ${week} (${DAY_LABEL_MAP[day] || 'MON'})</strong>
       </div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
-        <button type="button" id="ea-dec-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#cccccc;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">−</button>
-        <input type="number" id="ea-word-input" min="0" value="${count}" style="width:90px;height:40px;text-align:center;font-size:18px;font-weight:var(--fw-strong);border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#cccccc;" />
-        <button type="button" id="ea-inc-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(239, 68, 68,0.5);background:rgba(239, 68, 68,0.18);color:#ef4444;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">+</button>
+        <button type="button" id="ea-dec-btn" style="width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#cccccc;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">−</button>
+        <input type="number" id="ea-word-input" min="0" value="${count}" style="width:90px;height:40px;text-align:center;font-size:18px;font-weight:var(--fw-strong);border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#cccccc;" />
+        <button type="button" id="ea-inc-btn" style="width:40px;height:40px;border-radius:10px;border:1px solid rgba(239, 68, 68,0.5);background:rgba(239, 68, 68,0.18);color:#ef4444;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">+</button>
       </div>
       <div id="ea-fine-preview" style="text-align:center;font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:20px;">
         Fine: <strong style="color:#cccccc;">${formatRpCompact(count * FINE_RATE_PER_WORD)}</strong> (Rp 2,000 / word)
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 20px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-        <button type="button" id="ea-save-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #ef4444;background:#ef4444;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
+        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--dark-chrome, #222222);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+        <button type="button" id="ea-save-btn" style="height:30px;padding:0 20px;border-radius:10px;border:1px solid #ef4444;background:#ef4444;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>
   `;
@@ -532,15 +532,15 @@ function openPaymentSettlementModal(stu, onSaved) {
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;text-align:center;">
-        <div style="padding:8px;border-radius:6px;background:rgba(255,255,255,0.04);">
+        <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.04);">
           <div style="color:#94a3b8;">FINES</div>
           <div style="font-weight:var(--fw-strong);">${formatRpCompact(stu.totalFines)}</div>
         </div>
-        <div style="padding:8px;border-radius:6px;background:rgba(0,229,255,0.08);">
+        <div style="padding:8px;border-radius:10px;background:rgba(0,229,255,0.08);">
           <div style="color:#00e5ff;">PAID</div>
           <div style="font-weight:var(--fw-strong);color:#00e5ff;">${formatRpCompact(stu.totalPaid)}</div>
         </div>
-        <div style="padding:8px;border-radius:6px;background:rgba(255,0,0,0.1);">
+        <div style="padding:8px;border-radius:10px;background:rgba(255,0,0,0.1);">
           <div style="color:#ff4d4d;">DEBT</div>
           <div style="font-weight:var(--fw-strong);color:#ff4d4d;">${formatRpCompact(stu.totalDebt)}</div>
         </div>
@@ -548,13 +548,13 @@ function openPaymentSettlementModal(stu, onSaved) {
       <div style="margin-bottom:20px;">
         <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;margin-bottom:4px;">Payment Amount (Rp)</label>
         <div style="display:flex;gap:6px;">
-          <input type="number" id="ea-pay-amount" min="0" max="${stu.totalDebt}" value="${stu.totalDebt}" style="flex:1;height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#cccccc;font-size:14px;font-weight:var(--fw-strong);" />
-          <button type="button" id="ea-pay-full-btn" style="height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(0,229,255,0.4);background:rgba(0,229,255,0.12);color:#00e5ff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">FULL</button>
+          <input type="number" id="ea-pay-amount" min="0" max="${stu.totalDebt}" value="${stu.totalDebt}" style="flex:1;height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#cccccc;font-size:14px;font-weight:var(--fw-strong);" />
+          <button type="button" id="ea-pay-full-btn" style="height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(0,229,255,0.4);background:rgba(0,229,255,0.12);color:#00e5ff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">FULL</button>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 20px;border-radius:6px;border:none;background:var(--dark-chrome, #222222);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-        <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid var(--quad-c);background:var(--quad-c);color:#020617;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
+        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--dark-chrome, #222222);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+        <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 20px;border-radius:10px;border:1px solid var(--quad-c);background:var(--quad-c);color:#020617;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>
   `;

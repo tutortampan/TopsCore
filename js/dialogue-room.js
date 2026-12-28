@@ -341,7 +341,7 @@ export class DialogueRoomApp {
         strokeColor = '#a855f7'; // Indigo
       } else if (state === 'speaking') {
         amp = Math.max(12, (this.remoteVolume || 0) * 0.5);
-        strokeColor = '#38bdf8'; // Tactical Blue
+        strokeColor = 'var(--quad-c)'; // Tactical Blue
       }
 
       ctx.beginPath();
@@ -810,7 +810,7 @@ export class DialogueRoomApp {
       }
 
       return `
-        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #38bdf8)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #38bdf8); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
+        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, var(--quad-c))' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, var(--quad-c)); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
           <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid var(--clr-border-subtle);">${qIdx + 1}</td>
           <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid var(--clr-border-subtle);">${esc(qText)}</td>
           ${statusCellsHtml}

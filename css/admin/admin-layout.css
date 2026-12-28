@@ -209,7 +209,7 @@ textarea {
 }
 .admin-nav::-webkit-scrollbar-thumb {
   background: var(--fm-border-subtle);
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 /* ABCD Domain Groups: Cohesive, Unified Units with Standardized 4px Gap */
@@ -458,7 +458,7 @@ textarea {
   flex: 1 1 0% !important;
   height: 100% !important;
   border: none !important;
-  border-radius: 4px !important;
+  border-radius: 10px !important;
   background: transparent !important;
   color: #94a3b8 !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
@@ -491,7 +491,7 @@ textarea {
 
 .btn-tenant-toggle[data-tenant="TOP"].active {
   background: var(--primary-tactical) !important;
-  color: #0f172a !important;
+  color: #ffffff !important;
 }
 
 /* Official Logo inside CEC / TOP Theme Switcher (Sidebar Top & Topbar Right — 100% Transparent, Sharp Original Shape) */
@@ -1017,7 +1017,7 @@ textarea {
   color: #cccccc;
   background: rgba(255, 255, 255, 0.05);
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: var(--fw-strong);
   white-space: nowrap;
 }
@@ -1053,7 +1053,7 @@ textarea {
 }
 .admin-content::-webkit-scrollbar-thumb {
   background: var(--fm-border-medium);
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 /* Section Header Bar */
@@ -1400,7 +1400,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dark-anchor);
+  background: var(--tier-canvas);
   position: relative;
   overflow: hidden;
   padding: 20px;
@@ -1408,17 +1408,21 @@ textarea {
 }
 
 html[data-institution="TOP"] #admin-login-screen {
-  background: var(--dark-anchor);
+  background: var(--tier-canvas);
 }
 
 #admin-login-screen .auth-card {
   width: 100%;
   max-width: 380px;
-  background: #f7f7f8;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
+  background: var(--tier-card, #ffffff);
+  border: none;
+  border-radius: 10px;
   padding: 30px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.34),
+    0 4px 10px rgba(0, 0, 0, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 10;
   color: #141414;
@@ -1439,12 +1443,19 @@ html[data-institution="TOP"] #admin-login-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 8px #fbf3d5;
+  border: none;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.42);
 }
 
 html[data-institution="TOP"] #admin-login-screen .brand-icon {
   background: var(--dark-anchor);
-  box-shadow: 0 0 0 8px #fbf3d5;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.32),
+    inset 0 2px 4px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45);
 }
 
 #admin-login-screen h1 {
@@ -1471,12 +1482,14 @@ html[data-institution="TOP"] #admin-login-screen .brand-icon {
 
 #admin-login-screen .form-control {
   background: var(--tier-inset) !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: none !important;
   color: #141414 !important;
   border-radius: 10px !important;
   height: 40px !important;
   padding: 0 10px !important;
-  box-shadow: none !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.12),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.70) !important;
 }
 
 #admin-login-screen .form-control::placeholder {
@@ -1485,20 +1498,24 @@ html[data-institution="TOP"] #admin-login-screen .brand-icon {
 
 #admin-login-screen .form-control:focus {
   background: #ffffff !important;
-  border-color: #b58900 !important;
-  box-shadow: 0 0 0 3px #fbf3d5 !important;
+  border: none !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.08),
+    0 0 0 2px #b58900 !important;
   outline: none !important;
 }
 
 html[data-institution="TOP"] #admin-login-screen .form-control {
   background: var(--tier-inset) !important;
-  border-color: rgba(19, 28, 49, 0.1) !important;
+  border: none !important;
 }
 
 html[data-institution="TOP"] #admin-login-screen .form-control:focus {
   background: #ffffff !important;
-  border-color: #b58900 !important;
-  box-shadow: 0 0 0 3px #fbf3d5 !important;
+  border: none !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.08),
+    0 0 0 2px #b58900 !important;
 }
 
 #admin-login-screen .btn-primary {
@@ -1506,15 +1523,25 @@ html[data-institution="TOP"] #admin-login-screen .form-control:focus {
   height: 40px;
   margin-top: 10px;
   background: var(--dark-anchor) !important;
-  border-color: #141414 !important;
+  border: none !important;
   color: #ffffff !important;
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   font-weight: var(--fw-title) !important;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.42) !important;
+}
+
+#admin-login-screen .btn-primary:active {
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.10) !important;
 }
 
 html[data-institution="TOP"] #admin-login-screen .btn-primary {
   background: var(--dark-anchor) !important;
-  border-color: #011724 !important;
+  border: none !important;
   color: #ffffff !important;
 }
 
@@ -1665,7 +1692,7 @@ textarea.form-control {
 .toast {
   background: var(--admin-header-bg, #111111) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   padding: 0 20px !important;
   height: 40px !important;
   min-height: 40px !important;
@@ -1796,7 +1823,7 @@ tr.deleted-row td {
 
 *::-webkit-scrollbar-thumb {
   background: var(--fm-border-medium);
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
@@ -1994,7 +2021,7 @@ div#class-tests-grid,
   transform: translateY(-50%) !important;
   width: auto !important;
   height: 30px !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   background: rgba(0, 0, 0, 0.45) !important;
   padding: 3px !important;
@@ -2026,7 +2053,7 @@ div#class-tests-grid,
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
@@ -2062,7 +2089,7 @@ div#class-tests-grid,
   color: var(--grade-a);
   border: 1px solid rgba(var(--grade-a-rgb), 0.35);
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: var(--fw-strong);
   font-size: 12px;
   letter-spacing: 0.3px;
@@ -2083,7 +2110,7 @@ div#class-tests-grid,
   color: var(--grade-a);
   border: 1px solid rgba(var(--grade-a-rgb), 0.3);
   padding: 2.5px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: var(--fw-strong);
   font-size: 12px;
 }
@@ -2095,14 +2122,14 @@ div#class-tests-grid,
   color: var(--grade-e);
   border: 1px solid rgba(var(--grade-e-rgb), 0.25);
   padding: 2.5px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: var(--fw-strong);
   font-size: 12px;
 }
 .bp-hero-command-bar {
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 10px;
   display: flex;
   justify-content: space-between;
@@ -2150,7 +2177,7 @@ div#class-tests-grid,
   align-items: center;
   gap: 4px;
   padding: 2.5px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: var(--fw-strong);
   font-size: 12px;
   white-space: nowrap;
@@ -2208,7 +2235,7 @@ div#class-tests-grid,
   padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  border-radius: 4px !important;
+  border-radius: 10px !important;
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;

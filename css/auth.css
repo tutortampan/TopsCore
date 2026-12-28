@@ -71,7 +71,7 @@
     }
 
     .brand-core {
-      color: #38bdf8;
+      color: var(--quad-c);
       text-shadow:none;
     }
 
@@ -143,7 +143,7 @@
 
     .cascade-selection-label {
       font-size: 16px;
-      color: #38bdf8;
+      color: var(--quad-c);
       font-weight: var(--fw-strong);
       white-space: nowrap;
       overflow: hidden;
@@ -161,12 +161,12 @@
       color: #64748b;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 7px;
+      border-radius: 10px;
       cursor: pointer;
       transition: all 0.2s;
       flex-shrink: 0;
     }
-    .cascade-change-btn:hover { border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: #38bdf8; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); }
+    .cascade-change-btn:hover { border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: var(--quad-c); background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); }
 
     .pin-inline-hint {
       font-size: 12px;
@@ -185,7 +185,7 @@
       border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3);
       background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.04);
     }
-    .cascade-section.selected .cascade-step-num { background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2); border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5); color: #38bdf8; }
+    .cascade-section.selected .cascade-step-num { background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2); border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.5); color: var(--quad-c); }
     .cascade-section.selected .cascade-label { color: #b8c2d4; }
 
     .cascade-body { padding: 10px; }
@@ -199,7 +199,7 @@
       width: 100%;
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 0.65rem 0.85rem 0.65rem 2.4rem;
       color: #cccccc;
       font-size: 12px;
@@ -271,7 +271,7 @@
 
     .opt-card-icon {
       font-size: 12px;
-      color: #38bdf8;
+      color: var(--quad-c);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -280,7 +280,7 @@
     }
     .opt-card.active .opt-card-icon { color: #cccccc; }
     .opt-card-name { flex: 1; font-weight: var(--fw-strong); font-size: 14px; line-height: 1.35; word-break: break-word; }
-    .opt-card-check { color: #38bdf8; font-size: 14px; display: none; }
+    .opt-card-check { color: var(--quad-c); font-size: 14px; display: none; }
     .opt-card.active .opt-card-check { display: block; color: #cccccc; }
 
     /* Empty & loading states */
@@ -309,7 +309,7 @@
       text-align: center;
     }
 
-    .pin-welcome strong { color: #38bdf8; }
+    .pin-welcome strong { color: var(--quad-c); }
 
     .pin-row {
       display: grid;
@@ -372,8 +372,8 @@
       width: 100%;
       height: 40px;
       padding: 0 10px;
-      background: var(--primary-tactical, #38bdf8);
-      color: #090d16;
+      background: var(--primary-tactical, var(--quad-c));
+      color: #ffffff;
       border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4);
       border-radius: 10px;
       font-size: 14px;
@@ -474,7 +474,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #38bdf8;
+      color: var(--quad-c);
       flex-shrink: 0;
     }
     .pwa-install-content {
@@ -497,8 +497,8 @@
     .pwa-btn-install {
       height: 30px;
       padding: 0 10px;
-      border-radius: 6px;
-      background: #38bdf8;
+      border-radius: 10px;
+      background: var(--quad-c);
       color: #060911;
       font-weight: var(--fw-strong);
       font-size: 12px;
@@ -512,7 +512,7 @@
     .pwa-btn-dismiss {
       height: 30px;
       padding: 0 8px;
-      border-radius: 6px;
+      border-radius: 10px;
       background: transparent;
       color: #94a3b8;
       font-size: 12px;
@@ -566,7 +566,7 @@
       height: 40px !important;
       min-width: 30px !important;
       max-width: 30px !important;
-      border-radius: 8px !important;
+      border-radius: 10px !important;
       background: rgba(255, 255, 255, 0.05) !important;
       border: 1px solid rgba(255, 255, 255, 0.15) !important;
       color: #94a3b8 !important;
@@ -582,7 +582,7 @@
 
     #bottom-app-banner .bottom-bar-btn:hover {
       background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15) !important;
-      color: #38bdf8 !important;
+      color: var(--quad-c) !important;
       border-color: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4) !important;
     }
 
@@ -976,7 +976,7 @@
       height: 100%;
       border-radius: 10px;
       overflow: hidden;
-      border: 2px solid var(--clr-accent, #38bdf8);
+      border: 2px solid var(--clr-accent, var(--quad-c));
       background: rgba(255, 255, 255, 0.06);
       box-sizing: border-box;
     }
@@ -1051,10 +1051,10 @@
        ============================================================ */
     
 
-    /* CEC Light Mode: 5-Level Mathematical Scale (#eeeeee -> #141414) */
+    /* CEC Light Mode: Dark charcoal canvas matching CEC-DESK 1:1 */
     [data-institution="CEC"][data-theme="light"] .login-page {
-      background: var(--tier-inset) !important;
-      color: #141414 !important;
+      background: var(--tier-canvas, #333333) !important;
+      color: #ffffff !important;
     }
 
     [data-institution="CEC"][data-theme="light"] .cascade-inner {
@@ -1161,10 +1161,10 @@
     /* TOP Dark Mode: 5-Level Soft Deep Navy (#0F172A -> #eeeeee) */
     
 
-    /* TOP Light Mode: 5-Level Mathematical Scale (#eeeeee -> #011724) */
+    /* TOP Light Mode: Deep petrol navy canvas matching TOP-DESK 1:1 */
     [data-institution="TOP"][data-theme="light"] .login-page {
-      background: var(--tier-inset) !important;
-      color: #141414 !important;
+      background: var(--tier-canvas, #032f49) !important;
+      color: #ffffff !important;
     }
 
     [data-institution="TOP"][data-theme="light"] .cascade-inner {
@@ -1360,7 +1360,7 @@
 
     .pin-key-btn:active {
       background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25);
-      border-color: #38bdf8;
+      border-color: var(--quad-c);
     }
 
     .pin-key-btn.pin-key-action {
@@ -1435,15 +1435,407 @@
     [data-theme="light"] .cascade-section.selected .cascade-inner {
       border: none !important;
       background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
     }
     .auth-login-btn,
     .btn-tutor-signin,
     .person-bento-card__header {
       border: none !important;
-      background-image: var(--satin-sheen-hdr) !important;
-      box-shadow: var(--satin-shadow-btn-dark) !important;
     }
     .forgot-pin-text {
       display: none !important;
+    }
+
+    /* ============================================================
+       CLAYMORPHISM & SMOOTH MORPH — STUDENT GATES (AUTH SSOT)
+       Matches Tutor Gate plush clay exactly across CEC & TOP.
+       ============================================================ */
+    [data-theme="light"] .login-page .cascade-inner,
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-inner,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-inner,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-inner,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-inner,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-inner,
+    [data-theme="light"] .pwa-install-card {
+      background: var(--tier-card, #ffffff) !important;
+      background-image: none !important;
+      border: none !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      box-shadow:
+        0 10px 22px rgba(19, 28, 49, 0.20),
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
+    }
+    [data-theme="light"] .login-page .cascade-header,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-header,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-header {
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
+      padding: 0 10px !important;
+      background: var(--hdr-dark, #111111) !important;
+      background-image: none !important;
+      border: none !important;
+      border-bottom: none !important;
+      border-radius: 10px 10px 0 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
+    }
+    [data-theme="light"] .login-page .cascade-section:not(.selected) .cascade-label,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section:not(.selected) .cascade-label,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section:not(.selected) .cascade-label {
+      color: #ffffff !important;
+      font-size: 16px !important;
+      font-weight: var(--fw-title, 800) !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase !important;
+      line-height: 1 !important;
+      opacity: 1 !important;
+    }
+    [data-theme="light"] .login-page .cascade-section:not(.selected) .cascade-colon {
+      display: none !important;
+    }
+    /* Selected collapsed Program/Batch pills (Sheraton, SH-01, Camp, 135, 136) = DARK clay + WHITE text! */
+    [data-theme="light"] .login-page .gate-prog-batch-row .cascade-section.selected .cascade-inner,
+    [data-institution="CEC"][data-theme="light"] .login-page .gate-prog-batch-row .cascade-section.selected .cascade-inner,
+    [data-institution="TOP"][data-theme="light"] .login-page .gate-prog-batch-row .cascade-section.selected .cascade-inner {
+      background: var(--hdr-dark, #111111) !important;
+      background-image: none !important;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.26),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
+    }
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-header,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-header,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-header {
+      background: transparent !important;
+      border-radius: 10px !important;
+      justify-content: center !important;
+    }
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-selection-label,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-selection-label,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-selection-label,
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-label,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-label,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-label,
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-colon,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-colon,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-colon,
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-change-btn {
+      color: #ffffff !important;
+      opacity: 1 !important;
+    }
+    /* Collapsed sections MUST hide their body & search list cleanly */
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-body,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-section.selected .cascade-body,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-section.selected .cascade-body {
+      display: none !important;
+    }
+    /* Strict 10px internal spacing & full-width alignment ONLY inside OPEN Gate cards */
+    [data-theme="light"] .login-page .cascade-section:not(.selected) .cascade-body {
+      padding: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      box-sizing: border-box !important;
+    }
+    [data-theme="light"] .login-page .cascade-search {
+      width: 100% !important;
+      margin: 0 !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
+      box-sizing: border-box !important;
+    }
+    [data-theme="light"] .login-page .options-grid {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      gap: 10px !important;
+      box-sizing: border-box !important;
+    }
+    /* Prevent soft clay drop-shadow clipping ONLY on outer row/body, NOT collapsing sections */
+    [data-theme="light"] .login-page .gate-content-body,
+    [data-theme="light"] .login-page .gate-prog-batch-row {
+      overflow: visible !important;
+    }
+    [data-theme="light"] .login-page .cascade-section.selected,
+    [data-theme="light"] .login-page .cascade-section.selected .cascade-inner {
+      overflow: hidden !important;
+    }
+    /* Student Identity Card (#sec-student.selected): NEVER shrink or clip header/photo/address! Matches TOP-DESK / CEC-DESK 1:1 */
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected,
+    [data-institution="CEC"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected,
+    [data-institution="TOP"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected {
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+    }
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-inner,
+    [data-institution="CEC"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-inner,
+    [data-institution="TOP"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-inner {
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 0 !important;
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-header,
+    [data-institution="CEC"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-header,
+    [data-institution="TOP"][data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-header {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-title-wrap,
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-student.selected .cascade-selection-label {
+      width: 100% !important;
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    /* PIN keypad card fills remaining space cleanly underneath without crushing Student Card */
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-pin.unlocked {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-pin .cascade-inner {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-pin .pin-section {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      padding: 10px !important;
+    }
+    /* Keep PIN keypad keys full height (never crushed flat when student card is visible) */
+    [data-theme="light"] .login-page.gate-fixed-layout #sec-pin .pin-key-btn,
+    [data-institution="CEC"][data-theme="light"] .login-page.gate-fixed-layout #sec-pin .pin-key-btn,
+    [data-institution="TOP"][data-theme="light"] .login-page.gate-fixed-layout #sec-pin .pin-key-btn {
+      min-height: 30px !important;
+      height: 100% !important;
+    }
+    [data-theme="light"] .login-page .opt-card,
+    [data-institution="CEC"][data-theme="light"] .login-page .opt-card,
+    [data-institution="TOP"][data-theme="light"] .login-page .opt-card {
+      width: 100% !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      margin: 0 !important;
+      padding: 0 10px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: var(--tier-inset, #e6edf1) !important;
+      color: #141414 !important;
+      border: none !important;
+      border-radius: 10px !important;
+      box-shadow:
+        0 4px 10px rgba(19, 28, 49, 0.16),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
+      box-sizing: border-box !important;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease !important;
+    }
+    [data-theme="light"] .login-page .opt-card.selected,
+    [data-institution="CEC"][data-theme="light"] .login-page .opt-card.selected,
+    [data-institution="TOP"][data-theme="light"] .login-page .opt-card.selected,
+    [data-theme="light"] .login-page .opt-card:active,
+    [data-institution="CEC"][data-theme="light"] .login-page .opt-card:active,
+    [data-institution="TOP"][data-theme="light"] .login-page .opt-card:active {
+      background: var(--hdr-dark, #111111) !important;
+      color: #ffffff !important;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.28),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
+    }
+    [data-theme="light"] .login-page .opt-card.selected .opt-card-name,
+    [data-theme="light"] .login-page .opt-card:active .opt-card-name {
+      color: #ffffff !important;
+    }
+    /* Hide side checkmark so selected button label stays dead-center */
+    [data-theme="light"] .login-page .opt-card .opt-card-check {
+      display: none !important;
+    }
+    [data-theme="light"] .login-page #sec-pin .pin-key-btn,
+    [data-institution="CEC"][data-theme="light"] .login-page #sec-pin .pin-key-btn,
+    [data-institution="TOP"][data-theme="light"] .login-page #sec-pin .pin-key-btn,
+    [data-institution="CEC"][data-theme="light"] .login-page #sec-pin .pin-key-btn.pin-key-action,
+    [data-institution="TOP"][data-theme="light"] .login-page #sec-pin .pin-key-btn.pin-key-action {
+      background: var(--tier-card, #ffffff) !important;
+      border: none !important;
+      border-radius: 10px !important;
+      color: #141414 !important;
+      box-shadow:
+        0 5px 12px rgba(19, 28, 49, 0.16),
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        inset 0 -4px 7px rgba(19, 28, 49, 0.14) !important;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease !important;
+    }
+    [data-theme="light"] .login-page #sec-pin .pin-key-btn:active,
+    [data-institution="CEC"][data-theme="light"] .login-page #sec-pin .pin-key-btn:active,
+    [data-institution="TOP"][data-theme="light"] .login-page #sec-pin .pin-key-btn:active {
+      background: var(--hdr-dark, #141414) !important;
+      color: #ffffff !important;
+      transform: scale(0.975) !important;
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.36),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.18) !important;
+    }
+    [data-theme="light"] .login-page .cascade-search,
+    [data-institution="CEC"][data-theme="light"] .login-page .cascade-search,
+    [data-institution="TOP"][data-theme="light"] .login-page .cascade-search,
+    [data-theme="light"] .login-page #sec-pin .pin-digit,
+    [data-institution="CEC"][data-theme="light"] .login-page #sec-pin .pin-digit,
+    [data-institution="TOP"][data-theme="light"] .login-page #sec-pin .pin-digit {
+      background: var(--tier-inset, #ececec) !important;
+      border: none !important;
+      border-radius: 10px !important;
+      box-shadow:
+        inset 0 3px 6px rgba(19, 28, 49, 0.16),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.90) !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card,
+    [data-institution="CEC"][data-theme="light"] .login-page .person-bento-card,
+    [data-institution="TOP"][data-theme="light"] .login-page .person-bento-card {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      box-shadow: 0 10px 22px rgba(19, 28, 49, 0.24) !important;
+    }
+    /* Raised plush clay biodata cells & 3:4 photo emboss inside Gate Student Card (matches Tutor Desk!) */
+    [data-theme="light"] .login-page .person-bento-card .person-bento-head,
+    [data-institution="CEC"][data-theme="light"] .login-page .person-bento-card .person-bento-head,
+    [data-institution="TOP"][data-theme="light"] .login-page .person-bento-card .person-bento-head {
+      background: var(--hdr-dark, #111111) !important;
+      border: none !important;
+      border-radius: 10px 10px 0 0 !important;
+      box-shadow: none !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-head--2line {
+      height: 60px !important;
+      min-height: 60px !important;
+      max-height: 60px !important;
+      padding: 0 10px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-head-text {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+      text-align: left !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-inst-logo--cec,
+    [data-theme="light"] .login-page .person-bento-card .person-bento-inst-logo--top {
+      display: block !important;
+      height: 50% !important;
+      max-height: 30px !important;
+      width: auto !important;
+      object-fit: contain !important;
+      border-radius: 0 !important;
+      flex-shrink: 0 !important;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)) !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-body,
+    [data-institution="CEC"][data-theme="light"] .login-page .person-bento-card .person-bento-body,
+    [data-institution="TOP"][data-theme="light"] .login-page .person-bento-card .person-bento-body {
+      background: var(--tier-card, #ffffff) !important;
+      border: none !important;
+      border-radius: 0 0 10px 10px !important;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-cell,
+    [data-institution="CEC"][data-theme="light"] .login-page .person-bento-card .person-bento-cell,
+    [data-institution="TOP"][data-theme="light"] .login-page .person-bento-card .person-bento-cell {
+      background: var(--tier-card, #ffffff) !important;
+      border: none !important;
+      border-radius: 10px !important;
+      box-shadow:
+        0 5px 12px rgba(19, 28, 49, 0.15),
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-avatar,
+    [data-institution="CEC"][data-theme="light"] .login-page .person-bento-card .person-bento-avatar,
+    [data-institution="TOP"][data-theme="light"] .login-page .person-bento-card .person-bento-avatar {
+      position: relative !important;
+      border: none !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      box-shadow: 0 6px 14px rgba(19, 28, 49, 0.24) !important;
+    }
+    [data-theme="light"] .login-page .person-bento-card .person-bento-avatar::after {
+      content: '' !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: 10px !important;
+      pointer-events: none !important;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 10px rgba(19, 28, 49, 0.26) !important;
+    }
+    [data-theme="light"] .btn-signin,
+    [data-theme="light"] .auth-login-btn,
+    [data-theme="light"] .btn-tutor-signin {
+      border: none !important;
+      border-radius: 10px !important;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.26),
+        inset 0 2px 3px rgba(255, 255, 255, 0.26),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+    }
+    [data-theme="light"] .login-page .opt-card:active,
+    [data-theme="light"] .btn-signin:active,
+    [data-theme="light"] .auth-login-btn:active,
+    [data-theme="light"] .btn-tutor-signin:active {
+      transform: scale(0.975) !important;
+    }
+    @keyframes authMorphEnter {
+      0% {
+        opacity: 0.35;
+        transform: translateY(4px) scale(0.996);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .login-page .cascade-section:not(.hidden),
+      .login-page .person-bento-card {
+        animation: authMorphEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
     }

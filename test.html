@@ -40,11 +40,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261228_v410" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261226_v384" />
-  <link rel="stylesheet" href="css/test.min.css?v=20261228_v411" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261228_v440" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261228_v440" />
+  <link rel="stylesheet" href="css/test.min.css?v=20261228_v440" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/test.js?v=20261223_v379" />
+  <link rel="modulepreload" href="./js/test.js?v=20261228_v427" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
@@ -52,7 +52,7 @@
   <link rel="modulepreload" href="./js/supabase.js?v=20261106_v160" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch result viewer while student answers questions) -->
   <link rel="prefetch" href="result.html" />
-  <link rel="prefetch" href="css/result.min.css?v=20261226_v384" />
+  <link rel="prefetch" href="css/result.min.css?v=20261228_v440" />
   <link rel="prefetch" href="js/result.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -219,12 +219,15 @@
     <div class="cheat-box" id="cheat-box-card">
       <!-- 1. Header (Title Area at top + SIGN Area below Title) -->
       <div class="hazard-modal-header">
-        <!-- Title Area Invariant (40px) - Inverted Solid Red Warning Banner -->
+        <!-- Title Area Invariant (40px) - Flashing Red Warning Banner -->
         <div class="title-area hazard-title-area hazard-title-area-danger">
           <h2 id="cheat-modal-title" class="hazard-title">WARNING!</h2>
         </div>
+      </div>
 
-        <!-- SIGN Area (Square 50% window width, no divider, holding centered countdown circle) -->
+      <!-- 2. Body Area (Option B: STRIKE above White Clay Dial + Flashing Red Ring) -->
+      <div class="cheat-modal-body">
+        <div id="cheat-strikes-badge" class="cheat-strikes-badge">STRIKE 1 / 10</div>
         <div class="sign-area cheat-sign-area">
           <div class="sign-icon-box cheat-sign-box">
             <div class="cheat-countdown-inner">
@@ -232,11 +235,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- 2. Body Area -->
-      <div class="cheat-modal-body">
-        <div id="cheat-strikes-badge" class="cheat-strikes-badge">{ STRIKE 1 / 10 }</div>
         <div class="cheat-countdown-label">SECONDS TO AUTO-SUBMIT</div>
       </div>
 
@@ -335,7 +333,7 @@
   </div>
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v487"></script>
-  <script type="module" src="./js/test.js?v=20261223_v379"></script>
+  <script type="module" src="./js/test.js?v=20261228_v427"></script>
   <!-- PWA Service Worker & Install Handler -->
   <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
 </body>

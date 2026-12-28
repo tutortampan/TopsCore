@@ -173,13 +173,13 @@ export async function renderModules(area) {
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:6px;">
         ${CLASS_DISCIPLINES.map(d => `
-          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:1; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
+          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:1; border-radius:10px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
             <span style="width:6px; height:6px; border-radius:50%; background:${d.darkColor};"></span>
             <span style="font-size:12px; font-weight:var(--fw-strong); color:${d.darkColor};">${d.label}:</span>
             <span style="font-size:12px; font-weight:var(--fw-strong); color:#f8fafc; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
           </div>
         `).join('')}
-        <span class="badge" style="background:rgba(74,222,128,0.14); color:#22c55e; border:1px solid rgba(74,222,128,0.45); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:1; border-radius:4px; display:inline-flex; align-items:center; box-sizing:border-box;">● ACTIVE</span>
+        <span class="badge" style="background:rgba(74,222,128,0.14); color:#22c55e; border:1px solid rgba(74,222,128,0.45); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:1; border-radius:10px; display:inline-flex; align-items:center; box-sizing:border-box;">● ACTIVE</span>
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);
@@ -275,7 +275,7 @@ export async function renderModules(area) {
           <!-- Engine Status -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ENGINE STATUS</label>
-            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 10px; font-size: 12px; height: 30px;">
               <option selected>Active</option>
               <option>Maintenance Mode</option>
               <option>Disabled</option>
@@ -285,7 +285,7 @@ export async function renderModules(area) {
           <!-- Applicable Class Disciplines -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:6px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ASSIGNED CLASS DISCIPLINES</label>
-            <div style="display:flex; flex-direction:column; gap:8px; background:var(--admin-bg-card, #111111); padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; flex-direction:column; gap:8px; background:var(--admin-bg-card, #111111); padding:10px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
               ${CLASS_DISCIPLINES.map(d => {
                 const checked = currentAssigned.includes(d.key);
                 return `
@@ -304,11 +304,11 @@ export async function renderModules(area) {
           <!-- System Prompt Instructions -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">SYSTEM PROMPT / INSTRUCTIONS (ENGLISH ONLY)</label>
-            <textarea class="form-control" rows="5" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
+            <textarea class="form-control" rows="5" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 8px 10px; border-radius: 10px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
           </div>
           
           <!-- Teacher Override Checkbox -->
-          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); padding: 10px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
             <label style="margin:0; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); font-size: 12px;">ALLOW TEACHER MANUAL OVERRIDE</label>
             <input type="checkbox" checked style="accent-color:var(--quad-c); width:16px; height:20px; cursor:pointer;">
           </div>
@@ -316,7 +316,7 @@ export async function renderModules(area) {
           <!-- Tolerance Engine -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">TOLERANCE ENGINE (EDIT-DISTANCE)</label>
-            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <select class="form-control" style="background:var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 10px; font-size: 12px; height: 30px;">
               <option>Default (0 err = 1pt, 1-2 err = 0.5pt, 3+ = 0)</option>
               <option>Strict (0 err = 1pt, else 0)</option>
               <option>Custom Engine Settings...</option>
