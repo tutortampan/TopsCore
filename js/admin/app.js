@@ -6701,8 +6701,8 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_words_pts`,
                   className: `col-asm col-exam col-exam-wrd-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: isVocab3rdStep ? '68px' : '48px',
-                  minWidth: isVocab3rdStep ? '64px' : '42px',
+                  width: isVocab3rdStep ? '56px' : '46px',
+                  minWidth: isVocab3rdStep ? '52px' : '40px',
                   headerTitle: isVocab3rdStep ? `Theme ${tc} Words (% | Points)` : `Theme ${tc} Words Points`,
                   title: isVocab3rdStep ? `Words (% | Points)` : `Words Points`,
                   label: 'WRD PTS',
@@ -6776,8 +6776,8 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-wrd-pts"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="Theme ${tc} Words: ${cleanWRate}% (${wPts} / ${themeWordsTotalQ} pts)">
-                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanWRate}%</span>
-                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${wPts}</span>
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanWRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${wPts}</span>
                           </div>
                         `;
                       }
@@ -6861,8 +6861,8 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_phrases_pts`,
                   className: `col-asm col-exam col-exam-phr-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: (isVocab && !isLevel2Vocab) ? '68px' : '48px',
-                  minWidth: (isVocab && !isLevel2Vocab) ? '64px' : '42px',
+                  width: (isVocab && !isLevel2Vocab) ? '54px' : '46px',
+                  minWidth: (isVocab && !isLevel2Vocab) ? '50px' : '40px',
                   headerTitle: (isVocab && !isLevel2Vocab) ? `Theme ${tc} Phrases (% | Points)` : `Theme ${tc} Phrase Points`,
                   title: (isVocab && !isLevel2Vocab) ? `Phrases (% | Points)` : `Phrase Points`,
                   label: 'PHR PTS',
@@ -6936,8 +6936,8 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-phr-pts"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="Theme ${tc} Phrases: ${cleanPRate}% (${pPts} / ${themePhrasesTotalQ} pts)">
-                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanPRate}%</span>
-                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${pPts}</span>
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanPRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${pPts}</span>
                           </div>
                         `;
                       }
@@ -6959,8 +6959,8 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_total_pts`,
                   className: `col-asm col-exam col-exam-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: (isVocab && !isLevel2Vocab) ? '70px' : '54px',
-                  minWidth: (isVocab && !isLevel2Vocab) ? '66px' : '48px',
+                  width: (isVocab && !isLevel2Vocab) ? '58px' : '50px',
+                  minWidth: (isVocab && !isLevel2Vocab) ? '54px' : '44px',
                   headerTitle: (isVocab && !isLevel2Vocab) ? `${classShortPrefix} EXP-${expNum} (% | Exam Points)` : `${classShortPrefix} EXP-${expNum} (Exam Points)`,
                   title: (isVocab && !isLevel2Vocab) ? `${classShortPrefix} EXP-${expNum} (% | Points)` : `${classShortPrefix} EXP-${expNum} (Exam Points)`,
                   label: `EXP-${expNum}`,
@@ -6984,8 +6984,8 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="${classShortPrefix} EXP-${expNum}: ${cleanThemePct}% (${cleanTotal} / ${themeTotalMaxQ} pts)">
-                            <span class="exp-pct-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanThemePct}%</span>
-                            <span class="exp-pts-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanTotal}</span>
+                            <span class="exp-pct-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanThemePct}%</span>
+                            <span class="exp-pts-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;padding:0 2px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanTotal}</span>
                           </div>
                         `;
                       }
@@ -7038,8 +7038,8 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_grade`,
                   className: `col-asm col-exam col-exam-grade col-exam-status col-test-theme-grade col-test-theme-grade-${tc.toLowerCase()} col-test-theme-status col-test-theme-status-${tc.toLowerCase()} super-hdr-divider`,
-                  width: '92px',
-                  minWidth: '88px',
+                  width: '62px',
+                  minWidth: '58px',
                   headerTitle: `Theme ${tc} Status (Grade | Pass)`,
                   title: `Theme ${tc} Status (Grade | Pass)`,
                   label: 'STATUS',
@@ -7086,8 +7086,8 @@ if (typeof window !== 'undefined') {
 
                     return `
                       <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;">
-                        <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;">${gradeHtml}</span>
-                        <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;">${passHtml}</span>
+                        <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 2px;">${gradeHtml}</span>
+                        <span style="display:flex;align-items:center;justify-content:center;padding:0 2px;">${passHtml}</span>
                       </div>
                     `;
                   }
@@ -7710,7 +7710,7 @@ if (typeof window !== 'undefined') {
                     headerStyle: 'color: #cccccc !important;',
                     sortable: true,
                     align: 'center',
-                    width: '45px',
+                    width: '40px',
                     minWidth: '36px',
                     render: (val, row) => {
                       const progVal = Number(row.progressPct ?? 0);
@@ -7735,8 +7735,8 @@ if (typeof window !== 'undefined') {
                     headerStyle: 'color: #cccccc !important;',
                     sortable: true,
                     align: 'center',
-                    width: '54px',
-                    minWidth: '46px',
+                    width: '48px',
+                    minWidth: '42px',
                     render: (val, row) => {
                       const hasAny = (row.allTestsCompletedCount || 0) > 0;
                       if (!hasAny && (!val || val === 0)) {
@@ -7810,25 +7810,25 @@ if (typeof window !== 'undefined') {
                 const colWeights = cols.map((c, idx) => {
                   const th = ths[idx];
                   const cls = ((c.className || '') + ' ' + (th?.className || '') + ' ' + (th?.getAttribute('data-key') || '')).toLowerCase();
-                  if (cls.includes('col-sticky-2')) return { weight: 3.1, min: 155, isName: true };
-                  if (cls.includes('col-sticky-nis')) return { weight: 1.3, min: 72, isNis: true };
-                  if (cls.includes('col-sticky-1')) return { weight: 1.0, min: 40, isBatch: true };
+                  if (cls.includes('col-sticky-2')) return { weight: 2.85, min: 150, isName: true };
+                  if (cls.includes('col-sticky-nis')) return { weight: 1.15, min: 62, isNis: true };
+                  if (cls.includes('col-sticky-1')) return { weight: 0.72, min: 38, isBatch: true };
                   if (cls.includes('col-story-att')) return { weight: 0.8, min: 32 };
                   if (cls.includes('col-story-topic')) return { weight: 0.95, min: 34 };
                   if (cls.includes('col-story-crit')) return { weight: 0.72, min: 30 };
                   if (cls.includes('col-story-topic-pts')) return { weight: 0.82, min: 34 };
                   if (cls.includes('col-story-topic-rate')) return { weight: 0.88, min: 38 };
                   if (cls.includes('col-story-topic-grd')) return { weight: 0.72, min: 30 };
-                  if (cls.includes('col-exam-wrd-pts')) return hasSplitWordsCol ? { weight: 1.75, min: 64 } : { weight: 1.2, min: 46 };
-                  if (cls.includes('col-exam-phr-pts')) return hasSplitWordsCol ? { weight: 1.7, min: 62 } : { weight: 1.35, min: 56 };
-                  if (cls.includes('col-overall-pts')) return { weight: 1.65, min: 70 };
+                  if (cls.includes('col-exam-wrd-pts')) return hasSplitWordsCol ? { weight: 1.35, min: 54 } : { weight: 1.05, min: 44 };
+                  if (cls.includes('col-exam-phr-pts')) return hasSplitWordsCol ? { weight: 1.30, min: 52 } : { weight: 1.15, min: 48 };
+                  if (cls.includes('col-overall-pts')) return { weight: 1.0, min: 44 };
                   if (cls.includes('col-theme-topic-task') || cls.includes('col-task')) return { weight: 0.65, min: 24 };
-                  if (cls.includes('col-theme-task')) return { weight: 1.2, min: 40 };
-                  if (cls.includes('col-exam-score') || cls.includes('col-test-theme-score') || cls.includes('col-overall-prog')) return { weight: 1.1, min: 40 };
-                  if (cls.includes('col-exam-pts') || cls.includes('col-test-theme-total')) return hasSplitWordsCol ? { weight: 1.75, min: 66 } : { weight: 1.4, min: 58 };
-                  if (cls.includes('col-exam-status') || cls.includes('col-test-theme-status')) return { weight: 1.55, min: 84 };
-                  if (cls.includes('col-exam-grade') || cls.includes('col-test-theme-grade') || cls.includes('col-overall-grade')) return { weight: 0.82, min: 32 };
-                  return { weight: 1.0, min: 36 };
+                  if (cls.includes('col-theme-task')) return { weight: 1.1, min: 38 };
+                  if (cls.includes('col-exam-score') || cls.includes('col-test-theme-score') || cls.includes('col-overall-prog')) return { weight: 0.85, min: 38 };
+                  if (cls.includes('col-exam-pts') || cls.includes('col-test-theme-total')) return hasSplitWordsCol ? { weight: 1.40, min: 56 } : { weight: 1.2, min: 48 };
+                  if (cls.includes('col-exam-status') || cls.includes('col-test-theme-status')) return { weight: 1.20, min: 58 };
+                  if (cls.includes('col-exam-grade') || cls.includes('col-test-theme-grade') || cls.includes('col-overall-grade')) return { weight: 0.78, min: 32 };
+                  return { weight: 0.9, min: 34 };
                 });
 
                 const totalWeight = colWeights.reduce((sum, w) => sum + w.weight, 0);
@@ -7861,19 +7861,35 @@ if (typeof window !== 'undefined') {
                   }
                 }
 
+                // Desktop zero-overflow safety scale: if clamped minimums still slightly exceed availWidth, scale proportionally to fit 100%
+                let finalTableWidth = allocatedWidths.reduce((s, v) => s + v, 0);
+                if (finalTableWidth > availWidth && availWidth >= 1024) {
+                  const scale = availWidth / finalTableWidth;
+                  let running = 0;
+                  allocatedWidths = allocatedWidths.map((w, idx) => {
+                    if (idx === allocatedWidths.length - 1) return Math.max(32, availWidth - running);
+                    const nextW = Math.max(28, Math.floor(w * scale));
+                    running += nextW;
+                    return nextW;
+                  });
+                  finalTableWidth = allocatedWidths.reduce((s, v) => s + v, 0);
+                }
+
                 // Apply widths to <col> and <th>
-                const finalTableWidth = allocatedWidths.reduce((s, v) => s + v, 0);
                 if (finalTableWidth > availWidth) {
                   tbl.style.setProperty('width', `${finalTableWidth}px`, 'important');
                   tbl.style.setProperty('max-width', 'none', 'important');
+                } else {
+                  tbl.style.setProperty('width', '100%', 'important');
+                  tbl.style.setProperty('max-width', '100%', 'important');
                 }
-                let currentBatchWidth = 45;
+                let currentBatchWidth = 40;
                 cols.forEach((col, idx) => {
                   const w = allocatedWidths[idx];
                   col.style.setProperty('width', `${w}px`, 'important');
                   if (ths[idx]) {
                     ths[idx].style.setProperty('width', `${w}px`, 'important');
-                    ths[idx].style.setProperty('min-width', `${colWeights[idx].min}px`, 'important');
+                    ths[idx].style.setProperty('min-width', finalTableWidth <= availWidth ? '0px' : `${colWeights[idx].min}px`, 'important');
                   }
                   if (colWeights[idx].isBatch) {
                     currentBatchWidth = w;

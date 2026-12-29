@@ -12408,7 +12408,7 @@ body.admin-body[data-theme="light"] th.super-hdr-divider,
 body.admin-body[data-theme="light"] .col-sticky-2,
 body.admin-body[data-theme="light"] td.col-sticky-2,
 body.admin-body[data-theme="light"] th.col-sticky-2 {
-  border-right: 2px solid #94a3b8 !important; /* Crisp Slate 400 neutral divider */
+  border-right: 2px solid #525252 !important; /* Official crisp 2px neutral divider */
 }
 
 /* 2. Universal Semantic Status Indicators Across ALL Tables */
