@@ -530,7 +530,7 @@ export class DataGrid {
         const lastIdCol = visibleCols[nameIdx];
         const isDiv = this.dividerColKeys && this.dividerColKeys.has(lastIdCol?.key);
         minMaxFooterHtml += `
-          <td colspan="${identitySpanCount}" class="text-center datagrid-minmax-cell datagrid-minmax-label${isDiv ? ' super-hdr-divider' : ''}" style="height:40px !important; line-height:40px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-title, 800) !important; color:#facc15 !important; text-transform:uppercase; letter-spacing:0.04em; background:var(--hdr-dark, #111111) !important; border-top:1px solid rgba(255,255,255,0.22) !important; border-right:2px solid rgba(255,255,255,0.35) !important; white-space:nowrap;">
+          <td colspan="${identitySpanCount}" class="text-center datagrid-minmax-cell datagrid-minmax-label${isDiv ? ' super-hdr-divider' : ''}" style="height:40px !important; line-height:40px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-title, 800) !important; color:#facc15 !important; text-transform:uppercase; letter-spacing:0.04em; background:var(--hdr-dark, #111111) !important; border-top:1px solid rgba(255,255,255,0.22) !important; white-space:nowrap;">
             MIN / MAX
           </td>
         `;
@@ -551,7 +551,7 @@ export class DataGrid {
         const isSplit = typeof lbl === 'string' && lbl.includes('datagrid-sub-sub-split');
         const padStyle = isSplit ? 'padding:0 !important;' : 'padding:0 4px !important;';
         const borderR = isDivider
-          ? 'border-right:2px solid rgba(255,255,255,0.35) !important;'
+          ? ''
           : 'border-right:1px solid rgba(255,255,255,0.16) !important;';
         minMaxFooterHtml += `
           <td class="text-center datagrid-minmax-cell${customClass}" style="${stickyStyle} height:40px !important; line-height:40px !important; ${padStyle} font-size:12px !important; font-weight:var(--fw-strong, 700) !important; color:#ffffff !important; background:var(--hdr-dark, #111111) !important; border-top:1px solid rgba(255,255,255,0.22) !important; ${borderR} white-space:nowrap; vertical-align:middle !important;">
@@ -1306,7 +1306,7 @@ export function initColumnResize(tableElement, storageKey) {
 
 export function autoSizeTableColumns(tableEl) {
   if (!tableEl || typeof tableEl.querySelector !== 'function') return;
-  if (tableEl.hasAttribute('data-dynamic-row-matrix') || tableEl.id === 'board-tutors-table' || tableEl.id === 'board-batches-table') return;
+  if (tableEl.hasAttribute('data-dynamic-row-matrix') || tableEl.id === 'board-tutors-table' || tableEl.id === 'board-batches-table' || tableEl.id === 'academic-gradebook-grid' || tableEl.id === 'class-meetings-attendance-table' || tableEl.id === 'batch-weekly-attendance-table') return;
   const thead = tableEl.querySelector('thead');
   if (!thead) return;
   const superTh = thead.querySelector('tr:first-child th.super-hdr-students-data, tr:first-child th.super-hdr-identity');

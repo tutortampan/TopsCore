@@ -275,13 +275,13 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
       const spkExamMin = stepLevel === 1 ? 10 : (stepLevel === 2 ? 12 : 15);
       return {
         groups: [
-          ...(stepLevel !== 3 ? [{
+          {
             title: 'DIAGNOSTIC',
             colorVar: '--primary-tactical',
             cols: [
               { key: 'PT', type: 'DIAGNOSTIC', min: 5, target: 25, label: 'PT' }
             ]
-          }] : []),
+          },
           {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
@@ -633,14 +633,18 @@ export async function renderAcademicGradebook({ container, currentClass, student
     g.cols.forEach((c, cIdx) => allCols.push({ ...c, groupTitle: g.title, groupColor: g.colorVar, isGroupEnd: cIdx === g.cols.length - 1 }));
   });
 
-  // Build dynamic <colgroup> so table-layout:fixed never squeezes STUDENT NAME
-  const gbAvailW = Math.max(960, (container?.clientWidth || window.innerWidth || 1280) - 4);
-  const gbDataColCount = allCols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0) + (schema.hideCompositeScoreGrade ? 1 : 2);
-  const gbStepW = 42, gbBtcW = 44;
-  const gbNameW = Math.max(155, Math.min(220, Math.round(gbAvailW * 0.165)));
-  const gbDataW = Math.max(24, Math.floor((gbAvailW - gbStepW - gbBtcW - gbNameW) / Math.max(1, gbDataColCount)));
-  const gbFinalNameW = gbNameW + Math.max(0, gbAvailW - (gbStepW + gbBtcW + gbNameW + gbDataW * gbDataColCount));
-  const gbColgroupHtml = `<colgroup><col style="width:${gbStepW}px;"><col style="width:${gbBtcW}px;"><col style="width:${gbFinalNameW}px;">${'<col style="width:' + gbDataW + 'px;">'.repeat(gbDataColCount)}</colgroup>`;
+  // Build dynamic <colgroup> so table-layout:fixed fits 100% on desktop with zero horizontal scroll
+  const gbAvailW = Math.max(960, (container?.clientWidth || window.innerWidth || 1280) - 2);
+  const gbDataColCount = allCols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
+  const gbBtcW = 48, gbNisW = 64;
+  const gbScrW = schema.hideCompositeScoreGrade ? 0 : 72;
+  const gbStsW = 68;
+  const gbNameW = Math.max(150, Math.min(220, Math.round(gbAvailW * 0.165)));
+  const gbRemainW = Math.max(120, gbAvailW - gbBtcW - gbNisW - gbNameW - gbScrW - gbStsW);
+  const gbDataW = Math.max(24, Math.floor(gbRemainW / Math.max(1, gbDataColCount)));
+  const gbFinalNameW = gbNameW + Math.max(0, gbAvailW - (gbBtcW + gbNisW + gbNameW + gbDataW * gbDataColCount + gbScrW + gbStsW));
+  const gbCompCols = `${schema.hideCompositeScoreGrade ? '' : `<col style="width:${gbScrW}px;">`}<col style="width:${gbStsW}px;">`;
+  const gbColgroupHtml = `<colgroup><col style="width:${gbBtcW}px;"><col style="width:${gbNisW}px;"><col style="width:${gbFinalNameW}px;">${`<col style="width:${gbDataW}px;">`.repeat(gbDataColCount)}${gbCompCols}</colgroup>`;
 
   // Build HTML Table Matrix (Strict Single Perimeter Ownership & 3-Tier Sticky Header with PTS | MIN | MAX)
   let html = `
@@ -668,9 +672,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #111111);">
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">BATCH</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:72px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">NIS</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider col-name" style="text-align:center !important; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">STUDENT NAME</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">BATCH</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">NIS</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider col-name" style="text-align:center !important; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">STUDENT NAME</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
@@ -682,17 +686,17 @@ export async function renderAcademicGradebook({ container, currentClass, student
             }).join('')}
 
             ${schema.hideCompositeScoreGrade ? '' : `
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-header-text, #ffffff); background:var(--admin-header-bg, #111111); white-space:nowrap;">SCR</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-header-text, #ffffff); background:var(--admin-header-bg, #111111); white-space:nowrap;">SCR</th>
             `}
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-header-text, #ffffff); background:var(--admin-header-bg, #111111); white-space:nowrap;">STATUS</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-header-text, #ffffff); background:var(--admin-header-bg, #111111); white-space:nowrap;">STATUS</th>
           </tr>
 
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:30px) -->
           <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #111111);">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">EXP</th>
-              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:400; color:var(--admin-text-muted); background:var(--admin-header-bg, #111111); white-space:nowrap;">MIN</th>` : ''}
-              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:400; color:var(--admin-text-muted); background:var(--admin-header-bg, #111111); white-space:nowrap;">MAX</th>
+              <th class="datagrid-sub-sub-header" style="text-align:center; height:30px; padding:0 2px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111111); white-space:nowrap;">EXP</th>
+              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="text-align:center; height:30px; padding:0 2px; font-size:12px; font-weight:400; color:var(--admin-text-muted); background:var(--admin-header-bg, #111111); white-space:nowrap;">MIN</th>` : ''}
+              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="text-align:center; height:30px; padding:0 2px; font-size:12px; font-weight:400; color:var(--admin-text-muted); background:var(--admin-header-bg, #111111); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -706,7 +710,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
             const statusColor = fin.pct == null ? 'var(--clr-text-3)' : (isPassed ? 'var(--grade-a)' : 'var(--grade-e)');
 
             return `
-              <tr data-student-id="${s.id}" style="height:40px; transition:background 0.15s ease;">
+              <tr data-student-id="${s.id}" style="transition:background 0.15s ease;">
                 <td style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:var(--clr-text-3); font-size:12px; font-weight:var(--fw-body);">${escapeHtml(bName)}</span>
                 </td>
@@ -802,7 +806,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     const editActiveStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="badge" style="background:var(--primary-tactical); color:#ffffff; font-weight:var(--fw-strong); padding:3px 8px; border-radius:10px; font-size: 12px;">
+        <span style="background:var(--dark-chrome, #222222); color:#e5e7eb; font-weight:var(--fw-strong); padding:0 10px; height:30px; line-height:30px; border-radius:10px; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; display:inline-flex; align-items:center;">
           ${escapeHtml(discipline)} MANUAL GRADEBOOK
         </span>
       </div>

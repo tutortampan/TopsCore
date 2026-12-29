@@ -379,10 +379,10 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       `;
     }
 
-    const attAvailW = Math.max(900, (container.clientWidth || window.innerWidth || 1280) - 4);
-    const attStepW = 42, attBtcW = 42, attNisW = 62, attRateW = 56, attRecapW = 34, attTotW = 38;
+    const attAvailW = Math.max(900, (container.clientWidth || window.innerWidth || 1280) - 2);
+    const attStepW = 40, attBtcW = 40, attNisW = 58, attRateW = 54, attRecapW = 30, attTotW = 36;
     const attFixedOther = attStepW + attBtcW + attNisW + (cfg.weekCount * attTotW) + (4 * attRecapW) + attRateW;
-    const attNameW = Math.max(150, Math.min(230, Math.round(attAvailW * 0.165)));
+    const attNameW = Math.max(150, Math.min(220, Math.round(attAvailW * 0.16)));
     const attDayW = Math.max(22, Math.floor((attAvailW - attFixedOther - attNameW) / Math.max(1, cfg.totalMeetings)));
     const attUsedW = attFixedOther + attNameW + (attDayW * cfg.totalMeetings);
     const attFinalNameW = attNameW + Math.max(0, attAvailW - attUsedW);
@@ -876,10 +876,10 @@ export async function renderBatchAttendance(container, context = {}) {
 
     let superHeadersHtml = `
       <tr class="datagrid-super-header-row" style="height:30px;">
-        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           STUDENTS DATA
         </th>
-        <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ${stepSuperLabel}
         </th>
         <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
@@ -892,7 +892,7 @@ export async function renderBatchAttendance(container, context = {}) {
       <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
       <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
       <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= maxWeeks; w++) {
@@ -903,7 +903,7 @@ export async function renderBatchAttendance(container, context = {}) {
         : '';
       const isBlockEnd = (w === maxWeeks);
       weekHeadersHtml += `
-        <th colspan="${colsPerWeek}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; text-align:center; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="${colsPerWeek}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           WEEK ${dispWeek}${curDayTag}
         </th>
       `;
@@ -928,7 +928,7 @@ export async function renderBatchAttendance(container, context = {}) {
         `;
       });
       subHeadersHtml += `
-        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Week ${dispWeek} Total Accumulation">
+        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #111111) !important; color:${stepColor} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Week ${dispWeek} Total Accumulation">
           TOT
         </th>
       `;
@@ -1023,7 +1023,7 @@ export async function renderBatchAttendance(container, context = {}) {
         }
         const isStepEnd = (w % 4 === 0);
         weeklyCellsHtml += `
-          <td class="col-week-end col-cell-total super-hdr-divider" style="padding:2px; text-align:center; ${isStepEnd ? 'border-right:2px solid rgba(255,255,255,0.32) !important;' : ''}" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
+          <td class="col-week-end col-cell-total super-hdr-divider" style="padding:2px; text-align:center;" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
             <span>${weekAccDisplay}</span>
           </td>
         `;
@@ -1035,14 +1035,15 @@ export async function renderBatchAttendance(container, context = {}) {
 
       // Overall Recap Calculation
       const ratePct = allWeeksTotalRecorded > 0 ? Math.round((allWeeksTotalPresent / allWeeksTotalRecorded) * 100) : 0;
-      const rateColor = allWeeksTotalRecorded === 0 ? '#64748b' : getGradeColorByScore(ratePct);
+      const rateColor = allWeeksTotalRecorded === 0 ? 'var(--clr-text-3)' : getGradeColorByScore(ratePct);
+      const lvlClr = /^1/i.test(lvlDisplay) ? 'var(--grade-e)' : /^2/i.test(lvlDisplay) ? 'var(--grade-c)' : /^3/i.test(lvlDisplay) ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)';
 
       rowsHtml += `
-        <tr data-student-id="${st.id}" style="height:40px;">
-          <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
+        <tr data-student-id="${st.id}">
+          <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:400; color:${lvlClr} !important; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
-          <td class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 10px; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;" title="${escapeHtml(st.displayName || st.name)}">
+          <td class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${weeklyCellsHtml}

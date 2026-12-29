@@ -1,4 +1,4 @@
-// TopsCore LMS — Modern 2-Column CV Template & Lazy PDF Exporter
+// TopsCore LMS — 40/60 Modern CV Template & Lazy PDF Exporter
 // Follows AGENTS.md §0.1.2: html2pdf.bundle.min.js is lazy-loaded only on click.
 
 export function safeMediaUrl(url) {
@@ -25,7 +25,8 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
   const email = personal.email || '';
   const address = personal.address || '';
   const summary = d.summary || '';
-  const education = Array.isArray(d.education) ? d.education.filter(e => e.school || e.degree) : [];
+  const isFreshGrad = Boolean(d.freshGraduate);
+  const education = Array.isArray(d.education) ? d.education.filter(e => e.school || e.degree || e.level) : [];
   const experience = Array.isArray(d.experience) ? d.experience.filter(e => e.company || e.role) : [];
   const skills = String(d.skills || '').split(/\n|,/).map(s => s.trim()).filter(Boolean);
   const training = Array.isArray(d.training) ? d.training.filter(t => t.title) : [];
@@ -43,24 +44,11 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
         <div class="cv-photo-wrap">${photoHtml}</div>
 
         <section class="cv-side-section">
-          <h3>Contact</h3>
-          ${phone ? `<p>${esc(phone)}</p>` : ''}
-          ${email ? `<p>${esc(email)}</p>` : ''}
-          ${address ? `<p>${esc(address)}</p>` : ''}
+          <h3>Personal Info</h3>
+          ${phone ? `<p><strong>Phone:</strong> ${esc(phone)}</p>` : ''}
+          ${email ? `<p><strong>Email:</strong> ${esc(email)}</p>` : ''}
+          ${address ? `<p><strong>Address:</strong> ${esc(address)}</p>` : ''}
         </section>
-
-        ${education.length ? `
-          <section class="cv-side-section">
-            <h3>Education</h3>
-            ${education.map(ed => `
-              <div style="margin-bottom:8px;">
-                <p style="font-weight:700; color:#ffffff;">${esc(ed.school || '')}</p>
-                ${ed.degree ? `<p>${esc(ed.degree)}</p>` : ''}
-                ${ed.years ? `<p style="color:#cbd5e1;">${esc(ed.years)}</p>` : ''}
-              </div>
-            `).join('')}
-          </section>
-        ` : ''}
 
         ${skills.length ? `
           <section class="cv-side-section">
@@ -80,33 +68,39 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
       </aside>
 
       <div class="cv-main">
-        <header>
+        <header class="cv-hero-right">
           <h2 class="cv-name">${esc(fullName)}</h2>
           <p class="cv-role">${esc(targetRole)}</p>
+          ${summary ? `<p class="cv-summary">${esc(summary)}</p>` : ''}
         </header>
 
-        ${summary ? `
+        ${education.length ? `
           <section class="cv-main-section">
-            <h3>About Me</h3>
-            <p class="cv-summary">${esc(summary)}</p>
+            <h3>Education</h3>
+            ${education.map(ed => `
+              <div class="cv-exp-item">
+                <div class="cv-exp-company">${esc(ed.school || '')}${ed.level ? ` <span class="cv-edu-tag">${esc(ed.level)}</span>` : ''}</div>
+                <div class="cv-exp-meta">${[ed.degree, ed.years].filter(Boolean).map(esc).join(' • ')}</div>
+              </div>
+            `).join('')}
           </section>
         ` : ''}
 
-        ${experience.length ? `
-          <section class="cv-main-section">
-            <h3>Experience</h3>
-            ${experience.map(ex => {
-              const bullets = String(ex.duties || '').split(/\n/).map(b => b.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
-              return `
-                <div class="cv-exp-item">
-                  <div class="cv-exp-meta">${esc(ex.role || '')}${ex.duration ? ` | ${esc(ex.duration)}` : ''}</div>
-                  <div class="cv-exp-company">${esc(ex.company || '')}</div>
-                  ${bullets.length ? `<ul class="cv-exp-bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-                </div>
-              `;
-            }).join('')}
-          </section>
-        ` : ''}
+        <section class="cv-main-section">
+          <h3>Experience</h3>
+          ${isFreshGrad ? `
+            <p class="cv-summary"><strong>Fresh Graduate</strong> — Eager to apply strong English communication and learning mindset in a professional team.</p>
+          ` : (experience.length ? experience.map(ex => {
+            const bullets = String(ex.duties || '').split(/\n/).map(b => b.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+            return `
+              <div class="cv-exp-item">
+                <div class="cv-exp-company">${esc(ex.company || '')}</div>
+                <div class="cv-exp-meta">${esc(ex.role || '')}${ex.duration ? ` • ${esc(ex.duration)}` : ''}</div>
+                ${bullets.length ? `<ul class="cv-exp-bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+              </div>
+            `;
+          }).join('') : `<p class="cv-summary">No work experience listed yet.</p>`)}
+        </section>
 
         ${achievements.length ? `
           <section class="cv-main-section">

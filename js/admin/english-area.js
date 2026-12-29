@@ -200,11 +200,11 @@ export async function renderEnglishArea(container, opts = {}) {
 
       let superHdr = `
         <tr class="datagrid-super-header-row" style="height:30px;">
-          <th colspan="2" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider sticky-left-corner" style="height:30px; left:0; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">STUDENTS DATA</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-e) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">1ST STEP (WEEK 1–4)</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-c) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">2ND STEP (WEEK 5–8)</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-a) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">3RD STEP (WEEK 9–12)</th>
-          <th colspan="4" class="super-hdr super-hdr-overall super-hdr-divider" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; text-align:center; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">SUMMARY &amp; LEDGER</th>
+          <th colspan="2" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider sticky-left-corner" style="height:30px; left:0; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">STUDENTS DATA</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-e) !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">1ST STEP (WEEK 1–4)</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-c) !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">2ND STEP (WEEK 5–8)</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-a) !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">3RD STEP (WEEK 9–12)</th>
+          <th colspan="4" class="super-hdr super-hdr-overall super-hdr-divider" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:#cccccc !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">SUMMARY &amp; LEDGER</th>
           <th colspan="1" class="super-hdr super-hdr-overall" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:#94a3b8 !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">AUDIT</th>
         </tr>
       `;
@@ -248,18 +248,18 @@ export async function renderEnglishArea(container, opts = {}) {
       let weekHdr = `
         <tr class="datagrid-sub-header-row" style="height:30px;">
           <th rowspan="2" class="sticky-left-col ea-btc-col" style="left:0; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
-          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
+          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
       `;
       for (let w = 1; w <= TOTAL_WEEKS; w++) {
         const isStepEnd = (w % 4 === 0);
         const stepClr = getStepColor(w);
-        weekHdr += `<th colspan="${DAY_DEFS.length}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:${stepClr} !important; text-align:center; border-right:2px solid ${isStepEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">WEEK ${w}</th>`;
+        weekHdr += `<th colspan="${DAY_DEFS.length}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #111111) !important; color:${stepClr} !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">WEEK ${w}</th>`;
       }
       weekHdr += `
           <th rowspan="2" class="ea-num-col" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#cccccc !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total English Area Words">WORDS</th>
           <th rowspan="2" class="ea-num-col" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#cccccc !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Fines">FINES</th>
           <th rowspan="2" class="ea-num-col" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#cccccc !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Paid">PAID</th>
-          <th rowspan="2" class="ea-num-col super-hdr-divider" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#cccccc !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Remaining Debt">DEBT</th>
+          <th rowspan="2" class="ea-num-col super-hdr-divider" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#cccccc !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Remaining Debt">DEBT</th>
           <th rowspan="2" class="ea-audit-col" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:#94a3b8 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">RECORDED BY</th>
         </tr>
       `;
@@ -272,7 +272,7 @@ export async function renderEnglishArea(container, opts = {}) {
         DAY_DEFS.forEach((dayDef, idx) => {
           const isSat = idx === DAY_DEFS.length - 1;
           const borderCol = isStepEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)';
-          dayHdr += `<th class="ea-day-hdr ${isSat ? 'super-hdr-divider col-week-end' : ''}" title="Week ${w} · ${dayDef.label}" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:${stepClr} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important; ${isSat ? `border-right:2px solid ${borderCol} !important;` : ''}">${dayDef.short}</th>`;
+          dayHdr += `<th class="ea-day-hdr ${isSat ? 'super-hdr-divider col-week-end' : ''}" title="Week ${w} · ${dayDef.label}" style="background:var(--admin-header-bg, #111111) !important; text-align:center; color:${stepClr} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">${dayDef.short}</th>`;
         });
       }
       dayHdr += `</tr>`;
@@ -297,12 +297,12 @@ export async function renderEnglishArea(container, opts = {}) {
               const d = dayDef.d;
               const wc = Math.max(0, Number(r.sheetRow[`w${w}_d${d}`]) || 0);
               const isSat = idx === DAY_DEFS.length - 1;
-              const cellColor = wc > 0 ? 'var(--grade-e, #ff0000); font-weight:var(--fw-strong);' : 'var(--admin-text-muted, #64748b);';
+              const cellColor = wc > 0 ? 'var(--grade-e); font-weight:var(--fw-strong);' : 'var(--clr-text-3);';
               const satBorder = isStepEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.16)';
               weekCells += `
                 <td class="ea-day-cell ${isSat ? 'super-hdr-divider col-week-end' : ''}"
                     data-student-id="${r.id}" data-week="${w}" data-day="${d}"
-                    style="text-align:center; cursor:pointer; color:${cellColor}; padding:0; ${isSat ? `border-right:2px solid ${satBorder} !important;` : ''}"
+                    style="text-align:center; cursor:pointer; color:${cellColor}; padding:0;"
                     title="Week ${w} ${dayDef.label} — Click to update English Area">
                   ${wc > 0 ? wc : '·'}
                 </td>
@@ -310,19 +310,19 @@ export async function renderEnglishArea(container, opts = {}) {
             });
           }
 
-          const debtColor = r.totalDebt > 0 ? 'var(--grade-e, #ff0000); font-weight:var(--fw-strong);' : 'var(--admin-text-muted, #64748b);';
-          const paidColor = r.totalPaid > 0 ? 'var(--grade-c); font-weight:var(--fw-strong);' : 'var(--admin-text-muted, #64748b);';
+          const debtColor = r.totalDebt > 0 ? 'var(--grade-e); font-weight:var(--fw-strong);' : 'var(--clr-text-3);';
+          const paidColor = r.totalPaid > 0 ? 'var(--grade-c); font-weight:var(--fw-strong);' : 'var(--clr-text-3);';
 
           tbodyHtml += `
-            <tr data-student-id="${r.id}" style="height:40px;">
+            <tr data-student-id="${r.id}">
               <td class="sticky-left-col ea-btc-col" style="left:0; text-align:center; font-weight:var(--fw-strong); color:var(--quad-c);">${escapeHtml(r.batchName)}</td>
-              <td class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; text-align:left; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '', studentId: r.id })}</td>
+              <td class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; text-align:left;">${renderSmartStudentName(r.name, { nickname: r.nickname || '', studentId: r.id })}</td>
               ${weekCells}
-              <td class="ea-num-col" style="text-align:center; font-weight:var(--fw-strong); color:${r.totalWords > 0 ? 'var(--grade-d, #f47c2d)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
-              <td class="ea-num-col" style="text-align:center; font-variant-numeric:tabular-nums; color:${r.totalFines > 0 ? 'var(--admin-text-main, #f8fafc)' : 'var(--admin-text-muted, #64748b)'};">${formatRpCompact(r.totalFines)}</td>
+              <td class="ea-num-col" style="text-align:center; font-weight:var(--fw-strong); color:${r.totalWords > 0 ? 'var(--grade-d)' : 'var(--clr-text-3)'};">${r.totalWords}</td>
+              <td class="ea-num-col" style="text-align:center; font-variant-numeric:tabular-nums; color:${r.totalFines > 0 ? 'var(--clr-text-1)' : 'var(--clr-text-3)'};">${formatRpCompact(r.totalFines)}</td>
               <td class="ea-pay-cell ea-num-col" data-student-id="${r.id}" style="text-align:center; cursor:pointer; font-variant-numeric:tabular-nums; color:${paidColor}" title="Click to record payment">${formatRpCompact(r.totalPaid)}</td>
-              <td class="ea-pay-cell ea-num-col super-hdr-divider" data-student-id="${r.id}" style="text-align:center; cursor:pointer; font-variant-numeric:tabular-nums; border-right:2px solid rgba(255,255,255,0.18) !important; color:${debtColor}" title="${r.totalDebt > 0 ? 'Unpaid debt — click to settle' : 'Cleared'}">${formatRpCompact(r.totalDebt)}</td>
-              <td class="ea-audit-col" style="text-align:left; color:var(--admin-text-muted, #94a3b8);">${escapeHtml(r.recordedByText)}</td>
+              <td class="ea-pay-cell ea-num-col super-hdr-divider" data-student-id="${r.id}" style="text-align:center; cursor:pointer; font-variant-numeric:tabular-nums; color:${debtColor}" title="${r.totalDebt > 0 ? 'Unpaid debt — click to settle' : 'Cleared'}">${formatRpCompact(r.totalDebt)}</td>
+              <td class="ea-audit-col" style="text-align:left; color:var(--clr-text-3);">${escapeHtml(r.recordedByText)}</td>
             </tr>
           `;
         });
@@ -331,12 +331,12 @@ export async function renderEnglishArea(container, opts = {}) {
       const tfootHtml = `
         <tfoot>
           <tr class="datagrid-summary-row" style="height:30px;">
-            <td colspan="2" class="sticky-left-col super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#cccccc; border-right:2px solid rgba(255,255,255,0.22) !important;">TOTAL (${filtered.length} Students)</td>
-            <td colspan="${totalDayCols}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${TOTAL_WEEKS}-Week Ledger</td>
-            <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); padding:0 10px;">${grandViol}</td>
+            <td colspan="2" class="sticky-left-col super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#cccccc;">TOTAL (${filtered.length} Students)</td>
+            <td colspan="${totalDayCols}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px;">${TOTAL_WEEKS}-Week Ledger</td>
+            <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-d); padding:0 10px;">${grandViol}</td>
             <td style="text-align:center; font-weight:var(--fw-strong); color:#cccccc; padding:0 10px;">${formatRpCompact(grandFines)}</td>
             <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-c); padding:0 10px;">${formatRpCompact(grandPaid)}</td>
-            <td class="super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:${grandDebt > 0 ? 'var(--grade-e, #ff0000)' : 'var(--grade-c)'}; padding:0 10px; border-right:2px solid rgba(255,255,255,0.22) !important;">${formatRpCompact(grandDebt)}</td>
+            <td class="super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:${grandDebt > 0 ? 'var(--grade-e)' : 'var(--grade-c)'}; padding:0 10px;">${formatRpCompact(grandDebt)}</td>
             <td style="text-align:left; padding:0 10px; color:var(--admin-text-muted, #94a3b8);">—</td>
           </tr>
         </tfoot>
@@ -378,7 +378,7 @@ export async function renderEnglishArea(container, opts = {}) {
         const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;border:none;background:var(--dark-chrome, #222222);color:#e5e7eb;cursor:pointer;';
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
-            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
+            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;border:1px solid ${st.debtOnly ? 'var(--grade-e)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? 'var(--grade-e)' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
             <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:30px;width:160px;padding:0 10px;font-size:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:var(--hdr-dark);color:var(--admin-text-main, #f8fafc);" />
           </div>
         `;
@@ -388,7 +388,7 @@ export async function renderEnglishArea(container, opts = {}) {
             <span>WORDS: <strong style="color:var(--grade-d, #f47c2d);">${grandViol}</strong></span>
             <span>FINES: <strong>${formatRpShort(grandFines)}</strong></span>
             <span>PAID: <strong style="color:var(--grade-c);">${formatRpShort(grandPaid)}</strong></span>
-            <span>DEBT: <strong style="color:${grandDebt > 0 ? 'var(--grade-e, #ff0000)' : 'var(--grade-c)'};">${formatRpCompact(grandDebt)}</strong></span>
+            <span>DEBT: <strong style="color:${grandDebt > 0 ? 'var(--grade-e)' : 'var(--grade-c)'};">${formatRpCompact(grandDebt)}</strong></span>
           </div>
         `;
         const rightHtml = `
@@ -437,7 +437,7 @@ export async function renderEnglishArea(container, opts = {}) {
   } catch (err) {
     console.error('[EnglishArea] Render error:', err);
     container.innerHTML = `
-      <div style="padding:30px; text-align:center; color:var(--grade-e, #ff0000); font-size:12px;">
+      <div style="padding:30px; text-align:center; color:var(--grade-e); font-size:12px;">
         Failed to load English Area ledger: ${escapeHtml(err?.message || String(err))}
       </div>
     `;

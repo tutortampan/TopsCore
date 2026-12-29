@@ -294,25 +294,25 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
     const themesData = buildClassThemesData(classTests, context);
     const themeAnalyticsData = await loadThemeExamAnalyticsData(themesData, context);
 
-    // Update Bottom Infobar Sub-Panel
-    if (typeof window.setBottomInfobar === 'function') {
+    // Update Bottom Infobar Sub-Panel (guarded against stale async tab switches)
+    if (typeof window.setBottomInfobar === 'function' && window._classHubActiveTab === 'test-analytics' && container.isConnected) {
       const totalMissedAcrossThemes = themesData.reduce((acc, t) => acc + (themeAnalyticsData[t.code]?.length || 0), 0);
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
           <span>Class: <strong style="color:#cccccc;">${escapeHtml(className || 'Class Hub')}</strong></span>
           <span>&bull;</span>
-          <span>Themes: <strong style="color:var(--quad-c, #6ce615);">${themesData.length} Themes</strong></span>
+          <span>Themes: <strong style="color:var(--quad-c);">${themesData.length} Themes</strong></span>
         </div>
       `;
       const centerHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
           <span style="color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong);">Empirical Missed Items:</span>
-          <span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong);">${totalMissedAcrossThemes} Questions Recorded</span>
+          <span style="color:var(--grade-e); font-weight:var(--fw-strong);">${totalMissedAcrossThemes} Questions Recorded</span>
         </div>
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.15); color:var(--quad-c); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.3); font-size:12px; font-weight:var(--fw-strong);">
+          <span style="background:var(--dark-chrome, #222222); color:#e5e7eb; padding:0 10px; height:30px; line-height:30px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); display:inline-flex; align-items:center;">
             4-COLUMN MATRIX ACTIVE
           </span>
         </div>

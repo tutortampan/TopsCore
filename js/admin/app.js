@@ -1,4 +1,4 @@
-import { DataGrid } from './datagrid.js?v=20261227_v722';
+import { DataGrid } from './datagrid.js?v=20261229_v450';
 import {
   escapeHtml,
   escHtml,
@@ -29,7 +29,7 @@ import {
   setLastAdminSyncTs
 } from '../api.js?v=20261125_v688';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { renderEnglishArea } from './english-area.js?v=20261202_v7';
+import { renderEnglishArea } from './english-area.js?v=20261229_v450';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -434,20 +434,20 @@ import { renderStudents as _renderStudentsModule } from './student-management.js
 import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
 import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
-import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261113_v450';
-import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261201_v695';
+import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261229_v450';
+import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261229_v451';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
 import { renderModules } from './modules.js?v=20261106_v160';
 import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
 import { renderExamRules } from './exam-rules.js?v=20261202_v3';
-import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_v678';
+import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261229_v450';
 import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261115_v528';
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
 import { renderDashboard } from './admin-deck.js?v=20261221_v716';
 import { openStudentFullEdit } from './student-management.js?v=20261221_v716';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
-import { renderAcademicGradebook } from './academic-gradebook.js?v=20261201_v679';
+import { renderAcademicGradebook } from './academic-gradebook.js?v=20261229_v450';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -1824,28 +1824,34 @@ if (typeof window !== 'undefined') {
         const predClr = (p) => (typeof getCertificatePredicateColor === 'function' ? getCertificatePredicateColor(p) : '#94a3b8');
 
         container.innerHTML = `
-          <div class="table-wrap" style="flex:1 1 0;min-height:0;overflow:auto;">
-            <table class="data-table" style="width:100%;border-collapse:collapse;">
+          <div class="table-wrap" style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;">
+            <table class="data-table datagrid-table no-pic" id="class-hub-final-exam-table" style="table-layout:fixed;width:100%;max-width:100%;border-collapse:collapse;font-size:12px !important;">
+              <colgroup>
+                <col style="width:22%;">
+                <col style="width:6%;"><col style="width:6%;"><col style="width:6%;"><col style="width:6%;"><col style="width:7%;">
+                <col style="width:6%;"><col style="width:6%;"><col style="width:6%;"><col style="width:6%;"><col style="width:7%;">
+                <col style="width:8%;"><col style="width:8%;">
+              </colgroup>
               <thead>
                 <tr>
-                  <th rowspan="2" class="super-hdr super-hdr-identity super-hdr-divider" style="text-align:left;min-width:180px;">STUDENT NAME</th>
-                  <th colspan="5" class="super-hdr super-hdr-theme-a super-hdr-divider" style="text-align:center;">MAIN EXAMINER (MANUAL)</th>
-                  <th colspan="5" class="super-hdr super-hdr-theme-b super-hdr-divider" style="text-align:center;">SPEAKING TUTOR (AI / DESK)</th>
-                  <th colspan="2" class="super-hdr super-hdr-theme-c" style="text-align:center;">FINAL PRACTICE</th>
+                  <th rowspan="2" class="super-hdr super-hdr-identity super-hdr-divider" style="text-align:center;color:var(--admin-header-text, #ffffff);">STUDENT NAME</th>
+                  <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-header-text, #ffffff);">MAIN EXAMINER (MANUAL)</th>
+                  <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-header-text, #ffffff);">SPEAKING TUTOR (AI / DESK)</th>
+                  <th colspan="2" class="super-hdr" style="text-align:center;color:var(--admin-header-text, #ffffff);">FINAL PRACTICE</th>
                 </tr>
                 <tr>
-                  <th class="col-subhdr-theme-a" style="text-align:center;width:54px;" title="Fluency & Coherence (25%)">F&amp;C</th>
-                  <th class="col-subhdr-theme-a" style="text-align:center;width:54px;" title="Grammar (25%)">GRM</th>
-                  <th class="col-subhdr-theme-a" style="text-align:center;width:54px;" title="Vocabulary (25%)">VCB</th>
-                  <th class="col-subhdr-theme-a" style="text-align:center;width:54px;" title="Pronunciation (25%)">PRN</th>
-                  <th class="col-subhdr-theme-a super-hdr-divider" style="text-align:center;width:58px;" title="Main Examiner Total (60–100)">TOT</th>
-                  <th class="col-subhdr-theme-b" style="text-align:center;width:54px;" title="Fluency & Coherence (25%)">F&amp;C</th>
-                  <th class="col-subhdr-theme-b" style="text-align:center;width:54px;" title="Grammar (25%)">GRM</th>
-                  <th class="col-subhdr-theme-b" style="text-align:center;width:54px;" title="Vocabulary (25%)">VCB</th>
-                  <th class="col-subhdr-theme-b" style="text-align:center;width:54px;" title="Pronunciation (25%)">PRN</th>
-                  <th class="col-subhdr-theme-b super-hdr-divider" style="text-align:center;width:58px;" title="Speaking Tutor Total (60–100)">TOT</th>
-                  <th class="col-subhdr-theme-c" style="text-align:center;width:72px;" title="Final Practice Composite (60–100)">PRACTICE</th>
-                  <th class="col-subhdr-theme-c" style="text-align:center;width:100px;" title="Final Practice Predicate">PREDICATE</th>
+                  <th style="text-align:center;font-weight:400;" title="Fluency & Coherence (25%)">F&amp;C</th>
+                  <th style="text-align:center;font-weight:400;" title="Grammar (25%)">GRM</th>
+                  <th style="text-align:center;font-weight:400;" title="Vocabulary (25%)">VCB</th>
+                  <th style="text-align:center;font-weight:400;" title="Pronunciation (25%)">PRN</th>
+                  <th class="super-hdr-divider" style="text-align:center;font-weight:400;" title="Main Examiner Total (60–100)">TOT</th>
+                  <th style="text-align:center;font-weight:400;" title="Fluency & Coherence (25%)">F&amp;C</th>
+                  <th style="text-align:center;font-weight:400;" title="Grammar (25%)">GRM</th>
+                  <th style="text-align:center;font-weight:400;" title="Vocabulary (25%)">VCB</th>
+                  <th style="text-align:center;font-weight:400;" title="Pronunciation (25%)">PRN</th>
+                  <th class="super-hdr-divider" style="text-align:center;font-weight:400;" title="Speaking Tutor Total (60–100)">TOT</th>
+                  <th style="text-align:center;font-weight:400;" title="Final Practice Composite (60–100)">PRACTICE</th>
+                  <th style="text-align:center;font-weight:400;" title="Final Practice Predicate">PREDICATE</th>
                 </tr>
               </thead>
               <tbody>
@@ -1855,31 +1861,40 @@ if (typeof window !== 'undefined') {
                   const tuTot = fe.tutor_total != null && Number(fe.tutor_total) > 0 ? Math.round(fe.tutor_total) : null;
                   const avg = fe.practice_score != null ? Math.round(Number(fe.practice_score) * 10) / 10 : null;
                   const prd = fe.practice_predicate || (avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null);
-                  const inpStyle = 'width:44px;height:20px;text-align:center;background:var(--hdr-dark);border:1px solid rgba(148,163,184,0.25);border-radius:10px;font-weight:var(--fw-strong);font-size:12px;';
+                  const inpStyle = 'width:100%;height:20px;line-height:20px;padding:0;text-align:center;background:transparent;border:none;border-radius:0;outline:none;font-weight:400;font-size:12px;';
                   const isRecNow = feActiveRec?.student_id === st.id;
                   const recBadge = isRecNow
-                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
+                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:0 6px;border-radius:10px;background:rgba(239,68,68,0.2);color:var(--grade-e);font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
                     : '';
+                  const exVal = (v) => (exTot != null && v != null) ? v : '';
+                  const nameHtml = typeof renderSmartStudentName === 'function'
+                    ? renderSmartStudentName(st.displayName || st.name || '', { nickname: st.nickname || '', studentId: st.id })
+                    : escapeHtml(st.name);
                   return `
-                    <tr data-student-id="${st.id}" style="height:30px;">
-                      <td class="super-hdr-divider" style="text-align:left;font-weight:var(--fw-strong);">${escapeHtml(st.name)}${recBadge}</td>
-                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_fluency" value="${fe.examiner_fluency ?? ''}" style="${inpStyle}color:${fe.examiner_fluency != null ? pClr(fe.examiner_fluency) : '#e2e8f0'};"></td>
-                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_grammar" value="${fe.examiner_grammar ?? ''}" style="${inpStyle}color:${fe.examiner_grammar != null ? pClr(fe.examiner_grammar) : '#e2e8f0'};"></td>
-                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_idea" value="${fe.examiner_idea ?? ''}" style="${inpStyle}color:${fe.examiner_idea != null ? pClr(fe.examiner_idea) : '#e2e8f0'};"></td>
-                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_pronunciation" value="${fe.examiner_pronunciation ?? ''}" style="${inpStyle}color:${fe.examiner_pronunciation != null ? pClr(fe.examiner_pronunciation) : '#e2e8f0'};"></td>
-                      <td class="ch-fe-ex-tot super-hdr-divider" style="text-align:center;font-weight:var(--fw-strong);color:${exTot != null ? tClr(exTot) : '#64748b'};">${exTot ?? '—'}</td>
-                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_fluency != null ? pClr(fe.tutor_fluency) : '#64748b'};">${fe.tutor_fluency ?? '—'}</td>
-                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_grammar != null ? pClr(fe.tutor_grammar) : '#64748b'};">${fe.tutor_grammar ?? '—'}</td>
-                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_comprehension != null ? pClr(fe.tutor_comprehension) : '#64748b'};">${fe.tutor_comprehension ?? '—'}</td>
-                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_pronunciation != null ? pClr(fe.tutor_pronunciation) : '#64748b'};">${fe.tutor_pronunciation ?? '—'}</td>
-                      <td class="super-hdr-divider" style="text-align:center;font-weight:var(--fw-strong);color:${tuTot != null ? tClr(tuTot) : '#64748b'};">${tuTot ?? '—'}</td>
-                      <td class="ch-fe-avg" style="text-align:center;font-weight:var(--fw-strong);color:${avg != null ? tClr(avg) : '#64748b'};">${avg ?? '—'}</td>
-                      <td class="ch-fe-prd" style="text-align:center;font-weight:var(--fw-strong);font-size:12px;color:${prd ? predClr(prd) : '#64748b'};">${prd ?? '—'}</td>
+                    <tr data-student-id="${st.id}">
+                      <td class="super-hdr-divider" style="text-align:left;padding:0 8px;">${nameHtml}${recBadge}</td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" placeholder="—" class="ch-fe-inp" data-field="examiner_fluency" value="${exVal(fe.examiner_fluency)}" style="${inpStyle}color:${exTot != null && fe.examiner_fluency != null ? pClr(fe.examiner_fluency) : 'var(--clr-text-3)'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" placeholder="—" class="ch-fe-inp" data-field="examiner_grammar" value="${exVal(fe.examiner_grammar)}" style="${inpStyle}color:${exTot != null && fe.examiner_grammar != null ? pClr(fe.examiner_grammar) : 'var(--clr-text-3)'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" placeholder="—" class="ch-fe-inp" data-field="examiner_idea" value="${exVal(fe.examiner_idea)}" style="${inpStyle}color:${exTot != null && fe.examiner_idea != null ? pClr(fe.examiner_idea) : 'var(--clr-text-3)'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" placeholder="—" class="ch-fe-inp" data-field="examiner_pronunciation" value="${exVal(fe.examiner_pronunciation)}" style="${inpStyle}color:${exTot != null && fe.examiner_pronunciation != null ? pClr(fe.examiner_pronunciation) : 'var(--clr-text-3)'};"></td>
+                      <td class="ch-fe-ex-tot super-hdr-divider" style="text-align:center;font-weight:400;color:${exTot != null ? tClr(exTot) : 'var(--clr-text-3)'};">${exTot ?? '—'}</td>
+                      <td style="text-align:center;font-weight:400;color:${fe.tutor_fluency != null ? pClr(fe.tutor_fluency) : 'var(--clr-text-3)'};">${fe.tutor_fluency ?? '—'}</td>
+                      <td style="text-align:center;font-weight:400;color:${fe.tutor_grammar != null ? pClr(fe.tutor_grammar) : 'var(--clr-text-3)'};">${fe.tutor_grammar ?? '—'}</td>
+                      <td style="text-align:center;font-weight:400;color:${fe.tutor_comprehension != null ? pClr(fe.tutor_comprehension) : 'var(--clr-text-3)'};">${fe.tutor_comprehension ?? '—'}</td>
+                      <td style="text-align:center;font-weight:400;color:${fe.tutor_pronunciation != null ? pClr(fe.tutor_pronunciation) : 'var(--clr-text-3)'};">${fe.tutor_pronunciation ?? '—'}</td>
+                      <td class="super-hdr-divider" style="text-align:center;font-weight:400;color:${tuTot != null ? tClr(tuTot) : 'var(--clr-text-3)'};">${tuTot ?? '—'}</td>
+                      <td class="ch-fe-avg" style="text-align:center;font-weight:400;color:${avg != null ? tClr(avg) : 'var(--clr-text-3)'};">${avg ?? '—'}</td>
+                      <td class="ch-fe-prd" style="text-align:center;font-weight:400;font-size:12px;color:${prd ? predClr(prd) : 'var(--clr-text-3)'};">${prd ?? '—'}</td>
                     </tr>`;
                 }).join('')}
               </tbody>
             </table>
           </div>`;
+
+        const feTbl = container.querySelector('#class-hub-final-exam-table');
+        if (feTbl && typeof window.bindDynamicRowMatrix === 'function') {
+          window.bindDynamicRowMatrix(container, feTbl, { minRowH: 40, maxRowH: 200 });
+        }
 
         container.querySelectorAll('.ch-fe-inp').forEach(inp => {
           inp.addEventListener('change', async () => {
@@ -3590,7 +3605,7 @@ if (typeof window !== 'undefined') {
                     <td class="col-sticky col-sticky-1" style="position:sticky; left:0; z-index:4; width:70px; min-width:70px; max-width:70px; background:var(--admin-bg-card, #111111); text-align:center; vertical-align:top; padding:10px; font-weight:var(--fw-strong); color:${accent}; white-space:nowrap;">
                       ${escapeHtml(tc)}${isExam ? ' · EX' : ''}
                     </td>
-                    <td class="col-wrap col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; z-index:4; width:220px; min-width:220px; max-width:220px; background:var(--admin-bg-card, #111111); text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">
+                    <td class="col-wrap col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; z-index:4; width:220px; min-width:220px; max-width:220px; background:var(--admin-bg-card, #111111); text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word;">
                       <div style="font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); line-height:1.35;">${escapeHtml(cleanTopic)}</div>
                       <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-top:2px;">${escapeHtml(pay.theme || 'Storytelling')}</div>
                       ${vocab.length > 0 ? `<div style="font-size:12px; color:var(--cyan-adaptive); margin-top:6px; line-height:1.4; word-break:normal;">${vocab.map(v => escapeHtml(v)).join(' · ')}</div>` : ''}
@@ -3611,7 +3626,7 @@ if (typeof window !== 'undefined') {
                     <thead class="datagrid-thead">
                       <tr>
                         <th class="col-sticky col-sticky-1" style="position:sticky; left:0; top:0; z-index:12; width:70px; min-width:70px; background:var(--admin-header-bg, #111111); text-align:center;">THEME</th>
-                        <th class="col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; top:0; z-index:12; width:220px; min-width:220px; background:var(--admin-header-bg, #111111); text-align:center; padding:0 10px; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">TOPIC</th>
+                        <th class="col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; top:0; z-index:12; width:220px; min-width:220px; background:var(--admin-header-bg, #111111); text-align:center; padding:0 10px;">TOPIC</th>
                         ${Array.from({ length: 10 }, (_, i) => `<th style="position:sticky; top:0; z-index:8; width:200px; min-width:200px; background:var(--admin-header-bg, #111111); text-align:center;">Q${i + 1}</th>`).join('')}
                       </tr>
                     </thead>
@@ -3725,18 +3740,18 @@ if (typeof window !== 'undefined') {
                   <table class="data-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
-                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
-                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">DESCRIPTION EXAM (TELL ME WHAT YOU SEE)</th>
+                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important;">TEST IDENTITY</th>
+                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important;">DESCRIPTION EXAM (TELL ME WHAT YOU SEE)</th>
                         <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">TYPE</th>
-                        <th style="text-align:left; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
+                        <th class="super-hdr-divider" style="text-align:left; color:var(--quad-a, #ef4444) !important;">TITLE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">MODULE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">FORMAT</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">WORKFLOW</th>
-                        <th style="text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">DURATION</th>
+                        <th class="super-hdr-divider" style="text-align:center; color:var(--quad-c) !important;">DURATION</th>
                         <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">MIN POINTS</th>
                         <th style="text-align:center; color:#cccccc !important;">ORDER</th>
@@ -3754,11 +3769,11 @@ if (typeof window !== 'undefined') {
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
-                            <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
+                            <td class="super-hdr-divider" style="text-align:left; font-size:12px;">${renderTitleCell(row)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">Description (Point &amp; Speak + Camera)</td>
                             <td style="text-align:center; font-size:12px;">${qTotal} Sentences (5× THIS, THAT, THESE, THOSE)</td>
                             <td style="text-align:center; font-size:12px;">Take Photo → Unlock Mic → Speech + OSASCOMP</td>
-                            <td style="text-align:center; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${escapeHtml(durLabel)}</td>
+                            <td class="super-hdr-divider" style="text-align:center; font-size:12px;">${escapeHtml(durLabel)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">${passRate}%</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</td>
@@ -3777,18 +3792,18 @@ if (typeof window !== 'undefined') {
                   <table class="data-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
-                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
-                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
-                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
+                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important;">TEST IDENTITY</th>
+                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
+                        <th colspan="6" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">TYPE</th>
-                        <th style="text-align:left; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
+                        <th class="super-hdr-divider" style="text-align:left; color:var(--quad-a, #ef4444) !important;">TITLE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">MODULE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 1 (WARM UP)</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 2 (CORE)</th>
-                        <th style="text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">PHASE 3 (BONUS)</th>
+                        <th class="super-hdr-divider" style="text-align:center; color:var(--quad-c) !important;">PHASE 3 (BONUS)</th>
                         <th style="text-align:center; color:#cccccc !important;">DURATION</th>
                         <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">MIN POINTS</th>
@@ -3810,11 +3825,11 @@ if (typeof window !== 'undefined') {
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
-                            <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
+                            <td class="super-hdr-divider" style="text-align:left; font-size:12px;">${renderTitleCell(row)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">Selection (4-Option MCQ)</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c);">3 Live Qs • ${warmSec}s/Q</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c);">${qTotal} Topic Qs • ${coreSec}s/Q (Auto-Next)</td>
-                            <td style="text-align:center; font-size:12px; color:#a855f7; border-right:2px solid rgba(255,255,255,0.22) !important;">2 Bonus Qs • ${bonusSec}s/Q</td>
+                            <td class="super-hdr-divider" style="text-align:center; font-size:12px; color:#a855f7;">2 Bonus Qs • ${bonusSec}s/Q</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(durLabel)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">${passRate}%</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>

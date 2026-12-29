@@ -1014,6 +1014,115 @@ export async function renderClassTestSessions(container, context = {}) {
     levelMap = {}
   } = context;
 
+  // Dedicated 3rd Step Speaking Overview (EX-1..EX-4 + live student_projects submissions)
+  const _spkCode = String(currentClass?.code || '').toUpperCase();
+  const _spkName = String(className || currentClass?.name || '').toLowerCase();
+  const _is3rdSpeaking = _spkCode.includes('3SPEAK') || (_spkName.includes('speaking') && /3rd|level\s*3/i.test(_spkName));
+  if (_is3rdSpeaking && classTests.length === 0) {
+    const exams = [
+      { key: 'EX-1', title: 'EX-1 — Interview Practice', mode: '4-Pillar Speaking / Project 1 Prep', store: 'Tutor Desk (EX-1) + Project 1' },
+      { key: 'EX-2', title: 'EX-2 — Tour Guide', mode: 'Group Presentation (4-Pillar)', store: 'Tutor Desk (EX-2)' },
+      { key: 'EX-3', title: 'EX-3 — Culture', mode: 'Local & International Group (4-Pillar)', store: 'Tutor Desk (EX-3)' },
+      { key: 'EX-4', title: 'EX-4 — Final Exam', mode: 'Individual 2-Panel Final Exam', store: 'Tutor Desk (EX-4 / Final Exam)' }
+    ];
+    let projectRows = [];
+    let studentNameMap = new Map((allStudents || []).map(s => [s.id, s]));
+    try {
+      const sb = await getSupabase();
+      if (sb) {
+        const { data: pr } = await sb
+          .from('student_projects')
+          .select('student_id, step_key, status, ai_score, updated_at')
+          .eq('project_code', '3SPK-P1-INTERVIEW')
+          .order('updated_at', { ascending: false })
+          .limit(200);
+        projectRows = pr || [];
+        const missingIds = [...new Set(projectRows.map(r => r.student_id).filter(id => id && !studentNameMap.has(id)))];
+        if (missingIds.length) {
+          const { data: extraStudents } = await sb.from('students').select('id, name, batch_id, program_status').in('id', missingIds);
+          (extraStudents || []).forEach(s => studentNameMap.set(s.id, s));
+        }
+      }
+    } catch (_) {}
+
+    const byStudent = new Map();
+    projectRows.forEach(r => {
+      if (!byStudent.has(r.student_id)) byStudent.set(r.student_id, {});
+      byStudent.get(r.student_id)[r.step_key] = r;
+    });
+
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fmtScore = (row) => {
+      if (!row) return '<span style="color:#64748b;">—</span>';
+      const sc = row.ai_score != null ? `${row.ai_score}` : 'DRAFT';
+      const clr = row.ai_score >= 87 ? 'var(--grade-a, #22c55e)' : (row.ai_score >= 60 ? 'var(--grade-c, #facc15)' : 'var(--grade-e, #ef4444)');
+      return `<strong style="color:${row.ai_score != null ? clr : '#94a3b8'};">${esc(sc)}</strong>`;
+    };
+
+    const groupedList = Array.from(byStudent.entries());
+    container.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:10px; height:100%; min-height:0; overflow-y:auto;">
+        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
+          ${exams.map(ex => `
+            <div class="panel-card" style="background:var(--admin-bg-card, #141414); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; box-sizing:border-box;">
+              <div style="font-size:13px; font-weight:800; color:#ffffff;">${esc(ex.title)}</div>
+              <div style="font-size:12px; color:#cbd5e1;">${esc(ex.mode)}</div>
+              <div style="font-size:11px; color:#94a3b8;">${esc(ex.store)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="table-wrap" style="border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); background:var(--admin-bg-card, #141414);">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+            <colgroup>
+              <col style="width:28%;">
+              <col style="width:12%;">
+              <col style="width:15%;">
+              <col style="width:15%;">
+              <col style="width:15%;">
+              <col style="width:15%;">
+            </colgroup>
+            <thead>
+              <tr style="background:#0f172a; color:#f8fafc; font-size:12px; height:40px;">
+                <th style="text-align:left; padding:0 10px;">STUDENT</th>
+                <th style="text-align:center;">BATCH</th>
+                <th style="text-align:center;">PASSION</th>
+                <th style="text-align:center;">CV MAKER</th>
+                <th style="text-align:center;">COVER LTR</th>
+                <th style="text-align:center;">INTERVIEW</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${groupedList.length ? groupedList.map(([sid, steps]) => {
+                const st = studentNameMap.get(sid);
+                const bObj = st?.batch_id ? (batchMap?.[st.batch_id] || (allBatches || []).find(b => b.id === st.batch_id)) : null;
+                const bName = bObj?.name || '—';
+                return `
+                  <tr style="height:40px; border-top:1px solid rgba(255,255,255,0.08); font-size:12px; color:#f8fafc;">
+                    <td style="padding:0 10px; font-weight:700;">${esc(st?.name || 'Unknown Student')}</td>
+                    <td style="text-align:center; color:#cbd5e1;">${esc(bName)}</td>
+                    <td style="text-align:center;">${fmtScore(steps.passion_5w1h)}</td>
+                    <td style="text-align:center;">${fmtScore(steps.cv_maker)}</td>
+                    <td style="text-align:center;">${fmtScore(steps.cover_letter)}</td>
+                    <td style="text-align:center;">${fmtScore(steps.interview_prep)}</td>
+                  </tr>
+                `;
+              }).join('') : `
+                <tr style="height:50px;"><td colspan="6" style="text-align:center; color:#94a3b8; font-size:12px;">No Project 1 submissions yet.</td></tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    if (typeof window.setBottomInfobar === 'function') {
+      window.setBottomInfobar(
+        `<span>Class: <strong>Camp 3rd Speaking</strong> &bull; 4 Speaking Exams (EX-1 to EX-4)</span>`,
+        `<span>${groupedList.length} Project 1 Student${groupedList.length === 1 ? '' : 's'}</span>`
+      );
+    }
+    return;
+  }
+
   if (!context.classTestSettings && classId && typeof window.fetchClassTestSettings === 'function') {
     context.classTestSettings = await window.fetchClassTestSettings(classId).catch(() => null);
   }

@@ -734,7 +734,7 @@ Rules:
 - Score grammar_score, vocabulary_score, coherence_score, and overall score (0–100, factoring 5W1H completeness heavily).
 - Return strict JSON matching the schema.`;
 
-      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], PASSION_SCHEMA);
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score'], PASSION_SCHEMA);
       const detected_5w1h = {
         what: { present: Boolean(ai.what_present), excerpt: String(ai.what_excerpt || ''), feedback: String(ai.what_feedback || '') },
         why: { present: Boolean(ai.why_present), excerpt: String(ai.why_excerpt || ''), feedback: String(ai.why_feedback || '') },
@@ -798,7 +798,7 @@ Evaluate:
 4. Score 0–100 fairly for CEFR A2–B2 learners.
 Return strict JSON matching the schema.`;
 
-      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], CL_SCHEMA);
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score'], CL_SCHEMA);
       const score = clampScore(ai.score);
       const { grade, predicate } = scoreToGrade(score, 60, 100);
       return new Response(JSON.stringify({
@@ -819,6 +819,10 @@ Return strict JSON matching the schema.`;
     if (mode === 'project_interview_prep') {
       const questionText = String(body.questionText || '').trim();
       const rawTranscript = cleanSttTranscript(body.transcript || '');
+      const rawAudio = body?.audio_base64 ?? body?.audioBase64;
+      const audioBase64 = typeof rawAudio === 'string' && rawAudio.length > 0 ? rawAudio : undefined;
+      const rawMime = String(body?.audio_mime_type || body?.mimeType || 'audio/webm');
+      const audioMime = rawMime.split(';')[0].trim() || 'audio/webm';
       const cvCtx = JSON.stringify(body.cvContext || {}).slice(0, 3000);
       const clCtx = JSON.stringify(body.coverLetterContext || {}).slice(0, 2000);
       const passionCtx = String(body.passionContext || '').slice(0, 1500);
@@ -893,7 +897,7 @@ Return strict JSON matching the schema.`;
       );
       return new Response(JSON.stringify({
         success: true,
-        score: result.overall_score,
+        score: result.final_score,
         grade: result.grade,
         predicate: result.predicate,
         consistency_note: String(ai.consistency_note || ''),
@@ -936,7 +940,7 @@ Evaluate:
 4. Score 0–100 fairly for CEFR A2–B2 learners.
 Return strict JSON matching the schema.`;
 
-      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], CV_SCHEMA);
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score'], CV_SCHEMA);
       const score = clampScore(ai.score);
       const { grade, predicate } = scoreToGrade(score, 60, 100);
       return new Response(JSON.stringify({

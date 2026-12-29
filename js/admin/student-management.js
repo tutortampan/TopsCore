@@ -4137,7 +4137,7 @@ export async function renderStudents(area, options = {}) {
           </h3>
           <!-- Segmented Control Tab Switcher -->
           <div class="dossier-tab-control" style="display:inline-flex; background:var(--admin-bg-card, #111111); border:1px solid #334155; border-radius:10px; padding:3px; gap:4px;">
-            <button type="button" id="tab-btn-raport" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:var(--primary-tactical); color:#ffffff; transition:all 0.15s ease;">
+            <button type="button" id="tab-btn-raport" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:var(--primary-tactical); color:#141414; transition:all 0.15s ease;">
               REPORT CARD
             </button>
             <button type="button" id="tab-btn-certificate" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:transparent; color:var(--admin-text-muted, #94a3b8); transition:all 0.15s ease;">
