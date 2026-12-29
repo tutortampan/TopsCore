@@ -53,7 +53,7 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
 10. Locked `STUDENTS DATA` 2-Tier (`20%` / `25%`) & zero ellipsis: `window.autoSizeTableColumns` locks the entire `STUDENTS DATA` group strictly to `20%` (`<= 4` identity cols) or `25%` (`5` identity cols with `PIC`) of total table width (`LEVEL` `60px`, `STEP/LVL` `52px`, `BTC/BATCH` `60px`, `NIS` `88px`, `PIC` `44px`, canvas-measured floors so zero clipping, `NAME` = exact remainder `>= 100px`), enforces `table-layout: fixed` with the remaining `80%`/`75%` distributed evenly on viewport-fitting tables, and bans `text-overflow: ellipsis`. Old `1/3`/`30%`/`24vw` rules are revoked.
 11. Level promotion threshold: minimum **>= 60%** (Grade C *Good*), Grade F (forgiven), or Grade R (remedial).
 12. Super-Header & Sub-Header exact group color match with parent quadrants.
-13. Pending grades render neutral slate (`#64748b`), never false red; entity codes immediately follow numbering before long titles; demographics use `Male`/`Female`; legends dock in Sub Panel (`setBottomInfobar`). Summary footer locked to `40px` (`.datagrid-summary-row`).
+13. Pending grades render neutral slate (`#64748b`), never false red; entity codes immediately follow numbering before long titles; demographics render `M`/`F` (enforced by `scripts/test_universal_table_standardization.mjs`); legends dock in Sub Panel (`setBottomInfobar`). Summary footer locked to `40px` (`.datagrid-summary-row`).
 14. **Dynamic Row Fill**: When a table sits in a card/panel with leftover vertical space, stretch rows (`height: 100%; min-height: 100%;` on the table, `tbody tr { min-height: 40px; height: auto; }`) so there is zero blank bottom gap.
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")

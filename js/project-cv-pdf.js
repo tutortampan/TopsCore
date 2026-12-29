@@ -35,7 +35,7 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
 
   const safePhoto = safeMediaUrl(photoSrc || personal.photoUrl || '');
   const photoHtml = safePhoto
-    ? `<img class="cv-photo" src="${esc(safePhoto)}" crossorigin="anonymous" alt="${esc(fullName)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><div class="cv-photo-placeholder" style="display:none;">${esc(getInitials(fullName))}</div>`
+    ? `<img class="cv-photo" src="${esc(safePhoto)}" referrerpolicy="no-referrer" alt="${esc(fullName)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><div class="cv-photo-placeholder" style="display:none;">${esc(getInitials(fullName))}</div>`
     : `<div class="cv-photo-placeholder">${esc(getInitials(fullName))}</div>`;
 
   return `
@@ -158,12 +158,28 @@ export async function exportCvToPdf(sheetEl, studentName) {
   if (!sheetEl) throw new Error('Preview is not ready.');
   const html2pdf = await loadHtml2Pdf();
   const safeName = String(studentName || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  const opt = {
-    margin: 0,
-    filename: `CV_${safeName}.pdf`,
-    image: { type: 'jpeg', quality: 0.96 },
-    html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  };
-  await html2pdf().set(opt).from(sheetEl).save();
+
+  // Render an isolated true-A4 (794x1120px @ 96 DPI) clone at origin so mobile viewports never shift or shrink the PDF
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1120px;background:#ffffff;z-index:99999;pointer-events:none;overflow:hidden;';
+  const clone = sheetEl.cloneNode(true);
+  clone.id = 'cv-export-sheet-a4';
+  clone.classList.add('is-a4-export');
+  host.appendChild(clone);
+  document.body.appendChild(host);
+
+  try {
+    const imgs = [...clone.querySelectorAll('img')];
+    await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })));
+    const opt = {
+      margin: 0,
+      filename: `CV_${safeName}.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, x: 0, y: 0, scrollX: 0, scrollY: 0, width: 794, height: 1120, windowWidth: 794, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    await html2pdf().set(opt).from(clone).save();
+  } finally {
+    host.remove();
+  }
 }

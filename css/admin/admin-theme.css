@@ -35,6 +35,7 @@ body.admin-body {
   --admin-border-subtle: rgba(20, 20, 20, 0.08);
   --admin-border-active: rgba(20, 20, 20, 0.25);
   --admin-border-divider: rgba(20, 20, 20, 0.16);
+  --split-divider-color: rgba(15, 23, 42, 0.16);
   --admin-border-perimeter: rgba(20, 20, 20, 0.2);
   
   --admin-accent: var(--primary-tactical, #b58900);
@@ -519,7 +520,7 @@ body.admin-body[data-theme="light"] .datagrid-table tbody tr:hover td.col-sticky
 
 body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-2,
 body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-2 {
-  border-right: 2px solid rgba(0, 0, 0, 0.12) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-2 *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]),
@@ -894,7 +895,7 @@ body.admin-body[data-theme="light"] #blueprint-matrix-table td {
   border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
 }
 body.admin-body[data-theme="light"] #blueprint-matrix-table td.col-bp-sep {
-  border-right: 2px solid rgba(0, 0, 0, 0.14) !important;
+  border-right: 2px solid #525252 !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(1) {
   color: var(--primary-tactical, #eeeeee) !important;
@@ -1687,7 +1688,7 @@ td.super-hdr-divider,
 .col-sticky-2,
 td.col-sticky-2,
 th.col-sticky-2 {
-  border-right: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 body.admin-body[data-theme="light"] .super-hdr-divider,
@@ -1792,10 +1793,13 @@ body.admin-body[data-theme="light"] th.col-sticky-2 {
 
 /* 4. LEVEL UP Interactive Tactical Button */
 .btn-level-up-cell {
-  background: rgba(var(--grade-a-rgb), 0.14) !important;
-  color: var(--grade-a) !important;
-  border: 1px solid rgba(var(--grade-a-rgb), 0.40) !important;
-  padding: 2px 8px !important;
+  background: var(--grade-a) !important;
+  color: #ffffff !important;
+  border: none !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 10px !important;
   border-radius: 10px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -1804,30 +1808,34 @@ body.admin-body[data-theme="light"] th.col-sticky-2 {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  line-height: 20px !important;
+  line-height: 30px !important;
   text-transform: uppercase !important;
   letter-spacing: 0.03em !important;
-  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.24),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
+  transition: filter 0.15s ease !important;
 }
 
 .btn-level-up-cell:hover {
-  background: rgba(var(--grade-a-rgb), 0.25) !important;
-  border-color: var(--grade-a) !important;
+  filter: brightness(1.08) !important;
 }
 
 .btn-level-up-cell svg {
-  stroke: currentColor !important;
+  stroke: #ffffff !important;
+  color: #ffffff !important;
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell {
-  background: rgba(var(--grade-a-rgb), 0.12) !important;
-  border-color: var(--grade-a, #22c55e) !important;
-  color: var(--grade-a, #22c55e) !important;
+  background: var(--grade-a) !important;
+  border: none !important;
+  color: #ffffff !important;
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell:hover {
-  background: rgba(var(--grade-a-rgb), 0.22) !important;
-  border-color: var(--grade-a, #22c55e) !important;
+  filter: brightness(1.08) !important;
 }
 
 /* GLOBAL INTER SSOT FOR ALL FORM CONTROLS (Checkboxes, Radios, Color Pickers, Hex Inputs, Buttons) */
@@ -1983,6 +1991,9 @@ body.admin-body thead th.super-hdr-divider,
 body.admin-body th.col-week-end,
 body.admin-body td.super-hdr-divider,
 body.admin-body td.col-week-end,
+body.admin-body .col-theme-topic-att-end,
+body.admin-body .col-rep-7.col-comp-phrases,
+body.admin-body .col-rep-3.col-comp-phrases,
 body.admin-body[data-theme="light"] thead th.super-hdr-divider,
 body.admin-body[data-theme="light"] tbody td.super-hdr-divider,
 body.admin-body[data-theme="light"] tbody td.col-week-end,

@@ -10,8 +10,8 @@
    ============================================================ */
 :root {
   /* Unified 3-Tier Font Weight Tokens (Single Theme SSOT: 600 · 700 · 800) */
-  --fw-body: 600;
-  --fw-strong: 700;
+  --fw-body: 500;
+  --fw-strong: 600;
   --fw-title: 800;
 
   /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #011724 / #1A2540) */
@@ -179,8 +179,8 @@
 }
 
 [data-theme="light"] {
-  --fw-body: 600;
-  --fw-strong: 700;
+  --fw-body: 500;
+  --fw-strong: 600;
   --fw-title: 800;
 
   /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Durian, Papaya, Pomegranate) */

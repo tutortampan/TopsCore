@@ -1020,9 +1020,9 @@ export async function renderClassTestSessions(container, context = {}) {
   const _is3rdSpeaking = _spkCode.includes('3SPEAK') || (_spkName.includes('speaking') && /3rd|level\s*3/i.test(_spkName));
   if (_is3rdSpeaking && classTests.length === 0) {
     const exams = [
-      { key: 'EX-1', title: 'EX-1 — Interview Practice', mode: '4-Pillar Speaking / Project 1 Prep', store: 'Tutor Desk (EX-1) + Project 1' },
-      { key: 'EX-2', title: 'EX-2 — Tour Guide', mode: 'Group Presentation (4-Pillar)', store: 'Tutor Desk (EX-2)' },
-      { key: 'EX-3', title: 'EX-3 — Culture', mode: 'Local & International Group (4-Pillar)', store: 'Tutor Desk (EX-3)' },
+      { key: 'EX-1', title: 'EX-1 — Interview Project', mode: '4-Pillar Speaking / Interview Prep', store: 'Tutor Desk (EX-1) + Interview Project' },
+      { key: 'EX-2', title: 'EX-2 — Tour Guide Project', mode: 'Group Presentation (4-Pillar)', store: 'Tutor Desk (EX-2)' },
+      { key: 'EX-3', title: 'EX-3 — Culture Project', mode: 'Local & International Group (4-Pillar)', store: 'Tutor Desk (EX-3)' },
       { key: 'EX-4', title: 'EX-4 — Final Exam', mode: 'Individual 2-Panel Final Exam', store: 'Tutor Desk (EX-4 / Final Exam)' }
     ];
     let projectRows = [];
@@ -1065,9 +1065,9 @@ export async function renderClassTestSessions(container, context = {}) {
         <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
           ${exams.map(ex => `
             <div class="panel-card" style="background:var(--admin-bg-card, #141414); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; box-sizing:border-box;">
-              <div style="font-size:13px; font-weight:800; color:#ffffff;">${esc(ex.title)}</div>
+              <div style="font-size: 12px; font-weight:800; color:#ffffff;">${esc(ex.title)}</div>
               <div style="font-size:12px; color:#cbd5e1;">${esc(ex.mode)}</div>
-              <div style="font-size:11px; color:#94a3b8;">${esc(ex.store)}</div>
+              <div style="font-size: 12px; color:#94a3b8;">${esc(ex.store)}</div>
             </div>
           `).join('')}
         </div>
@@ -1107,7 +1107,7 @@ export async function renderClassTestSessions(container, context = {}) {
                   </tr>
                 `;
               }).join('') : `
-                <tr style="height:50px;"><td colspan="6" style="text-align:center; color:#94a3b8; font-size:12px;">No Project 1 submissions yet.</td></tr>
+                <tr style="height:50px;"><td colspan="6" style="text-align:center; color:#94a3b8; font-size:12px;">No Interview Project submissions yet.</td></tr>
               `}
             </tbody>
           </table>
@@ -1117,7 +1117,7 @@ export async function renderClassTestSessions(container, context = {}) {
     if (typeof window.setBottomInfobar === 'function') {
       window.setBottomInfobar(
         `<span>Class: <strong>Camp 3rd Speaking</strong> &bull; 4 Speaking Exams (EX-1 to EX-4)</span>`,
-        `<span>${groupedList.length} Project 1 Student${groupedList.length === 1 ? '' : 's'}</span>`
+        `<span>${groupedList.length} Interview Project Student${groupedList.length === 1 ? '' : 's'}</span>`
       );
     }
     return;

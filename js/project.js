@@ -1,13 +1,43 @@
 // TopsCore LMS — Reusable Student Project Workspace (project.html)
-// Mobile-First Phase 1: CEC 3rd Step Speaking — Project 1 (Interview Practice)
+// Mobile-First Phase 1: CEC & TOP Speaking — Interview Project
 // Zero-Egress: text/JSON only in student_projects; audio evaluated transiently in memory.
 
 import { getStudentSession } from './session.js';
 import { getSupabase } from './supabase.js';
 import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js';
+import {
+  MONTHS,
+  EDU_LEVELS as CV_EDU_LEVELS,
+  INDONESIAN_UNIVERSITIES,
+  SKILL_CATALOG,
+  ALL_SKILLS_FLAT,
+  COMPANY_CATALOG,
+  JOB_POSITION_CATALOG,
+  searchIndonesianSchools,
+  computeAgeFromDob,
+  getEducationRulesForAge,
+  validateExperiencePeriods
+} from './cv-catalogs.js';
 
-const PROJECT_CODE = new URLSearchParams(window.location.search).get('project') || '3SPK-P1-INTERVIEW';
+const _params = new URLSearchParams(window.location.search);
+const PROJECT_CODE = _params.get('project') || '3SPK-P1-INTERVIEW';
+const PARAM_STEP = _params.get('step') || '';
+const VALID_STEPS = new Set(['passion_5w1h', 'cv_maker', 'cover_letter', 'interview_prep']);
+const SINGLE_TASK_MODE = _params.get('single') === '1' || VALID_STEPS.has(PARAM_STEP);
+const STEP_TITLES = {
+  passion_5w1h: 'Task 1 — Passion & Ambition',
+  cv_maker: 'Task 2 — CV Maker',
+  cover_letter: 'Task 3 — Cover Letter',
+  interview_prep: 'Task 4 — Interview Prep'
+};
 const SELECT_COLS = 'id, step_key, status, content_json, ai_score, ai_feedback, tutor_notes, submitted_at, updated_at';
+
+function renderVerdictBadge(score) {
+  if (score === null || score === undefined || Number.isNaN(Number(score))) return '';
+  const n = Number(score);
+  const passed = n >= 60;
+  return `<span class="project-verdict ${passed ? 'is-pass' : 'is-fail'}">${passed ? '✓ PASSED' : '✕ NEEDS REVISION'} (${n}/100)</span>`;
+}
 
 const INTERVIEW_QUESTIONS = [
   'Can you tell me about yourself?',
@@ -57,16 +87,18 @@ const CL_FIELDS = [
 
 const CV_STEPS = [
   'Welcome',
-  'Personal Info & Photo',
-  'Education',
+  'Personal Information',
+  'Education Background',
   'Work Experience',
   'Skills',
-  'Training & Awards',
-  'About Me / Objective',
-  'References'
+  'Training & Certificates',
+  'Achievements & Awards',
+  'References',
+  'About Me / Objective'
 ];
 
-const EDU_LEVELS = ['Kindergarten (TK)', 'Elementary (SD)', 'Junior High (SMP)', 'Senior High (SMA)', 'University / College', 'Course / Other'];
+const _schoolSearchTimers = {};
+let _cvAnalyzeState = ''; // '', 'passed', 'failed'
 
 function escapeHtml(val) {
   return String(val ?? '')
@@ -99,7 +131,7 @@ if (!session || !session.student_id) {
 }
 
 const stepCache = new Map();
-let activeStep = 'passion_5w1h';
+let activeStep = VALID_STEPS.has(PARAM_STEP) ? PARAM_STEP : 'passion_5w1h';
 let cvWizardStep = 1; // 1..8
 let cvPreviewMode = false;
 let clPreviewMode = false;
@@ -124,6 +156,15 @@ function getStepRecord(stepKey) {
 }
 
 function syncTabDots() {
+  const tabBar = document.getElementById('project-tabs');
+  if (tabBar) tabBar.style.display = SINGLE_TASK_MODE ? 'none' : '';
+  const hdrTitle = document.getElementById('project-header-title');
+  if (hdrTitle && SINGLE_TASK_MODE) hdrTitle.textContent = (STEP_TITLES[activeStep] || 'Task').toUpperCase();
+  const hdrSub = document.getElementById('project-header-sub');
+  if (hdrSub) hdrSub.textContent = session.class_name ? String(session.class_name).toUpperCase() : 'SPEAKING';
+  const syncText = document.getElementById('project-sync-text');
+  const activeRec = stepCache.get(activeStep);
+  if (syncText) syncText.textContent = activeRec?.status === 'SUBMITTED' ? 'Submitted' : (activeRec?.status === 'APPROVED' ? 'Approved' : 'Saved');
   document.querySelectorAll('[data-dot]').forEach(dot => {
     const rec = stepCache.get(dot.getAttribute('data-dot'));
     dot.setAttribute('data-status', rec?.status || 'EMPTY');
@@ -190,11 +231,14 @@ function getDefaultCvData() {
     },
     summary: '',
     freshGraduate: false,
+    noTraining: false,
+    noAchievements: false,
     education: [
-      { level: 'Senior High (SMA)', school: '', degree: '', years: '' },
-      { level: 'Course / Other', school: 'Cake English Course (CEC)', degree: 'Intensive English Program', years: '2026' }
+      { level: 'SD', school: '', degree: '', years: '' },
+      { level: 'SMP', school: '', degree: '', years: '' },
+      { level: 'SMA', school: '', degree: '', years: '' }
     ],
-    experience: [{ company: '', role: '', duration: '', duties: '' }],
+    experience: [{ company: '', role: '', startMonth: '06', startYear: '', endMonth: '06', endYear: '', isCurrent: false, duties: '' }],
     skills: '',
     training: [],
     achievements: '',
@@ -205,11 +249,17 @@ function getDefaultCvData() {
 function getCvData() {
   const saved = getStepRecord('cv_maker').content_json || {};
   const base = getDefaultCvData();
+  const mergedPersonal = { ...base.personal, ...(saved.personal || {}) };
+  if (!String(mergedPersonal.photoUrl || '').trim()) {
+    mergedPersonal.photoUrl = session.photo_url || '';
+  }
   return {
     ...base,
     ...saved,
-    personal: { ...base.personal, ...(saved.personal || {}) },
+    personal: mergedPersonal,
     freshGraduate: Boolean(saved.freshGraduate),
+    noTraining: Boolean(saved.noTraining),
+    noAchievements: Boolean(saved.noAchievements),
     education: Array.isArray(saved.education) && saved.education.length ? saved.education : base.education,
     experience: Array.isArray(saved.experience) && saved.experience.length ? saved.experience : base.experience,
     training: Array.isArray(saved.training) ? saved.training : [],
@@ -241,50 +291,37 @@ function getInterviewData() {
 
 // ─── Renderers ──────────────────────────────────────────────────────────────
 
+function resultPageUrl(stepKey) {
+  return `result.html?project=${encodeURIComponent(PROJECT_CODE)}&step=${encodeURIComponent(stepKey)}&inst=${resolveInst()}`;
+}
+
+function getCoverLetterFullText() {
+  const rec = getStepRecord('cover_letter');
+  const saved = rec.content_json || {};
+  if (typeof saved.fullText === 'string' && saved.fullText.trim()) return saved.fullText;
+  const cl = getCoverLetterData();
+  return [cl.headings, cl.date, cl.recipients, cl.salutation, cl.opening, cl.promoting, cl.callToAction, cl.signature]
+    .map(s => String(s || '').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 function renderPassionTab(stage) {
   const rec = getStepRecord('passion_5w1h');
   const text = String(rec.content_json?.text || '');
-  const fb = rec.ai_feedback || null;
-  const detected = fb?.detected_5w1h || null;
 
   stage.innerHTML = `
     <div class="project-card">
-      <div class="project-card-head">
-        <h2 class="project-card-title">Passion &amp; Ambition</h2>
-        <span class="project-status-badge" data-status="${escapeHtml(rec.status)}">${escapeHtml(rec.status)}</span>
-      </div>
-      <div class="project-card-body">
-        <textarea id="passion-text" class="project-textarea project-blank-canvas" aria-label="Passion and Ambition free writing area">${escapeHtml(text)}</textarea>
-        <div class="project-meta-row">
+      <div class="project-card-body is-canvas">
+        <textarea id="passion-text" class="project-fill-textarea" aria-label="Passion and Ambition writing area">${escapeHtml(text)}</textarea>
+        <div class="project-word-footer">
           <span id="passion-word-count">${countWords(text)} words</span>
           <span>Typing only</span>
         </div>
-        <div class="project-actions">
-          <div class="project-btn-group">
-            <button type="button" class="project-btn project-btn-secondary" data-action="save-passion">Save Draft</button>
-            <button type="button" class="project-btn project-btn-primary" data-action="submit-passion">Submit &amp; Analyze</button>
-          </div>
-        </div>
-        ${fb ? `
-          <div class="project-score-row">
-            <span class="project-score-pill">Score: ${escapeHtml(fb.score ?? rec.ai_score ?? 0)}</span>
-            <span class="project-score-pill">Grammar: ${escapeHtml(fb.grammar_score ?? 0)}</span>
-            <span class="project-score-pill">Vocabulary: ${escapeHtml(fb.vocabulary_score ?? 0)}</span>
-            <span class="project-score-pill">Coherence: ${escapeHtml(fb.coherence_score ?? 0)}</span>
-          </div>
-          ${detected ? `
-            <div class="project-5w1h-grid">
-              ${FIVE_W_ONE_H_META.map(m => {
-                const item = detected[m.key] || {};
-                const ok = Boolean(item.present);
-                return `<div class="project-5w1h-item ${ok ? 'is-present' : 'is-missing'}"><strong>${ok ? '✓' : '✕'} ${escapeHtml(m.label)}</strong><span style="font-size:12px;">${escapeHtml(item.feedback || (ok ? 'Detected.' : 'Not found yet.'))}</span></div>`;
-              }).join('')}
-            </div>
-          ` : ''}
-          ${fb.summary ? `<div class="project-feedback-box"><strong>Feedback</strong><span>${escapeHtml(fb.summary)}</span></div>` : ''}
-        ` : ''}
-        ${rec.tutor_notes ? `<div class="project-feedback-box"><strong>Tutor Notes</strong><span>${escapeHtml(rec.tutor_notes)}</span></div>` : ''}
       </div>
+    </div>
+    <div class="project-action-bar">
+      <button type="button" class="project-btn project-btn-accent" data-action="submit-passion">SUBMIT</button>
     </div>
   `;
 }
@@ -293,19 +330,19 @@ function renderCvTab(stage) {
   const rec = getStepRecord('cv_maker');
   const cv = getCvData();
   const fb = rec.ai_feedback || null;
-  const photoSrc = safeMediaUrl(localCvPhotoDataUrl || cv.personal.photoUrl || '');
+  const photoSrc = safeMediaUrl(cv.personal.photoUrl || session.photo_url || '');
 
   if (cvPreviewMode) {
     stage.innerHTML = `
       <div class="project-card">
         <div class="project-card-head">
-          <h2 class="project-card-title">CV Preview</h2>
-          <div class="project-btn-group">
+          <h2 class="project-card-title">CV PREVIEW</h2>
+          <div class="project-preview-head-actions">
             <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="toggle-cv-preview">Edit</button>
             <button type="button" class="project-btn project-btn-sm project-btn-accent" data-action="export-cv-pdf">Export PDF</button>
           </div>
         </div>
-        <div class="project-card-body" style="background:#cbd5e1; overflow-x:auto;">
+        <div class="project-card-body cv-preview-canvas">
           ${renderCvPreviewHtml(cv, photoSrc, escapeHtml)}
         </div>
       </div>
@@ -313,138 +350,203 @@ function renderCvTab(stage) {
     return;
   }
 
-  const pct = Math.round((cvWizardStep / CV_STEPS.length) * 100);
+  const totalSteps = CV_STEPS.length;
   const stepLabel = CV_STEPS[cvWizardStep - 1] || '';
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from({ length: currentYear - 1995 + 1 }, (_, i) => currentYear - i);
+  const skillList = String(cv.skills || '').split(/\n|,/).map(s => s.trim()).filter(Boolean);
 
   let bodyHtml = '';
   if (cvWizardStep === 1) {
     bodyHtml = `
       <div class="cv-welcome-box">
         <h3>Welcome to CV Maker</h3>
-        <p class="project-muted" style="max-width:420px;">Build a clean, professional CV step by step on your phone. Fill in your personal info, photo, education, experience, skills, and finish with your Career Objective.</p>
-        <button type="button" class="project-btn project-btn-primary project-btn-lg" data-action="cv-next">Start Building CV &rarr;</button>
+        <p class="project-muted" style="max-width:420px;">Build a clean, verified CV step by step on your phone. Your profile photo is loaded automatically from your account.</p>
+        <button type="button" class="project-btn project-btn-accent project-btn-lg" data-action="cv-next">Start Building CV &rarr;</button>
         <button type="button" class="project-btn project-btn-secondary" data-action="toggle-cv-preview">Preview Current CV</button>
       </div>
     `;
   } else if (cvWizardStep === 2) {
     bodyHtml = `
-      <h3 class="project-section-title">Personal Information &amp; Photo</h3>
-      <div class="cv-upload-preview">
-        ${photoSrc
-          ? `<img id="cv-photo-thumb" class="cv-upload-thumb" src="${escapeHtml(photoSrc)}" crossorigin="anonymous" alt="CV Photo">`
-          : `<div id="cv-photo-thumb-ph" class="cv-upload-thumb-placeholder">${escapeHtml(getInitials(cv.personal.fullName))}</div>`
-        }
-        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
-          <label class="project-label" style="margin:0;">Upload Photo</label>
-          <input type="file" id="cv-photo-file" accept="image/png,image/jpeg,image/webp" class="project-input" style="padding-top:8px;" />
-          <span class="project-muted" style="font-size:11px;">Stays in your browser for PDF export.</span>
+      <div class="cv-personal-fit">
+        <div class="cv-upload-preview is-compact">
+          ${photoSrc
+            ? `<img id="cv-photo-thumb" class="cv-upload-thumb is-compact" src="${escapeHtml(photoSrc)}" referrerpolicy="no-referrer" alt="Profile Photo" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><div id="cv-photo-thumb-ph" class="cv-upload-thumb-placeholder is-compact" style="display:none;">${escapeHtml(getInitials(cv.personal.fullName))}</div>`
+            : `<div id="cv-photo-thumb-ph" class="cv-upload-thumb-placeholder is-compact">${escapeHtml(getInitials(cv.personal.fullName))}</div>`
+          }
+          <div class="cv-upload-meta">
+            <span class="project-label">Profile Photo</span>
+            <span class="project-muted">Loaded automatically from your account.</span>
+          </div>
         </div>
+        <div><label class="project-label">Full Name</label><input class="project-input" data-cv-field="personal.fullName" value="${escapeHtml(cv.personal.fullName)}" /></div>
+        <div><label class="project-label">Target Role / Position</label><input class="project-input" data-cv-field="personal.targetRole" value="${escapeHtml(cv.personal.targetRole)}" placeholder="e.g., Front Office Receptionist" /></div>
+        <div class="project-grid-2">
+          <div><label class="project-label">Phone Number</label><input class="project-input" data-cv-field="personal.phone" value="${escapeHtml(cv.personal.phone)}" /></div>
+          <div><label class="project-label">Email Address</label><input class="project-input" data-cv-field="personal.email" value="${escapeHtml(cv.personal.email)}" /></div>
+        </div>
+        <div><label class="project-label">Address</label><input class="project-input" data-cv-field="personal.address" value="${escapeHtml(cv.personal.address)}" /></div>
       </div>
-      <div><label class="project-label">Full Name</label><input class="project-input" data-cv-field="personal.fullName" value="${escapeHtml(cv.personal.fullName)}" /></div>
-      <div><label class="project-label">Target Role / Position</label><input class="project-input" data-cv-field="personal.targetRole" value="${escapeHtml(cv.personal.targetRole)}" placeholder="e.g., Front Office Receptionist" /></div>
-      <div class="project-grid-2">
-        <div><label class="project-label">Phone Number</label><input class="project-input" data-cv-field="personal.phone" value="${escapeHtml(cv.personal.phone)}" /></div>
-        <div><label class="project-label">Email Address</label><input class="project-input" data-cv-field="personal.email" value="${escapeHtml(cv.personal.email)}" /></div>
-      </div>
-      <div><label class="project-label">Address</label><input class="project-input" data-cv-field="personal.address" value="${escapeHtml(cv.personal.address)}" /></div>
     `;
   } else if (cvWizardStep === 3) {
     bodyHtml = `
-      <div class="project-section-head">
-        <h3 class="project-section-title">Education Background</h3>
-        <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-edu">+ Add</button>
-      </div>
-      <p class="project-muted">Add from Kindergarten (TK), Elementary (SD), Junior High (SMP), Senior High (SMA), up to University/Course.</p>
-      ${cv.education.map((ed, i) => `
-        <div class="project-repeat-item">
-          <div class="project-grid-2">
-            <div>
-              <label class="project-label">Level</label>
-              <select class="project-select" data-cv-list="education" data-idx="${i}" data-key="level">
-                <option value="" ${!ed.level ? 'selected' : ''}>— Level —</option>
-                ${EDU_LEVELS.map(lv => `<option value="${escapeHtml(lv)}" ${ed.level === lv ? 'selected' : ''}>${escapeHtml(lv)}</option>`).join('')}
-              </select>
-            </div>
-            <div><label class="project-label">Years</label><input class="project-input" data-cv-list="education" data-idx="${i}" data-key="years" placeholder="2020 - 2023" value="${escapeHtml(ed.years || '')}" /></div>
-          </div>
-          <div><label class="project-label">School / University Name</label><input class="project-input" data-cv-list="education" data-idx="${i}" data-key="school" value="${escapeHtml(ed.school || '')}" /></div>
-          <div class="project-actions">
-            <input class="project-input" style="flex:1;" data-cv-list="education" data-idx="${i}" data-key="degree" placeholder="Major / Program (optional)" value="${escapeHtml(ed.degree || '')}" />
-            <button type="button" class="project-btn project-btn-sm project-btn-danger" data-action="cv-del-edu" data-idx="${i}">Remove</button>
-          </div>
+      <div class="cv-edu-adder">
+        <div class="cv-edu-pick-row">
+          <select id="cv-edu-new-level" class="project-select">
+            ${CV_EDU_LEVELS.map(lv => `<option value="${escapeHtml(lv.key)}">${escapeHtml(lv.key)}</option>`).join('')}
+          </select>
+          <select id="cv-edu-new-year" class="project-select">
+            <option value="">Year</option>
+            <option value="Present">Present</option>
+            ${yearOptions.map(y => `<option value="${y}">${y}</option>`).join('')}
+          </select>
+          <button type="button" class="project-btn project-btn-sm project-btn-accent" data-action="cv-add-edu-quick">+ Add</button>
         </div>
-      `).join('')}
+        <div class="cv-search-wrap">
+          <input id="cv-edu-new-school" class="project-input cv-school-search" data-school-idx="new" placeholder="Search school or university..." autocomplete="off" />
+          <div class="cv-dropdown-list" id="cv-school-dd-new" hidden></div>
+        </div>
+        <input id="cv-edu-new-degree" class="project-input" placeholder="Major / Program (optional, e.g., Teknik Mesin)" />
+      </div>
+      <div class="cv-edu-stack">
+        ${cv.education.length ? cv.education.map((ed, i) => `
+          <div class="cv-edu-row">
+            <div class="cv-edu-row-main">
+              <div class="cv-edu-row-top">
+                <span class="cv-edu-pill">${escapeHtml(ed.level || 'EDU')}</span>
+                <span class="cv-edu-year">${escapeHtml(ed.years || '-')}</span>
+              </div>
+              <div class="cv-edu-school">${escapeHtml(ed.school || '—')}</div>
+              ${ed.degree ? `<div class="cv-edu-major">${escapeHtml(ed.degree)}</div>` : ''}
+            </div>
+            <button type="button" class="cv-edu-del" data-action="cv-del-edu" data-idx="${i}" aria-label="Remove">&times;</button>
+          </div>
+        `).join('') : `<p class="project-muted">No education added yet.</p>`}
+      </div>
     `;
   } else if (cvWizardStep === 4) {
     bodyHtml = `
-      <div class="project-section-head">
-        <h3 class="project-section-title">Work Experience</h3>
-        ${!cv.freshGraduate ? `<button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-exp">+ Add</button>` : ''}
-      </div>
-      <button type="button" class="cv-fresh-toggle ${cv.freshGraduate ? 'is-active' : ''}" data-action="cv-toggle-fresh">
-        ${cv.freshGraduate ? '✓ Fresh Graduate (No Work Experience Yet)' : 'I am a Fresh Graduate (No Experience Yet)'}
-      </button>
-      ${!cv.freshGraduate ? cv.experience.map((ex, i) => `
-        <div class="project-repeat-item">
-          <div class="project-grid-2">
-            <div><label class="project-label">Company / Place</label><input class="project-input" data-cv-list="experience" data-idx="${i}" data-key="company" value="${escapeHtml(ex.company || '')}" /></div>
-            <div><label class="project-label">Role / Position</label><input class="project-input" data-cv-list="experience" data-idx="${i}" data-key="role" value="${escapeHtml(ex.role || '')}" /></div>
+      <div class="cv-exp-fit">
+        ${!cv.freshGraduate ? cv.experience.map((ex, i) => `
+          <div class="project-repeat-item is-compact">
+            <div class="project-meta-row">
+              <span>Experience #${i + 1}</span>
+              <div style="display:flex;gap:6px;">
+                ${i === 0 ? `<button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-exp">+ Add</button>` : ''}
+                <button type="button" class="project-btn project-btn-sm project-btn-danger" data-action="cv-del-exp" data-idx="${i}">Remove</button>
+              </div>
+            </div>
+            <div class="project-grid-2">
+              <div>
+                <label class="project-label">Company</label>
+                <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="company">
+                  <option value="">— Company —</option>
+                  ${COMPANY_CATALOG.map(c => `<option value="${escapeHtml(c)}" ${ex.company === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="project-label">Position</label>
+                <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="role">
+                  <option value="">— Position —</option>
+                  ${JOB_POSITION_CATALOG.map(p => `<option value="${escapeHtml(p)}" ${ex.role === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="project-grid-2">
+              <div>
+                <label class="project-label">Start</label>
+                <div class="cv-date-pair">
+                  <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="startMonth">
+                    ${MONTHS.map(m => `<option value="${m.value}" ${(ex.startMonth || '06') === m.value ? 'selected' : ''}>${m.label.slice(0, 3)}</option>`).join('')}
+                  </select>
+                  <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="startYear">
+                    <option value="">Yr</option>
+                    ${yearOptions.map(y => `<option value="${y}" ${String(ex.startYear || '') === String(y) ? 'selected' : ''}>${y}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              ${!ex.isCurrent ? `<div>
+                <label class="project-label">End</label>
+                <div class="cv-date-pair">
+                  <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="endMonth">
+                    ${MONTHS.map(m => `<option value="${m.value}" ${(ex.endMonth || '06') === m.value ? 'selected' : ''}>${m.label.slice(0, 3)}</option>`).join('')}
+                  </select>
+                  <select class="project-select" data-cv-list="experience" data-idx="${i}" data-key="endYear">
+                    <option value="">Yr</option>
+                    ${yearOptions.map(y => `<option value="${y}" ${String(ex.endYear || '') === String(y) ? 'selected' : ''}>${y}</option>`).join('')}
+                  </select>
+                </div>
+              </div>` : ''}
+            </div>
+            <label class="cv-check-row"><input type="checkbox" data-exp-current="${i}" ${ex.isCurrent ? 'checked' : ''} /> Currently working here (Present)</label>
+            <textarea class="project-textarea cv-exp-duties" data-cv-list="experience" data-idx="${i}" data-key="duties" placeholder="Describe what you did (one duty per line)">${escapeHtml(ex.duties || '')}</textarea>
           </div>
-          <input class="project-input" data-cv-list="experience" data-idx="${i}" data-key="duration" placeholder="Duration (e.g., 2024 - 2025)" value="${escapeHtml(ex.duration || '')}" />
-          <textarea class="project-textarea" data-cv-list="experience" data-idx="${i}" data-key="duties" placeholder="One duty or achievement per line">${escapeHtml(ex.duties || '')}</textarea>
-          <div><button type="button" class="project-btn project-btn-sm project-btn-danger" data-action="cv-del-exp" data-idx="${i}">Remove</button></div>
-        </div>
-      `).join('') : ''}
+        `).join('') : `<p class="project-muted">You marked yourself as a Fresh Graduate with no prior work experience.</p>`}
+      </div>
+      <div class="cv-bottom-spacer"></div>
+      <button type="button" class="cv-fresh-toggle ${cv.freshGraduate ? 'is-active' : ''}" data-action="cv-toggle-fresh">
+        ${cv.freshGraduate ? '✓ I am a Fresh Graduate (No Experience Yet)' : 'I am a Fresh Graduate (No Experience Yet)'}
+      </button>
     `;
   } else if (cvWizardStep === 5) {
     bodyHtml = `
-      <h3 class="project-section-title">Skills</h3>
-      <p class="project-muted">Type one skill per line (English, computer, teamwork, customer service, etc.).</p>
-      <textarea class="project-textarea" style="min-height:180px;" data-cv-field="skills" placeholder="English Communication&#10;Customer Service&#10;Teamwork&#10;Microsoft Office">${escapeHtml(cv.skills)}</textarea>
+      <p class="project-muted">Choose from Soft Skills, Hard Skills, or Digital &amp; Languages.</p>
+      <div class="project-grid-2">
+        <select id="cv-skill-cat" class="project-select">
+          ${Object.keys(SKILL_CATALOG).map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('')}
+        </select>
+        <select id="cv-skill-pick" class="project-select">
+          <option value="">— Select Skill —</option>
+          ${ALL_SKILLS_FLAT.map(s => `<option value="${escapeHtml(s.name)}" data-cat="${escapeHtml(s.category)}">${escapeHtml(s.name)}</option>`).join('')}
+        </select>
+      </div>
+      <button type="button" class="project-btn project-btn-secondary" data-action="cv-add-skill">+ Add Selected Skill</button>
+      <div class="cv-chip-wrap">
+        ${skillList.length
+          ? skillList.map((sk, i) => `<span class="cv-skill-chip">${escapeHtml(sk)} <button type="button" data-action="cv-del-skill" data-idx="${i}" aria-label="Remove skill">&times;</button></span>`).join('')
+          : `<p class="project-muted">No skills added yet. Select at least 3 skills.</p>`}
+      </div>
     `;
   } else if (cvWizardStep === 6) {
     bodyHtml = `
       <div class="project-section-head">
-        <h3 class="project-section-title">Training &amp; Certifications</h3>
-        <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-trn">+ Add</button>
+        <span class="project-muted">Add training, courses, or certificates.</span>
+        ${!cv.noTraining ? `<button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-trn">+ Add</button>` : ''}
       </div>
-      ${cv.training.map((t, i) => `
+      ${!cv.noTraining ? (cv.training.length ? cv.training.map((t, i) => `
         <div class="project-repeat-item">
           <div class="project-grid-2">
-            <input class="project-input" data-cv-list="training" data-idx="${i}" data-key="year" placeholder="Year" value="${escapeHtml(t.year || '')}" />
-            <input class="project-input" data-cv-list="training" data-idx="${i}" data-key="title" placeholder="Course / Certificate" value="${escapeHtml(t.title || '')}" />
+            <select class="project-select" data-cv-list="training" data-idx="${i}" data-key="year">
+              <option value="">— Year —</option>
+              ${yearOptions.map(y => `<option value="${y}" ${String(t.year || '') === String(y) ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+            <input class="project-input" data-cv-list="training" data-idx="${i}" data-key="title" placeholder="Training / Certificate Title" value="${escapeHtml(t.title || '')}" />
           </div>
           <div><button type="button" class="project-btn project-btn-sm project-btn-danger" data-action="cv-del-trn" data-idx="${i}">Remove</button></div>
         </div>
-      `).join('')}
-      <h3 class="project-section-title" style="margin-top:6px;">Achievements &amp; Awards</h3>
-      <textarea class="project-textarea" data-cv-field="achievements" placeholder="One achievement or award per line">${escapeHtml(cv.achievements)}</textarea>
+      `).join('') : `<p class="project-muted">Tap "+ Add" to list any training, workshop, or certificate.</p>`) : `<p class="project-muted">Marked as no training or certifications yet.</p>`}
+      <div class="cv-bottom-spacer"></div>
+      <button type="button" class="cv-fresh-toggle ${cv.noTraining ? 'is-active' : ''}" data-action="cv-toggle-no-trn">
+        ${cv.noTraining ? '✓ I don\'t have any training or certifications' : 'I don\'t have any training or certifications'}
+      </button>
     `;
   } else if (cvWizardStep === 7) {
     bodyHtml = `
-      <h3 class="project-section-title">Career Objective / About Me</h3>
-      <p class="project-muted">Now that your education, experience, and skills are ready, write a short summary about yourself and your goal.</p>
-      <textarea class="project-textarea" style="min-height:160px;" data-cv-field="summary" placeholder="I am a dedicated learner with...">${escapeHtml(cv.summary)}</textarea>
-      <button type="button" class="project-btn project-btn-accent" data-action="analyze-cv">Analyze CV with AI</button>
-      ${fb ? `
-        <div class="project-score-row"><span class="project-score-pill">CV Score: ${escapeHtml(fb.score ?? rec.ai_score ?? 0)}</span></div>
-        <div class="project-feedback-box">
-          <strong>CV Review</strong>
-          <span>${escapeHtml(fb.summary || '')}</span>
-          ${fb.grammar_feedback ? `<span><strong>Grammar:</strong> ${escapeHtml(fb.grammar_feedback)}</span>` : ''}
-          ${fb.consistency_note ? `<span><strong>Alignment:</strong> ${escapeHtml(fb.consistency_note)}</span>` : ''}
-        </div>
-      ` : ''}
+      ${!cv.noAchievements
+        ? `<textarea class="project-textarea cv-fill-area" data-cv-field="achievements" placeholder="List awards, competitions, or honors (one per line)...">${escapeHtml(cv.achievements)}</textarea>`
+        : `<p class="project-muted">Marked as no achievements or awards yet.</p><div class="cv-bottom-spacer"></div>`}
+      <button type="button" class="cv-fresh-toggle ${cv.noAchievements ? 'is-active' : ''}" data-action="cv-toggle-no-ach">
+        ${cv.noAchievements ? '✓ I don\'t have any achievements or awards' : 'I don\'t have any achievements or awards'}
+      </button>
     `;
   } else if (cvWizardStep === 8) {
     bodyHtml = `
       <div class="project-section-head">
-        <h3 class="project-section-title">References (Optional)</h3>
-        <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-add-ref">+ Add</button>
+        <span class="project-muted">Add 1–2 references (optional).</span>
+        <button type="button" class="project-btn project-btn-sm project-btn-accent" data-action="cv-add-ref">+ Add Reference</button>
       </div>
-      <p class="project-muted">Leave blank to show "Available upon request".</p>
-      ${cv.references.map((r, i) => `
-        <div class="project-repeat-item">
+      ${cv.references.length ? cv.references.map((r, i) => `
+        <div class="project-repeat-item is-compact">
           <div class="project-grid-2">
             <input class="project-input" data-cv-list="references" data-idx="${i}" data-key="name" placeholder="Name" value="${escapeHtml(r.name || '')}" />
             <input class="project-input" data-cv-list="references" data-idx="${i}" data-key="role" placeholder="Organization / Title" value="${escapeHtml(r.role || '')}" />
@@ -453,32 +555,37 @@ function renderCvTab(stage) {
           </div>
           <div><button type="button" class="project-btn project-btn-sm project-btn-danger" data-action="cv-del-ref" data-idx="${i}">Remove</button></div>
         </div>
-      `).join('')}
-      <button type="button" class="project-btn project-btn-accent project-btn-lg" data-action="toggle-cv-preview">Preview &amp; Export PDF</button>
+      `).join('') : `<p class="project-muted">Leave blank to show "Available upon request".</p>`}
+      <div class="cv-bottom-spacer"></div>
+    `;
+  } else if (cvWizardStep === 9) {
+    const passionText = String(getStepRecord('passion_5w1h').content_json?.text || '').trim();
+    const lastScore = fb?.score ?? rec.ai_score;
+    const isPassed = lastScore !== null && lastScore !== undefined && Number(lastScore) >= 60;
+    const analyzeLabel = _cvAnalyzeState === 'passed' || isPassed
+      ? `✓ Passed (${lastScore}/100) — View Review`
+      : (_cvAnalyzeState === 'failed' ? 'Needs Revision — Analyze Again' : 'Analyze My CV');
+    const summaryVal = cv.summary || (passionText ? passionText.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') : '');
+    bodyHtml = `
+      ${passionText ? `<button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="cv-fill-about-from-passion">Pull Summary from Task 1 Passion</button>` : ''}
+      <textarea class="project-textarea cv-fill-area" data-cv-field="summary" placeholder="Write a short summary about yourself, your strengths, and your career goal...">${escapeHtml(summaryVal)}</textarea>
+      <button type="button" class="project-btn ${isPassed ? 'project-btn-accent' : 'project-btn-primary'} project-btn-lg" data-action="${isPassed ? 'view-cv-result' : 'analyze-cv'}">${escapeHtml(analyzeLabel)}</button>
     `;
   }
 
   stage.innerHTML = `
     <div class="project-card">
       <div class="project-card-head">
-        <h2 class="project-card-title">CV Maker — ${cvWizardStep}/8</h2>
-        <span class="project-status-badge" data-status="${escapeHtml(rec.status)}">${escapeHtml(rec.status)}</span>
+        <h2 class="project-card-title">${escapeHtml(stepLabel.toUpperCase())}</h2>
       </div>
       <div class="project-card-body">
-        <div class="cv-wizard-bar">
-          <div class="project-meta-row"><span>${escapeHtml(stepLabel)}</span><span>${pct}%</span></div>
-          <div class="cv-wizard-track"><div class="cv-wizard-fill" style="width:${pct}%;"></div></div>
-        </div>
         ${bodyHtml}
         ${cvWizardStep > 1 ? `
-          <div class="project-actions" style="margin-top:6px;">
+          <div class="cv-wizard-nav is-two">
             <button type="button" class="project-btn project-btn-secondary" data-action="cv-prev">&larr; Back</button>
-            <div class="project-btn-group">
-              <button type="button" class="project-btn project-btn-secondary" data-action="save-cv">Save</button>
-              ${cvWizardStep < 8
-                ? `<button type="button" class="project-btn project-btn-primary" data-action="cv-next">Next &rarr;</button>`
-                : `<button type="button" class="project-btn project-btn-primary" data-action="toggle-cv-preview">Preview PDF</button>`}
-            </div>
+            ${cvWizardStep < totalSteps
+              ? `<button type="button" class="project-btn project-btn-accent" data-action="cv-next">Next &rarr;</button>`
+              : `<button type="button" class="project-btn project-btn-accent" data-action="toggle-cv-preview">Preview PDF</button>`}
           </div>
         ` : ''}
       </div>
@@ -487,79 +594,20 @@ function renderCvTab(stage) {
 }
 
 function renderCoverLetterTab(stage) {
-  const rec = getStepRecord('cover_letter');
-  const cl = getCoverLetterData();
-  const cv = getCvData();
-  const fb = rec.ai_feedback || null;
-
-  if (clPreviewMode) {
-    stage.innerHTML = `
-      <div class="project-card">
-        <div class="project-card-head">
-          <h2 class="project-card-title">Cover Letter Preview</h2>
-          <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="toggle-cl-preview">Edit Letter</button>
-        </div>
-        <div class="project-card-body">
-          <div class="cl-letter-sheet">
-            <p class="cl-letter-block">${escapeHtml(cl.headings)}</p>
-            <p class="cl-letter-block">${escapeHtml(cl.date)}</p>
-            <p class="cl-letter-block">${escapeHtml(cl.recipients)}</p>
-            <p class="cl-letter-block"><strong>${escapeHtml(cl.salutation)}</strong></p>
-            <p class="cl-letter-block">${escapeHtml(cl.opening)}</p>
-            <p class="cl-letter-block">${escapeHtml(cl.promoting)}</p>
-            <p class="cl-letter-block">${escapeHtml(cl.callToAction)}</p>
-            <p class="cl-letter-block">${escapeHtml(cl.signature)}</p>
-          </div>
-        </div>
-      </div>
-    `;
-    return;
-  }
+  const letterText = getCoverLetterFullText();
 
   stage.innerHTML = `
     <div class="project-card">
-      <div class="project-card-head">
-        <h2 class="project-card-title">Cover Letter</h2>
-        <button type="button" class="project-btn project-btn-sm project-btn-secondary" data-action="toggle-cl-preview">Preview Letter</button>
-      </div>
-      <div class="project-card-body">
-        <details class="project-details">
-          <summary>View My CV Reference</summary>
-          <div class="project-details-body">
-            <strong>${escapeHtml(cv.personal.fullName || '')}</strong> — ${escapeHtml(cv.personal.targetRole || '-')}<br>
-            <span>Skills: ${escapeHtml(cv.skills || '-')}</span>
-          </div>
-        </details>
-
-        ${CL_FIELDS.map(f => `
-          <div>
-            <label class="project-label">${escapeHtml(f.label)}</label>
-            ${f.type === 'input'
-              ? `<input class="project-input" data-cl-field="${f.key}" value="${escapeHtml(cl[f.key] || '')}" />`
-              : `<textarea class="project-textarea" rows="${f.rows || 3}" data-cl-field="${f.key}">${escapeHtml(cl[f.key] || '')}</textarea>`}
-          </div>
-        `).join('')}
-
-        <div class="project-actions">
-          <span class="project-muted">Typing only</span>
-          <div class="project-btn-group">
-            <button type="button" class="project-btn project-btn-secondary" data-action="save-cl">Save Draft</button>
-            <button type="button" class="project-btn project-btn-primary" data-action="submit-cl">Submit &amp; Analyze</button>
-          </div>
+      <div class="project-card-body is-canvas">
+        <textarea id="cover-letter-text" class="project-fill-textarea project-letter-textarea" aria-label="Cover letter writing sheet">${escapeHtml(letterText)}</textarea>
+        <div class="project-word-footer">
+          <span id="cl-word-count">${countWords(letterText)} words</span>
+          <span>Direct letter sheet</span>
         </div>
-
-        ${fb ? `
-          <div class="project-score-row"><span class="project-score-pill">Score: ${escapeHtml(fb.score ?? rec.ai_score ?? 0)}</span></div>
-          <div class="project-feedback-box">
-            <strong>Summary</strong>
-            <span>${escapeHtml(fb.summary || '')}</span>
-            ${fb.grammar_feedback ? `<span><strong>Grammar:</strong> ${escapeHtml(fb.grammar_feedback)}</span>` : ''}
-            ${fb.vocabulary_feedback ? `<span><strong>Vocabulary:</strong> ${escapeHtml(fb.vocabulary_feedback)}</span>` : ''}
-            ${fb.tone_feedback ? `<span><strong>Tone:</strong> ${escapeHtml(fb.tone_feedback)}</span>` : ''}
-            ${Array.isArray(fb.consistency_issues) && fb.consistency_issues.length ? `<span><strong>Consistency Check:</strong> ${escapeHtml(fb.consistency_issues.join(' | '))}</span>` : ''}
-          </div>
-        ` : ''}
       </div>
+    </div>
+    <div class="project-action-bar">
+      <button type="button" class="project-btn project-btn-accent" data-action="submit-cl">SUBMIT</button>
     </div>
   `;
 }
@@ -576,7 +624,7 @@ function renderInterviewTab(stage) {
   stage.innerHTML = `
     <div class="project-card">
       <div class="project-card-head">
-        <h2 class="project-card-title">Interview — Q${interviewIndex + 1}/10</h2>
+        <h2 class="project-card-title">INTERVIEW — Q${interviewIndex + 1}/10</h2>
         <span class="project-status-badge" data-status="${escapeHtml(rec.status)}">${escapeHtml(rec.status)}</span>
       </div>
       <div class="project-card-body">
@@ -588,19 +636,18 @@ function renderInterviewTab(stage) {
         </div>
 
         <div class="int-focus-card">
-          <div class="project-meta-row"><span>MONOLOGUE QUESTION ${interviewIndex + 1}</span><span>${ans.score !== undefined ? `Score: ${escapeHtml(ans.score)}` : 'Not scored'}</span></div>
+          <div class="project-meta-row"><span>MONOLOGUE QUESTION ${interviewIndex + 1}</span><span>${ans.score !== undefined ? `<strong style="color:${Number(ans.score) >= 60 ? 'var(--grade-a)' : 'var(--grade-e)'};">Score: ${escapeHtml(ans.score)}</strong>` : 'Not scored'}</span></div>
           <p class="int-focus-q">${escapeHtml(q)}</p>
           <button type="button" class="project-btn project-btn-lg project-btn-record ${isRec ? 'is-recording' : ''}" data-action="int-record" data-idx="${interviewIndex}">
             ${isRec ? '■ Stop & Analyze Audio' : '● Record Spoken Answer'}
           </button>
-          <textarea class="project-textarea" rows="3" data-int-idx="${interviewIndex}" placeholder="Or type your answer draft here...">${escapeHtml(ans.text || '')}</textarea>
-          <div class="project-btn-group">
+          <textarea class="project-textarea int-answer-textarea" rows="4" data-int-idx="${interviewIndex}" placeholder="Or type your answer draft here...">${escapeHtml(ans.text || '')}</textarea>
+          <div class="project-btn-group int-eval-btns">
             <button type="button" class="project-btn project-btn-secondary" data-action="int-save" data-idx="${interviewIndex}">Save Draft</button>
-            <button type="button" class="project-btn project-btn-primary" data-action="int-eval-text" data-idx="${interviewIndex}">Analyze Text</button>
+            <button type="button" class="project-btn project-btn-accent" data-action="int-eval-text" data-idx="${interviewIndex}">Analyze Text</button>
           </div>
           ${ans.score !== undefined ? `
             <div class="project-feedback-box">
-              <strong>Score: ${escapeHtml(ans.score)}</strong>
               ${ans.consistency_note ? `<span><strong>Alignment:</strong> ${escapeHtml(ans.consistency_note)}</span>` : ''}
               ${ans.summary ? `<span>${escapeHtml(ans.summary)}</span>` : ''}
             </div>
@@ -792,21 +839,56 @@ function bindEvents() {
     if (e.target.id === 'passion-text') {
       const wc = document.getElementById('passion-word-count');
       if (wc) wc.textContent = `${countWords(e.target.value)} words`;
+    } else if (e.target.id === 'cover-letter-text') {
+      const wc = document.getElementById('cl-word-count');
+      if (wc) wc.textContent = `${countWords(e.target.value)} words`;
+    } else if (e.target.classList.contains('cv-school-search')) {
+      const sIdx = Number(e.target.getAttribute('data-school-idx'));
+      const q = e.target.value.trim();
+      const dd = document.getElementById(`cv-school-dd-${sIdx}`);
+      if (!dd) return;
+      if (q.length < 3) { dd.hidden = true; dd.innerHTML = ''; return; }
+      const cv = collectCvFromDom();
+      const levelKey = String(cv.education[sIdx]?.level || '').toUpperCase();
+      if (_schoolSearchTimers[sIdx]) clearTimeout(_schoolSearchTimers[sIdx]);
+      _schoolSearchTimers[sIdx] = setTimeout(async () => {
+        dd.hidden = false;
+        dd.innerHTML = `<div class="cv-dd-item"><span class="cv-dd-sub">Searching official data...</span></div>`;
+        let items = [];
+        if (['D3', 'S1', 'S2', 'S3'].some(k => levelKey.includes(k))) {
+          items = INDONESIAN_UNIVERSITIES
+            .filter(u => u.toLowerCase().includes(q.toLowerCase()))
+            .slice(0, 12)
+            .map(name => ({ name, sub: 'Indonesian University' }));
+        } else {
+          const rows = await searchIndonesianSchools(q, levelKey);
+          items = rows.map(r => ({ name: r.name, sub: [r.npsn ? `NPSN ${r.npsn}` : '', r.city, r.province].filter(Boolean).join(' • ') }));
+        }
+        if (!items.length) {
+          dd.innerHTML = `<div class="cv-dd-item"><span class="cv-dd-sub">No matching official institution found.</span></div>`;
+          return;
+        }
+        dd.innerHTML = items.map(it =>
+          `<button type="button" class="cv-dd-item" data-action="cv-pick-school" data-idx="${sIdx}" data-school-name="${escapeHtml(it.name)}"><strong>${escapeHtml(it.name)}</strong>${it.sub ? `<span class="cv-dd-sub">${escapeHtml(it.sub)}</span>` : ''}</button>`
+        ).join('');
+      }, 300);
     }
   });
 
   stage.addEventListener('change', (e) => {
-    if (e.target.id === 'cv-photo-file') {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        localCvPhotoDataUrl = String(reader.result || '');
-        cacheCvDraft(collectCvFromDom());
-        renderActiveTab();
-        showToast('Photo updated!', 'success');
-      };
-      reader.readAsDataURL(file);
+    if (e.target.hasAttribute('data-exp-current')) {
+      const i = Number(e.target.getAttribute('data-exp-current'));
+      const cv = collectCvFromDom();
+      if (cv.experience[i]) cv.experience[i].isCurrent = e.target.checked;
+      cacheCvDraft(cv);
+      renderActiveTab();
+    } else if (e.target.id === 'cv-skill-cat') {
+      const cat = e.target.value;
+      const pick = document.getElementById('cv-skill-pick');
+      if (pick) {
+        const list = SKILL_CATALOG[cat] || [];
+        pick.innerHTML = `<option value="">— Select Skill —</option>` + list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      }
     }
   });
 
@@ -828,33 +910,114 @@ function bindEvents() {
         showToast('Analyzing Passion & Ambition...');
         const fb = await invokeProjectAi({ mode: 'project_passion_5w1h', text });
         await persistStep('passion_5w1h', { text }, { status: 'SUBMITTED', ai_score: fb.score, ai_feedback: fb });
-        renderActiveTab();
-        showToast('Analysis complete!', 'success');
+        window.location.href = resultPageUrl('passion_5w1h');
       } else if (action === 'cv-next') {
-        if (cvWizardStep > 1) cacheCvDraft(collectCvFromDom());
-        cvWizardStep = Math.min(8, cvWizardStep + 1);
+        if (cvWizardStep > 1) {
+          const cvNow = collectCvFromDom();
+          if (cvWizardStep === 4 && !cvNow.freshGraduate) {
+            const err = validateExperiencePeriods(cvNow.experience);
+            if (err) { showToast(err, 'error'); return; }
+          }
+          cacheCvDraft(cvNow);
+        }
+        cvWizardStep = Math.min(CV_STEPS.length, cvWizardStep + 1);
         renderActiveTab();
       } else if (action === 'cv-prev') {
         cacheCvDraft(collectCvFromDom());
         cvWizardStep = Math.max(1, cvWizardStep - 1);
+        renderActiveTab();
+      } else if (action === 'cv-add-edu-quick') {
+        const level = document.getElementById('cv-edu-new-level')?.value || 'SMA';
+        const years = document.getElementById('cv-edu-new-year')?.value || '';
+        const school = document.getElementById('cv-edu-new-school')?.value.trim() || '';
+        const degree = document.getElementById('cv-edu-new-degree')?.value.trim() || '';
+        if (!school) { showToast('Please search and select a school first.', 'error'); return; }
+        const cv = collectCvFromDom();
+        cv.education.push({ level, school, degree, years });
+        cacheCvDraft(cv);
+        renderActiveTab();
+      } else if (action === 'cv-pick-school') {
+        const picked = btn.getAttribute('data-school-name') || '';
+        const idxAttr = btn.getAttribute('data-idx');
+        if (idxAttr === 'new') {
+          const inp = document.getElementById('cv-edu-new-school');
+          if (inp) inp.value = picked;
+          const dd = document.getElementById('cv-school-dd-new');
+          if (dd) dd.hidden = true;
+          return;
+        }
+        const cv = collectCvFromDom();
+        if (cv.education[idx]) cv.education[idx].school = picked;
+        cacheCvDraft(cv);
+        const dd = document.getElementById(`cv-school-dd-${idx}`);
+        if (dd) dd.hidden = true;
         renderActiveTab();
       } else if (action === 'cv-toggle-fresh') {
         const cv = collectCvFromDom();
         cv.freshGraduate = !cv.freshGraduate;
         cacheCvDraft(cv);
         renderActiveTab();
+      } else if (action === 'cv-toggle-no-trn') {
+        const cv = collectCvFromDom();
+        cv.noTraining = !cv.noTraining;
+        if (cv.noTraining) cv.training = [];
+        cacheCvDraft(cv);
+        renderActiveTab();
+      } else if (action === 'cv-toggle-no-ach') {
+        const cv = collectCvFromDom();
+        cv.noAchievements = !cv.noAchievements;
+        if (cv.noAchievements) cv.achievements = '';
+        cacheCvDraft(cv);
+        renderActiveTab();
+      } else if (action === 'cv-add-skill') {
+        const pick = document.getElementById('cv-skill-pick')?.value || '';
+        if (!pick) { showToast('Please select a skill from the dropdown.', 'error'); return; }
+        const cv = collectCvFromDom();
+        const cur = String(cv.skills || '').split(/\n|,/).map(s => s.trim()).filter(Boolean);
+        if (!cur.includes(pick)) cur.push(pick);
+        cv.skills = cur.join('\n');
+        cacheCvDraft(cv);
+        renderActiveTab();
+      } else if (action === 'cv-del-skill') {
+        const cv = collectCvFromDom();
+        const cur = String(cv.skills || '').split(/\n|,/).map(s => s.trim()).filter(Boolean);
+        cur.splice(idx, 1);
+        cv.skills = cur.join('\n');
+        cacheCvDraft(cv);
+        renderActiveTab();
       } else if (action === 'save-cv') {
         await persistStep('cv_maker', collectCvFromDom());
         showToast('CV draft saved.', 'success');
+      } else if (action === 'cv-fill-about-from-passion') {
+        const passionText = String(getStepRecord('passion_5w1h').content_json?.text || '').trim();
+        if (!passionText) { showToast('Complete Task 1 Passion & Ambition first.', 'error'); return; }
+        const cv = collectCvFromDom();
+        const topSkills = String(cv.skills || '').split(/\n|,/).map(s => s.trim()).filter(Boolean).slice(0, 3).join(', ');
+        const leadSentences = passionText.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+        const eduTop = cv.education[cv.education.length - 1];
+        const eduClause = eduTop?.school ? ` Currently studying${eduTop.degree ? ` ${eduTop.degree}` : ''} at ${eduTop.school}.` : '';
+        const skillClause = topSkills ? ` Strengths include ${topSkills}.` : '';
+        cv.summary = `${leadSentences}${eduClause}${skillClause}`.trim();
+        cacheCvDraft(cv);
+        renderActiveTab();
+        showToast('About Me updated from Task 1 Passion & CV.', 'success');
+      } else if (action === 'view-cv-result') {
+        window.location.href = resultPageUrl('cv_maker');
       } else if (action === 'analyze-cv') {
         const cv = collectCvFromDom();
         btn.disabled = true;
         await persistStep('cv_maker', cv);
-        showToast('Analyzing CV...');
+        showToast('Analyzing your CV...');
         const fb = await invokeProjectAi({ mode: 'project_cv_review', cvContext: cv, passionContext: String(getStepRecord('passion_5w1h').content_json?.text || '') });
-        await persistStep('cv_maker', cv, { status: 'SUBMITTED', submitted: true, ai_score: fb.score, ai_feedback: fb });
-        renderActiveTab();
-        showToast('CV analysis complete!', 'success');
+        const score = Number(fb.score ?? 0);
+        _cvAnalyzeState = score >= 60 ? 'passed' : 'failed';
+        await persistStep('cv_maker', cv, { status: 'SUBMITTED', submitted: true, ai_score: score, ai_feedback: fb });
+        if (score >= 60) {
+          window.location.href = resultPageUrl('cv_maker');
+        } else {
+          renderActiveTab();
+          showToast(`Needs revision (${score}/100). Check your details and try again.`, 'error');
+        }
       } else if (action === 'toggle-cv-preview') {
         if (!cvPreviewMode) {
           const cv = collectCvFromDom();
@@ -872,8 +1035,8 @@ function bindEvents() {
       } else if (action === 'cv-add-edu' || action === 'cv-add-exp' || action === 'cv-add-trn' || action === 'cv-add-ref') {
         const cv = collectCvFromDom();
         const defaults = {
-          'cv-add-edu': ['education', { level: 'Senior High (SMA)', school: '', degree: '', years: '' }],
-          'cv-add-exp': ['experience', { company: '', role: '', duration: '', duties: '' }],
+          'cv-add-edu': ['education', { level: 'SMA', school: '', degree: '', years: '' }],
+          'cv-add-exp': ['experience', { company: '', role: '', startMonth: '06', startYear: '', endMonth: '06', endYear: '', isCurrent: false, duties: '' }],
           'cv-add-trn': ['training', { year: '', title: '' }],
           'cv-add-ref': ['references', { name: '', role: '', phone: '', email: '' }]
         };
@@ -895,14 +1058,15 @@ function bindEvents() {
         await persistStep('cover_letter', collectCoverLetterFromDom());
         showToast('Cover letter draft saved.', 'success');
       } else if (action === 'submit-cl') {
-        const cl = collectCoverLetterFromDom();
+        const fullText = document.getElementById('cover-letter-text')?.value.trim() || '';
+        if (countWords(fullText) < 15) { showToast('Please write your cover letter before submitting.', 'error'); return; }
         btn.disabled = true;
+        const cl = { fullText };
         await persistStep('cover_letter', cl, { status: 'SUBMITTED', submitted: true });
         showToast('Analyzing cover letter...');
         const fb = await invokeProjectAi({ mode: 'project_cover_letter', coverLetter: cl, cvContext: getCvData(), passionContext: String(getStepRecord('passion_5w1h').content_json?.text || '') });
         await persistStep('cover_letter', cl, { status: 'SUBMITTED', ai_score: fb.score, ai_feedback: fb });
-        renderActiveTab();
-        showToast('Analysis complete!', 'success');
+        window.location.href = resultPageUrl('cover_letter');
       } else if (action === 'int-jump') {
         interviewIndex = idx;
         renderActiveTab();
@@ -932,10 +1096,159 @@ function bindEvents() {
   });
 }
 
+// ─── Zero-Egress Anti-Cheat Test Suite (Web Audio API, Mobile & Mic Safe) ────
+
+let _acViolations = 0;
+let _acLastTrigger = 0;
+let _acBlurTimer = null;
+let _acOverlayOpen = false;
+let _acAudioCtx = null;
+
+function playAntiCheatBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!_acAudioCtx) _acAudioCtx = new AudioCtx();
+    if (_acAudioCtx.state === 'suspended') _acAudioCtx.resume().catch(() => {});
+    const now = _acAudioCtx.currentTime;
+    [0, 0.18].forEach((offset, i) => {
+      const osc = _acAudioCtx.createOscillator();
+      const gain = _acAudioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(i === 0 ? 780 : 620, now + offset);
+      gain.gain.setValueAtTime(0.08, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+      osc.connect(gain);
+      gain.connect(_acAudioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.15);
+    });
+  } catch (_) {}
+}
+
+function ensureAntiCheatOverlay() {
+  let el = document.getElementById('project-anticheat-overlay');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'project-anticheat-overlay';
+  el.className = 'project-ac-overlay';
+  el.hidden = true;
+  el.innerHTML = `
+    <div class="project-ac-card" role="alertdialog" aria-modal="true" aria-labelledby="project-ac-title">
+      <div class="project-ac-head">
+        <h2 id="project-ac-title" class="project-ac-title">ANTI-CHEAT WARNING</h2>
+      </div>
+      <div class="project-ac-body">
+        <p id="project-ac-reason" class="project-ac-reason">Tab switching or copying is not allowed during this task.</p>
+        <div class="project-ac-count">Violations recorded: <strong id="project-ac-count">1</strong></div>
+        <button type="button" id="project-ac-dismiss" class="project-btn project-btn-danger project-btn-lg">I UNDERSTAND</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  el.querySelector('#project-ac-dismiss')?.addEventListener('click', () => {
+    _acOverlayOpen = false;
+    el.hidden = true;
+    const stage = document.getElementById('project-stage');
+    if (stage) stage.classList.remove('is-ac-blurred');
+  });
+  return el;
+}
+
+function triggerProjectCheatAlert(reason) {
+  const now = Date.now();
+  if (_acOverlayOpen || now - _acLastTrigger < 2000) return;
+  _acLastTrigger = now;
+  _acViolations += 1;
+  _acOverlayOpen = true;
+  try {
+    sessionStorage.setItem(`topscore_ac_${PROJECT_CODE}_${activeStep}`, String(_acViolations));
+  } catch (_) {}
+  playAntiCheatBeep();
+  const stage = document.getElementById('project-stage');
+  if (stage) stage.classList.add('is-ac-blurred');
+  const overlay = ensureAntiCheatOverlay();
+  const reasonEl = overlay.querySelector('#project-ac-reason');
+  const countEl = overlay.querySelector('#project-ac-count');
+  if (reasonEl) reasonEl.textContent = `${reason}. Please stay on this screen and type your own answer.`;
+  if (countEl) countEl.textContent = String(_acViolations);
+  overlay.hidden = false;
+}
+
+function isProtectedWritingTarget(el) {
+  if (!el || typeof el.matches !== 'function') return false;
+  return el.matches('#passion-text, #cover-letter-text, [data-int-idx], [data-cv-field="summary"], [data-cv-field="achievements"]');
+}
+
+function initProjectAntiCheat() {
+  try {
+    const saved = Number(sessionStorage.getItem(`topscore_ac_${PROJECT_CODE}_${activeStep}`) || 0);
+    if (!Number.isNaN(saved) && saved > 0) _acViolations = saved;
+  } catch (_) {}
+
+  document.addEventListener('paste', (e) => {
+    if (isProtectedWritingTarget(e.target)) {
+      e.preventDefault();
+      triggerProjectCheatAlert('Clipboard paste blocked');
+    }
+  });
+
+  document.addEventListener('copy', (e) => {
+    if (isProtectedWritingTarget(e.target)) {
+      e.preventDefault();
+      showToast('Copying is disabled on writing fields.', 'error');
+    }
+  });
+
+  document.addEventListener('cut', (e) => {
+    if (isProtectedWritingTarget(e.target)) {
+      e.preventDefault();
+      showToast('Cutting is disabled on writing fields.', 'error');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && _recordingIndex === null) {
+      triggerProjectCheatAlert('Tab or app switch detected');
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    // Guard against false alarms during mic recording or native mobile <select> pickers
+    if (_recordingIndex !== null) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.type === 'file'))) return;
+    if (_acBlurTimer) clearTimeout(_acBlurTimer);
+    _acBlurTimer = setTimeout(() => {
+      _acBlurTimer = null;
+      if (!document.hasFocus() && _recordingIndex === null) {
+        triggerProjectCheatAlert('Window focus lost');
+      }
+    }, 600);
+  });
+
+  window.addEventListener('focus', () => {
+    if (_acBlurTimer) {
+      clearTimeout(_acBlurTimer);
+      _acBlurTimer = null;
+    }
+  });
+}
+
 async function init() {
-  const nameChip = document.getElementById('project-student-name');
-  if (nameChip) nameChip.textContent = session.student_name || 'Student';
+  const avatarEl = document.getElementById('project-student-avatar');
+  if (avatarEl) {
+    if (session.photo_url) {
+      avatarEl.src = session.photo_url;
+      avatarEl.setAttribute('referrerpolicy', 'no-referrer');
+    } else {
+      const initText = encodeURIComponent(getInitials(session.student_name));
+      avatarEl.src = `data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20320%22%20width%3D%22240%22%20height%3D%22320%22%3E%3Crect%20width%3D%22240%22%20height%3D%22320%22%20rx%3D%2216%22%20fill%3D%22%23334155%22%2F%3E%3Ctext%20x%3D%22120%22%20y%3D%22170%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2272%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E${initText}%3C%2Ftext%3E%3C%2Fsvg%3E`;
+    }
+    avatarEl.alt = session.student_name || 'Student';
+  }
   bindEvents();
+  initProjectAntiCheat();
   await loadAllSteps();
   renderActiveTab();
 }

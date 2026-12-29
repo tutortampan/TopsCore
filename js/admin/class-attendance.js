@@ -234,11 +234,22 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
-    // 4. Build Table Rows
+    // 4. Build Table Rows (Primary sort: STEP 1st -> 2nd -> 3rd, then BATCH, then NAME)
     let rowsHtml = '';
-    const sortedStudents = (activeBatchStudents || []).slice().sort((a, b) =>
-      (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true })
-    );
+    const getSortStepRank = (st) => {
+      let n = Number(st?.studentLevelNum || st?.level_number || 0);
+      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
+      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
+      return n > 0 ? n : 99;
+    };
+    const getSortBatch = (st) => String(st?.batchName || (batchMap && batchMap[st?.batch_id]?.name) || (allBatches && allBatches.find(x => x.id === st?.batch_id)?.name) || '');
+    const sortedStudents = (activeBatchStudents || []).slice().sort((a, b) => {
+      const sd = getSortStepRank(a) - getSortStepRank(b);
+      if (sd !== 0) return sd;
+      const bd = getSortBatch(a).localeCompare(getSortBatch(b), undefined, { numeric: true });
+      if (bd !== 0) return bd;
+      return (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true });
+    });
 
     sortedStudents.forEach(st => {
       // 1. Resolve Batch Name / Number cleanly
@@ -800,10 +811,21 @@ export async function renderBatchAttendance(container, context = {}) {
     const weekOffset = isCampProgram ? (activeStepNum - 1) * 4 : 0;
     const stepOrd = activeStepNum === 1 ? '1ST' : activeStepNum === 2 ? '2ND' : '3RD';
 
-    // Sort students first so we can compute Priority Student Name Column width
-    const sortedStudents = (students || []).slice().sort((a, b) =>
-      (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true })
-    );
+    // Sort students first (Primary sort: STEP 1st -> 2nd -> 3rd, then BATCH, then NAME)
+    const getWeeklyStepRank = (st) => {
+      let n = Number(st?.studentLevelNum || st?.level_number || 0);
+      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
+      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
+      return n > 0 ? n : 99;
+    };
+    const getWeeklyBatch = (st) => String(st?.batchName || (batchMap && batchMap[st?.batch_id]?.name) || '');
+    const sortedStudents = (students || []).slice().sort((a, b) => {
+      const sd = getWeeklyStepRank(a) - getWeeklyStepRank(b);
+      if (sd !== 0) return sd;
+      const bd = getWeeklyBatch(a).localeCompare(getWeeklyBatch(b), undefined, { numeric: true });
+      if (bd !== 0) return bd;
+      return (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true });
+    });
 
     const availW = Math.max(920, (container.clientWidth || 1200) - 4);
     const lvlW = 42;

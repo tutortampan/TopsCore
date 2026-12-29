@@ -24,7 +24,7 @@ import {
   loadAndApplyGlobalColorSystem,
   applyGlobalInterfaceSystem,
   loadAndApplyGlobalInterfaceSystem
-} from './grading.js?v=20261202_v703';
+} from './grading.js?v=20261230_v460';
 import { getSvgIcon } from './svg-icons.js?v=20261114_01';
 
 export {

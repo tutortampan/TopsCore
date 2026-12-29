@@ -66,7 +66,8 @@ if (!isAdminParam && typeof window !== 'undefined' && window.history?.pushState)
 // V1: support ?attempt_id= URL param (from dashboard "View Result" button)
 let attemptId = urlParams.get('attempt_id') || sessionStorage.getItem('topscore_attempt_id');
 if (attemptId === 'undefined' || attemptId === 'null') attemptId = null;
-if (!attemptId) {
+const _isProjectResult = Boolean(urlParams.get('project') && urlParams.get('step'));
+if (!attemptId && !_isProjectResult) {
   window.location.href = _earlyScopedLobby;
 }
 
@@ -2706,9 +2707,137 @@ setTimeout(purgeExternalBadges, 2000);
       }
     });
 
+    async function renderProjectTaskResult() {
+      const projectCode = urlParams.get('project') || '3SPK-P1-INTERVIEW';
+      const stepKey = urlParams.get('step') || '';
+      const studentId = urlParams.get('student_id') || session?.student_id;
+      const inst = String(urlParams.get('inst') || session?.institution_name || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      const stepTitles = {
+        passion_5w1h: 'Task 1 — Passion & Ambition',
+        cv_maker: 'Task 2 — CV Maker',
+        cover_letter: 'Task 3 — Cover Letter',
+        interview_prep: 'Task 4 — Interview Prep'
+      };
+      const fiveWKeys = ['what', 'why', 'where', 'who', 'when', 'how'];
+      const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      document.body.style.cssText = 'margin:0;padding:10px;min-height:100dvh;height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:Inter,sans-serif;background:' + (inst === 'TOP' ? '#032f49' : '#333333') + ';';
+
+      let rec = null;
+      try {
+        const sb = await getSupabase();
+        const { data } = await sb
+          .from('student_projects')
+          .select('step_key, status, ai_score, ai_feedback, tutor_notes, updated_at')
+          .eq('student_id', studentId)
+          .eq('project_code', projectCode)
+          .eq('step_key', stepKey)
+          .maybeSingle();
+        rec = data || null;
+      } catch (_) {}
+
+      const fb = rec?.ai_feedback || {};
+      const score = Math.max(0, Math.min(100, Math.round(Number(rec?.ai_score ?? fb?.score ?? 0))));
+      const passed = score >= 60;
+      const gradeObj = calculateGrade ? calculateGrade(score, 60, 100) : null;
+      const gradeLetter = gradeObj?.grade || (score >= 87 ? 'A' : score >= 74 ? 'B' : score >= 60 ? 'C' : score >= 30 ? 'D' : 'E');
+      const predicate = gradeObj?.predicate || (score >= 87 ? 'EXCELLENT' : score >= 74 ? 'VERY GOOD' : score >= 60 ? 'GOOD' : score >= 30 ? 'ENOUGH' : 'LESS');
+      const gradeColor = getGradeColorByScore ? getGradeColorByScore(score, 60, 100) : (passed ? 'var(--grade-a)' : 'var(--grade-e)');
+      const radius = 38;
+      const circ = 2 * Math.PI * radius;
+      const dashOffset = circ * (1 - score / 100);
+      const stuName = session?.student_name || 'Student';
+      const photoUrl = session?.photo_url || '';
+      const initials = stuName.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'S';
+      const detected = fb?.detected_5w1h || null;
+      const feedbackLines = [];
+      if (fb?.summary) feedbackLines.push(`<div><strong>Summary:</strong> ${esc(fb.summary)}</div>`);
+      if (detected) {
+        fiveWKeys.forEach(k => {
+          const item = detected[k] || {};
+          feedbackLines.push(`<div><strong>${item.present ? '✓' : '✕'} ${k.toUpperCase()}:</strong> ${esc(item.feedback || (item.present ? 'Detected.' : 'Missing.'))}</div>`);
+        });
+      }
+      if (fb?.grammar_feedback) feedbackLines.push(`<div><strong>Grammar:</strong> ${esc(fb.grammar_feedback)}</div>`);
+      if (fb?.vocabulary_feedback) feedbackLines.push(`<div><strong>Vocabulary:</strong> ${esc(fb.vocabulary_feedback)}</div>`);
+      if (fb?.tone_feedback) feedbackLines.push(`<div><strong>Tone:</strong> ${esc(fb.tone_feedback)}</div>`);
+      if (Array.isArray(fb?.consistency_issues) && fb.consistency_issues.length) feedbackLines.push(`<div><strong>Consistency:</strong> ${esc(fb.consistency_issues.join(' | '))}</div>`);
+      if (fb?.consistency_note) feedbackLines.push(`<div><strong>Alignment:</strong> ${esc(fb.consistency_note)}</div>`);
+      if (rec?.tutor_notes) feedbackLines.push(`<div><strong>Tutor Notes:</strong> ${esc(rec.tutor_notes)}</div>`);
+
+      const editUrl = `project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(stepKey)}&single=1&inst=${inst}`;
+      const lobbyHref = `lobby.html?inst=${inst}`;
+      const avatarHtml = photoUrl
+        ? `<img src="${esc(photoUrl)}" referrerpolicy="no-referrer" alt="${esc(stuName)}" style="width:50px;height:70px;border-radius:10px;object-fit:cover;object-position:50% 10%;flex-shrink:0;display:block;">`
+        : `<div style="width:50px;height:70px;border-radius:10px;background:#334155;color:#ffffff;font-size:20px;font-weight:var(--fw-title);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${esc(initials)}</div>`;
+
+      document.body.innerHTML = `
+        <div style="width:100%;max-width:430px;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;">
+          <div style="background:var(--hdr-dark, #111111);color:#ffffff;border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px;flex:0 0 auto;box-sizing:border-box;">
+            ${avatarHtml}
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;">
+              <div style="font-size:16px;font-weight:var(--fw-title);color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(stuName)}</div>
+              <div style="font-size:12px;font-weight:var(--fw-strong);color:#cbd5e1;">${esc(stepTitles[stepKey] || 'Task Result')}</div>
+              <div style="display:inline-flex;align-items:center;gap:6px;margin-top:2px;">
+                <span style="padding:2px 8px;border-radius:10px;background:${gradeColor};color:#ffffff;font-size:12px;font-weight:var(--fw-title);">GRADE ${esc(gradeLetter)}</span>
+                <span style="font-size:12px;font-weight:var(--fw-title);color:${passed ? 'var(--grade-a)' : 'var(--grade-e)'};">${passed ? 'PASSED' : 'NEEDS REVISION'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#ffffff;color:#0f172a;border-radius:10px;padding:10px;flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:#f8fafc;border-radius:10px;flex:0 0 auto;">
+              <svg width="92" height="92" viewBox="0 0 92 92" aria-label="Score ring">
+                <circle cx="46" cy="46" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="9"></circle>
+                <circle cx="46" cy="46" r="${radius}" fill="none" stroke="${gradeColor}" stroke-width="9" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" transform="rotate(-90 46 46)"></circle>
+                <text x="46" y="45" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">${score}</text>
+                <text x="46" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">/ 100</text>
+              </svg>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div style="font-size:20px;font-weight:var(--fw-title);color:${gradeColor};line-height:1.1;">${esc(predicate)}</div>
+                <div style="font-size:12px;font-weight:var(--fw-strong);color:#475569;">Passing Target: 60%</div>
+                <div style="font-size:12px;font-weight:var(--fw-strong);color:#0f172a;">Status: ${esc(rec?.status || 'SUBMITTED')}</div>
+              </div>
+            </div>
+
+            ${fb?.grammar_score != null ? `
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto;">
+                <div style="height:40px;border-radius:10px;background:var(--hdr-dark, #111111);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:var(--fw-title);gap:4px;"><span>GRM</span><strong>${esc(fb.grammar_score)}</strong></div>
+                <div style="height:40px;border-radius:10px;background:var(--hdr-dark, #111111);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:var(--fw-title);gap:4px;"><span>VCB</span><strong>${esc(fb.vocabulary_score ?? 0)}</strong></div>
+                <div style="height:40px;border-radius:10px;background:var(--hdr-dark, #111111);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:var(--fw-title);gap:4px;"><span>COH</span><strong>${esc(fb.coherence_score ?? 0)}</strong></div>
+              </div>
+            ` : ''}
+
+            ${detected ? `
+              <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;flex:0 0 auto;">
+                ${fiveWKeys.map(k => {
+                  const ok = Boolean(detected[k]?.present);
+                  return `<div style="height:30px;border-radius:10px;background:${ok ? 'var(--grade-a)' : 'var(--grade-e)'};color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:var(--fw-title);">${k.toUpperCase()}</div>`;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            <div style="background:#f1f5f9;border-radius:10px;padding:10px;font-size:12px;line-height:1.5;color:#1e293b;display:flex;flex-direction:column;gap:6px;">
+              ${feedbackLines.length ? feedbackLines.join('') : '<div>No detailed feedback available yet.</div>'}
+            </div>
+          </div>
+
+          <div style="flex:0 0 50px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <a href="${esc(lobbyHref)}" style="height:50px;border-radius:10px;background:#e2e8f0;color:#0f172a;text-decoration:none;font-size:12px;font-weight:var(--fw-title);display:flex;align-items:center;justify-content:center;">&larr; LOBBY</a>
+            <a href="${esc(editUrl)}" style="height:50px;border-radius:10px;background:var(--hdr-dark, #111111);color:#ffffff;text-decoration:none;font-size:12px;font-weight:var(--fw-title);display:flex;align-items:center;justify-content:center;">EDIT &amp; RETRY</a>
+          </div>
+        </div>
+      `;
+    }
+
+    const _bootResult = () => {
+      if (urlParams.get('project') && urlParams.get('step')) renderProjectTaskResult();
+      else loadResult();
+    };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', loadResult);
+      document.addEventListener('DOMContentLoaded', _bootResult);
     } else {
-      loadResult();
+      _bootResult();
     }
 

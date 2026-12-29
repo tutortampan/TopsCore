@@ -101,10 +101,10 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'WEEKLY WORD DEPOSITS',
             colorVar: '--grade-b',
             cols: [
-              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: vMins.EX1, target: vTargets.EX1, label: 'EXP-1' },
-              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: vMins.EX2, target: vTargets.EX2, label: 'EXP-2' },
-              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: vMins.EX3, target: vTargets.EX3, label: 'EXP-3' },
-              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: vMins.EX4, target: vTargets.EX4, label: 'EXP-4' }
+              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: vMins.EX1, target: vTargets.EX1, label: 'EX-1' },
+              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: vMins.EX2, target: vTargets.EX2, label: 'EX-2' },
+              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: vMins.EX3, target: vTargets.EX3, label: 'EX-3' },
+              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: vMins.EX4, target: vTargets.EX4, label: 'EX-4' }
             ]
           }
         ],
@@ -134,10 +134,10 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'WEEKLY PERFORMANCE EXAMS',
             colorVar: '--grade-d',
             cols: [
-              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-1' },
-              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-2' },
-              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-3' },
-              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-4' }
+              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-1' },
+              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-2' },
+              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-3' },
+              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-4' }
             ]
           }
         ],
@@ -158,8 +158,8 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EXP-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EXP-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EX-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EX-2' }
             ]
           }
         ],
@@ -179,8 +179,8 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EXP-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EXP-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EX-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EX-2' }
             ]
           }
         ],
@@ -213,8 +213,8 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: gEx1Min, target: gEx1Target, label: 'EXP-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: gEx2Min, target: gEx2Target, label: 'EXP-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: gEx1Min, target: gEx1Target, label: 'EX-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: gEx2Min, target: gEx2Target, label: 'EX-2' }
             ]
           }
         ],
@@ -245,8 +245,8 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
         const themeCode = String(t.payload?.theme_code || '').toUpperCase();
         return title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C';
       });
-      const ex1Label = ex1Test?.title ? `EXP-1 - ${ex1Test.title}` : 'EXP-1 - Tell Me What You See';
-      const ex2Label = ex2Test?.title ? `EXP-2 - ${ex2Test.title}` : 'EXP-2 - 100 Questions';
+      const ex1Label = 'EX-1 (Tell Me)';
+      const ex2Label = 'EX-2 (100 Q)';
       return {
         hideCompositeScoreGrade: true,
         groups: [
@@ -286,9 +286,9 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-2' },
-              ...(stepLevel === 1 ? [{ key: 'PRACTICE', type: 'PRACTICE', min: 5, target: 25, label: 'EXP-3' }] : (stepLevel === 3 ? [{ key: 'EX3', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-3' }] : []))
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-2' },
+              ...(stepLevel === 1 ? [{ key: 'PRACTICE', type: 'PRACTICE', min: 5, target: 25, label: 'EX-3' }] : (stepLevel === 3 ? [{ key: 'EX3', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-3' }] : []))
             ]
           }
         ],
@@ -634,11 +634,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
   });
 
   // Build dynamic <colgroup> so table-layout:fixed fits 100% on desktop with zero horizontal scroll
-  const gbAvailW = Math.max(960, (container?.clientWidth || window.innerWidth || 1280) - 2);
+  const gbAvailW = Math.max(960, (container?.clientWidth || window.innerWidth || 1280) - 18);
   const gbDataColCount = allCols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
-  const gbBtcW = 48, gbNisW = 64;
+  const gbBtcW = 60, gbNisW = 70;
   const gbScrW = schema.hideCompositeScoreGrade ? 0 : 72;
-  const gbStsW = 68;
+  const gbStsW = 84;
   const gbNameW = Math.max(150, Math.min(220, Math.round(gbAvailW * 0.165)));
   const gbRemainW = Math.max(120, gbAvailW - gbBtcW - gbNisW - gbNameW - gbScrW - gbStsW);
   const gbDataW = Math.max(24, Math.floor(gbRemainW / Math.max(1, gbDataColCount)));
@@ -666,7 +666,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
               `;
             }).join('')}
             <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-header-text, #ffffff); text-align:center; background:var(--admin-header-bg, #111111);">
-              CLASS COMPOSITE
+              ${schema.hideCompositeScoreGrade ? 'RESULT' : 'CLASS COMPOSITE'}
             </th>
           </tr>
 
@@ -807,7 +807,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--dark-chrome, #222222); color:#e5e7eb; font-weight:var(--fw-strong); padding:0 10px; height:30px; line-height:30px; border-radius:10px; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; display:inline-flex; align-items:center;">
-          ${escapeHtml(discipline)} MANUAL GRADEBOOK
+          ${escapeHtml(String(discipline || '').replace(/_/g, ' '))} MANUAL GRADEBOOK
         </span>
       </div>
     `;

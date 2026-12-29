@@ -729,9 +729,10 @@
     }
 
     .gate-fixed-layout .cascade-search input {
+      height: 40px;
+      min-height: 40px;
       text-align: center !important;
-      padding-left: 2.2rem !important;
-      padding-right: 2.2rem !important;
+      padding: 0 2.2rem !important;
     }
 
     .gate-prog-batch-row .cascade-section.selected .cascade-selection-label {

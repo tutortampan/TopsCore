@@ -715,17 +715,16 @@
     <div class="modal-backdrop hidden" id="introduce-setup-modal" role="dialog" aria-modal="true" aria-labelledby="intro-setup-title">
       <div class="modal-box introduce-setup-box">
         <div class="modal-header intro-modal-header">
-          <h2 id="intro-setup-title" class="intro-modal-title">PROFILE SETUP</h2>
+          <h2 id="intro-setup-title" class="intro-modal-title">WELCOME</h2>
         </div>
         <div class="setup-modal-body">
           <span class="intro-student-name hidden" id="intro-student-name"></span>
-          <div id="intro-missing-banner" class="hidden" style="margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid rgba(var(--grade-a-rgb),0.45);background:rgba(var(--grade-a-rgb),0.1);color:var(--clr-text-1);font-size:12px;line-height:1.4;"></div>
 
-          <!-- Gender Choice Cards (110x110px Square: Mars Male Electric Lime & Venus Female Pink) -->
+          <!-- Gender Choice Cards (Full-width horizontal Mister / Miss) -->
           <div class="intro-gender-row">
             <div class="gender-square-card" id="opt-gender-male" role="button" tabindex="0" aria-pressed="false">
               <div class="gender-card-icon symbol-male">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="10" cy="14" r="5"></circle>
                   <line x1="19" y1="5" x2="13.6" y2="10.4"></line>
                   <polyline points="15 5 19 5 19 9"></polyline>
@@ -736,7 +735,7 @@
             </div>
             <div class="gender-square-card" id="opt-gender-female" role="button" tabindex="0" aria-pressed="false">
               <div class="gender-card-icon symbol-female">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="9" r="5"></circle>
                   <line x1="12" y1="14" x2="12" y2="21"></line>
                   <line x1="8.5" y1="17.5" x2="15.5" y2="17.5"></line>
@@ -747,72 +746,71 @@
             </div>
           </div>
 
-          <!-- Date of Birth (Place + 3 Separate Columns with DATE OF BIRTH Section Theme Divider) -->
+          <!-- Date & Place of Birth (Birthplace Row 1 + Custom Clay Month / Day / Year Pickers Row 2) -->
           <div class="intro-section intro-section-dob">
             <div class="intro-group-header">
               <div class="intro-group-title">DATE &amp; PLACE OF BIRTH</div>
             </div>
-            <div class="intro-field-group" style="margin-bottom: 8px;">
+            <div class="intro-field-group" style="margin-bottom: 10px;">
               <input type="text" id="intro-birth-place" class="form-control intro-input" placeholder="Birthplace (e.g. Mataram)" title="Place of Birth" />
             </div>
-            <div class="intro-birthday-grid">
-              <div class="intro-col-day">
-                <input type="number" id="intro-birth-day" class="form-control intro-input" min="1" max="31" placeholder="Day" title="Day (1-31)" />
+            <div class="intro-picker-anchor">
+              <div class="intro-dob-mdy-row">
+                <button type="button" id="intro-birth-month-btn" class="form-control intro-picker-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="intro-picker-label">Month</span>
+                  <svg class="intro-picker-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <button type="button" id="intro-birth-day-btn" class="form-control intro-picker-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="intro-picker-label">Day</span>
+                  <svg class="intro-picker-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <button type="button" id="intro-birth-year-btn" class="form-control intro-picker-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="intro-picker-label">Year</span>
+                  <svg class="intro-picker-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
               </div>
-              <div class="intro-col-month">
-                <select id="intro-birth-month" class="form-control intro-select" title="Month">
-                  <option value="" disabled selected>Month</option>
-                  <option value="1">January</option>
-                  <option value="2">February</option>
-                  <option value="3">March</option>
-                  <option value="4">April</option>
-                  <option value="5">May</option>
-                  <option value="6">June</option>
-                  <option value="7">July</option>
-                  <option value="8">August</option>
-                  <option value="9">September</option>
-                  <option value="10">October</option>
-                  <option value="11">November</option>
-                  <option value="12">December</option>
-                </select>
-              </div>
-              <div class="intro-col-year">
-                <input type="number" id="intro-birth-year" class="form-control intro-input" min="1940" max="2025" placeholder="Year" title="Year (e.g. 2005)" />
-              </div>
+              <input type="hidden" id="intro-birth-month" value="" />
+              <input type="hidden" id="intro-birth-day" value="" />
+              <input type="hidden" id="intro-birth-year" value="" />
+              <div id="intro-month-popover" class="intro-picker-popover intro-month-grid hidden" role="listbox" aria-label="Select month"></div>
+              <div id="intro-day-popover" class="intro-picker-popover intro-day-grid hidden" role="listbox" aria-label="Select day"></div>
+              <div id="intro-year-popover" class="intro-picker-popover intro-year-grid hidden" role="listbox" aria-label="Select year"></div>
             </div>
           </div>
 
-          <!-- Religion Dropdown (With RELIGION Section Theme Divider) -->
+          <!-- Religion Custom Clay Picker -->
           <div class="intro-section intro-section-religion">
             <div class="intro-group-header">
               <div class="intro-group-title">RELIGION</div>
             </div>
-            <select id="intro-religion" class="form-control intro-select" title="Religion">
-              <option value="" disabled selected>Select religion…</option>
-              <option value="Islam">Islam</option>
-              <option value="Christian">Christian</option>
-              <option value="Catholic">Catholic</option>
-              <option value="Hindu">Hindu</option>
-              <option value="Buddhist">Buddhist</option>
-              <option value="Confucian">Confucian</option>
-            </select>
+            <div class="intro-picker-anchor">
+              <button type="button" id="intro-religion-btn" class="form-control intro-picker-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                <span class="intro-picker-label">Select religion…</span>
+                <svg class="intro-picker-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <input type="hidden" id="intro-religion" value="" />
+              <div id="intro-religion-popover" class="intro-picker-popover intro-religion-grid hidden" role="listbox" aria-label="Select religion"></div>
+            </div>
           </div>
 
-          <!-- Highest Education Dropdown (With EDUCATION Section Theme Divider) -->
+          <!-- School / Campus Input with Autocomplete Suggestions (2-line wrap) -->
           <div class="intro-section intro-section-education">
             <div class="intro-group-header">
               <div class="intro-group-title">EDUCATION</div>
             </div>
-            <input type="text" id="intro-education-level" class="form-control intro-input" placeholder="School or campus name" title="School or Campus Name" autocomplete="organization" />
+            <div class="intro-address-autocomplete">
+              <textarea rows="2" id="intro-education-level" class="form-control intro-input intro-textarea-2line" placeholder="School or campus name" title="School or Campus Name" autocomplete="off"></textarea>
+              <div id="intro-education-suggestions" class="intro-address-suggestions hidden" role="listbox" aria-label="Education suggestions"></div>
+            </div>
           </div>
 
-          <!-- Address Search + Autocomplete Suggestions (With ADDRESS Section Theme Divider) -->
+          <!-- Address Search + Autocomplete Suggestions (2-line: Village, District / Regency, Province) -->
           <div class="intro-section intro-section-address">
             <div class="intro-group-header">
               <div class="intro-group-title">ADDRESS</div>
             </div>
             <div class="intro-address-autocomplete">
-              <input type="text" id="intro-address-search" class="form-control intro-input" placeholder="Type village, district, or city…" title="Address Search" autocomplete="off" />
+              <textarea rows="2" id="intro-address-search" class="form-control intro-input intro-textarea-2line" placeholder="Type village, district, or city…" title="Address Search" autocomplete="off"></textarea>
               <div id="intro-address-suggestions" class="intro-address-suggestions hidden" role="listbox" aria-label="Address suggestions"></div>
               <input type="hidden" id="intro-province" />
               <input type="hidden" id="intro-city" />
@@ -851,13 +849,13 @@
           </div>
 
           <!-- Crop & Zoom Controls (shown after snap or upload) -->
-          <div id="photo-crop-controls" class="hidden" style="display:flex;align-items:center;gap:10px;width:100%;max-width:260px;margin:0 auto;height:30px;">
-            <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;white-space:nowrap;">ZOOM</span>
-            <input type="range" id="photo-crop-slider" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:var(--quad-c);cursor:pointer;" aria-label="Zoom Photo">
-            <span id="photo-crop-val" style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">1.0×</span>
-            <button type="button" id="photo-crop-reset" class="btn btn-secondary" style="height:30px;padding:0 10px;font-size:12px;">Reset</button>
+          <div id="photo-crop-controls" class="hidden" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 auto;height:30px;">
+            <span style="font-size:12px;font-weight:var(--fw-strong);color:#475569;white-space:nowrap;">ZOOM</span>
+            <input type="range" id="photo-crop-slider" min="1" max="3" step="0.02" value="1" style="flex:1;min-width:0;accent-color:var(--grade-a);cursor:pointer;" aria-label="Zoom Photo">
+            <span id="photo-crop-val" style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-a);min-width:40px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;">1.0×</span>
+            <button type="button" id="photo-crop-reset" class="btn btn-secondary" style="height:30px;padding:0 10px;font-size:12px;flex-shrink:0;white-space:nowrap;">Reset</button>
           </div>
-          <div id="photo-face-status" class="hidden" style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:var(--fw-strong);height:20px;margin:0 auto;"></div>
+          <div id="photo-face-status" class="hidden" style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:var(--fw-strong);min-height:20px;line-height:1.4;text-align:center;margin:0 auto;"></div>
 
           <!-- Camera & Retake Device Upload Controls -->
           <div class="d-flex justify-center setup-controls-row" style="gap: 10px;">

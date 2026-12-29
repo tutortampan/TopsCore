@@ -70,24 +70,26 @@
 <body>
   <div class="launcher-card">
     <h1>TopsCore Live Launcher</h1>
-    <p id="launcher-status">Opening Tutor's Room &amp; Desk + Lobby (4)...</p>
-    <button type="button" class="btn-open-all" id="btn-open-all">Open Room &amp; Desk + Lobby</button>
+    <p id="launcher-status">Opening CEC Room, TOP Room &amp; Desk + Lobby (4)...</p>
+    <button type="button" class="btn-open-all" id="btn-open-all">Open CEC Room, TOP Room &amp; Desk + Lobby</button>
     <div class="portal-list">
-      <a class="portal-link" href="room.html?autologin=1" target="_blank" rel="noopener noreferrer"><span>Tutor's Room (Admin)</span><span class="portal-tag">room.html</span></a>
+      <a class="portal-link" href="room.html?inst=CEC&amp;autologin=1" target="_blank" rel="noopener noreferrer"><span>CEC Room (Admin)</span><span class="portal-tag">room.html?inst=CEC</span></a>
+      <a class="portal-link" href="room.html?inst=TOP&amp;autologin=1" target="_blank" rel="noopener noreferrer"><span>TOP Room (Admin)</span><span class="portal-tag">room.html?inst=TOP</span></a>
       <a class="portal-link" href="phone-preview.html?group=desk-lobby" target="_blank" rel="noopener noreferrer"><span>Desk + Lobby (4) — TOP &amp; CEC</span><span class="portal-tag">phone-preview.html?group=desk-lobby</span></a>
     </div>
   </div>
   <script>
     (function () {
       function launchAll(redirectSelf) {
-        const w = window.open('phone-preview.html?group=desk-lobby', '_blank');
-        if (w && redirectSelf) {
-          window.location.replace('room.html?autologin=1');
+        const wTop = window.open('room.html?inst=TOP&autologin=1', '_blank');
+        const wPreview = window.open('phone-preview.html?group=desk-lobby', '_blank');
+        if (wTop && wPreview && redirectSelf) {
+          window.location.replace('room.html?inst=CEC&autologin=1');
           return;
         }
         const statusEl = document.getElementById('launcher-status');
-        if (!w && statusEl) {
-          statusEl.textContent = 'Browser blocked pop-up tab. Click "Open Room & Desk + Lobby" below (or allow pop-ups for this localhost address once).';
+        if ((!wTop || !wPreview) && statusEl) {
+          statusEl.textContent = 'Browser blocked pop-up tabs. Click "Open CEC Room, TOP Room & Desk + Lobby" below (or allow pop-ups for this localhost address once).';
         }
       }
       document.getElementById('btn-open-all')?.addEventListener('click', () => launchAll(true));

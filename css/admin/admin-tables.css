@@ -156,7 +156,7 @@ th.sub-hdr,
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-body) !important;
   padding: 0 6px !important;
   box-sizing: border-box !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -180,13 +180,13 @@ th.datagrid-sub-sub-header:has(> .datagrid-sub-sub-split) {
   padding: 0 !important;
 }
 
-.datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-.datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-.table-wrap table thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-th.datagrid-sub-header:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-#class-attendance-grid thead tr:nth-child(2) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
-#blueprint-matrix-table thead tr:nth-child(2) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last) {
+.datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+.datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+.table-wrap table thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+th.datagrid-sub-header:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+#class-attendance-grid thead tr:nth-child(2) th:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
+#blueprint-matrix-table thead tr:nth-child(2) th:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end):not(.col-week-end):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last) {
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -1147,7 +1147,7 @@ body.sidebar-collapsed .admin-main {
   text-align: center;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   line-height: 30px !important;
   height: 30px !important;
   vertical-align: middle !important;
@@ -1165,7 +1165,7 @@ body.sidebar-collapsed .admin-main {
 table.has-super-headers th.super-hdr,
 th.super-hdr,
 th.super-th {
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 #class-attendance-grid th.super-hdr-identity,
@@ -1179,8 +1179,8 @@ th.super-th {
   color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  border-left: 2px solid rgba(255, 255, 255, 0.28) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-left: 2px solid #525252 !important;
+  border-right: 2px solid #525252 !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
   height: 30px !important;
@@ -1201,7 +1201,7 @@ th.super-hdr-class,
   color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
 
@@ -1216,7 +1216,7 @@ th.super-hdr-overall {
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: 2px solid #525252 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   height: 30px !important;
   line-height: 30px !important;
@@ -1233,7 +1233,7 @@ th.super-hdr-overall {
   z-index: 35 !important;
   background: var(--admin-row-hover, #222222) !important;
   color: #cccccc !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
 }
 
@@ -1243,7 +1243,7 @@ th.super-hdr-overall {
 th.super-hdr-theme-a {
   background: var(--hdr-dark) !important;
   color: var(--quad-a, #ef4444) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
@@ -1256,7 +1256,7 @@ th.super-hdr-theme-a {
 th.super-hdr-theme-b {
   background: var(--hdr-dark) !important;
   color: var(--quad-b, #facc15) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
@@ -1269,7 +1269,7 @@ th.super-hdr-theme-b {
 th.super-hdr-theme-c {
   background: var(--hdr-dark) !important;
   color: var(--quad-c, #22c55e) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
@@ -1282,7 +1282,7 @@ th.super-hdr-theme-c {
 th.super-hdr-theme-d {
   background: var(--hdr-dark) !important;
   color: var(--quad-d, #a855f7) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
@@ -1294,7 +1294,7 @@ th.super-hdr-theme-d {
 .datagrid-table th.super-hdr-exam,
 th.super-hdr-exam {
   background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
@@ -1460,12 +1460,11 @@ th.super-hdr-exam {
   white-space: nowrap !important;
   text-overflow: clip !important;
 }
-#class-attendance-grid .col-sticky-1 { width: var(--batch-col-width, 45px) !important; min-width: 36px !important; text-align: center !important; }
-#class-attendance-grid .col-sticky-nis { width: var(--nis-col-width, 72px) !important; min-width: 70px !important; text-align: center !important; left: var(--batch-col-width, 45px) !important; position: sticky !important; z-index: 10 !important; }
-#class-attendance-grid .col-sticky-2 { width: 220px !important; min-width: 180px !important; max-width: 260px !important; border-right: 2px solid rgba(255, 255, 255, 0.22) !important; }
+#class-attendance-grid .col-sticky-1 { width: var(--batch-col-width, 45px) !important; min-width: 32px !important; text-align: center !important; }
+#class-attendance-grid .col-sticky-nis { width: var(--nis-col-width, 62px) !important; min-width: 54px !important; text-align: center !important; left: var(--batch-col-width, 45px) !important; position: sticky !important; z-index: 10 !important; }
+#class-attendance-grid .col-sticky-2 { min-width: 135px !important; max-width: 260px !important; border-right: 2px solid #525252 !important; }
 #class-attendance-grid:has(.col-sticky-nis) .col-sticky-2 {
-  width: 182px !important;
-  min-width: 155px !important;
+  min-width: 135px !important;
 }
 #class-attendance-grid:has(.col-sticky-nis) thead th.col-sticky-2,
 #class-attendance-grid:has(.col-sticky-nis) thead tr:nth-child(2) th.col-sticky-2,
@@ -1578,7 +1577,7 @@ th.super-hdr-exam {
   z-index: 36 !important;
   background: var(--admin-canvas-bg, var(--dark-anchor)) !important;
   font-weight: var(--fw-strong) !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 #class-attendance-grid thead th.col-sticky-2[rowspan="2"],
@@ -1603,7 +1602,7 @@ th.super-hdr-exam {
 
 /* Border Separator on Last Student Info Column (GRADE) */
 #class-attendance-grid .col-sticky-last {
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -1759,7 +1758,7 @@ th.col-theme-task {
 #class-attendance-grid tfoot td.col-test-theme-status,
 #class-attendance-grid tr.datagrid-summary-row td.col-test-theme-status,
 #class-attendance-grid tr:hover td.col-test-theme-status {
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 #class-attendance-grid th.col-exam .test-num {
@@ -2503,13 +2502,13 @@ th.col-subhdr-status * {
 
 /* Boundary between Words (W7) and Phrases (P1) */
 .col-rep-7.col-comp-words {
-  border-right: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  border-right: 1.5px solid #525252 !important;
 }
 
 /* End of Topic Boundary (after P7, or after W7 if no phrases) */
 .col-rep-7.col-comp-phrases,
 .col-theme-topic-att-end {
-  border-right: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 /* Distinct Header Colors for Words (W1..W7) and Phrases (P1..P7) */
@@ -2531,6 +2530,12 @@ th.col-comp-phrases {
   font-weight: var(--fw-strong) !important;
   font-variant-numeric: tabular-nums !important;
   cursor: pointer !important;
+}
+
+td.col-comp-stacked,
+td.col-comp-type {
+  padding: 0 !important;
+  vertical-align: stretch !important;
 }
 
 /* Inline Editable Repetition Inputs in Class Hub (Rule 2.10) */
@@ -2562,7 +2567,20 @@ body.class-manual-edit-on .input-matrix-rep-rate:focus {
 
 /* Docked Summary Row (★ CLASS & BATCH AVERAGE) */
 tfoot.datagrid-tfoot,
-#class-attendance-grid tfoot.datagrid-tfoot {
+#class-attendance-grid tfoot#admin-console .table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label,
+.table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label,
+thead.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+.datagrid-tfoot {
   position: sticky;
   bottom: 0;
   z-index: 10;
@@ -2614,6 +2632,19 @@ thead.has-wrapped-subhdr tr:nth-child(2) th .datagrid-header-label {
   white-space: normal !important;
   line-height: 1.25 !important;
   text-align: center !important;
+}
+#admin-console .table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label,
+.table-wrap table thead.has-super-headers.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label,
+thead.has-wrapped-subhdr tr:nth-child(2) th.col-topic-hdr-wrap .datagrid-header-label {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
 }
 .datagrid-tfoot {
   position: sticky !important;
@@ -3129,7 +3160,7 @@ body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .datagr
 /* Universal Spanning Header & Sticky Column Left Border Guarantee (avoid double vertical border when preceding col has border-right) */
 .datagrid-table th.col-sticky-right,
 .datagrid-table td.col-sticky-right {
-  border-left: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
+  border-left: 2px solid #525252 !important;
 }
 
 /* ==========================================================================
@@ -3186,7 +3217,7 @@ th.super-th,
 th.super-hdr-divider,
 td.super-hdr-divider,
 .super-hdr-divider {
-  border-right: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 /* 2. Thin horizontal divider between Super-Header (Row 1) and Sub-Header (Row 2) */
@@ -3327,7 +3358,7 @@ th.super-th,
 th.super-hdr-divider,
 td.super-hdr-divider,
 .super-hdr-divider {
-  border-right: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 

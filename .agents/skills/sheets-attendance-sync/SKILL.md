@@ -32,3 +32,8 @@ description: >-
 5. **Display Conventions:**
    - Present mark in Admin Attendance tables = **`✓`** (`#111111` CEC, `#011724` TOP, `#FFFFFF` in dark footer legend).
    - All `Muhammad` variants display strictly as **`M.`** in UI (legal DB value untouched).
+
+## 5. Final Exam & `STEP UP` Audit Notes
+1. **Cross-Check `LEMBAR NILAI EXAM` for Step 3 Blockers:** If a CEC Step 3 student is missing `STEP UP`, check `student_final_examinations.examiner_*` against the batch sheet tab **`LEMBAR NILAI EXAM`** (not only `KALKULASI NILAI AKHIR`). `NULL` examiner scores block `STEP UP` even when `tutor_*` scores are populated.
+2. **Generated Column Guard:** `student_final_examinations.examiner_total` is a Postgres generated column — omit it from `UPDATE ... SET` (update only `examiner_fluency`, `examiner_pronunciation`, `examiner_idea`, `examiner_grammar`).
+3. **Enum Cast Guard:** `tests.test_type` is a Postgres enum — cast `test_type::text` before calling `COALESCE(..., '')` or `LOWER(...)` in SQL queries.

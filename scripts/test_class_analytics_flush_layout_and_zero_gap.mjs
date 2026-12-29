@@ -42,7 +42,7 @@ assert(
 // 2. Official Grading Colors for Triage Pills / Matrix
 console.log('\n--- 2. Testing Official Grading Colors on Triage Pills / Matrix ---');
 assert(
-  analyticsJs.includes('var(--grade-e, #ff0000)') || ((analyticsJs.includes('#ff0000') || analyticsJs.includes('var(--grade-e)')) && (analyticsJs.includes('Critical &gt;50%') || analyticsJs.includes('Critical >50%'))),
+  analyticsJs.includes('var(--grade-e, #ff0000)') || ((analyticsJs.includes('#ff0000') || analyticsJs.includes('var(--grade-e)')) && (analyticsJs.includes('Critical &gt;50%') || analyticsJs.includes('Critical >50%') || analyticsJs.includes("urgency === 'critical'"))),
   'Critical / Missed Items uses Pure Red (#ff0000 / var(--grade-e))'
 );
 assert(

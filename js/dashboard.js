@@ -719,7 +719,7 @@ subscribeSsotSync((evt) => {
         headerBrandEl.textContent = rawStudentName.toUpperCase();
       }
       if (titleEl) {
-        titleEl.textContent = 'GENDER';
+        titleEl.textContent = 'WELCOME';
       }
       if (nameEl) {
         nameEl.textContent = rawStudentName;
@@ -740,9 +740,187 @@ subscribeSsotSync((evt) => {
       const confirmBtn = document.getElementById('btn-confirm-introduce');
 
       if (birthPlaceInp && currentBirthplace) birthPlaceInp.value = currentBirthplace;
+
+      // Custom Claymorphism Pickers for Month, Day (calendar grid), Year (scrollable grid), and Religion
+      const INTRO_MONTHS = [
+        { v: '1', short: 'Jan', full: 'January' },
+        { v: '2', short: 'Feb', full: 'February' },
+        { v: '3', short: 'Mar', full: 'March' },
+        { v: '4', short: 'Apr', full: 'April' },
+        { v: '5', short: 'May', full: 'May' },
+        { v: '6', short: 'Jun', full: 'June' },
+        { v: '7', short: 'Jul', full: 'July' },
+        { v: '8', short: 'Aug', full: 'August' },
+        { v: '9', short: 'Sep', full: 'September' },
+        { v: '10', short: 'Oct', full: 'October' },
+        { v: '11', short: 'Nov', full: 'November' },
+        { v: '12', short: 'Dec', full: 'December' }
+      ];
+      const INTRO_RELIGIONS = ['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist', 'Confucian'];
+      const monthBtn = document.getElementById('intro-birth-month-btn');
+      const dayBtn = document.getElementById('intro-birth-day-btn');
+      const yearBtn = document.getElementById('intro-birth-year-btn');
+      const relBtn = document.getElementById('intro-religion-btn');
+      const monthPop = document.getElementById('intro-month-popover');
+      const dayPop = document.getElementById('intro-day-popover');
+      const yearPop = document.getElementById('intro-year-popover');
+      const relPop = document.getElementById('intro-religion-popover');
+
+      const introPickerPairs = [
+        { btn: monthBtn, pop: monthPop },
+        { btn: dayBtn, pop: dayPop },
+        { btn: yearBtn, pop: yearPop },
+        { btn: relBtn, pop: relPop }
+      ];
+      const closeAllIntroPickers = () => {
+        introPickerPairs.forEach(({ btn, pop }) => {
+          if (pop) pop.classList.add('hidden');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      };
+      const setPickerLabel = (btn, text, placeholder) => {
+        if (!btn) return;
+        const lbl = btn.querySelector('.intro-picker-label');
+        if (lbl) lbl.textContent = text || placeholder;
+        btn.classList.toggle('is-placeholder', !text);
+      };
+      const getDaysInMonth = (m, y) => {
+        const mn = parseInt(m, 10);
+        const yr = parseInt(y, 10) || 2000;
+        if (!mn || mn < 1 || mn > 12) return 31;
+        return new Date(yr, mn, 0).getDate();
+      };
+      const renderIntroMonthOptions = () => {
+        if (!monthPop) return;
+        const cur = String(monthSel?.value || '');
+        monthPop.innerHTML = INTRO_MONTHS.map(mo =>
+          `<button type="button" class="intro-picker-option${cur === mo.v ? ' is-selected' : ''}" data-val="${mo.v}" role="option" aria-selected="${cur === mo.v}">${mo.short}</button>`
+        ).join('');
+        monthPop.querySelectorAll('.intro-picker-option').forEach(optBtn => {
+          optBtn.onclick = (e) => {
+            e.stopPropagation();
+            const val = optBtn.dataset.val;
+            if (monthSel) monthSel.value = val;
+            const found = INTRO_MONTHS.find(mo => mo.v === val);
+            setPickerLabel(monthBtn, found ? found.full : '', 'Month');
+            const maxD = getDaysInMonth(val, yearInp?.value);
+            if (dayInp && parseInt(dayInp.value, 10) > maxD) {
+              dayInp.value = String(maxD);
+              setPickerLabel(dayBtn, String(maxD), 'Day');
+            }
+            closeAllIntroPickers();
+            updateEducationDropdown();
+            validateIntroForm();
+          };
+        });
+      };
+      const renderIntroDayOptions = () => {
+        if (!dayPop) return;
+        const maxD = getDaysInMonth(monthSel?.value, yearInp?.value);
+        const cur = String(dayInp?.value || '');
+        let html = '';
+        for (let d = 1; d <= maxD; d++) {
+          const ds = String(d);
+          html += `<button type="button" class="intro-picker-option${cur === ds ? ' is-selected' : ''}" data-val="${ds}" role="option" aria-selected="${cur === ds}">${ds}</button>`;
+        }
+        dayPop.innerHTML = html;
+        dayPop.querySelectorAll('.intro-picker-option').forEach(optBtn => {
+          optBtn.onclick = (e) => {
+            e.stopPropagation();
+            const val = optBtn.dataset.val;
+            if (dayInp) dayInp.value = val;
+            setPickerLabel(dayBtn, val, 'Day');
+            closeAllIntroPickers();
+            updateEducationDropdown();
+            validateIntroForm();
+          };
+        });
+      };
+      const renderIntroYearOptions = () => {
+        if (!yearPop) return;
+        const curY = new Date().getFullYear();
+        const cur = String(yearInp?.value || '');
+        let html = '';
+        for (let y = curY; y >= 1950; y--) {
+          const ys = String(y);
+          html += `<button type="button" class="intro-picker-option${cur === ys ? ' is-selected' : ''}" data-val="${ys}" role="option" aria-selected="${cur === ys}">${ys}</button>`;
+        }
+        yearPop.innerHTML = html;
+        yearPop.querySelectorAll('.intro-picker-option').forEach(optBtn => {
+          optBtn.onclick = (e) => {
+            e.stopPropagation();
+            const val = optBtn.dataset.val;
+            if (yearInp) yearInp.value = val;
+            setPickerLabel(yearBtn, val, 'Year');
+            const maxD = getDaysInMonth(monthSel?.value, val);
+            if (dayInp && parseInt(dayInp.value, 10) > maxD) {
+              dayInp.value = String(maxD);
+              setPickerLabel(dayBtn, String(maxD), 'Day');
+            }
+            closeAllIntroPickers();
+            updateEducationDropdown();
+            validateIntroForm();
+          };
+        });
+      };
+      const renderIntroReligionOptions = () => {
+        if (!relPop) return;
+        const cur = String(religionSel?.value || '');
+        relPop.innerHTML = INTRO_RELIGIONS.map(r =>
+          `<button type="button" class="intro-picker-option${cur === r ? ' is-selected' : ''}" data-val="${r}" role="option" aria-selected="${cur === r}">${r}</button>`
+        ).join('');
+        relPop.querySelectorAll('.intro-picker-option').forEach(optBtn => {
+          optBtn.onclick = (e) => {
+            e.stopPropagation();
+            const val = optBtn.dataset.val;
+            if (religionSel) religionSel.value = val;
+            setPickerLabel(relBtn, val, 'Select religion…');
+            closeAllIntroPickers();
+            validateIntroForm();
+          };
+        });
+      };
+
+      const bindIntroPickerToggle = (btn, pop, renderFn, onOpen) => {
+        if (!btn || !pop) return;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const wasOpen = !pop.classList.contains('hidden');
+          closeAllIntroPickers();
+          if (!wasOpen) {
+            renderFn();
+            pop.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            if (onOpen) onOpen();
+          }
+        };
+      };
+      bindIntroPickerToggle(monthBtn, monthPop, renderIntroMonthOptions);
+      bindIntroPickerToggle(dayBtn, dayPop, renderIntroDayOptions);
+      bindIntroPickerToggle(yearBtn, yearPop, renderIntroYearOptions, () => {
+        if (!yearPop) return;
+        const targetVal = yearInp?.value || '2004';
+        const targetBtn = yearPop.querySelector(`[data-val="${targetVal}"]`);
+        if (targetBtn) {
+          yearPop.scrollTop = Math.max(0, targetBtn.offsetTop - 70);
+        }
+      });
+      bindIntroPickerToggle(relBtn, relPop, renderIntroReligionOptions);
+
+      modal.onclick = (e) => {
+        if (!e.target.closest('.intro-picker-anchor')) {
+          closeAllIntroPickers();
+        }
+      };
+
       if (religionSel && currentReligion) {
-        const matchedOpt = Array.from(religionSel.options).find(o => o.value.toLowerCase() === String(currentReligion).trim().toLowerCase());
-        if (matchedOpt) religionSel.value = matchedOpt.value;
+        const matchedRel = INTRO_RELIGIONS.find(r => r.toLowerCase() === String(currentReligion).trim().toLowerCase());
+        if (matchedRel) {
+          religionSel.value = matchedRel;
+          setPickerLabel(relBtn, matchedRel, 'Select religion…');
+        }
+      } else {
+        setPickerLabel(relBtn, '', 'Select religion…');
       }
 
       let selectedGender = currentGender || null;
@@ -758,16 +936,36 @@ subscribeSsotSync((evt) => {
       if (currentBirthDate) {
         const parts = currentBirthDate.split('-');
         if (parts.length === 3) {
-          if (yearInp) yearInp.value = parseInt(parts[0], 10);
-          if (monthSel) monthSel.value = parseInt(parts[1], 10);
-          if (dayInp) dayInp.value = parseInt(parts[2], 10);
+          const yVal = String(parseInt(parts[0], 10));
+          const mVal = String(parseInt(parts[1], 10));
+          const dVal = String(parseInt(parts[2], 10));
+          if (yearInp) yearInp.value = yVal;
+          if (monthSel) monthSel.value = mVal;
+          if (dayInp) dayInp.value = dVal;
+          const foundMo = INTRO_MONTHS.find(mo => mo.v === mVal);
+          setPickerLabel(monthBtn, foundMo ? foundMo.full : '', 'Month');
+          setPickerLabel(dayBtn, dVal, 'Day');
+          setPickerLabel(yearBtn, yVal, 'Year');
         }
+      } else {
+        setPickerLabel(monthBtn, '', 'Month');
+        setPickerLabel(dayBtn, '', 'Day');
+        setPickerLabel(yearBtn, '', 'Year');
       }
 
       function updateEducationDropdown() {
         if (!eduSel) return;
         if (eduSel.tagName !== 'SELECT') {
-          if (!eduSel.value && currentEducation) eduSel.value = currentEducation;
+          const LEGACY_EDU_TIERS = new Set([
+            'kindergarten', 'elementary', 'junior_high', 'senior_high',
+            'diploma', 'bachelor', 'master', 'doctorate'
+          ]);
+          if (!eduSel.value && currentEducation) {
+            const cleanEdu = String(currentEducation).trim();
+            if (cleanEdu && !LEGACY_EDU_TIERS.has(cleanEdu.toLowerCase())) {
+              eduSel.value = cleanEdu;
+            }
+          }
           return;
         }
         const y = parseInt(yearInp?.value, 10);
@@ -824,7 +1022,7 @@ subscribeSsotSync((evt) => {
               addressIndex.push({
                 main: `${villFmt}, ${distFmt}`,
                 sub: `${cityFmt}, West Nusa Tenggara`,
-                display: `${villFmt}, ${distFmt}, ${cityFmt}, West Nusa Tenggara`,
+                display: `${villFmt}, ${distFmt}\n${cityFmt}, West Nusa Tenggara`,
                 search: `${villRaw} ${villFmt} ${distRaw} ${distFmt} ${cityRaw} ${cityFmt} West Nusa Tenggara Nusa Tenggara Barat NTB`.toLowerCase(),
                 province: 'West Nusa Tenggara',
                 city: cityRaw,
@@ -847,7 +1045,7 @@ subscribeSsotSync((evt) => {
             addressIndex.push({
               main: cityFmt,
               sub: provFmt,
-              display: `${cityFmt}, ${provFmt}`,
+              display: `${cityFmt}\n${provFmt}`,
               search: `${cityRaw} ${cityFmt} ${provRaw} ${provFmt}`.toLowerCase(),
               province: provRaw,
               city: cityRaw,
@@ -870,8 +1068,10 @@ subscribeSsotSync((evt) => {
       }
 
       if (currentProvince && currentCity) {
-        const parts = [currentVillage, currentDistrict, currentCity, currentProvince].filter(Boolean);
-        setSelectedAddress(currentProvince, currentCity, currentDistrict || currentCity, currentVillage || 'Other', parts.join(', '));
+        const line1 = [currentVillage, currentDistrict].filter(Boolean).join(', ');
+        const line2 = [currentCity, currentProvince].filter(Boolean).join(', ');
+        const formattedTwoLine = [line1, line2].filter(Boolean).join('\n');
+        setSelectedAddress(currentProvince, currentCity, currentDistrict || currentCity, currentVillage || 'Other', formattedTwoLine);
       }
 
       function renderAddressSuggestions(query) {
@@ -950,20 +1150,8 @@ subscribeSsotSync((evt) => {
 
         const allValid = isGenderValid && isBirthPlaceValid && isDayValid && isMonthValid && isYearValid && isReligionValid && isEduValid && isProvValid && isCityValid && isDistValid && isVillValid;
         if (missingBannerEl) {
-          const missingLabels = [];
-          if (!isGenderValid) missingLabels.push('Gender');
-          if (!isBirthPlaceValid) missingLabels.push('Birthplace');
-          if (!isDayValid || !isMonthValid || !isYearValid) missingLabels.push('Date of Birth');
-          if (!isReligionValid) missingLabels.push('Religion');
-          if (!isEduValid) missingLabels.push('Education');
-          if (!isProvValid || !isCityValid || !isDistValid || !isVillValid) missingLabels.push('Address');
-          if (missingLabels.length > 0) {
-            missingBannerEl.innerHTML = `<strong style="color:var(--primary-tactical,var(--quad-c));">Required to continue:</strong> Please fill ${escapeHtml(missingLabels.join(', '))}.`;
-            missingBannerEl.classList.remove('hidden');
-          } else {
-            missingBannerEl.classList.add('hidden');
-            missingBannerEl.innerHTML = '';
-          }
+          missingBannerEl.classList.add('hidden');
+          missingBannerEl.innerHTML = '';
         }
         if (confirmBtn) {
           confirmBtn.disabled = !allValid;
@@ -1021,8 +1209,101 @@ subscribeSsotSync((evt) => {
         };
       }
       if (eduSel) {
-        eduSel.oninput = validateIntroForm;
+        const eduListEl = document.getElementById('intro-education-suggestions');
+        const INTRO_EDU_LIST = [
+          // SMA / SMK Negeri — Mataram & Lombok
+          'SMAN 1 Mataram', 'SMAN 2 Mataram', 'SMAN 3 Mataram', 'SMAN 4 Mataram', 'SMAN 5 Mataram',
+          'SMAN 6 Mataram', 'SMAN 7 Mataram', 'SMAN 8 Mataram', 'SMAN 9 Mataram', 'SMAN 10 Mataram',
+          'SMAN 11 Mataram', 'SMKN 1 Mataram', 'SMKN 2 Mataram', 'SMKN 3 Mataram', 'SMKN 4 Mataram',
+          'SMKN 5 Mataram', 'SMKN 6 Mataram', 'SMKN 7 Mataram', 'SMKN 8 Mataram', 'SMKN 9 Mataram',
+          'SMAN 1 Gerung', 'SMAN 1 Gunungsari', 'SMAN 1 Narmada', 'SMAN 1 Lingsar', 'SMAN 1 Kediri',
+          'SMAN 1 Labuapi', 'SMAN 1 Kuripan', 'SMAN 1 Lembar', 'SMAN 1 Sekotong', 'SMAN 2 Gerung',
+          'SMKN 1 Gerung', 'SMKN 1 Gunungsari', 'SMKN 1 Narmada', 'SMKN 1 Lingsar', 'SMKN 1 Kediri',
+          'SMKN 1 Kuripan', 'SMKN 1 Batulayar', 'SMKN 1 Lembar', 'SMKN 1 Sekotong', 'SMKN 2 Kuripan',
+          'SMAN 1 Praya', 'SMAN 2 Praya', 'SMAN 3 Praya', 'SMAN 4 Praya', 'SMAN 1 Jonggat',
+          'SMAN 1 Kopang', 'SMAN 1 Janapria', 'SMAN 1 Batukliang', 'SMAN 1 Pringgarata', 'SMAN 1 Pujut',
+          'SMAN 1 Praya Barat', 'SMAN 1 Praya Timur', 'SMAN 1 Praya Tengah',
+          'SMKN 1 Praya', 'SMKN 1 Praya Tengah', 'SMKN 2 Praya', 'SMKN 1 Pujut', 'SMKN 1 Kopang',
+          'SMKN 1 Jonggat', 'SMKN 1 Janapria', 'SMKN 1 Batukliang', 'SMKN 1 Pringgarata',
+          'SMAN 1 Selong', 'SMAN 2 Selong', 'SMAN 3 Selong', 'SMAN 1 Masbagik', 'SMAN 1 Aikmel',
+          'SMAN 1 Pringgabaya', 'SMAN 1 Sakra', 'SMAN 1 Keruak', 'SMAN 1 Terara', 'SMAN 1 Sikur',
+          'SMAN 1 Suralaga', 'SMAN 1 Wanasaba', 'SMAN 1 Sambelia', 'SMAN 1 Sembalun', 'SMAN 1 Labuhan Haji',
+          'SMKN 1 Selong', 'SMKN 2 Selong', 'SMKN 3 Selong', 'SMKN 1 Masbagik', 'SMKN 1 Sakra',
+          'SMKN 1 Keruak', 'SMKN 1 Pringgabaya', 'SMKN 1 Sikur', 'SMKN 1 Kotaraja',
+          'SMAN 1 Tanjung', 'SMAN 1 Gangga', 'SMAN 1 Kayangan', 'SMAN 1 Bayan', 'SMAN 1 Pemenang',
+          'SMKN 1 Tanjung', 'SMKN 1 Pemenang', 'SMKN 1 Gangga', 'SMKN 1 Kayangan', 'SMKN 1 Bayan',
+          // Sumbawa, Dompu, Bima
+          'SMAN 1 Sumbawa Besar', 'SMAN 2 Sumbawa Besar', 'SMKN 1 Sumbawa Besar', 'SMKN 2 Sumbawa Besar',
+          'SMAN 1 Taliwang', 'SMKN 1 Taliwang', 'SMAN 1 Dompu', 'SMKN 1 Dompu',
+          'SMAN 1 Kota Bima', 'SMAN 2 Kota Bima', 'SMKN 1 Kota Bima', 'SMKN 2 Kota Bima',
+          // MAN Negeri (NTB)
+          'MAN 1 Mataram', 'MAN 2 Mataram', 'MAN 3 Mataram', 'MAN 1 Lombok Timur', 'MAN 2 Lombok Timur',
+          'MAN 1 Lombok Tengah', 'MAN 2 Lombok Tengah', 'MAN 1 Lombok Barat', 'MAN 1 Sumbawa', 'MAN 1 Kota Bima',
+          // MA / MAS Nahdlatul Wathan Resmi Kemenag (Lombok Timur)
+          'MA Hamzanwadi NW Pancor', 'MA NW Anjani', 'MA Mu\'allimin NW Pancor', 'MA Mu\'allimat NW Pancor',
+          'MA Mu\'allimin NW Anjani', 'MA Mu\'allimat NW Anjani', 'MA Al Majidiyah NW Majidi',
+          'MA NW Suralaga', 'MA NW Aikmel', 'MA NW Keruak', 'MA NW Sakra', 'MA NW Kembang Kerang',
+          'MA Darussholihin NW Kalijaga', 'MA NW Bagik Payung', 'MA NW Apitaik',
+          'MA Nahdlatul Wathan Sikur', 'MA NW Rempung', 'MA Raudlatuttholibin NW Paokmotong',
+          'MA NW Pringgasela', 'MA NW Pringgajurang', 'MA NW Perian', 'MA NW Montong Baan',
+          'MA Birrul Walidain NW Rensing',
+          // MA / MAS Nahdlatul Wathan Resmi Kemenag (Lombok Tengah)
+          'MA Darussalimin NW Sengkol Mantang', 'MA Sabilurrassyad NW Barabali',
+          'MA Nurul Ihsan NW Tilawah Bujak', 'MA Islahul Ummah NW Dasan Aman',
+          'MA Ihya\' Ulumiddin NW Kembang Kerang II', 'MA Plus Yasfaan NW Gerantung',
+          'MA NW Tanak Beak Barat', 'MA Al-Ilham NW Selusuh', 'MA Sabilal Muhtadin NW',
+          'MA NW Aik Bukak', 'MA Nurul Mujahidin NW Sintung Barat', 'MA Nurul Irsyad NW Pesantek',
+          'MA Ijtihadul Ummah NW Lantan', 'MA Darul Mushtofa NW Setiling', 'MA Al-Ihsan NW Gelondong',
+          'MA Nurul Habibi NW Liwung', 'MA Assyafiiyah NW Tarekat', 'MA NW Pepao',
+          'MA Bustanul Wa\'izhin NW', 'MA Darussyahidin NW Lingkok Belek', 'MA Darul Ijtihad NW Jango',
+          'MA Miftahul Khair NW Pemantek', 'MA Nahdlatul Banin NW Lengarak', 'MA NW Ubung', 'MA NW Puyung',
+          // MA / MAS Nahdlatul Wathan & Ponpes Resmi Kemenag (Lombok Barat & Lombok Utara)
+          'MA Al-Muslimun NW Kebon Kongok', 'MA Fathul Akbar NW Tempos',
+          'MA Al-Hidayah NW Lendang Damai', 'MA Nurul Hidayah NW Bakong Dasan',
+          'MA Al-Hamidiyah NW Sidemen', 'MA Al-Muslimun NW Tegal',
+          'MA Al-Aziziyah Gunungsari', 'MA Nurul Hakim Kediri', 'MA Darul Falah Pagutan',
+          'MA Raudhatul Shibyan NW Belencong', 'MA NW Al-Azhar', 'Pondok Pesantren Al-Islamuddin',
+          // MTs & SMPN
+          'MTsN 1 Mataram', 'MTsN 2 Mataram', 'MTsN 3 Mataram',
+          'SMPN 1 Mataram', 'SMPN 2 Mataram', 'SMPN 3 Mataram', 'SMPN 1 Selong', 'SMPN 1 Praya',
+          'SMPN 1 Gerung', 'SMPN 1 Gunungsari', 'SMPN 1 Narmada', 'SMPN 1 Tanjung',
+          // Paket C / PKBM (Kesetaraan)
+          'Paket C (PKBM)',
+          // Perguruan Tinggi / Kampus Resmi (NTB)
+          'Universitas Mataram (UNRAM)', 'UIN Mataram', 'Universitas Pendidikan Mandalika (UNDIKMA)',
+          'Universitas Muhammadiyah Mataram (UMMAT)', 'Universitas Islam Al-Azhar (UNIZAR)',
+          'Universitas Bumigora (UBG)', 'Politeknik Pariwisata (Poltekpar) Lombok',
+          'Politeknik Medica Farma Husada Mataram', 'STMIK Lombok',
+          'STIE AMM Mataram', 'STIKES Yarsi Mataram', 'STIKES Mataram',
+          'Universitas Hamzanwadi', 'Universitas Gunung Rinjani', 'Universitas Qamarul Huda',
+          'Universitas Nahdlatul Wathan Mataram', 'Universitas Nahdlatul Ulama NTB',
+          'Universitas Teknologi Sumbawa (UTS)', 'Universitas Samawa (UNSA)', 'STIE Bima'
+        ];
+        const renderIntroEdu = (qRaw) => {
+          if (!eduListEl) return;
+          const q = String(qRaw || '').trim().toLowerCase();
+          const qNoSpace = q.replace(/\s+/g, '');
+          if (!q) { eduListEl.classList.add('hidden'); eduListEl.innerHTML = ''; return; }
+          const matches = INTRO_EDU_LIST.filter(s => {
+            const sl = s.toLowerCase();
+            return sl.includes(q) || sl.replace(/\s+/g, '').includes(qNoSpace);
+          }).slice(0, 8);
+          if (!matches.length) { eduListEl.classList.add('hidden'); eduListEl.innerHTML = ''; return; }
+          eduListEl.innerHTML = matches.map(m =>
+            `<button type="button" class="intro-address-suggestion-item" data-val="${escapeHtml(m)}"><span class="intro-address-suggestion-main">${escapeHtml(m)}</span></button>`
+          ).join('');
+          eduListEl.classList.remove('hidden');
+          eduListEl.querySelectorAll('.intro-address-suggestion-item').forEach(btn => {
+            btn.onclick = () => {
+              eduSel.value = btn.dataset.val || '';
+              eduListEl.classList.add('hidden');
+              validateIntroForm();
+            };
+          });
+        };
+        eduSel.oninput = () => { renderIntroEdu(eduSel.value); validateIntroForm(); };
         eduSel.onchange = validateIntroForm;
+        eduSel.onblur = () => setTimeout(() => eduListEl?.classList.add('hidden'), 180);
       }
       if (birthPlaceInp) {
         birthPlaceInp.oninput = validateIntroForm;
@@ -1155,13 +1436,13 @@ subscribeSsotSync((evt) => {
         const res = await validateStudentFace(previewData);
         if (seq !== liveFaceCheckSeq || !activeStudentCropper) return;
         if (res?.bypassed) {
-          faceStatus.style.color = '#94a3b8';
+          faceStatus.style.color = '#475569';
           faceStatus.textContent = 'Manual framing ready';
         } else if (res?.ok) {
-          faceStatus.style.color = '#22c55e';
+          faceStatus.style.color = 'var(--grade-a)';
           faceStatus.textContent = 'Face Centered ✓';
         } else {
-          faceStatus.style.color = '#facc15';
+          faceStatus.style.color = 'var(--grade-e)';
           faceStatus.textContent = res?.message || 'Center face in frame';
         }
       } catch {
@@ -2996,15 +3277,42 @@ subscribeSsotSync((evt) => {
       const host = document.getElementById('next-assignment-card') || document.getElementById('hero-assignment-container') || document.getElementById('dashboard-main-content');
       if (!host) return;
       if (existing) return;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.id = 'project-entry-banner';
-      card.style.cssText = 'width:100%;height:50px;min-height:50px;margin:10px 0;padding:0 14px;border:none;border-radius:10px;background:#141414;color:#ffffff;font-family:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-sizing:border-box;';
-      card.innerHTML = '<span>PROJECT 1 — INTERVIEW PRACTICE</span><span>OPEN &rarr;</span>';
-      card.addEventListener('click', () => {
-        window.location.href = withInstParam('project.html?project=3SPK-P1-INTERVIEW');
+
+      const tasks = [
+        { key: 'passion_5w1h', badge: 'TASK 1', title: 'Passion & Ambition', sub: 'Free writing • 5W1H analysis' },
+        { key: 'cv_maker', badge: 'TASK 2', title: 'CV Maker', sub: '8-step profile • Export PDF' },
+        { key: 'cover_letter', badge: 'TASK 3', title: 'Cover Letter', sub: '8-part official format' },
+        { key: 'interview_prep', badge: 'TASK 4', title: 'Interview Preparation', sub: '10 monologue questions' }
+      ];
+
+      const wrap = document.createElement('div');
+      wrap.id = 'project-entry-banner';
+      wrap.style.cssText = 'width:100%;margin:10px 0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;';
+      wrap.innerHTML = tasks.map(t => `
+        <button type="button" data-project-step="${t.key}" style="width:100%;min-height:50px;padding:10px;border:none;border-radius:10px;background:#141414;color:#ffffff;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-sizing:border-box;text-align:left;">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.05em;">${t.badge}</span>
+            <span style="font-size:14px;font-weight:800;color:#ffffff;">${t.title}</span>
+            <span style="font-size:12px;color:#cbd5e1;">${t.sub}</span>
+          </div>
+          <span style="font-size:16px;font-weight:800;">&rarr;</span>
+        </button>
+      `).join('') + `
+        <div style="width:100%;min-height:50px;padding:10px;border-radius:10px;background:#0f172a;color:#cbd5e1;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span style="font-size:12px;font-weight:800;color:#facc15;letter-spacing:0.05em;">EXAM</span>
+            <span style="font-size:14px;font-weight:800;color:#ffffff;">Speaking Exams (EX-1 to EX-4)</span>
+            <span style="font-size:12px;color:#cbd5e1;">Assessed via Tutor Desk</span>
+          </div>
+        </div>
+      `;
+      wrap.querySelectorAll('[data-project-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const step = btn.getAttribute('data-project-step');
+          window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
+        });
       });
-      host.parentNode?.insertBefore(card, host.nextSibling);
+      host.parentNode?.insertBefore(wrap, host.nextSibling);
     }
 
     function updateClassesBarUI() {
@@ -3665,6 +3973,46 @@ subscribeSsotSync((evt) => {
             ? Math.round(validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPct ?? e.pct ?? 0), 0) / validExamEntriesForCard.length)
             : (hasExam ? mastery.overallScore : 0));
 
+      // Track per-exam percentages (slots 1..4) for Report Card display
+      const examSlotMap = new Map();
+      const getExamSlotNum = (asm, fallbackIdx) => {
+        const sc = String(asm?.shell_code || asm?.code || '');
+        const tc = String(asm?.payload?.theme_code || (sc.match(/-(?:[0-9]*)([A-D])(?:-|$)/i)?.[1]) || '').toUpperCase();
+        if (tc === 'A') return 1;
+        if (tc === 'B') return 2;
+        if (tc === 'C') return 3;
+        if (tc === 'D') return 4;
+        const nm = String(asm?.name || asm?.title || '');
+        const nmMatch = nm.match(/(?:EX|EXP|EXAM|U|W)[\s\-_]*([1-4])/i) || sc.match(/(?:EX|EXP|U|W)([1-4])/i);
+        if (nmMatch) return parseInt(nmMatch[1], 10);
+        return fallbackIdx;
+      };
+      if (validExamEntriesForCard.length > 0) {
+        const groupedSlots = new Map();
+        validExamEntriesForCard.forEach((e, idx) => {
+          const slot = getExamSlotNum(e.test, idx + 1);
+          const cur = groupedSlots.get(slot) || { pts: 0, q: 0, pctSum: 0, pctCnt: 0 };
+          const q = Number(e.totalQ || 0);
+          const pts = Number(e.effPoints ?? e.points ?? 0);
+          const pct = Number(e.effPct ?? e.pct ?? 0);
+          if (q > 0 && !isRubric5Card) {
+            cur.pts += pts;
+            cur.q += q;
+          } else {
+            cur.pctSum += pct;
+            cur.pctCnt += 1;
+          }
+          groupedSlots.set(slot, cur);
+        });
+        groupedSlots.forEach((agg, slot) => {
+          const pct = agg.q > 0
+            ? Math.min(100, Math.max(0, Math.round((agg.pts / agg.q) * 100)))
+            : (agg.pctCnt > 0 ? Math.min(100, Math.max(0, Math.round(agg.pctSum / agg.pctCnt))) : null);
+          const rawPts = agg.q > 0 ? Math.round(agg.pts) : (pct != null ? Math.round(pct) : null);
+          if (pct != null) examSlotMap.set(slot, { pts: rawPts, pct });
+        });
+      }
+
       // Fallback to student_academic_assessments (non-CBT / previous step grades) when no CBT exam attempts exist
       if (!hasExam && classObj && Array.isArray(window._studentAcademicAssessments) && window._studentAcademicAssessments.length > 0) {
         const cLvlRaw = classObj.levels?.level_number ?? classObj.level_number ?? (/3rd|level\s*3|-3/i.test(classObj.name || classObj.code || '') ? 3 : (/2nd|level\s*2|-2/i.test(classObj.name || classObj.code || '') ? 2 : (/1st|level\s*1|-1/i.test(classObj.name || classObj.code || '') ? 1 : null)));
@@ -3698,6 +4046,20 @@ subscribeSsotSync((evt) => {
           if (pctVals.length > 0) {
             hasExam = true;
             avgPct = Math.min(100, Math.max(0, Math.round(pctVals.reduce((a, b) => a + b, 0) / pctVals.length)));
+            targetRows.forEach((r, idx) => {
+              const ak = String(r.assessment_key || '').trim().toUpperCase();
+              const slotMatch = ak.match(/([1-4])$/);
+              const slot = slotMatch ? parseInt(slotMatch[1], 10) : (idx + 1);
+              const pct = r.percentage != null
+                ? Number(r.percentage)
+                : (Number(r.target_score) > 0 ? Math.min(100, Math.round((Number(r.raw_score) / Number(r.target_score)) * 100)) : null);
+              if (pct != null && Number.isFinite(pct) && slot >= 1 && slot <= 4) {
+                const rawScore = r.raw_score != null && Number.isFinite(Number(r.raw_score))
+                  ? Math.round(Number(r.raw_score))
+                  : Math.min(100, Math.max(0, Math.round(pct)));
+                examSlotMap.set(slot, { pts: rawScore, pct: Math.min(100, Math.max(0, Math.round(pct))) });
+              }
+            });
           }
         }
       }
@@ -3724,6 +4086,21 @@ subscribeSsotSync((evt) => {
           : (avgPct >= 100 ? 'PERFECT' : avgPct >= 87 ? 'EXCELLENT' : avgPct >= 74 ? 'VERY GOOD' : avgPct >= 60 ? 'GOOD' : avgPct >= 30 ? 'ENOUGH' : 'LESS');
       }
 
+      const examBreakdown = [1, 2, 3, 4].map(slot => (examSlotMap.has(slot) ? examSlotMap.get(slot) : null));
+      const discForCount = classObj ? detectClassDiscipline(classObj) : '';
+      const clsNmForCount = `${classObj?.name || ''} ${classObj?.code || ''}`;
+      const stepForCount = Number(
+        classObj?.levels?.level_number ??
+        classObj?.level_number ??
+        (/3rd|level\s*3|-3/i.test(clsNmForCount) ? 3 : (/2nd|level\s*2|-2/i.test(clsNmForCount) ? 2 : (/1st|level\s*1|-1/i.test(clsNmForCount) ? 1 : 0)))
+      ) || 0;
+      const defaultExamSlots = (discForCount === 'VOCABULARY' || discForCount === 'STORYTELLING')
+        ? 4
+        : (discForCount === 'SPEAKING' && stepForCount >= 3 ? 3 : 2);
+      const highestFilledSlot = examBreakdown.reduce((mx, v, i) => (v != null ? i + 1 : mx), 0);
+      const publishedExamSlots = Math.min(4, new Set((allClassExams || []).map((ex, i) => getExamSlotNum(ex, i + 1)).filter(s => s >= 1 && s <= 4)).size);
+      const examSlotCount = Math.min(4, Math.max(2, publishedExamSlots || defaultExamSlots, highestFilledSlot));
+
       return {
         allBestMap,
         mastery,
@@ -3733,7 +4110,9 @@ subscribeSsotSync((evt) => {
         isGradeS,
         targetColor,
         rgbColor,
-        predicateText
+        predicateText,
+        examBreakdown,
+        examSlotCount
       };
     }
 
@@ -5154,7 +5533,7 @@ subscribeSsotSync((evt) => {
 
       const list = Array.isArray(studentsList) ? [...studentsList] : [];
       if (list.length === 0) {
-        container.innerHTML = `<div class="topscore-loading-center"><p style="color:#94a3b8;font-size:12px;">No classmates found in this batch.</p></div>`;
+        container.innerHTML = `<div class="topscore-loading-center"><p style="color:#475569;font-size:12px;">No classmates found in this batch.</p></div>`;
         return;
       }
 
@@ -5858,33 +6237,50 @@ subscribeSsotSync((evt) => {
 
         const summaryEl = listEl.querySelector('.lobby-single-summary');
         if (summaryEl) {
-          summaryEl.addEventListener('click', () => {
+          summaryEl.addEventListener('click', async () => {
             const cid = summaryEl.dataset.cid;
             const cname = summaryEl.dataset.cname || 'Class';
             if (!cid) return;
             const titleEl = document.getElementById('classroom-active-title');
             if (titleEl) titleEl.textContent = cname;
-            if (typeof window.selectDashboardClassById === 'function') window.selectDashboardClassById(cid);
+            const prevCid = window._selectedClassId;
+            window._selectedClassId = cid;
+            try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
+            if (prevCid !== cid) {
+              const upNext = document.getElementById('up-next-container');
+              if (upNext) upNext.innerHTML = '';
+            }
             showScheduleHome(false);
             document.getElementById('btn-dock-completed')?.click();
+            if (typeof window.selectDashboardClassById === 'function') {
+              await window.selectDashboardClassById(cid);
+            } else if (typeof window.renderSelectedClassDashboard === 'function') {
+              await window.renderSelectedClassDashboard(cid);
+            }
           });
         }
 
         listEl.querySelectorAll('.lobby-schedule-row').forEach(row => {
-          row.addEventListener('click', () => {
+          row.addEventListener('click', async () => {
             const cname = row.dataset.cname || 'Class';
             const cid = row.dataset.cid;
             if (!cid) return; // Non-CBT class row is informational schedule display
             const titleEl = document.getElementById('classroom-active-title');
             if (titleEl) titleEl.textContent = cname;
-            if (typeof window.selectDashboardClassById === 'function') {
-              window.selectDashboardClassById(cid);
-            } else if (typeof window.renderSelectedClassDashboard === 'function') {
-              window._selectedClassId = cid;
-              window.renderSelectedClassDashboard(cid);
+            const prevCid = window._selectedClassId;
+            window._selectedClassId = cid;
+            try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
+            if (prevCid !== cid) {
+              const upNext = document.getElementById('up-next-container');
+              if (upNext) upNext.innerHTML = '';
             }
             showScheduleHome(false);
             document.getElementById('btn-dock-completed')?.click();
+            if (typeof window.selectDashboardClassById === 'function') {
+              await window.selectDashboardClassById(cid);
+            } else if (typeof window.renderSelectedClassDashboard === 'function') {
+              await window.renderSelectedClassDashboard(cid);
+            }
           });
         });
       };
@@ -6603,11 +6999,11 @@ subscribeSsotSync((evt) => {
           });
 
           const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
-          const rowOddBg = isLightTheme ? '#eeeeee' : (isCecInst ? '#1b1b1b' : '#151f36');
-          const rowEvenBg = isLightTheme ? '#e2e2e2' : (isCecInst ? '#222222' : '#1b2845');
+          const rowOddBg = isLightTheme ? '#ffffff' : (isCecInst ? '#1b1b1b' : '#151f36');
+          const rowEvenBg = isLightTheme ? 'var(--tier-inset, #eef3f6)' : (isCecInst ? '#222222' : '#1b2845');
           const borderClr = isLightTheme ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
           const textClr = isLightTheme ? '#111827' : '#f8fafc';
-          const mutedClr = isLightTheme ? '#64748b' : '#94a3b8';
+          const mutedClr = isLightTheme ? '#475569' : '#94a3b8';
 
           const getUnifiedPredicate = (avg) => {
             if (avg >= 100) return { g: '★', p: 'PERFECT', c: 'var(--grade-ink-star, var(--grade-star, var(--grade-a)))' };
@@ -6642,47 +7038,59 @@ subscribeSsotSync((evt) => {
               : null;
             const score = stats && stats.hasExam && stats.avgPct != null ? Math.round(stats.avgPct) : null;
             const pred = score != null ? getUnifiedPredicate(score) : null;
+            const examBreakdown = Array.isArray(stats?.examBreakdown) ? stats.examBreakdown : [null, null, null, null];
+            const examSlotCount = Math.min(4, Math.max(2, Number(stats?.examSlotCount) || 2));
             const tutor = resolveTutorForClass(cls);
             const cleanClsName = String(cls.name || '')
               .replace(/^(?:Camp|Evnikom|Sheraton|Tamata)\s+/i, '')
               .replace(/^(?:1st|2nd|3rd|first|second|third)\s+/i, '')
               .trim();
             const displayClsName = cleanClsName.replace(/^Grammar\s+for\s+Speaking$/i, 'GFS');
-            return { name: displayClsName, fullName: cleanClsName, stepNum, stepHtml, stepColor, score, pred, tutor };
+            return { name: displayClsName, fullName: cleanClsName, stepNum, stepHtml, stepColor, score, pred, examBreakdown, examSlotCount, tutor };
           });
 
           const showStepCol = isCecInst || reportRows.some(r => r.stepNum > 0);
           certBody.innerHTML = reportRows.length > 0
-            ? `<div class="report-card-scroll" style="width:100%;overflow-y:auto;overflow-x:hidden;">
-                <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
+            ? `<div class="report-card-scroll" style="width:100%;height:100%;overflow:hidden;border-radius:10px;">
+                <table style="width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
                   <colgroup>
-                    ${showStepCol ? '<col style="width:48px;" />' : ''}
-                    <col style="width:28px;" />
+                    ${showStepCol ? '<col style="width:34px;" />' : ''}
+                    <col style="width:24px;" />
                     <col style="width:auto;" />
-                    <col style="width:42px;" />
-                    <col style="width:32px;" />
-                    <col style="width:84px;" />
+                    <col style="width:130px;" />
+                    <col style="width:40px;" />
+                    <col style="width:22px;" />
                   </colgroup>
                   <tbody>
                     ${reportRows.map((r, i) => {
                       const tInit = r.tutor.name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.)\s+/i, '').charAt(0).toUpperCase() || 'T';
                       const tutorAvatarHtml = r.tutor.photo
-                        ? `<img src="${escHtml(r.tutor.photo)}" data-rc-tutor-idx="${i}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;cursor:pointer;" onerror="this.outerHTML='<span data-rc-tutor-idx=\\'${i}\\' title=\\'View ${escHtml(r.tutor.name)} profile\\' style=\\'width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;\\'>${tInit}</span>'" />`
-                        : `<span data-rc-tutor-idx="${i}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">${tInit}</span>`;
+                        ? `<img src="${escHtml(r.tutor.photo)}" data-rc-tutor-idx="${i}" referrerpolicy="no-referrer" alt="${escHtml(r.tutor.name)}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;cursor:pointer;" onerror="this.outerHTML='<span data-rc-tutor-idx=\\'${i}\\' title=\\'View ${escHtml(r.tutor.name)} profile\\' style=\\'width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-body);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;\\'>${tInit}</span>'" />`
+                        : `<span data-rc-tutor-idx="${i}" title="View ${escHtml(r.tutor.name)} profile" style="width:15px;height:20px;border-radius:10px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-body);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">${tInit}</span>`;
+                      const slots = Array.from({ length: r.examSlotCount }, (_, idx) => idx);
+                      const exGridHtml = `<div style="display:grid;grid-template-columns:repeat(${r.examSlotCount},minmax(0,1fr));width:100%;height:100%;align-items:center;">${slots.map(idx => {
+                        const cell = r.examBreakdown[idx];
+                        const isObj = cell != null && typeof cell === 'object';
+                        const pts = isObj ? cell.pts : cell;
+                        const pct = isObj ? cell.pct : cell;
+                        const p = pct != null ? getUnifiedPredicate(pct) : null;
+                        const sep = idx > 0 ? `border-left:1px solid ${borderClr};` : '';
+                        return `<span style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;font-weight:var(--fw-body);font-variant-numeric:tabular-nums;color:${p ? p.c : mutedClr};${sep}" title="EX-${idx + 1}${pts != null ? `: ${pts} pts (${pct}%)` : ''}">${pts != null ? `${pts}` : '—'}</span>`;
+                      }).join('')}</div>`;
                       return `
-                      <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
-                        ${showStepCol ? `<td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
-                        <td style="text-align:center;padding:0 3px;border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorAvatarHtml}</td>
-                        <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;" title="${escapeHtml(r.fullName)}">${escapeHtml(r.name)}</td>
-                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.score != null ? `${r.score}%` : '—'}</td>
-                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
-                        <td style="text-align:left;padding:0 6px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.pred ? escapeHtml(r.pred.p) : '—'}</td>
+                      <tr style="background:${i % 2 === 0 ? rowOddBg : rowEvenBg};font-size:12px;">
+                        ${showStepCol ? `<td style="text-align:center;padding:0 2px;font-size:12px;font-weight:var(--fw-strong);color:${r.stepColor};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
+                        <td style="text-align:center;padding:0 2px;border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorAvatarHtml}</td>
+                        <td style="text-align:left;padding:0 4px;font-size:12px;color:${textClr};font-weight:var(--fw-body);border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;" title="${escapeHtml(r.fullName)}">${escapeHtml(r.name)}</td>
+                        <td style="padding:0;border-bottom:1px solid ${borderClr};border-left:1px solid ${borderClr};border-right:1px solid ${borderClr};vertical-align:middle;">${exGridHtml}</td>
+                        <td style="text-align:center;padding:0 2px;font-size:12px;font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.score != null ? `${r.score}%` : '—'}</td>
+                        <td style="text-align:center;padding:0 2px;font-size:12px;font-weight:var(--fw-strong);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
                       </tr>`;
                     }).join('')}
                   </tbody>
                 </table>
               </div>`
-            : `<div style="padding:10px 4px;color:#94a3b8;text-align:center;">No report card records yet.</div>`;
+            : `<div style="padding:10px;color:#475569;text-align:center;">No report card records yet.</div>`;
 
           certBody.querySelectorAll('[data-rc-tutor-idx]').forEach((el) => {
             el.addEventListener('click', (ev) => {

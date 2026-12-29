@@ -12338,17 +12338,303 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.active .gender-card-icon,
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.selected .gender-card-icon,
-html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card[aria-pressed="true"] .gender-card-icon {
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card[aria-pressed="true"] .gender-card-icon,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male.active .symbol-male,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male.selected .symbol-male,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female.active .symbol-female,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female.selected .symbol-female {
   color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.active .gender-card-icon svg,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.selected .gender-card-icon svg,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card[aria-pressed="true"] .gender-card-icon svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-group-title {
   color: var(--grade-a) !important;
 }
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-group-title::before,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-group-title::after {
+  background: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-group-header {
+  margin-bottom: 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal:not(.hidden) {
+  padding: 0 0 40px 0 !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .introduce-setup-box {
-  border-radius: 10px !important;
-  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: calc(100dvh - 40px) !important;
+  max-height: calc(100dvh - 40px) !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
   border: none !important;
   padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .setup-modal-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  overflow-x: visible !important;
+  padding: 10px !important;
+  gap: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-gender-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-card-checkmark {
+  display: none !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card .gender-card-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-dob-mdy-row {
+  display: grid !important;
+  grid-template-columns: 1.2fr 0.7fr 0.9fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-anchor {
+  position: relative !important;
+  width: 100% !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-btn {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 20px !important;
+  background: #ffffff !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong) !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.1),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.06) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-btn.is-placeholder .intro-picker-label {
+  color: #64748b !important;
+  font-weight: var(--fw-base, 500) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-btn .intro-picker-chevron {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  flex-shrink: 0 !important;
+  color: #475569 !important;
+  transition: transform 0.18s ease !important;
+  pointer-events: none !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-btn[aria-expanded="true"] .intro-picker-chevron {
+  transform: translateY(-50%) rotate(180deg) !important;
+  color: var(--grade-a) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-btn[aria-expanded="true"] {
+  box-shadow:
+    0 0 0 2px rgba(var(--grade-a-rgb), 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.14) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-label {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-popover {
+  position: absolute !important;
+  top: calc(100% + 10px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 160 !important;
+  background: var(--tier-inset, #eef3f6) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px !important;
+  display: grid !important;
+  gap: 10px !important;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.24),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-popover.hidden {
+  display: none !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-month-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-day-grid {
+  grid-template-columns: repeat(6, 1fr) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-year-grid {
+  grid-template-columns: repeat(4, 1fr) !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(var(--grade-a-rgb), 0.55) transparent !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-year-grid::-webkit-scrollbar {
+  width: 6px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-year-grid::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-year-grid::-webkit-scrollbar-thumb {
+  background: rgba(var(--grade-a-rgb), 0.55) !important;
+  border-radius: 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-religion-grid {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-option {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #141414 !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.1),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.06) !important;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-option:active {
+  transform: scale(0.96) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-option.is-selected {
+  background: var(--grade-a) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.22),
+    inset 0 2px 4px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-input,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-select {
+  color-scheme: light !important;
+  background: #ffffff !important;
+  color: #141414 !important;
+  padding: 0 10px !important;
+  font-size: 14px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal textarea.intro-textarea-2line {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  padding: 10px !important;
+  line-height: 20px !important;
+  align-content: center !important;
+  resize: none !important;
+  overflow-y: hidden !important;
+  text-align: center !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong) !important;
+  border-radius: 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-label {
+  text-align: center !important;
+  width: 100% !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #intro-birth-place {
+  text-align: center !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input:-webkit-autofill,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input:-webkit-autofill:hover,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input:-webkit-autofill:focus,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #141414 !important;
+  caret-color: #141414 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal select option {
+  background: #ffffff !important;
+  color: #141414 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input[type="number"]::-webkit-outer-spin-button,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-address-suggestions {
+  top: calc(100% + 4px) !important;
+  bottom: auto !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  z-index: 120 !important;
+  background: #ffffff !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-address-suggestion-main,
+html[data-theme="light"] body.dashboard-page #profile-modal .intro-address-suggestion-main {
+  color: #141414 !important;
+  font-weight: var(--fw-strong) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-address-suggestion-sub,
+html[data-theme="light"] body.dashboard-page #profile-modal .intro-address-suggestion-sub {
+  color: #475569 !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-modal-header {
   height: 40px !important;
@@ -12357,16 +12643,18 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-modal
   padding: 0 10px !important;
   background: var(--hdr-dark, #111111) !important;
   border: none !important;
+  border-radius: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-modal-title {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
   margin: 0 !important;
-  font-size: 14px !important;
+  font-size: 16px !important;
   font-weight: var(--fw-title, 800) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -12379,6 +12667,7 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .setup-modal
   padding: 0 10px !important;
   background: var(--tier-inset, #eef3f6) !important;
   border: none !important;
+  border-radius: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -12388,13 +12677,13 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm
   min-height: 30px !important;
   max-height: 30px !important;
   line-height: 30px !important;
-  width: auto !important;
+  width: 100% !important;
   padding: 0 20px !important;
   border: none !important;
   border-radius: 10px !important;
   background: var(--grade-a) !important;
   color: #ffffff !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: var(--fw-strong) !important;
   box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.24),
@@ -12402,7 +12691,10 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm-introduce:disabled {
-  opacity: 0.45 !important;
+  background: var(--grade-a) !important;
+  color: #ffffff !important;
+  opacity: 0.78 !important;
+  cursor: not-allowed !important;
 }
 
 /* Unified Floating-Style #profile-modal Matching #introduce-setup-modal Family (20px Margin, 10px Gaps, Larger 3:4 Photos) */
@@ -12650,6 +12942,77 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-selec
     inset 0 2px 4px rgba(19, 28, 49, 0.14),
     inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
 }
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .photo-modal-header {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  background: var(--hdr-dark, #111111) !important;
+  border: none !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .photo-modal-title {
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: var(--fw-title) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .setup-modal-body {
+  background: var(--tier-inset, #eef3f6) !important;
+  padding: 10px !important;
+  gap: 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal #photo-crop-reset {
+  background: #ffffff !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .verification-card-label {
+  color: #141414 !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong) !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .setup-modal-footer {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 10px !important;
+  background: var(--tier-inset, #eef3f6) !important;
+  border: none !important;
+  border-radius: 0 0 10px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal #btn-confirm-photo-setup {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  width: 100% !important;
+  background: var(--grade-a) !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-strong) !important;
+  border: none !important;
+  border-radius: 10px !important;
+}
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .webcam-viewport {
   border: none !important;
   border-radius: 10px !important;
@@ -12661,16 +13024,47 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal .webcam-viewport
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .camera-square-btn {
   border: none !important;
   border-radius: 10px !important;
+  background: var(--hdr-dark, #111111) !important;
+  color: #ffffff !important;
   box-shadow:
     0 5px 12px rgba(0, 0, 0, 0.24),
     inset 0 2px 3px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+}
+html[data-theme="light"] body.dashboard-page #photo-setup-modal .camera-square-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
 }
 html[data-theme="light"] body.dashboard-page #component-selector-modal .component-selector-modal-box {
   border: none !important;
   border-radius: 10px !important;
   overflow: hidden !important;
   background: var(--tier-inset, #ececec) !important;
+}
+
+html[data-theme="light"] body.dashboard-page #classmates-grid-container:has(.topscore-loading-center) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  min-height: 100% !important;
+}
+html[data-theme="light"] body.dashboard-page #classmates-grid-container .topscore-loading-center {
+  min-height: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+  padding: 20px !important;
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+html[data-theme="light"] body.dashboard-page #classmates-grid-container .topscore-loading-center p {
+  color: #475569 !important;
+  margin: 0 !important;
 }
 
 /* 10. TESTS List — Claymorphism Capsule Cards (Matches Schedule Home Aesthetic) */

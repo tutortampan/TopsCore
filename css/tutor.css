@@ -2037,7 +2037,7 @@ body.theme-light .arena-mini-card {
 }
 
 .attendance-4col-table .super-hdr-divider {
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 body.theme-light .attendance-4col-table tr.tutor-super-hdr-row th {
@@ -4092,7 +4092,7 @@ body.theme-light .attendance-4col-table td.td-batch-col {
   position: static !important;
   background: transparent !important;
   z-index: 6 !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
   box-shadow: none !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -4353,7 +4353,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   color: #f1f5f9 !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 .fines-datagrid-table td.td-student-name {
   line-height: 40px !important;
@@ -4435,7 +4435,7 @@ body.theme-light .attendance-4col-table thead th.th-student-name {
   text-overflow: ellipsis !important;
   line-height: 40px !important;
   color: #f1f5f9 !important;
-  border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 .payment-datagrid-table th.th-pay-debt,

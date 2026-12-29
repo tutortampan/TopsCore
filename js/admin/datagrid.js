@@ -517,7 +517,7 @@ export class DataGrid {
     html += '</tr>';
 
     const hasSubSubHdr = hasSuperHdr && visibleCols.some(c => !spannedKeys.has(c.key) && c.subSubLabel);
-    const hasLongSubHdr = visibleCols.some(c => !spannedKeys.has(c.key) && String(c.label || '').length > 14);
+    const hasLongSubHdr = visibleCols.some(c => !spannedKeys.has(c.key) && (String(c.label || '').length > 14 || String(c.className || '').includes('col-topic-hdr-wrap')));
 
     // Build sticky MIN / MAX footer row (Rule SSOT: MIN/MAX & TOTAL live in sticky tfoot, never inside thead!)
     let minMaxFooterHtml = '';

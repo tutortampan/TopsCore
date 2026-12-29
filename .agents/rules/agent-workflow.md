@@ -13,6 +13,7 @@
 
 ### 1.1 Strict Git Commit & Push Gate ("No commit until I say so!")
 - **Autonomous Commit & Push Prohibited (STRICT)**: The AI coding agent MUST NEVER autonomously execute `git commit` or `git push` commands under any circumstance. All modifications remain strictly uncommitted in the working tree for explicit user review ("no commit until I say so!") per [`AGENTS.md` §0.1](file:///AGENTS.md#01-command--execution-constraints).
+- **SW Precache CSS `?v=` Sync**: Whenever bumping `BUILD_DATE` in `sw.js` and `SW_VERSION` in `js/pwa.js`, also update every `?v=` CSS query string inside `sw.js` so `npm.cmd run test:fast` (`check_zero_egress.mjs`) passes on the first run.
 
 ### 1.2 Pragmatic Task Management (`tasks.md`)
 - **Complex Multi-Step Tasks**: For complex features involving multiple files or phases, track progress in `tasks.md` in the workspace root.

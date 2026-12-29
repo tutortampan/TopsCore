@@ -2230,15 +2230,15 @@ div#class-tests-grid,
 }
 #blueprint-matrix-table thead tr.bp-super-header-row th.bp-sh-topic {
   color: var(--quad-c) !important;
-  border-right: 2px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35) !important;
+  border-right: 2px solid #525252 !important;
 }
 #blueprint-matrix-table thead tr.bp-super-header-row th.bp-sh-vocab {
   color: var(--grade-star, #a855f7) !important;
-  border-right: 2px solid rgba(192, 132, 252, 0.35) !important;
+  border-right: 2px solid #525252 !important;
 }
 #blueprint-matrix-table thead tr.bp-super-header-row th.bp-sh-blueprint {
   color: var(--grade-c) !important;
-  border-right: 2px solid rgba(var(--grade-c-rgb), 0.35) !important;
+  border-right: 2px solid #525252 !important;
 }
 #blueprint-matrix-table thead tr.bp-super-header-row th.bp-sh-status {
   color: var(--grade-a) !important;
@@ -2247,7 +2247,7 @@ div#class-tests-grid,
 /* Firm Section Separators on Blueprint Table Columns */
 #blueprint-matrix-table th.col-bp-sep,
 #blueprint-matrix-table td.col-bp-sep {
-  border-right: 2px solid rgba(255, 255, 255, 0.16) !important;
+  border-right: 2px solid #525252 !important;
 }
 
 /* Answer Type Badges */

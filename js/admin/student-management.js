@@ -18,10 +18,10 @@ import {
   ensureXlsxLoaded
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
-import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261202_v703';
+import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261230_v460';
+import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261230_v460';
 import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261215_v1';
-import { DataGrid } from './datagrid.js?v=20261227_v722';
+import { DataGrid } from './datagrid.js?v=20261230_v460';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
@@ -37,7 +37,7 @@ import {
   getVillagesForDistrict
 } from '../indonesia-regions.js?v=20261117_v547';
 import { getCertificatePredicate } from './exam-rules-engine.js';
-import { renderBatchAttendance, renderClassMeetingsAttendance, openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261123_v677';
+import { renderBatchAttendance, renderClassMeetingsAttendance, openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261230_v463';
 import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261201_v2';
 import { openCampSheetTranslatorModal } from './camp-sheet-translator.js?v=20261214_v2';
 
@@ -1904,9 +1904,10 @@ export async function renderStudents(area, options = {}) {
   const isStudentWithdrawn = (s) => {
     const fe = s?.finalExam;
     if (!fe) return true;
+    const hasScores = fe.examiner_total != null && Number(fe.examiner_total) > 0
+      && fe.tutor_total != null && Number(fe.tutor_total) > 0;
     const hasCert = Boolean(fe.certificate_nis && String(fe.certificate_nis).trim()) || fe.status === 'ISSUED';
-    const hasScores = fe.examiner_total != null && fe.tutor_total != null;
-    return !(hasCert && hasScores);
+    return !(hasScores || hasCert);
   };
   const alumniBatchScopedAll = (isAlumniPanel && window._alumniFilterBatchId && window._alumniFilterBatchId !== 'all')
     ? rosterScopeStudents.filter(s => isStudentAlumni(s) && s.batch_id === window._alumniFilterBatchId)
@@ -1920,7 +1921,7 @@ export async function renderStudents(area, options = {}) {
         if (window._studentRosterTab === 'withdrawn') return isStudentWithdrawn(s);
         return !isStudentWithdrawn(s);
       }
-      if (window._alumniFilterProgramId === 'withdrawn') {
+      if (window._alumniFilterProgramId === 'withdrawn' || window._studentRosterTab === 'withdrawn') {
         return isStudentWithdrawn(s);
       }
       if (window._alumniFilterProgramId && window._alumniFilterProgramId !== 'all' && window._alumniFilterProgramId !== 'final-grades') {
@@ -2189,10 +2190,12 @@ export async function renderStudents(area, options = {}) {
     ];
 
     const hasSelectedAlumniBatch = Boolean(window._alumniFilterBatchId && window._alumniFilterBatchId !== 'all');
+    const useUnifiedAlumniBatchTabs = hasSelectedAlumniBatch || relevantPrograms.length <= 1;
     if (window.setTopbarTabs) {
-      if (hasSelectedAlumniBatch) {
-        const gradCount = alumniBatchScopedAll.filter(s => !isStudentWithdrawn(s)).length;
-        const withdrawnCount = alumniBatchScopedAll.filter(isStudentWithdrawn).length;
+      if (useUnifiedAlumniBatchTabs) {
+        const scopedAlumniSource = hasSelectedAlumniBatch ? alumniBatchScopedAll : allAlumniScoped;
+        const gradCount = scopedAlumniSource.filter(s => !isStudentWithdrawn(s)).length;
+        const withdrawnCount = scopedAlumniSource.filter(isStudentWithdrawn).length;
         const batchTopTabs = [
           { id: 'data', icon: getSvgIcon('user', 14), label: 'Students', val: gradCount, valColor: 'var(--clr-accent-1)' },
           { id: 'raport', icon: getSvgIcon('award', 14), label: 'Grade', val: gradCount, valColor: 'var(--grade-b)' },
@@ -5248,7 +5251,7 @@ export async function renderStudents(area, options = {}) {
       return sNum !== 3; // Step 1 & 2 default Manual; Step 3 default CBT/System
     })();
     const themeMap = { W1: 'A', W2: 'B', W3: 'C', W4: 'D' };
-    ['EXP-1', 'EXP-2', 'EXP-3', 'EXP-4'].forEach((exLabel, idx) => {
+    ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
       const exKey = `EX${idx + 1}`;
       const tc = themeMap[wKey];
@@ -5317,7 +5320,7 @@ export async function renderStudents(area, options = {}) {
       });
     });
 
-    // 3. Storytelling (4 cols: EXP-1..EXP-4) - Unified Curriculum Rubric 1-5 (Min 3 / Max 5) across all Steps
+    // 3. Storytelling (4 cols: EX-1..EX-4) - Unified Curriculum Rubric 1-5 (Min 3 / Max 5) across all Steps
     const storyClassCode = `CAMP-${sNum}STORY`;
     let storyClass = null;
     for (const c of classesMap.values()) {
@@ -5330,7 +5333,7 @@ export async function renderStudents(area, options = {}) {
     const storyMaxPts = 5;
     const storyMinPts = 3;
     const storyScaleMap = { '★': 5, A: 5, B: 4, C: 3, D: 2, E: 1 };
-    ['EXP-1', 'EXP-2', 'EXP-3', 'EXP-4'].forEach((exLabel, idx) => {
+    ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
       const exKey = `EX${idx + 1}`;
       const tc = themeMap[wKey];
@@ -5441,7 +5444,7 @@ export async function renderStudents(area, options = {}) {
       });
     }
 
-    ['EXP-1', 'EXP-2'].forEach((exLabel, idx) => {
+    ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
       const uKey = `U${idx + 1}`;
       const exKey = `EX${idx + 1}`;
       const gMax = idx === 0 ? gramU1Max : gramU2Max;
@@ -5581,7 +5584,7 @@ export async function renderStudents(area, options = {}) {
     });
 
     // 5. 5th Class (Basic English [Step 1] / GFS [Step 2] / Pronunciation [Step 3]) - Di Kanan Kolom Speaking
-    ['EXP-1', 'EXP-2'].forEach((exLabel, idx) => {
+    ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
       const uKey = `U${idx + 1}`;
       const exKey = `EX${idx + 1}`;
       cols.push({
@@ -6116,10 +6119,10 @@ export async function renderStudents(area, options = {}) {
       };
 
       return [
-        buildThemeExamCol('A', '1', 'EXP-1', false),
-        buildThemeExamCol('B', '2', 'EXP-2', false),
-        buildThemeExamCol('C', '3', 'EXP-3', false),
-        buildThemeExamCol('D', '4', 'EXP-4', true)
+        buildThemeExamCol('A', '1', 'EX-1', false),
+        buildThemeExamCol('B', '2', 'EX-2', false),
+        buildThemeExamCol('C', '3', 'EX-3', false),
+        buildThemeExamCol('D', '4', 'EX-4', true)
       ];
     } else {
       // Dynamic columns for discrete tests (e.g. Evnikom Vocabulary, Sheraton Vocabulary)
@@ -6526,8 +6529,7 @@ export async function renderStudents(area, options = {}) {
         sortable: true,
         align: 'center',
         width: '68px',
-        minWidth: '64px',
-        minWidth: '50px',
+        minWidth: '46px',
         render: (row) => `<div style="display:flex;align-items:center;justify-content:center;">${fmtScoreCell(row[it.key], it.min, it.max, it.title)}</div>`
       }));
     });
@@ -6546,8 +6548,8 @@ export async function renderStudents(area, options = {}) {
         headerTitle: sk.title,
         sortable: true,
         align: 'center',
-        width: '56px',
-        minWidth: '52px',
+        width: '48px',
+        minWidth: '44px',
         render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row[sk.sKey], sk.min, sk.max, sk.title)}</div>`
       },
       {
@@ -6560,16 +6562,16 @@ export async function renderStudents(area, options = {}) {
         className: 'super-hdr-divider',
         sortable: true,
         align: 'center',
-        width: '50px',
-        minWidth: '46px',
+        width: '42px',
+        minWidth: '38px',
         render: (row) => fmtGradeCell(row[sk.sKey], sk.min, sk.max, `${sk.title} Grade`)
       }
     ]);
     const finalExamAndPracticeCols = [
-      { key: 'fe_examiner', label: 'EXM', shortLabel: 'EXM', microLabel: 'EXM', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Exam — Main Examiner Score (0-100%)', sortable: true, align: 'center', width: '56px', minWidth: '52px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.fe_examiner, 60, 100, 'Main Examiner')}</div>` },
-      { key: 'fe_tutor', label: 'TUT', shortLabel: 'TUT', microLabel: 'TUT', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Exam — Speaking Tutor Score (0-100%)', sortable: true, align: 'center', width: '56px', minWidth: '52px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.fe_tutor, 60, 100, 'Speaking Tutor')}</div>` },
-      { key: 'cert_prc', label: 'PRC', shortLabel: 'PRC', microLabel: 'PRC', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Practice Score (Avg of Main Examiner & Speaking Tutor, 60-100%)', sortable: true, align: 'center', width: '56px', minWidth: '52px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.cert_prc, 60, 100, 'Final Practice')}</div>` },
-      { key: 'cert_prc_prd', label: 'GRD', shortLabel: 'GRD', microLabel: 'GRD', subSubLabel: ' ', headerTitle: 'Final Practice Grade', className: 'super-hdr-divider', sortable: true, align: 'center', width: '50px', minWidth: '46px', render: (row) => fmtGradeCell(row.cert_prc, 60, 100, 'Final Practice Grade') },
+      { key: 'fe_examiner', label: 'EXM', shortLabel: 'EXM', microLabel: 'EXM', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Exam — Main Examiner Score (0-100%)', sortable: true, align: 'center', width: '48px', minWidth: '44px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.fe_examiner, 60, 100, 'Main Examiner')}</div>` },
+      { key: 'fe_tutor', label: 'TUT', shortLabel: 'TUT', microLabel: 'TUT', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Exam — Speaking Tutor Score (0-100%)', sortable: true, align: 'center', width: '48px', minWidth: '44px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.fe_tutor, 60, 100, 'Speaking Tutor')}</div>` },
+      { key: 'cert_prc', label: 'PRC', shortLabel: 'PRC', microLabel: 'PRC', subSubLabel: fmtMinMax(60, 100), headerTitle: 'Final Practice Score (Avg of Main Examiner & Speaking Tutor, 60-100%)', sortable: true, align: 'center', width: '48px', minWidth: '44px', render: (row) => `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;">${fmtScoreCell(row.cert_prc, 60, 100, 'Final Practice')}</div>` },
+      { key: 'cert_prc_prd', label: 'GRD', shortLabel: 'GRD', microLabel: 'GRD', subSubLabel: ' ', headerTitle: 'Final Practice Grade', className: 'super-hdr-divider', sortable: true, align: 'center', width: '42px', minWidth: '38px', render: (row) => fmtGradeCell(row.cert_prc, 60, 100, 'Final Practice Grade') },
     ];
     return [
       ...stepCols,
@@ -6599,6 +6601,14 @@ export async function renderStudents(area, options = {}) {
       const aActive = ((a._raw || a).is_active !== false) ? 1 : 0;
       const bActive = ((b._raw || b).is_active !== false) ? 1 : 0;
       if (aActive !== bActive) return bActive - aActive;
+
+      // Default Step-First Grouping: any table with a STEP column groups rows by Step ascending (1st → 2nd → 3rd → X/Alumni)
+      if (a.studentLevelNum != null && b.studentLevelNum != null
+          && (sortKey === 'displayName' || sortKey === 'sortName' || sortKey === 'name')) {
+        const stepA = Number(a.studentLevelNum);
+        const stepB = Number(b.studentLevelNum);
+        if ((stepA > 0 || stepB > 0) && stepA !== stepB) return stepA - stepB;
+      }
 
       if (sortKey === 'displayName' || sortKey === 'sortName' || sortKey === 'name' || sortKey === 'instName') {
         const nameA = (a.displayName || a.name || '').toLowerCase();
@@ -6846,9 +6856,35 @@ export async function renderStudents(area, options = {}) {
         close();
         const sb = await getSupabase();
         if (!sb) { showToast('Cannot connect.', 'error'); return; }
-        await sb.from('students').update({ is_active: false, program_status: 'INACTIVE', updated_at: new Date().toISOString() }).in('id', selectedIds);
+        const nowIso = new Date().toISOString();
+        const alumniLvl = (allLevels || []).find(l => Number(l.level_number) === 99 || /^(alumni|x)$/i.test(String(l.name || '').trim()));
+        const repeatRows = selectedIds
+          .map(id => (allStudents || []).find(st => st.id === id))
+          .filter(st => st && st.is_repeat && st.original_batch_id);
+        const repeatIdSet = new Set(repeatRows.map(st => st.id));
+        const normalIds = selectedIds.filter(id => !repeatIdSet.has(id));
+        if (normalIds.length > 0) {
+          await sb.from('students').update({ is_active: false, program_status: 'INACTIVE', updated_at: nowIso }).in('id', normalIds);
+        }
+        for (const st of repeatRows) {
+          const revertPayload = {
+            is_active: true,
+            program_status: 'ALUMNI',
+            batch_id: st.original_batch_id,
+            is_repeat: false,
+            updated_at: nowIso
+          };
+          if (alumniLvl?.id) revertPayload.level_id = alumniLvl.id;
+          await sb.from('students').update(revertPayload).eq('id', st.id);
+        }
         clearAdminCache('students');
-        showToast(`Deactivated ${selectedIds.length} students.`, 'success');
+        if (repeatRows.length > 0 && normalIds.length > 0) {
+          showToast(`Deactivated ${normalIds.length} students; reverted ${repeatRows.length} repeat student(s) to ALUMNI.`, 'success');
+        } else if (repeatRows.length > 0) {
+          showToast(`Reverted ${repeatRows.length} repeat student(s) to ALUMNI in their original batch.`, 'success');
+        } else {
+          showToast(`Deactivated ${normalIds.length} students.`, 'success');
+        }
         renderStudents(area);
       };
 
@@ -7307,15 +7343,15 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       },
-      // 9. Province (Alamat: Provinsi — Standard recognized abbreviations like NTB per user directive)
+      // 9. Province (Alamat: Provinsi — single-line clean display)
       {
         key: 'province',
         label: 'PROVINCE',
-        className: 'col-wrap super-hdr-divider',
+        className: 'super-hdr-divider',
         sortable: true,
         align: 'left',
-        width: '160px',
-        minWidth: '150px',
+        width: '180px',
+        minWidth: '160px',
         render: (row) => {
           const rawProv = (row.province || '').trim();
           const displayVal = (rawProv && rawProv !== '—') ? formatProvinceName(rawProv) : '—';
@@ -8342,8 +8378,20 @@ export async function renderStudents(area, options = {}) {
           updates.is_active = true;
           updates.program_status = 'ALUMNI';
         } else if (value === 'inactive') {
-          updates.is_active = false;
-          updates.program_status = 'INACTIVE';
+          const rawRec = s?._raw || s;
+          if (rawRec?.is_repeat && rawRec?.original_batch_id) {
+            const alumniLvl = (allLevels || []).find(l => Number(l.level_number) === 99 || /^(alumni|x)$/i.test(String(l.name || '').trim()));
+            updates.is_active = true;
+            updates.program_status = 'ALUMNI';
+            updates.batch_id = rawRec.original_batch_id;
+            updates.is_repeat = false;
+            if (alumniLvl?.id) updates.level_id = alumniLvl.id;
+            const origBatch = (allBatches || []).find(b => b.id === rawRec.original_batch_id);
+            showToast(`Repeat student will revert to ALUMNI in Batch ${origBatch?.name || 'original'}.`, 'info');
+          } else {
+            updates.is_active = false;
+            updates.program_status = 'INACTIVE';
+          }
         } else {
           updates.is_active = true;
           updates.program_status = 'ACTIVE';
@@ -8665,11 +8713,7 @@ window.promoteStudentNextLevel = async function(rowOrId) {
     return;
   }
 
-  const confirmMsg = nextLevelNum === 99
-    ? `Promote ${row.displayName} to ALUMNI (Level X)?\n\nStudent has successfully passed all level exams and is eligible for graduation.`
-    : `Promote ${row.displayName} from ${row.levelName || 'Current Level'} to ${targetLevel.name}?\n\nStudent has met the passing criteria on all current level exams.`;
-
-  if (!confirm(confirmMsg)) return;
+  // Direct STEP UP execution without browser confirm() prompt
 
   try {
     const promoUpdates = { level_id: targetLevel.id };
@@ -8861,7 +8905,7 @@ window.promoteAllEligibleStudents = async function() {
     return;
   }
 
-  if (!confirm(`Promote ${eligible.length} eligible student(s) to their next levels?`)) return;
+  // Direct STEP UP ALL execution without browser confirm() prompt
 
   const sb = await getSupabase();
   const { data: levels } = await sb.from('levels').select('id, name, level_number').order('level_number');
