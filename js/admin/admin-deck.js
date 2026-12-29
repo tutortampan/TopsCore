@@ -325,7 +325,7 @@ const DEFAULT_CLASS_MODE_MAP = {
   'CAMP-3PRONC': 'Manual',
   'CAMP-3VOCAB': 'System',
   'CAMP-3STORY': 'Manual',
-  'CAMP-3SPEAK': 'Manual',
+  'CAMP-3SPEAK': 'System',
   'CAMP-3GRMMR': 'Manual',
   'EVNK-VOCAB':  'System',
   'SHRT-VOCAB':  'System',
@@ -339,8 +339,16 @@ function getSavedClassModeMap() {
       const parsed = JSON.parse(saved);
       if (parsed && typeof parsed === 'object') {
         const merged = Object.assign({}, DEFAULT_CLASS_MODE_MAP, parsed);
+        let modeChanged = false;
         if (merged['CAMP-2STORY'] !== 'System') {
           merged['CAMP-2STORY'] = 'System';
+          modeChanged = true;
+        }
+        if (merged['CAMP-3SPEAK'] !== 'System') {
+          merged['CAMP-3SPEAK'] = 'System';
+          modeChanged = true;
+        }
+        if (modeChanged) {
           localStorage.setItem('topscore_class_mode_map', JSON.stringify(merged));
         }
         return merged;
@@ -1073,11 +1081,12 @@ window._openEditTutorModal = (tutorId) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:10px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
-        <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
-          <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">EDIT TUTOR · ${escHtml(tutor.nickname)}</h4>
+      <div style="background:var(--tier-card, #ffffff);border:none;border-radius:10px;padding:0;overflow:hidden;width:100%;max-width:410px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.22), inset 0 -3px 6px rgba(0,0,0,0.18);font-family:'Inter',sans-serif;color:#141414;">
+        <div style="height:40px;padding:0 10px;background:var(--hdr-dark, #111111);display:flex;align-items:center;justify-content:center;">
+          <h4 style="margin:0;font-size:14px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;">EDIT PERSONAL INFO · ${escHtml(tutor.nickname)}</h4>
         </div>
         <form id="form-edit-tutor" onsubmit="event.preventDefault(); window._saveTutorEdit('${escHtml(tutor.id)}');">
+          <div style="padding:10px;">
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
               <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:4px;">TUTOR CODE</label>
@@ -1133,34 +1142,32 @@ window._openEditTutorModal = (tutorId) => {
               </select>
             </div>
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
-            <div style="display:flex;align-items:center;gap:10px;background:var(--admin-surface-subtle);border:1px solid var(--admin-border-subtle);border-radius:10px;padding:8px 10px;">
-              <div id="tutor-edit-preview-box" style="width:42px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);overflow:hidden;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <img id="tutor-edit-preview-img" src="${escHtml(tutor.avatar_url || '')}" alt="${escHtml(tutor.nickname)}" style="width:100%;height:100%;object-fit:cover;display:${tutor.avatar_url ? 'block' : 'none'};" />
-                <span id="tutor-edit-preview-mono" style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:${tutor.avatar_url ? 'none' : 'block'};">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:#475569;margin-bottom:4px;">TUTOR PHOTO</label>
+            <div style="display:flex;align-items:center;gap:10px;background:var(--tier-inset, #eef3f6);border:none;border-radius:10px;padding:10px;">
+              <div id="tutor-edit-preview-box" onclick="document.getElementById('tutor-edit-photo-file').click()" title="Click to change photo" style="width:60px;height:80px;border-radius:10px;border:none;overflow:hidden;background:var(--hdr-dark, #111111);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.22);">
+                <img id="tutor-edit-preview-img" src="${escHtml(tutor.avatar_url || '')}" alt="${escHtml(tutor.nickname)}" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:${tutor.avatar_url ? 'block' : 'none'};" />
+                <span id="tutor-edit-preview-mono" style="font-size:14px;font-weight:var(--fw-strong);color:#ffffff;display:${tutor.avatar_url ? 'none' : 'block'};">
                   ${tutor.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}
                 </span>
               </div>
-              <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;">
+              <div style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <input type="file" id="tutor-edit-photo-file" accept="image/*" style="display:none;" onchange="window._handleTutorPhotoUpload(this, 'tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" />
                 <input type="hidden" id="tutor-edit-photo-val" value="${escHtml(tutor.avatar_url || '')}" />
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-                    <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
-                    <span>Upload Image</span>
-                  </button>
-                  <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;cursor:pointer;">
-                    Remove
-                  </button>
-                </div>
-                <span style="font-size:12px;color:#64748b;">Client-compressed (Zero Supabase quota)</span>
+                <button type="button" onclick="document.getElementById('tutor-edit-photo-file').click()" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>
+                  <span>Upload Image</span>
+                </button>
+                <button type="button" onclick="window._clearTutorPhotoUpload('tutor-edit-preview-img', 'tutor-edit-preview-mono', 'tutor-edit-photo-val')" style="height:30px;padding:0 10px;background:var(--tier-card, #ffffff);border:none;color:#141414;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">
+                  Remove
+                </button>
               </div>
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
+          </div>
+          <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
           </div>
         </form>
       </div>
@@ -1210,7 +1217,7 @@ window._openAddTutorModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-surface-card);border:1px solid var(--admin-border-active);border-radius:10px;padding:20px;width:100%;max-width:390px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
+      <div style="background:var(--admin-surface-card);border:none;border-radius:10px;padding:10px;width:100%;max-width:390px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">ADD NEW TUTOR (${tab})</h4>
         </div>
@@ -1298,9 +1305,9 @@ window._openAddTutorModal = () => {
               </div>
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
+          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
           </div>
         </form>
       </div>
@@ -1363,7 +1370,7 @@ window._openEditRoomModal = (roomCode) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">EDIT ROOM · ${escHtml(room.code)}</h4>
         </div>
@@ -1384,9 +1391,9 @@ window._openEditRoomModal = (roomCode) => {
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
             <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
+          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
           </div>
         </form>
       </div>
@@ -1442,7 +1449,7 @@ window._openAddRoomModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,0.6);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">ADD NEW ROOM (${tab})</h4>
         </div>
@@ -1463,9 +1470,9 @@ window._openAddRoomModal = () => {
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
             <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;padding:0 10px;background:var(--dark-chrome, #222222);border:none;color:var(--admin-text-muted, #94a3b8);border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="submit" style="height:40px;padding:0 20px;background:var(--quad-c);border:1px solid var(--quad-c);color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
+          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
           </div>
         </form>
       </div>
@@ -1606,8 +1613,16 @@ export async function renderDashboard(container) {
         const parsed = typeof modeMapSetting.value === 'string' ? JSON.parse(modeMapSetting.value) : modeMapSetting.value;
         if (parsed && typeof parsed === 'object') {
           _classModeMap = Object.assign({}, DEFAULT_CLASS_MODE_MAP, _classModeMap, parsed);
+          let modeChanged = false;
           if (_classModeMap['CAMP-2STORY'] !== 'System') {
             _classModeMap['CAMP-2STORY'] = 'System';
+            modeChanged = true;
+          }
+          if (_classModeMap['CAMP-3SPEAK'] !== 'System') {
+            _classModeMap['CAMP-3SPEAK'] = 'System';
+            modeChanged = true;
+          }
+          if (modeChanged) {
             saveSettingToSupabase('deck_class_mode_map', _classModeMap);
           }
           try { localStorage.setItem('topscore_class_mode_map', JSON.stringify(_classModeMap)); } catch (_) {}
@@ -2159,8 +2174,8 @@ export async function renderDashboard(container) {
 
                   return `
                     <tr class="dashboard-class-row" data-class-code="${escHtml(item.code || '')}" data-class-id="${item.id || ''}" data-orig-bg="${rowBg}" style="background:${rowBg};transition:background .15s;${rowBorderLeft}">
-                      <!-- 1. LVL -->
-                      <td style="text-align:center;font-weight:var(--fw-strong);font-size:12px;color:var(--admin-text-main, #f8fafc);font-variant-numeric:tabular-nums;white-space:nowrap;">
+                      <!-- 1. LVL (Mandatory Step/Level Colors: 1st=E Red, 2nd=C Yellow, 3rd=A, Non-Level/Alumni=Purple) -->
+                      <td style="text-align:center;font-weight:400;font-size:12px;color:${/^1/i.test(String(lvlStr)) ? 'var(--grade-e)' : /^2/i.test(String(lvlStr)) ? 'var(--grade-c)' : /^3/i.test(String(lvlStr)) ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)'} !important;font-variant-numeric:tabular-nums;white-space:nowrap;">
                         ${lvlStr}
                       </td>
 
@@ -2276,33 +2291,33 @@ export async function renderDashboard(container) {
                         `}
                       </td>
 
-                      <!-- 11. ATTENDANCE RATE (Strictly Attendance Rate SSOT) -->
+                      <!-- 11. ATTENDANCE RATE (Strictly Attendance Rate SSOT; neutral — when 0/unrecorded to avoid false-red) -->
                       <td style="text-align:right;white-space:nowrap;">
-                        ${item.attendanceRate !== null && item.attendanceRate !== undefined ? `
-                          <span class="metric-pct ${item.attendanceRate >= 80 ? 'pct-high' : item.attendanceRate >= 60 ? 'pct-mid' : 'pct-low'}" data-pct-tier="${item.attendanceRate >= 80 ? 'high' : item.attendanceRate >= 60 ? 'mid' : 'low'}" style="color:${gradeColor(item.attendanceRate)};font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;" title="Class Attendance Rate: ${item.attendanceRate}%">${item.attendanceRate}%</span>
+                        ${item.attendanceRate !== null && item.attendanceRate !== undefined && item.attendanceRate > 0 ? `
+                          <span class="metric-pct ${item.attendanceRate >= 80 ? 'pct-high' : item.attendanceRate >= 60 ? 'pct-mid' : 'pct-low'}" data-pct-tier="${item.attendanceRate >= 80 ? 'high' : item.attendanceRate >= 60 ? 'mid' : 'low'}" style="color:${gradeColor(item.attendanceRate)};font-weight:400;font-size:12px;font-variant-numeric:tabular-nums;" title="Class Attendance Rate: ${item.attendanceRate}%">${item.attendanceRate}%</span>
                         ` : `
-                          <span style="color:#64748b;font-size:12px;" title="No attendance recorded yet">—</span>
+                          <span style="color:var(--clr-text-3);font-size:12px;" title="No attendance recorded yet">—</span>
                         `}
                       </td>
 
-                      <!-- 12. STATUS (Active = Grade A, Inactive = Grade E) -->
+                      <!-- 12. STATUS (Active / Inactive) -->
                       <td style="text-align:center;white-space:nowrap;">
                         ${item.isActive ? `
-                          <span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);font-size:12px;">Active</span>
+                          <span class="status-tag status-active" data-status="active" style="color:var(--admin-text-main);font-weight:400;font-size:12px;">Active</span>
                         ` : `
-                          <span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e);font-weight:var(--fw-strong);font-size:12px;">Inactive</span>
+                          <span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e);font-weight:400;font-size:12px;">Inactive</span>
                         `}
                       </td>
 
-                      <!-- 13. MODE (Manual | System - Far Right Next to Status) -->
+                      <!-- 13. MODE (Manual | System - Neutral administrative label) -->
                       <td style="text-align:center;white-space:nowrap;">
                         ${isEditOn ? `
-                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? 'var(--quad-c)' : 'var(--quad-b)'};box-sizing:border-box;text-align:center;cursor:pointer;">
-                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:var(--hdr-dark);color:var(--quad-b);">Manual</option>
-                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:var(--hdr-dark);color:var(--quad-c);">System</option>
+                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:20px;line-height:20px;width:100%;padding:0;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:400;background:transparent;border:none;outline:none;color:var(--admin-text-main);box-sizing:border-box;text-align:center;text-align-last:center;cursor:pointer;">
+                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:var(--hdr-dark);color:#ffffff;">Manual</option>
+                            <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:var(--hdr-dark);color:#ffffff;">System</option>
                           </select>
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? 'var(--quad-c)' : 'var(--quad-b)'};">${clsMode}</span>
+                          <span style="font-size:12px;font-weight:400;color:var(--admin-text-main);">${clsMode}</span>
                         `}
                       </td>
 
@@ -2334,22 +2349,22 @@ export async function renderDashboard(container) {
               <table class="dashboard-academic-table faculty-table datagrid-table">
                 <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--hdr-dark, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">TUTOR IDENTITY</th>
-                    <th colspan="3" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">DEMOGRAPHIC</th>
+                    <th colspan="3" class="super-hdr board-group-divider" style="text-align:center;color:var(--quad-c);">TUTOR IDENTITY</th>
+                    <th colspan="3" class="super-hdr ${isEditOn ? 'board-group-divider' : ''}" style="text-align:center;color:var(--admin-header-text, #ffffff);">DEMOGRAPHIC</th>
                     ${isEditOn ? '<th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>' : ''}
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th style="padding:0 6px;text-align:left;white-space:nowrap;">CODE</th>
-                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">PIC</th>
-                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">NICKNAME</th>
-                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">DOB</th>
-                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">AGE</th>
-                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;white-space:nowrap;">REL</th>
-                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;white-space:nowrap;">ACT</th>' : ''}
+                    <th style="padding:0 6px;text-align:center;font-weight:400;white-space:nowrap;">CODE</th>
+                    <th style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">PIC</th>
+                    <th class="board-group-divider" style="padding:0 6px;text-align:center;font-weight:400;white-space:nowrap;">NICKNAME</th>
+                    <th style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">DOB</th>
+                    <th style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">AGE</th>
+                    <th class="${isEditOn ? 'board-group-divider' : ''}" style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">REL</th>
+                    ${isEditOn ? '<th style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">ACT</th>' : ''}
                   </tr>
                 </thead>
                 <tbody>
-                  ${activeTutors.map((t, idx) => {
+                  ${[...activeTutors].sort((a, b) => String(a.nickname || a.full_name || '').replace(/^(Mr\.|Miss|Mrs\.|Ms\.)\s+/i, '').localeCompare(String(b.nickname || b.full_name || '').replace(/^(Mr\.|Miss|Mrs\.|Ms\.)\s+/i, ''), undefined, { sensitivity: 'base' })).map((t, idx) => {
                     const assignedList = Array.isArray(t.assigned_classes) ? t.assigned_classes : [];
                     const age = calcAge(t.birth_date);
                     const ageStr = age !== null ? `${age}` : '—';
@@ -2364,20 +2379,20 @@ export async function renderDashboard(container) {
                           ${escHtml(t.code || '—')}
                         </td>
 
-                        <!-- 2. PHOTO/PIC DISPLAY (CLICKABLE TO EDIT) -->
+                        <!-- 2. PHOTO/PIC DISPLAY (Universal 3:4 Portrait, CLICKABLE TO EDIT) -->
                         <td style="padding:0 4px;text-align:center;vertical-align:middle;">
-                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:30px;height:30px;border-radius:10px;border:1px solid var(--admin-border-subtle, rgba(0,0,0,0.18));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(0,0,0,0.04));overflow:hidden;cursor:pointer;margin:0 auto;">
+                          <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:23px;height:30px;aspect-ratio:3/4;border-radius:10px;border:1px solid var(--admin-border-subtle, rgba(0,0,0,0.18));display:inline-flex;align-items:center;justify-content:center;background:var(--admin-surface-subtle, rgba(0,0,0,0.04));overflow:hidden;cursor:pointer;margin:0 auto;">
                             ${t.avatar_url ? `
-                              <img src="${escHtml(t.avatar_url)}" alt="${escHtml(t.nickname)}" style="width:100%;height:100%;object-fit:cover;">
+                              <img src="${escHtml(t.avatar_url)}" alt="${escHtml(t.nickname)}" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;">
                             ` : `
-                              <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-main,#0f172a);">${t.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}</span>
+                              <span style="font-size:12px;font-weight:400;color:var(--admin-text-main,#0f172a);">${t.nickname.replace(/^(Mr\.|Miss)\s*/i, '').slice(0, 2).toUpperCase()}</span>
                             `}
                           </div>
                         </td>
 
                         <!-- 3. NAME (Nickname, full name on hover tooltip) -->
-                        <td style="padding:0 6px;text-align:left;vertical-align:middle;white-space:nowrap;" title="${escHtml(cleanFullName(t.full_name))}${t.specialty ? ' — ' + escHtml(t.specialty) : ''}">
-                          <span style="font-weight:var(--fw-strong);color:var(--admin-text-main,#0f172a);font-size:12px;">${escHtml(t.nickname)}</span>
+                        <td class="board-group-divider" style="padding:0 6px;text-align:left;vertical-align:middle;white-space:nowrap;" title="${escHtml(cleanFullName(t.full_name))}${t.specialty ? ' — ' + escHtml(t.specialty) : ''}">
+                          <span style="font-weight:400;color:var(--admin-text-main,#0f172a);font-size:12px;">${escHtml(t.nickname)}</span>
                         </td>
 
                         <!-- 4. DoB (Compact DD/MM/YY 12px) -->
@@ -2426,15 +2441,15 @@ export async function renderDashboard(container) {
               <table class="dashboard-academic-table room-table datagrid-table">
                 <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:10;background:var(--hdr-dark, #111111);">
                   <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--quad-c);">ROOM IDENTITY</th>
-                    <th colspan="2" class="super-hdr ${isEditOn ? 'super-hdr-divider' : ''}" style="text-align:center;color:#cccccc;">SPECIFICATION</th>
+                    <th colspan="2" class="super-hdr board-group-divider" style="text-align:center;color:var(--quad-c);">ROOM IDENTITY</th>
+                    <th colspan="2" class="super-hdr ${isEditOn ? 'board-group-divider' : ''}" style="text-align:center;color:var(--admin-header-text, #ffffff);">SPECIFICATION</th>
                     ${isEditOn ? '<th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>' : ''}
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th style="padding:0 6px;text-align:left;white-space:nowrap;">CODE</th>
-                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">ROOM NAME</th>
-                    <th style="padding:0 4px;text-align:center;white-space:nowrap;">CAP</th>
-                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 6px;text-align:left;white-space:nowrap;">TYPE</th>
+                    <th style="padding:0 6px;text-align:center;font-weight:400;white-space:nowrap;">CODE</th>
+                    <th class="board-group-divider" style="padding:0 6px;text-align:center;font-weight:400;white-space:nowrap;">ROOM NAME</th>
+                    <th style="padding:0 4px;text-align:center;font-weight:400;white-space:nowrap;">CAP</th>
+                    <th class="${isEditOn ? 'board-group-divider' : ''}" style="padding:0 6px;text-align:center;font-weight:400;white-space:nowrap;">TYPE</th>
                     ${isEditOn ? '<th style="padding:0 4px;text-align:center;white-space:nowrap;">ACT</th>' : ''}
                   </tr>
                 </thead>

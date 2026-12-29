@@ -555,15 +555,21 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 /* Universal Card & Surface Overrides for Admin Console */
 .card, .glass-card {
   background: var(--fm-bg-panel) !important;
-  border: 1px solid var(--fm-border-subtle) !important;
-  border-radius: var(--fm-radius-md) !important;
-  box-shadow: none !important;
+  border: none !important;
+  border-radius: var(--fm-radius-md, 10px) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
 .card:hover, .glass-card:hover {
-  border-color: var(--fm-border-medium) !important;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
 /* Empty States & Spinners (Universal Centered Loading - Rule 22 / Rule 2.35) */
@@ -2701,7 +2707,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   box-sizing: border-box !important;
   padding: 0 10px !important;
   font-size: 12px !important;
-  border-radius: var(--fm-radius-sm, 6px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   background: var(--fm-bg-input, #111111) !important;
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.12)) !important;
   color: var(--fm-text-primary, #f8fafc) !important;
@@ -2728,7 +2734,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   justify-content: center !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  border-radius: var(--fm-radius-sm, 6px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   box-sizing: border-box !important;
   white-space: nowrap !important;
 }

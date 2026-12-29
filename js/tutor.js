@@ -6351,6 +6351,28 @@ if (typeof document !== 'undefined') {
   let _feSeconds = 0;
   let _feWakeLock = null;
 
+  const SPEAKING_EXAMS = [
+    { key: 'EX-1', label: 'EX-1 — INTERVIEW', sub: '3rd Speaking • 4-Pillar Interview Assessment', testCode: '3SPK_EX1_Interview', isFinal: false },
+    { key: 'EX-2', label: 'EX-2 — TOUR GUIDE', sub: '3rd Speaking • Group Presentation (4-Pillar)', testCode: '3SPK_EX2_TourGuide', isFinal: false },
+    { key: 'EX-3', label: 'EX-3 — CULTURE', sub: '3rd Speaking • Local & International Culture (4-Pillar)', testCode: '3SPK_EX3_Culture', isFinal: false },
+    { key: 'EX-4', label: 'EX-4 — FINAL EXAM', sub: '3rd Speaking • Final Exam 4-Pillar Interview', testCode: 'Final_Exam_3rd_Speaking', isFinal: true }
+  ];
+  let _activeSpeakingExam = SPEAKING_EXAMS[3];
+
+  function parsePillarsFromNotes(raw) {
+    const text = String(raw || '');
+    const pick = (label) => {
+      const m = text.match(new RegExp(`${label}\\s*\\((\\d+(?:\\.\\d+)?)\\s*/\\s*25\\)`, 'i'));
+      return m ? Number(m[1]) : null;
+    };
+    return {
+      fl: pick('Fluency'),
+      gr: pick('Grammar'),
+      lx: pick('(?:Vocabulary|Lexical)'),
+      pr: pick('Pronunciation')
+    };
+  }
+
   function isFinalExamClass(cls) {
     const code = String(cls?.code || '').toUpperCase();
     const name = String(cls?.name || '').toLowerCase();
@@ -7195,11 +7217,33 @@ if (typeof document !== 'undefined') {
         if (markedPresentIds.size > 0) {
           students = students.filter(s => markedPresentIds.has(s.id));
         }
+        const isFinal = Boolean(_activeSpeakingExam?.isFinal);
         const [{ data: feRows }, { data: activeSetting }] = await Promise.all([
-          sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, notes'),
+          isFinal
+            ? sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, notes')
+            : sb.from('student_academic_assessments')
+                .select('student_id, percentage, notes')
+                .eq('step_level', 3)
+                .eq('subject_code', 'SPEAKING')
+                .eq('assessment_key', _activeSpeakingExam.key),
           sb.from('site_settings').select('key, value').eq('key', 'final_exam_active_session').maybeSingle()
         ]);
-        (feRows || []).forEach(r => { feMap[r.student_id] = r; });
+        if (isFinal) {
+          (feRows || []).forEach(r => { feMap[r.student_id] = r; });
+        } else {
+          (feRows || []).forEach(r => {
+            const p = parsePillarsFromNotes(r.notes);
+            feMap[r.student_id] = {
+              student_id: r.student_id,
+              tutor_fluency: p.fl,
+              tutor_grammar: p.gr,
+              tutor_comprehension: p.lx,
+              tutor_pronunciation: p.pr,
+              tutor_total: r.percentage != null ? Number(r.percentage) : null,
+              notes: r.notes || ''
+            };
+          });
+        }
         try {
           if (activeSetting?.value) {
             const parsed = JSON.parse(activeSetting.value);
@@ -7492,18 +7536,41 @@ if (typeof document !== 'undefined') {
 
     async function saveFinalExamRecord(fl, gr, lx, pr, reportText) {
       const sb = await getSupabase();
-      const upsertPayload = {
-        student_id: st.id,
-        batch_id: st.batch_id,
-        tutor_fluency: Number(fl || 0),
-        tutor_grammar: Number(gr || 0),
-        tutor_comprehension: Number(lx || 0),
-        tutor_pronunciation: Number(pr || 0),
-        updated_at: new Date().toISOString()
-      };
-      if (reportText) upsertPayload.notes = reportText;
-      const { error } = await sb.from('student_final_examinations').upsert(upsertPayload, { onConflict: 'student_id' });
-      if (error) throw error;
+      const total = Number(fl || 0) + Number(gr || 0) + Number(lx || 0) + Number(pr || 0);
+      if (_activeSpeakingExam?.isFinal) {
+        const upsertPayload = {
+          student_id: st.id,
+          batch_id: st.batch_id,
+          tutor_fluency: Number(fl || 0),
+          tutor_grammar: Number(gr || 0),
+          tutor_comprehension: Number(lx || 0),
+          tutor_pronunciation: Number(pr || 0),
+          updated_at: new Date().toISOString()
+        };
+        if (reportText) upsertPayload.notes = reportText;
+        const { error } = await sb.from('student_final_examinations').upsert(upsertPayload, { onConflict: 'student_id' });
+        if (error) throw error;
+      } else {
+        const badge = getFeTotalBadge(total);
+        const assessmentPayload = {
+          student_id: st.id,
+          batch_id: st.batch_id,
+          class_id: cls?.id || null,
+          step_level: 3,
+          subject_code: 'SPEAKING',
+          assessment_type: 'PERIODIC_EXAM',
+          assessment_key: _activeSpeakingExam.key,
+          raw_score: total,
+          target_score: 100,
+          percentage: total,
+          grade: badge.grade,
+          notes: reportText || `• Fluency (${Number(fl || 0)}/25):\n• Grammar (${Number(gr || 0)}/25):\n• Vocabulary (${Number(lx || 0)}/25):\n• Pronunciation (${Number(pr || 0)}/25):`,
+          assessed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from('student_academic_assessments').upsert(assessmentPayload, { onConflict: 'student_id,step_level,subject_code,assessment_key' });
+        if (error) throw error;
+      }
       await setFinalExamActivePresence(st, 'IDLE', cls);
     }
 
@@ -7548,7 +7615,7 @@ if (typeof document !== 'undefined') {
               batch: '',
               studentNis: st.nis || '',
               studentName: st.name,
-              testCode: 'Final_Exam_3rd_Speaking',
+              testCode: _activeSpeakingExam?.testCode || 'Final_Exam_3rd_Speaking',
               base64,
               mimeType: cleanMime
             }).then(res => {
@@ -7600,8 +7667,9 @@ if (typeof document !== 'undefined') {
         if (document.getElementById('fe-fb-pr')) document.getElementById('fe-fb-pr').textContent = fbPr || '—';
         updateFeTotal();
         const transcriptTxt = String(data?.data?.student_only_transcript || '').trim();
+        const reportHeading = _activeSpeakingExam?.isFinal ? 'FINAL EXAM REPORT' : `${_activeSpeakingExam.label} REPORT`;
         const lines = [
-          `FINAL EXAM REPORT — ${st.name}`,
+          `${reportHeading} — ${st.name}`,
           `Total Score: ${(Number(fl || 0) + Number(gr || 0) + Number(lx || 0) + Number(pr || 0))}/100`,
           '',
           `• Fluency (${fl ?? 0}/25): ${fbFl}`,
@@ -7804,20 +7872,29 @@ if (typeof document !== 'undefined') {
     }
     if (isFinalExamClass(_selectedClass)) {
       setClassroomDockHidden(false);
+      if (titleEl) titleEl.textContent = `${_selectedClass.name} — EXAMS (EX-1 TO EX-4)`;
       const body = getBodyEl();
       if (body) {
         body.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div id="btn-enter-final-exam" class="desk-final-exam-card">
-              <div>
-                <div class="desk-final-exam-title">FINAL EXAM</div>
-                <div class="desk-final-exam-sub">3rd Speaking • 4-Pillar Interview Assessment</div>
+            ${SPEAKING_EXAMS.map(ex => `
+              <div class="desk-final-exam-card" data-speaking-exam="${ex.key}">
+                <div>
+                  <div class="desk-final-exam-title">${ex.label}</div>
+                  <div class="desk-final-exam-sub">${ex.sub}</div>
+                </div>
+                <div class="desk-final-exam-arrow">→</div>
               </div>
-              <div class="desk-final-exam-arrow">→</div>
-            </div>
+            `).join('')}
           </div>`;
-        document.getElementById('btn-enter-final-exam')?.addEventListener('click', () => {
-          renderFinalExamStudentList(_selectedClass);
+        body.querySelectorAll('[data-speaking-exam]').forEach(card => {
+          card.addEventListener('click', () => {
+            const key = card.getAttribute('data-speaking-exam');
+            const found = SPEAKING_EXAMS.find(x => x.key === key) || SPEAKING_EXAMS[3];
+            _activeSpeakingExam = found;
+            if (titleEl) titleEl.textContent = `${_selectedClass.name} — ${found.label}`;
+            renderFinalExamStudentList(_selectedClass);
+          });
         });
       }
     } else {

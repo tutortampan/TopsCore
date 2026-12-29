@@ -768,20 +768,24 @@ export async function renderDataHealth(container) {
 
     <!-- Confirmation Modal for Recalibration -->
     <div class="modal-backdrop hidden" id="recal-confirm-modal" role="dialog" aria-modal="true">
-      <div class="modal-box" style="max-width: 480px; text-align: center;">
-        <div style="margin-bottom: 1rem; color: var(--grade-c);">${getSvgIcon('zap', 35)}</div>
-        <h3 class="mb-2">Confirm Test Recalibration?</h3>
-        <p class="text-muted text-sm mb-4">
-          This will safely update historical submitted scores, percentages, grades, and student progression using the authoritative grading engine.
-        </p>
-        <div class="p-4 rounded text-left text-xs mb-6" style="background: rgba(255,255,255,0.04); border: 1px solid var(--clr-border);">
-          <div class="mb-1">&bull; <b>Affected Attempts:</b> <span id="modal-affected-count" class="fw-700 text-primary">0</span></div>
-          <div class="mb-1">&bull; <b>Status Transitions:</b> <span id="modal-status-changes" class="fw-700">0</span></div>
-          <div>&bull; <b>Audit Trail:</b> An audit log entry will be permanently recorded.</div>
+      <div class="modal-box" style="max-width:480px;padding:0;border:none;border-radius:10px;overflow:hidden;">
+        <div style="height:40px;padding:0 10px;background:var(--grade-c, #b58900);color:#ffffff;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);color:#ffffff;text-transform:uppercase;letter-spacing:0.04em;">Confirm Test Recalibration?</h3>
         </div>
-        <div class="d-flex gap-3 justify-between">
-          <button class="btn btn-secondary btn-modal-close-left" id="btn-recal-cancel" style="flex:1;">CLOSE</button>
-          <button class="btn btn-tactical" id="btn-recal-confirm-run" style="flex:1; font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
+        <div style="padding:10px;text-align:center;">
+          <div style="margin-bottom:10px;color:var(--grade-c);">${getSvgIcon('zap', 35)}</div>
+          <p class="text-muted text-sm" style="margin:0 0 10px 0;">
+            This will safely update historical submitted scores, percentages, grades, and student progression using the authoritative grading engine.
+          </p>
+          <div style="background:var(--tier-inset, #eef3f6);border-radius:10px;padding:10px;text-align:left;font-size:12px;">
+            <div style="margin-bottom:4px;">&bull; <b>Affected Attempts:</b> <span id="modal-affected-count" class="fw-700 text-primary">0</span></div>
+            <div style="margin-bottom:4px;">&bull; <b>Status Transitions:</b> <span id="modal-status-changes" class="fw-700">0</span></div>
+            <div>&bull; <b>Audit Trail:</b> An audit log entry will be permanently recorded.</div>
+          </div>
+        </div>
+        <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button class="btn btn-modal-close-left" id="btn-recal-cancel" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
+          <button class="btn" id="btn-recal-confirm-run" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
         </div>
       </div>
     </div>

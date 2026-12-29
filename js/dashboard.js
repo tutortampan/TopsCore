@@ -766,6 +766,10 @@ subscribeSsotSync((evt) => {
 
       function updateEducationDropdown() {
         if (!eduSel) return;
+        if (eduSel.tagName !== 'SELECT') {
+          if (!eduSel.value && currentEducation) eduSel.value = currentEducation;
+          return;
+        }
         const y = parseInt(yearInp?.value, 10);
         const m = parseInt(monthSel?.value, 10);
         const d = parseInt(dayInp?.value, 10);
@@ -1017,6 +1021,7 @@ subscribeSsotSync((evt) => {
         };
       }
       if (eduSel) {
+        eduSel.oninput = validateIntroForm;
         eduSel.onchange = validateIntroForm;
       }
       if (birthPlaceInp) {
@@ -2973,8 +2978,34 @@ subscribeSsotSync((evt) => {
       if (typeof renderStudentAttendanceMatrix === 'function') {
         renderStudentAttendanceMatrix(true);
       }
+      renderSpeakingProjectEntryCard();
     }
     window.renderSelectedClassDashboard = renderSelectedClassDashboard;
+
+    function renderSpeakingProjectEntryCard() {
+      const existing = document.getElementById('project-entry-banner');
+      const activeList = window._activeClasses || [];
+      const activeClass = activeList.find(c => c.id === window._selectedClassId) || activeList[0];
+      const code = String(activeClass?.code || '').toUpperCase();
+      const name = String(activeClass?.name || '').toLowerCase();
+      const is3rdSpeaking = code.includes('3SPEAK') || (name.includes('speaking') && (code.includes('3') || Number(activeClass?.levels?.level_number) === 3));
+      if (!is3rdSpeaking) {
+        if (existing) existing.remove();
+        return;
+      }
+      const host = document.getElementById('next-assignment-card') || document.getElementById('hero-assignment-container') || document.getElementById('dashboard-main-content');
+      if (!host) return;
+      if (existing) return;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.id = 'project-entry-banner';
+      card.style.cssText = 'width:100%;height:50px;min-height:50px;margin:10px 0;padding:0 14px;border:none;border-radius:10px;background:#141414;color:#ffffff;font-family:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-sizing:border-box;';
+      card.innerHTML = '<span>PROJECT 1 — INTERVIEW PRACTICE</span><span>OPEN &rarr;</span>';
+      card.addEventListener('click', () => {
+        window.location.href = withInstParam('project.html?project=3SPK-P1-INTERVIEW');
+      });
+      host.parentNode?.insertBefore(card, host.nextSibling);
+    }
 
     function updateClassesBarUI() {
       const activeList = window._activeClasses || [];
@@ -8030,6 +8061,32 @@ subscribeSsotSync((evt) => {
       if (heroRelEl) {
         heroRelEl.textContent = session.religion ? String(session.religion) : '—';
       }
+      const profRelInp = document.getElementById('prof-inp-religion');
+      if (profRelInp && session.religion) {
+        const matchedRel = Array.from(profRelInp.options).find(o => o.value.toLowerCase() === String(session.religion).trim().toLowerCase());
+        if (matchedRel) profRelInp.value = matchedRel.value;
+      }
+      const profEduInp = document.getElementById('prof-inp-education');
+      if (profEduInp) {
+        const EDU_LABEL_MAP = {
+          kindergarten: 'Kindergarten (TK)',
+          elementary: 'Elementary School (SD)',
+          junior_high: 'Junior High School (SMP)',
+          senior_high: 'Senior High School (SMA/SMK)',
+          diploma: 'Diploma Degree (D1–D3)',
+          bachelor: "Bachelor's Degree (S1/D4)",
+          master: "Master's Degree (S2)",
+          doctorate: 'Doctoral Degree (S3)'
+        };
+        const rawEdu = session.education;
+        const cleanEdu = (rawEdu && typeof rawEdu === 'string' && !rawEdu.startsWith('[')) ? rawEdu.trim() : '';
+        profEduInp.value = EDU_LABEL_MAP[cleanEdu.toLowerCase()] || cleanEdu;
+      }
+      const profAddrInp = document.getElementById('prof-inp-address');
+      if (profAddrInp) {
+        const parts = [session.village, session.district, session.city, session.province].filter(Boolean);
+        profAddrInp.value = parts.join(', ');
+      }
       const heroGenderEl = document.getElementById('prof-hero-gender');
       if (heroGenderEl) {
         heroGenderEl.textContent = currentGender === 'female' ? 'Female' : 'Male';
@@ -8203,6 +8260,163 @@ subscribeSsotSync((evt) => {
               </div>
             `;
           }
+
+          function refreshProfileEditTokenLock() {
+            const { canRetake, hasToken, tokens, isExamEligible, daysRemaining } = getPhotoRetakeState();
+            const lockFields = [
+              document.getElementById('prof-inp-dob'),
+              document.getElementById('prof-inp-religion'),
+              document.getElementById('prof-inp-education'),
+              document.getElementById('prof-inp-address'),
+              document.getElementById('btn-save-profile-modal-footer')
+            ];
+            lockFields.forEach(el => {
+              if (!el) return;
+              el.disabled = !canRetake;
+              if (!canRetake) {
+                el.title = isExamEligible
+                  ? `Locked: Weekly cooldown (${daysRemaining}d remaining)`
+                  : 'Locked: Pass an Exam to earn a photo & profile edit token';
+              } else {
+                el.title = hasToken ? `${tokens} token(s) available` : 'Exam passed — edit unlocked';
+              }
+            });
+            const newPhotoBtn = document.getElementById('prof-photo-new-btn');
+            if (newPhotoBtn) {
+              newPhotoBtn.classList.toggle('token-locked', !canRetake);
+              newPhotoBtn.title = canRetake
+                ? (hasToken ? `Change photo & profile (${tokens} token(s) available)` : 'Change photo & profile (Exam Passed)')
+                : 'Locked: Pass an Exam to earn a photo & profile token';
+            }
+            const saveBtn = document.getElementById('btn-save-profile-modal-footer');
+            if (saveBtn) {
+              saveBtn.textContent = canRetake ? 'SAVE' : 'LOCKED';
+            }
+          }
+
+          // Autocomplete dropdowns for #prof-inp-education & #prof-inp-address
+          const EDU_SUGGESTIONS = [
+            'SMAN 1 Mataram', 'SMAN 2 Mataram', 'SMAN 3 Mataram', 'SMAN 4 Mataram', 'SMAN 5 Mataram',
+            'SMAN 1 Selong', 'SMAN 2 Selong', 'SMAN 1 Praya', 'SMAN 1 Gerung', 'SMAN 1 Narmada',
+            'SMAN 1 Aikmel', 'SMAN 1 Masbagik', 'SMAN 1 Pringgabaya', 'SMAN 1 Sakra', 'SMAN 1 Tanjung',
+            'SMKN 1 Mataram', 'SMKN 2 Mataram', 'SMKN 3 Mataram', 'SMKN 4 Mataram', 'SMKN 5 Mataram',
+            'SMKN 1 Selong', 'SMKN 1 Praya', 'SMKN 1 Kuripan', 'SMKN 1 Lingsar', 'SMKN 1 Batulayar',
+            'MAN 1 Mataram', 'MAN 2 Mataram', 'MAN 1 Selong', 'MAN 1 Praya',
+            'SMPN 1 Mataram', 'SMPN 2 Mataram', 'SMPN 1 Selong', 'SMPN 1 Praya',
+            'Universitas Mataram (UNRAM)', 'UIN Mataram', 'Universitas Pendidikan Mandalika (UNDIKMA)',
+            'Universitas Muhammadiyah Mataram (UMMAT)', 'Universitas Islam Al-Azhar (UNIZAR)',
+            'Universitas Bumigora (UBG)', 'Poltekpar Lombok', 'STMIK Lombok', 'STIE AMM Mataram',
+            'Universitas Hamzanwadi', 'Universitas Gunung Rinjani', 'Universitas Qamarul Huda',
+            'Universitas Nahdlatul Wathan', 'Senior High School (SMA/SMK)', 'Junior High School (SMP)',
+            'Diploma Degree (D1–D3)', "Bachelor's Degree (S1/D4)"
+          ];
+
+          const eduInp = document.getElementById('prof-inp-education');
+          const eduList = document.getElementById('prof-education-suggestions');
+          if (eduInp && eduList && !eduInp._hasAutoBound) {
+            eduInp._hasAutoBound = true;
+            const renderEdu = (qRaw) => {
+              const q = String(qRaw || '').trim().toLowerCase();
+              if (!q) { eduList.classList.add('hidden'); eduList.innerHTML = ''; return; }
+              const matches = EDU_SUGGESTIONS.filter(s => s.toLowerCase().includes(q)).slice(0, 8);
+              if (!matches.length) { eduList.classList.add('hidden'); eduList.innerHTML = ''; return; }
+              eduList.innerHTML = matches.map(m =>
+                `<button type="button" class="intro-address-suggestion-item" data-val="${escapeHtml(m)}"><span class="intro-address-suggestion-main">${escapeHtml(m)}</span></button>`
+              ).join('');
+              eduList.classList.remove('hidden');
+              eduList.querySelectorAll('.intro-address-suggestion-item').forEach(btn => {
+                btn.onclick = () => {
+                  eduInp.value = btn.dataset.val || '';
+                  eduList.classList.add('hidden');
+                };
+              });
+            };
+            eduInp.addEventListener('input', () => renderEdu(eduInp.value));
+            eduInp.addEventListener('blur', () => setTimeout(() => eduList.classList.add('hidden'), 180));
+          }
+
+          const adrInp = document.getElementById('prof-inp-address');
+          const adrList = document.getElementById('prof-address-suggestions');
+          if (adrInp && adrList && !adrInp._hasAutoBound) {
+            adrInp._hasAutoBound = true;
+            if (!window._profAddressIndex) {
+              const idx = [];
+              if (typeof NTB_DISTRICTS_AND_VILLAGES !== 'undefined') {
+                Object.entries(NTB_DISTRICTS_AND_VILLAGES).forEach(([cityRaw, distMap]) => {
+                  const cityFmt = typeof formatCityDistrict === 'function' ? formatCityDistrict(cityRaw) : cityRaw;
+                  Object.entries(distMap || {}).forEach(([distRaw, villages]) => {
+                    const distFmt = typeof formatDistrictName === 'function' ? formatDistrictName(distRaw) : distRaw;
+                    (villages || []).forEach(villRaw => {
+                      const villFmt = typeof formatVillageName === 'function' ? formatVillageName(villRaw) : villRaw;
+                      idx.push({
+                        main: `${villFmt}, ${distFmt}`,
+                        sub: `${cityFmt}, West Nusa Tenggara`,
+                        display: `${villFmt}, ${distFmt}\n${cityFmt}, West Nusa Tenggara`,
+                        search: `${villRaw} ${villFmt} ${distRaw} ${distFmt} ${cityRaw} ${cityFmt} ntb west nusa tenggara`.toLowerCase(),
+                        province: 'West Nusa Tenggara', city: cityRaw, district: distRaw, village: villRaw, priority: 1
+                      });
+                    });
+                  });
+                });
+              }
+              if (typeof INDONESIA_REGIONS !== 'undefined') {
+                Object.entries(INDONESIA_REGIONS).forEach(([provRaw, cities]) => {
+                  const provFmt = typeof formatProvinceName === 'function' ? formatProvinceName(provRaw) : provRaw;
+                  (cities || []).forEach(cityRaw => {
+                    const cityFmt = typeof formatCityDistrict === 'function' ? formatCityDistrict(cityRaw) : cityRaw;
+                    idx.push({
+                      main: cityFmt,
+                      sub: provFmt,
+                      display: `${cityFmt}\n${provFmt}`,
+                      search: `${cityRaw} ${cityFmt} ${provRaw} ${provFmt}`.toLowerCase(),
+                      province: provRaw, city: cityRaw, district: cityFmt, village: 'Other', priority: 2
+                    });
+                  });
+                });
+              }
+              window._profAddressIndex = idx;
+            }
+            const renderAdr = (qRaw) => {
+              const q = String(qRaw || '').trim().toLowerCase();
+              if (q.length < 2) { adrList.classList.add('hidden'); adrList.innerHTML = ''; return; }
+              const tokens = q.split(/\s+/).filter(Boolean);
+              const matches = [];
+              for (const item of window._profAddressIndex) {
+                if (tokens.every(t => item.search.includes(t))) {
+                  matches.push(item);
+                  if (matches.length >= 10) break;
+                }
+              }
+              if (!matches.length) {
+                adrList.innerHTML = `<div class="intro-address-suggestion-empty">No matching address found</div>`;
+                adrList.classList.remove('hidden');
+                return;
+              }
+              adrList.innerHTML = matches.map((item, i) => `
+                <button type="button" class="intro-address-suggestion-item" data-idx="${i}">
+                  <span class="intro-address-suggestion-main">${escapeHtml(item.main)}</span>
+                  <span class="intro-address-suggestion-sub">${escapeHtml(item.sub)}</span>
+                </button>
+              `).join('');
+              adrList.classList.remove('hidden');
+              adrList.querySelectorAll('.intro-address-suggestion-item').forEach(btn => {
+                btn.onclick = () => {
+                  const picked = matches[parseInt(btn.dataset.idx, 10)];
+                  if (!picked) return;
+                  adrInp.value = picked.display;
+                  if (profProvSel) profProvSel.value = picked.province;
+                  if (profCitySel) profCitySel.value = picked.city;
+                  if (profDistInp) profDistInp.value = picked.district;
+                  if (profVillInp) profVillInp.value = picked.village;
+                  adrList.classList.add('hidden');
+                };
+              });
+            };
+            adrInp.addEventListener('input', () => renderAdr(adrInp.value));
+            adrInp.addEventListener('blur', () => setTimeout(() => adrList.classList.add('hidden'), 180));
+          }
+
+          refreshProfileEditTokenLock();
 
           // Photo Retake Gating: Photo Token (bypasses cooldown) OR Exam Completion + 7-Day Cooldown
           refreshPhotoRetakeUI();
@@ -8401,12 +8615,24 @@ subscribeSsotSync((evt) => {
         });
       }
 
-      // Save Profile Changes Handler (DOB, Address & Recalculated Education)
+      // Save Profile Changes Handler (Gated by Photo/Profile Token earned from passing an Exam)
       const saveProfileBtn = document.getElementById('btn-save-profile-modal-footer');
       if (saveProfileBtn && !saveProfileBtn._hasClickListener) {
         saveProfileBtn._hasClickListener = true;
         saveProfileBtn.addEventListener('click', async () => {
+          const { canRetake, isExamEligible, isOnCooldown, daysRemaining } = getPhotoRetakeState();
+          if (!canRetake) {
+            if (isExamEligible && isOnCooldown) {
+              showToast(`Profile edit cooldown active: Available in ${daysRemaining} day(s).`, 'warning');
+            } else {
+              showToast('Profile edit locked: Pass an Exam to earn a photo & profile edit token.', 'warning');
+            }
+            return;
+          }
           const dobVal = profDobInp?.value || '';
+          const relVal = document.getElementById('prof-inp-religion')?.value?.trim() || '';
+          const eduVal = document.getElementById('prof-inp-education')?.value?.trim() || '';
+          const addrVal = document.getElementById('prof-inp-address')?.value?.trim() || '';
           const provVal = profProvSel?.value || '';
           const cityVal = profCitySel?.value || '';
           const distVal = profDistInp?.value?.trim() || '';
@@ -8421,11 +8647,32 @@ subscribeSsotSync((evt) => {
               updated_at: new Date().toISOString()
             };
             if (dobVal) updatePayload.birth_date = dobVal;
-            if (autoEduTier) updatePayload.education = autoEduTier;
-            if (provVal) updatePayload.province = provVal;
-            if (cityVal) updatePayload.city = cityVal;
-            updatePayload.district = distVal;
-            updatePayload.village = villVal;
+            if (relVal) updatePayload.religion = relVal;
+            if (eduVal) updatePayload.education = eduVal;
+            else if (autoEduTier) updatePayload.education = autoEduTier;
+            if (addrVal && !provVal) {
+              const ap = addrVal.replace(/\n/g, ',').split(',').map(s => s.trim()).filter(Boolean);
+              if (ap[0]) updatePayload.village = ap[0];
+              if (ap[1]) updatePayload.district = ap[1];
+              if (ap[2]) updatePayload.city = ap[2];
+              if (ap[3]) updatePayload.province = ap[3];
+            } else if (provVal || cityVal) {
+              if (provVal) updatePayload.province = provVal;
+              if (cityVal) updatePayload.city = cityVal;
+              if (distVal) updatePayload.district = distVal;
+              if (villVal) updatePayload.village = villVal;
+            }
+
+            // Consume 1 photo & profile edit token upon saving
+            if (currentPhotoRetakeTokens > 0) {
+              const nextTokens = Math.max(0, currentPhotoRetakeTokens - 1);
+              updatePayload.photo_retake_tokens = nextTokens;
+              currentPhotoRetakeTokens = nextTokens;
+              session.photo_retake_tokens = nextTokens;
+            } else {
+              localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
+              session.photo_retake_eligible = false;
+            }
 
             const { error } = await sb.from('students').update(updatePayload).eq('id', session.student_id);
             if (error) {
@@ -8437,11 +8684,13 @@ subscribeSsotSync((evt) => {
               session.birth_date = dobVal;
               session.dob = dobVal;
             }
-            if (autoEduTier) session.education = autoEduTier;
-            if (provVal) session.province = provVal;
-            if (cityVal) session.city = cityVal;
-            session.district = distVal;
-            session.village = villVal;
+            if (relVal) session.religion = relVal;
+            if (eduVal) session.education = eduVal;
+            else if (autoEduTier) session.education = autoEduTier;
+            if (updatePayload.village !== undefined) session.village = updatePayload.village;
+            if (updatePayload.district !== undefined) session.district = updatePayload.district;
+            if (updatePayload.city !== undefined) session.city = updatePayload.city;
+            if (updatePayload.province !== undefined) session.province = updatePayload.province;
 
             setStudentSession(session);
 

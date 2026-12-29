@@ -550,128 +550,128 @@
           <h3 id="profile-modal-title">PROFILE</h3>
         </div>
 
-        <!-- Student Academic CV Body (Zero-Scroll Single Page) -->
-        <div class="profile-cv-body">
-          <!-- Student Top Identity: Name & Course Metadata (Directly below Title Area) -->
+        <!-- Student Academic Profile Body (Unified with Profile Setup Visual Family) -->
+        <div class="profile-cv-body profile-unified-body">
+          <!-- Preserved student identity metadata for JS state compatibility -->
           <div class="profile-cv-top-name-wrap">
             <h4 class="profile-student-name" id="prof-student-name">—</h4>
-            <div class="profile-metadata-sentence" id="prof-metadata-sentence">—</div>
-            <!-- Preserved for JS state compatibility -->
+            <div class="profile-metadata-sentence hidden" id="prof-metadata-sentence" style="display:none !important;">—</div>
             <span class="hidden" id="prof-meta-campus" style="display:none !important;">—</span>
             <span class="hidden" id="prof-meta-program" style="display:none !important;">—</span>
             <span class="hidden" id="prof-meta-batch" style="display:none !important;">—</span>
             <span class="prof-meta-org-text hidden" id="prof-org-meta" style="display:none !important;">—</span>
           </div>
 
-          <!-- CV Hero Card: 10px Spacing & 3x4 Portrait Photo Flush with Biodata -->
-          <div class="profile-cv-card profile-cv-hero">
-            <div class="profile-avatar-wrap profile-avatar-wrap-3x4" id="avatar-container" title="Click to upload profile photo">
-              <span id="prof-avatar-crown" class="avatar-crown-badge hidden" title="Batch Champion"></span>
-              <div id="avatar-img-wrapper" class="profile-avatar-3x4">
-                <span id="avatar-icon" class="avatar-icon-svg"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
-                <img id="prof-photo-img" class="hidden" referrerpolicy="no-referrer" alt="Profile Photo" />
+          <!-- Top 2-Box Photo Row (Replaces Mister/Miss Gender Cards): Current 3:4 | + New Photo -->
+          <div class="profile-photo-pair-row">
+            <div class="profile-photo-slot-card">
+              <div class="profile-avatar-wrap profile-avatar-wrap-3x4 profile-slot-frame" id="avatar-container" title="Current profile photo">
+                <span id="prof-avatar-crown" class="avatar-crown-badge hidden" title="Batch Champion"></span>
+                <div id="avatar-img-wrapper" class="profile-avatar-3x4">
+                  <span id="avatar-icon" class="avatar-icon-svg"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+                  <img id="prof-photo-img" class="hidden" referrerpolicy="no-referrer" alt="Profile Photo" />
+                </div>
+                <div class="profile-avatar-camera hidden" id="prof-camera-badge" style="display:none !important;"></div>
               </div>
-              <div class="profile-avatar-camera" id="prof-camera-badge" title="Retake photo via camera (Exam Passed)">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-              </div>
+              <span class="profile-photo-slot-label">Current Photo</span>
             </div>
-
-            <!-- Stacked Biodata beside Photo: DoB -> Age -> Rel -> Adr -->
-            <div class="profile-cv-hero-details">
-              <div class="profile-hero-meta-table">
-                <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">DoB:</span>
-                  <span class="profile-meta-val" id="prof-hero-dob">—</span>
-                </div>
-                <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">Age:</span>
-                  <span class="profile-meta-val" id="prof-hero-age">—</span>
-                </div>
-                <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">Rel:</span>
-                  <span class="profile-meta-val" id="prof-hero-rel">—</span>
-                </div>
-                <div class="profile-hero-meta-row prof-adr-row">
-                  <span class="profile-meta-lbl">Adr:</span>
-                  <span class="profile-meta-val prof-meta-adr-val" id="prof-hero-adr" title="Residential Address">—</span>
-                </div>
-                <span class="hidden" id="prof-hero-gender" style="display:none !important;"></span>
-                <input type="hidden" id="prof-inp-dob" />
-                <span class="hidden" id="prof-hero-dob-age" style="display:none !important;"></span>
-                <span class="hidden" id="prof-age-display" style="display:none !important;"></span>
+            <button type="button" class="profile-photo-slot-card profile-photo-new-btn" id="prof-photo-new-btn" onclick="document.getElementById('avatar-container')?.click();" title="Click to replace photo">
+              <div class="profile-slot-frame profile-slot-empty">
+                <span class="profile-slot-plus">+</span>
+                <span class="profile-slot-hint">New Photo</span>
               </div>
-              <!-- Preserved for JS state compatibility -->
-              <span id="prof-gender-text" class="hidden" style="display:none !important;"></span>
-              <span id="prof-dob-display" class="hidden" style="display:none !important;"></span>
-              <span id="prof-title-text" class="hidden" style="display:none !important;"></span>
-              <span id="prof-gender-badge" class="hidden" style="display:none !important;"></span>
-              <span id="prof-gender-display" class="hidden" style="display:none !important;"></span>
-              <span id="prof-student-class" class="hidden" style="display:none !important;"></span>
-              <span id="prof-student-batch" class="hidden" style="display:none !important;"></span>
-              <span id="prof-student-prog" class="hidden" style="display:none !important;"></span>
-            </div>
+              <span class="profile-photo-slot-label">Change Photo</span>
+            </button>
           </div>
 
-          <!-- Section 1: EDUCATION (With Section Divider, Centered Info & Zero Lock Icon) -->
-          <div class="profile-section-divider-wrap">
-            <div class="profile-section-divider-title">EDUCATION</div>
+          <!-- Section 1: DATE & PLACE OF BIRTH -->
+          <div class="intro-section-header">
+            <div class="intro-group-title">DATE &amp; PLACE OF BIRTH</div>
           </div>
-          <div class="profile-cv-card profile-education-card-outer">
-            <div class="profile-edu-centered-row">
-              <span class="profile-edu-title" id="prof-edu-title">Senior High School (SMA/SMK)</span>
-            </div>
-            <!-- Preserved for JS state compatibility -->
-            <div id="prof-education-timeline" class="hidden" style="display:none !important;"></div>
+          <div class="profile-unified-split">
+            <input type="date" class="profile-unified-field profile-unified-input" id="prof-inp-dob" aria-label="Date of Birth" />
+            <div class="profile-unified-field profile-unified-field-sm" id="prof-hero-age">—</div>
+          </div>
+          <span class="hidden" id="prof-hero-dob" style="display:none !important;"></span>
+          <span class="hidden" id="prof-hero-gender" style="display:none !important;"></span>
+          <span class="hidden" id="prof-hero-dob-age" style="display:none !important;"></span>
+          <span class="hidden" id="prof-age-display" style="display:none !important;"></span>
+          <span id="prof-gender-text" class="hidden" style="display:none !important;"></span>
+          <span id="prof-dob-display" class="hidden" style="display:none !important;"></span>
+          <span id="prof-title-text" class="hidden" style="display:none !important;"></span>
+          <span id="prof-gender-badge" class="hidden" style="display:none !important;"></span>
+          <span id="prof-gender-display" class="hidden" style="display:none !important;"></span>
+          <span id="prof-student-class" class="hidden" style="display:none !important;"></span>
+          <span id="prof-student-batch" class="hidden" style="display:none !important;"></span>
+          <span id="prof-student-prog" class="hidden" style="display:none !important;"></span>
+
+          <!-- Section 2: RELIGION -->
+          <div class="intro-section-header">
+            <div class="intro-group-title">RELIGION</div>
+          </div>
+          <select class="profile-unified-field profile-unified-input" id="prof-inp-religion" aria-label="Religion">
+            <option value="">Select religion…</option>
+            <option value="Islam">Islam</option>
+            <option value="Christian">Christian</option>
+            <option value="Catholic">Catholic</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Buddhist">Buddhist</option>
+            <option value="Confucian">Confucian</option>
+          </select>
+          <span class="hidden" id="prof-hero-rel" style="display:none !important;"></span>
+
+          <!-- Section 3: EDUCATION -->
+          <div class="intro-section-header">
+            <div class="intro-group-title">EDUCATION</div>
+          </div>
+          <div class="intro-address-wrap profile-autocomplete-wrap">
+            <input type="text" class="profile-unified-field profile-unified-input" id="prof-inp-education" placeholder="School or campus name" autocomplete="organization" aria-label="School or Campus Name" />
+            <div id="prof-education-suggestions" class="intro-address-suggestions hidden" role="listbox"></div>
+          </div>
+          <span class="hidden" id="prof-edu-title" style="display:none !important;"></span>
+          <div id="prof-education-timeline" class="hidden" style="display:none !important;"></div>
+
+          <!-- Section 4: ADDRESS -->
+          <div class="intro-section-header">
+            <div class="intro-group-title">ADDRESS</div>
+          </div>
+          <div class="intro-address-wrap profile-autocomplete-wrap">
+            <textarea rows="2" class="profile-unified-field profile-unified-input profile-unified-textarea" id="prof-inp-address" placeholder="Village, district, city, province" aria-label="Address"></textarea>
+            <div id="prof-address-suggestions" class="intro-address-suggestions hidden" role="listbox"></div>
+          </div>
+          <span class="hidden" id="prof-hero-adr" style="display:none !important;"></span>
+
+          <!-- Hidden compatibility containers for Classes & Address -->
+          <div class="hidden" style="display:none !important;">
+            <table class="profile-classes-table"><tbody id="prof-classes-list-body"></tbody></table>
+            <span id="prof-info-village"></span><span id="prof-info-district"></span><span id="prof-info-city"></span><span id="prof-info-province"></span>
+            <span id="prof-addr-province"></span><span id="prof-addr-city"></span><span id="prof-addr-district"></span><span id="prof-addr-village"></span>
+            <span id="prof-domicile-display"></span>
+            <select id="prof-sel-province"></select><select id="prof-sel-city"></select>
+            <input type="hidden" id="prof-inp-district" /><input type="hidden" id="prof-inp-village" />
           </div>
 
-          <!-- Section 2: CLASSES (Replacing Address Section) -->
-          <div class="profile-section-divider-wrap">
-            <div class="profile-section-divider-title">CLASSES</div>
+          <!-- Section 5: SECURITY (Right below ADDRESS) -->
+          <div class="intro-section-header">
+            <div class="intro-group-title">SECURITY</div>
           </div>
-          <div class="profile-cv-card profile-classes-card-outer">
-            <table class="profile-classes-table">
-              <tbody id="prof-classes-list-body">
-                <!-- Dynamically populated via renderProfileClassesList -->
-              </tbody>
-            </table>
-            <!-- Preserved compatibility elements -->
-            <span id="prof-info-village" class="hidden" style="display:none !important;"></span>
-            <span id="prof-info-district" class="hidden" style="display:none !important;"></span>
-            <span id="prof-info-city" class="hidden" style="display:none !important;"></span>
-            <span id="prof-info-province" class="hidden" style="display:none !important;"></span>
-            <span id="prof-addr-province" class="hidden" style="display:none !important;"></span>
-            <span id="prof-addr-city" class="hidden" style="display:none !important;"></span>
-            <span id="prof-addr-district" class="hidden" style="display:none !important;"></span>
-            <span id="prof-addr-village" class="hidden" style="display:none !important;"></span>
-            <span id="prof-domicile-display" class="hidden" style="display:none !important;"></span>
-            <select id="prof-sel-province" class="hidden" style="display:none !important;"></select>
-            <select id="prof-sel-city" class="hidden" style="display:none !important;"></select>
-            <input type="hidden" id="prof-inp-district" />
-            <input type="hidden" id="prof-inp-village" />
-          </div>
-
-          <!-- Section 3: SECURITY (With Section Divider & Outside Title) -->
-          <div class="profile-section-divider-wrap">
-            <div class="profile-section-divider-title">SECURITY</div>
-          </div>
-          <div class="profile-cv-card profile-security-card" id="profile-security-card">
-            <div class="profile-security-row">
-              <div class="profile-security-left">
-                <div class="profile-security-icon" id="prof-security-icon">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                </div>
-                <div class="profile-pin-box" id="prof-pin-box" title="Your Personal Security PIN">
-                  <span id="prof-pin-display">1234</span>
-                </div>
+          <div class="profile-unified-field profile-security-inline" id="profile-security-card">
+            <div class="profile-security-left">
+              <div class="profile-security-icon" id="prof-security-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               </div>
-              <button type="button" class="btn btn-primary btn-sm btn-open-pin-modal" id="btn-open-change-pin">CHANGE PIN</button>
+              <div class="profile-pin-box" id="prof-pin-box" title="Your Personal Security PIN">
+                <span id="prof-pin-display">1234</span>
+              </div>
             </div>
+            <button type="button" class="btn btn-primary btn-sm btn-open-pin-modal" id="btn-open-change-pin">CHANGE PIN</button>
           </div>
         </div>
 
-        <!-- Dedicated 60px Modal Footer (Clean Single Action: CLOSE in Bottom-Left) -->
+        <!-- Dedicated 50px Modal Footer (CLOSE red left | SAVE var(--grade-a) right) -->
         <div class="profile-modal-footer">
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-profile-modal-footer">CLOSE</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-profile-modal-footer">SAVE</button>
         </div>
         </div>
       </div>
@@ -714,8 +714,10 @@
     <!-- Onboarding Pop-up: Setup Profile (Gender Choices + DOB + Address + Education) -->
     <div class="modal-backdrop hidden" id="introduce-setup-modal" role="dialog" aria-modal="true" aria-labelledby="intro-setup-title">
       <div class="modal-box introduce-setup-box">
+        <div class="modal-header intro-modal-header">
+          <h2 id="intro-setup-title" class="intro-modal-title">PROFILE SETUP</h2>
+        </div>
         <div class="setup-modal-body">
-          <h2 id="intro-setup-title" class="sr-only">Profile Setup</h2>
           <span class="intro-student-name hidden" id="intro-student-name"></span>
           <div id="intro-missing-banner" class="hidden" style="margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid rgba(var(--grade-a-rgb),0.45);background:rgba(var(--grade-a-rgb),0.1);color:var(--clr-text-1);font-size:12px;line-height:1.4;"></div>
 
@@ -801,17 +803,7 @@
             <div class="intro-group-header">
               <div class="intro-group-title">EDUCATION</div>
             </div>
-            <select id="intro-education-level" class="form-control intro-select" title="Highest Education">
-              <option value="" disabled selected>Select highest education…</option>
-              <option value="kindergarten">Kindergarten (TK)</option>
-              <option value="elementary">Elementary School (SD)</option>
-              <option value="junior_high">Junior High School (SMP)</option>
-              <option value="senior_high">Senior High School (SMA/SMK)</option>
-              <option value="diploma">Diploma Degree (D1–D3)</option>
-              <option value="bachelor">Bachelor's Degree (S1/D4)</option>
-              <option value="master">Master's Degree (S2)</option>
-              <option value="doctorate">Doctoral Degree (S3)</option>
-            </select>
+            <input type="text" id="intro-education-level" class="form-control intro-input" placeholder="School or campus name" title="School or Campus Name" autocomplete="organization" />
           </div>
 
           <!-- Address Search + Autocomplete Suggestions (With ADDRESS Section Theme Divider) -->

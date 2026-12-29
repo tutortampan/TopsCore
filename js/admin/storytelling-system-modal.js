@@ -87,14 +87,11 @@ export async function openStorytellingSystemModal(options = {}) {
 
   overlay.innerHTML = `
     <div style="width:100%; max-width:640px; background:var(--hdr-dark); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.35); border-radius:10px; box-shadow:0 24px 60px rgba(0,0,0,0.65); overflow:hidden; display:flex; flex-direction:column;">
-      <div style="height:50px; padding:0 10px; background:var(--hdr-dark); border-bottom:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:space-between;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:10px; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); color:var(--quad-c);">
-            ${getSvgIcon('settings', 16)}
-          </span>
-          <span style="font-size:14px; font-weight:var(--fw-strong); color:#f8fafc;">Storytelling System — ${escapeHtml(className)}</span>
-        </div>
-        <button type="button" id="stt-sys-close" style="width:30px; height:30px; border-radius:10px; border:none; background:var(--dark-chrome, #222222); color:#94a3b8; cursor:pointer; font-size:16px; font-weight:var(--fw-strong);">&times;</button>
+      <div style="height:40px; padding:0 10px; background:var(--hdr-dark); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <span style="font-size:14px; font-weight:var(--fw-strong); color:#ffffff;">Storytelling System — ${escapeHtml(className)}</span>
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:10px; color:#ffffff;">
+          ${getSvgIcon('settings', 16)}
+        </span>
       </div>
 
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px;">
@@ -170,7 +167,6 @@ export async function openStorytellingSystemModal(options = {}) {
   document.body.appendChild(overlay);
 
   const close = () => overlay.remove();
-  overlay.querySelector('#stt-sys-close')?.addEventListener('click', close);
   overlay.querySelector('#stt-sys-cancel')?.addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
 

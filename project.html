@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <meta name="googlebot" content="notranslate">
+  <meta name="robots" content="notranslate">
+  <meta http-equiv="Content-Language" content="en">
+  <title>TopsCore — Speaking Project</title>
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var instParam = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+        var isScoped = instParam === 'CEC' || instParam === 'TOP';
+        var raw = isScoped
+          ? (sessionStorage.getItem('topscore_session_' + instParam) || localStorage.getItem('topscore_session_' + instParam) || sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'))
+          : (sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'));
+        var sess = raw ? JSON.parse(raw) : null;
+        var inst = (isScoped ? instParam : (sess && String(sess.institution_name || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC'));
+        document.documentElement.setAttribute('data-institution', inst);
+        document.documentElement.setAttribute('data-theme', 'light');
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    html, body { background-color: #333333; color: #111111; margin: 0; padding: 0; }
+    html[data-theme="light"][data-institution="CEC"], html[data-theme="light"][data-institution="CEC"] body { background-color: #333333 !important; }
+    html[data-theme="light"][data-institution="TOP"], html[data-theme="light"][data-institution="TOP"] body { background-color: #032f49 !important; }
+  </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preload" href="./js/vendor/supabase.js" as="script">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261229_v445">
+  <link rel="stylesheet" href="css/project.min.css?v=20261229_v445">
+</head>
+<body class="project-body notranslate" translate="no">
+
+  <!-- Top Header Bar (50px) -->
+  <header class="project-topbar">
+    <button type="button" class="project-back-btn" id="btn-project-back" aria-label="Back to Lobby">
+      <span>&larr;</span>
+      <span>Lobby</span>
+    </button>
+    <div class="project-topbar-center">
+      <h1 class="project-topbar-title" id="project-header-title">Interview Practice</h1>
+    </div>
+    <div class="project-student-chip" id="project-student-name">Student</div>
+  </header>
+
+  <!-- Step Navigation Tabs (40px) -->
+  <nav class="project-tabs" id="project-tabs" aria-label="Project steps">
+    <button type="button" class="project-tab is-active" data-step="passion_5w1h">
+      <span class="project-tab-dot" data-dot="passion_5w1h"></span>
+      <span>1. Passion &amp; Ambition</span>
+    </button>
+    <button type="button" class="project-tab" data-step="cv_maker">
+      <span class="project-tab-dot" data-dot="cv_maker"></span>
+      <span>2. CV Maker</span>
+    </button>
+    <button type="button" class="project-tab" data-step="cover_letter">
+      <span class="project-tab-dot" data-dot="cover_letter"></span>
+      <span>3. Cover Letter</span>
+    </button>
+    <button type="button" class="project-tab" data-step="interview_prep">
+      <span class="project-tab-dot" data-dot="interview_prep"></span>
+      <span>4. Interview</span>
+    </button>
+  </nav>
+
+  <!-- Active Stage Container -->
+  <main class="project-stage" id="project-stage">
+    <div class="project-card">
+      <div class="project-card-body">
+        <p class="project-muted">Loading workspace...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="project-toast" id="project-toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/vendor/supabase.js"></script>
+  <script type="module" src="./js/project.js"></script>
+</body>
+</html>

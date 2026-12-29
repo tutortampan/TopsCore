@@ -3492,7 +3492,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             answerArea = document.createElement('div');
             answerArea.id = 'answer-container-mc';
             answerArea.className = 'w-full flex flex-col';
-            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: none;';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08); backdrop-filter: none;';
             main.appendChild(answerArea);
 
             renderMC(answerArea, row, savedAnswer, snap);
@@ -3501,7 +3501,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             answerArea = document.createElement('div');
             answerArea.id = 'answer-container-chips';
             answerArea.className = 'w-full flex flex-col';
-            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: none;';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08); backdrop-filter: none;';
             main.appendChild(answerArea);
 
             renderPhraseChips(answerArea, row, savedAnswer, snap);
@@ -5481,7 +5481,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         return;
       }
 
-      document.getElementById('submit-modal')?.classList.add('hidden');
       doSubmit(false);
     }
 
@@ -5576,45 +5575,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       if (window.toggleMatrixPopup) window.toggleMatrixPopup(false);
       saveCurrentAnswer();
       openSubmitModal();
-    });
-
-    document.getElementById('cancel-submit-btn')?.addEventListener('click', (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-    });
-
-    document.getElementById('cancel-ready-btn')?.addEventListener('click', (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-    });
-
-    document.getElementById('close-submit-modal-btn')?.addEventListener('click', (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-    });
-
-    document.getElementById('confirm-submit-btn')?.addEventListener('click', async (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-      await doSubmit(false);
-    });
-
-    document.getElementById('btn-jump-incomplete-action')?.addEventListener('click', (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-      jumpToNextUnanswered();
-    });
-
-    document.getElementById('danger-submit-btn')?.addEventListener('click', async (e) => {
-      e?.preventDefault();
-      e?.stopPropagation();
-      document.getElementById('submit-modal')?.classList.add('hidden');
-      await doSubmit(false);
     });
 
     document.getElementById('global-submit-btn')?.addEventListener('click', () => {

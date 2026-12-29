@@ -2885,47 +2885,45 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
 // ─── Theme Institution & Program Assignment Modal ────────────
 function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProgGroups, assignSet, onSave) {
   const modal = document.createElement('div');
+  modal.id = 'vault-theme-assign-modal';
   modal.className = 'modal-backdrop modal-z-1000';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.innerHTML = `
-    <div class="modal-box" style="max-width: 560px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
-        <div>
-          <h3 style="margin:0; font-size: 16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc);">${getSvgIcon('building', 16)} Assign Theme to Programs</h3>
-          <div style="font-size:12px; color:var(--quad-c); margin-top:2px;">Theme: <strong>${escapeHtml(themeName)}</strong> (${escapeHtml(themeCode)}) &bull; Level ${targetLevel}</div>
+    <div class="modal-box" style="max-width:560px;background:var(--tier-card, #ffffff);border:none;border-radius:10px;padding:0;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+      <div style="height:40px;padding:0 10px;background:var(--hdr-dark, #111111);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);color:#ffffff;text-transform:uppercase;letter-spacing:0.04em;">Assign Theme to Programs</h3>
+        <span style="color:#ffffff;display:flex;align-items:center;">${getSvgIcon('building', 16)}</span>
+      </div>
+      <div style="padding:10px;">
+        <div style="font-size:12px;color:#475569;margin-bottom:10px;">
+          Theme: <strong style="color:#141414;">${escapeHtml(themeName)}</strong> (${escapeHtml(themeCode)}) &bull; Level ${targetLevel}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;">
+          ${instProgGroups.map(g => `
+            <div style="background:var(--tier-inset, #eef3f6);border:none;border-radius:10px;padding:10px;">
+              <div style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;color:#141414;margin-bottom:10px;letter-spacing:0.5px;">
+                ${escapeHtml(g.inst.name || g.inst.code)}
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:10px;">
+                ${g.programs.map(p => {
+                  const assignKey = `${themeCode}_${targetLevel}_${p.id}`;
+                  const checked = assignSet.has(assignKey);
+                  return `
+                    <label style="display:flex;align-items:center;gap:10px;background:var(--tier-card, #ffffff);border:none;padding:10px;border-radius:10px;cursor:pointer;font-size:12px;color:#141414;font-weight:var(--fw-strong);">
+                      <input type="checkbox" class="cb-theme-assign-prog" data-prog-id="${p.id}" data-prog-name="${escapeHtml(p.name)}" ${checked ? 'checked' : ''} style="accent-color:var(--grade-a);width:20px;height:20px;cursor:pointer;">
+                      <span>${escapeHtml(p.name)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
         </div>
       </div>
-
-      <p style="font-size: 12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:10px;">
-        Specify which Institution and Program uses this theme. All topics under this theme automatically inherit these assignments.
-      </p>
-
-      <div style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto; padding-right:4px;">
-        ${instProgGroups.map(g => `
-          <div style="background:var(--dark-chrome); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 10px;">
-            <div style="font-size: 12px; font-weight:var(--fw-strong); text-transform:uppercase; color:#a5b4fc; margin-bottom:8px; letter-spacing:0.5px;">
-              ${escapeHtml(g.inst.name || g.inst.code)}
-            </div>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:8px;">
-              ${g.programs.map(p => {
-                const assignKey = `${themeCode}_${targetLevel}_${p.id}`;
-                const checked = assignSet.has(assignKey);
-                return `
-                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:10px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:var(--fw-strong);">
-                    <input type="checkbox" class="cb-theme-assign-prog" data-prog-id="${p.id}" data-prog-name="${escapeHtml(p.name)}" ${checked ? 'checked' : ''} style="accent-color:var(--grade-a); width:15px; height:20px; cursor:pointer;">
-                    <span>${escapeHtml(p.name)}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `).join('')}
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
-        <button class="btn btn-secondary btn-sm btn-modal-close-left close-modal-btn">CLOSE</button>
-        <button class="btn btn-primary btn-sm" id="btn-save-theme-assignments" style="background:var(--grade-a); border:none; font-weight:var(--fw-strong); padding:0 10px;">Save Assignments</button>
+      <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <button class="btn btn-modal-close-left close-modal-btn" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
+        <button class="btn" id="btn-save-theme-assignments" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">Save Assignments</button>
       </div>
     </div>
   `;

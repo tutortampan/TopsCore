@@ -26,6 +26,10 @@ Runs in `< 1.5s` without spawning headless browsers:
 2. **CSS Build Pipeline**: Validates and minifies `style.css`, `dashboard.css`, `result.css`, `test.css`, `auth.css`, and `admin.css`.
 3. **Repetitive Mastery & Dashboard Safeguards**: Validates forgiven/manual override metadata, Words vs Phrases classification, and 14-attempt payload balancing.
 4. **Targeted vs Full Testing**: Use `npm.cmd test` (`scripts/test_smart.mjs`) for git-aware targeted suites, and reserve `npm.cmd run test:full` for end-of-phase or core architecture changes (`js/grading.js`, `js/api.js`, `package.json`).
+5. **Bulk CSS/JS Edit Guardrails (Windows PowerShell 5.1)**:
+   - Always edit `css/admin/*.css` source files (never only `css/admin.css`), then run `npm.cmd run build:css`.
+   - For multi-file regex edits/audits, write a `.mjs` scratch script in `<appDataDir>/brain/<conversation-id>/scratch/` instead of inline `node -e` (avoids PowerShell quoting corruption).
+   - After any CSS or inline-style regex rewrite, verify whitespace before `!important` (e.g., `10px !important`, never `10px!important`) and balanced CSS braces before running `build:css`.
 
 ---
 

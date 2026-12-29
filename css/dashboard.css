@@ -4539,13 +4539,13 @@ body.dashboard-page .completed-summary-val {
 
 .gender-card-icon.symbol-male,
 .gender-btn-icon.symbol-male {
-  color: var(--grade-b, #65a30d);
+  color: var(--quad-d, #6b21a8);
   filter: none;
 }
 
 .gender-card-icon.symbol-female,
 .gender-btn-icon.symbol-female {
-  color: var(--grade-e, #b91c2e);
+  color: var(--accent-pink, #9d174d);
   filter: none;
 }
 
@@ -4773,7 +4773,7 @@ body.dashboard-page .completed-summary-val {
 .intro-group-title {
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
-  color: var(--quad-c) !important;
+  color: var(--grade-a) !important;
   text-transform: uppercase !important;
   letter-spacing: 1.5px !important;
   display: flex !important;
@@ -10522,8 +10522,14 @@ html body.dashboard-page #profile-modal .profile-cv-card * {
 html body.dashboard-page #profile-modal .profile-cv-name,
 html body.dashboard-page #profile-modal .profile-cv-edu,
 html body.dashboard-page #profile-modal #prof-name,
-html body.dashboard-page #profile-modal #prof-education {
+html body.dashboard-page #profile-modal #prof-student-name,
+html body.dashboard-page #profile-modal .profile-student-name,
+html body.dashboard-page #profile-modal #prof-education,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-hero-name,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-edu-title,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-class-name {
   color: #141414 !important;
+  opacity: 1 !important;
 }
 html body.dashboard-page #profile-modal .profile-cv-row,
 html body.dashboard-page #profile-modal .profile-cv-label,
@@ -10531,32 +10537,43 @@ html body.dashboard-page #profile-modal .profile-cv-val,
 html body.dashboard-page #profile-modal #prof-dob,
 html body.dashboard-page #profile-modal #prof-age,
 html body.dashboard-page #profile-modal #prof-religion,
-html body.dashboard-page #profile-modal #prof-address {
-  color: #334155 !important;
+html body.dashboard-page #profile-modal #prof-address,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-meta-val,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-cv-body span:not([class*="grade"]):not([style*="color"]) {
+  color: #141414 !important;
+  opacity: 1 !important;
 }
 html body.dashboard-page #profile-modal .profile-class-row,
 html body.dashboard-page #profile-modal .profile-pin-box,
 html body.dashboard-page #profile-modal .profile-security-row {
-  background: var(--tier-inset) !important;
+  background: var(--tier-card, #ffffff) !important;
   color: #141414 !important;
-  border: 1px solid var(--tier-hairline) !important;
+  border: none !important;
   border-radius: 10px !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08) !important;
 }
 html body.dashboard-page #profile-modal .profile-class-row span,
+html body.dashboard-page #profile-modal .profile-class-row div,
+html body.dashboard-page #profile-modal .profile-class-row strong,
+html body.dashboard-page #profile-modal td.class-name-cell,
+html body.dashboard-page #profile-modal .class-name-cell,
 html body.dashboard-page #profile-modal .profile-pin-display {
   color: #141414 !important;
+  opacity: 1 !important;
 }
-html body.dashboard-page #profile-modal .profile-modal-footer {
-  background: var(--hdr-dark) !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+html body.dashboard-page #profile-modal .profile-modal-footer,
+html[data-institution="CEC"] body.dashboard-page #profile-modal .profile-modal-footer {
+  background: var(--tier-inset, #eef3f6) !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
   padding: 0 10px !important;
+  border: none !important;
   flex-shrink: 0 !important;
   margin-top: auto !important;
-}
-html[data-institution="CEC"] body.dashboard-page #profile-modal .profile-modal-footer {
-  background: var(--dark-anchor) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
 }
 html body.dashboard-page #profile-modal .profile-modal-footer .btn,
 html body.dashboard-page #profile-modal .btn-profile-modal-footer-close {
@@ -10564,20 +10581,22 @@ html body.dashboard-page #profile-modal .btn-profile-modal-footer-close {
   min-height: 30px !important;
   max-height: 30px !important;
   line-height: 30px !important;
-  padding: 0 20px !important;
-  background: transparent !important;
+  padding: 0 10px !important;
+  background: var(--grade-e, #b91c2e) !important;
   background-image: none !important;
-  border: 1.5px solid rgba(238, 238, 238, 0.55) !important;
+  border: none !important;
   border-radius: 10px !important;
-  color: #eeeeee !important;
+  color: #ffffff !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
+  box-shadow:
+    0 4px 10px rgba(185, 28, 46, 0.32),
+    inset 0 2px 4px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html body.dashboard-page #profile-modal .profile-modal-footer .btn:hover,
 html body.dashboard-page #profile-modal .btn-profile-modal-footer-close:hover {
-  background: #eeeeee !important;
-  color: #141414 !important;
-  border-color: #eeeeee !important;
+  filter: brightness(1.06) !important;
 }
 
 /* ============================================================
@@ -12285,10 +12304,341 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal .verification-ca
   border: none !important;
   border-radius: 10px !important;
   background: var(--tier-card, #ffffff) !important;
+  color: #141414 !important;
   box-shadow:
     0 6px 14px rgba(19, 28, 49, 0.13),
     inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card .gender-card-label {
+  color: #141414 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.active .gender-card-label,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.selected .gender-card-label,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card[aria-pressed="true"] .gender-card-label {
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male .symbol-male {
+  color: #6b21a8 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female .symbol-female {
+  color: #9d174d !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male.active,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male.selected,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-male[aria-pressed="true"] {
+  background: #6b21a8 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female.active,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female.selected,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #opt-gender-female[aria-pressed="true"] {
+  background: #9d174d !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.active .gender-card-icon,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card.selected .gender-card-icon,
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card[aria-pressed="true"] .gender-card-icon {
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-group-title {
+  color: var(--grade-a) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .introduce-setup-box {
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: none !important;
+  padding: 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-modal-header {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  background: var(--hdr-dark, #111111) !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-modal-title {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal .setup-modal-footer {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 10px !important;
+  background: var(--tier-inset, #eef3f6) !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm-introduce {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  width: auto !important;
+  padding: 0 20px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--grade-a) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 2px 4px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm-introduce:disabled {
+  opacity: 0.45 !important;
+}
+
+/* Unified Floating-Style #profile-modal Matching #introduce-setup-modal Family (20px Margin, 10px Gaps, Larger 3:4 Photos) */
+html[data-theme="light"] body.dashboard-page #profile-modal:not(.hidden) {
+  padding: 20px 20px 60px 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-modal-box {
+  width: 100% !important;
+  max-width: 390px !important;
+  height: auto !important;
+  max-height: calc(100dvh - 80px) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 10px !important;
+  gap: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  overflow-y: hidden !important;
+  background: var(--tier-inset, #eef3f6) !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-cv-top-name-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  text-align: center !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-student-name {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-photo-pair-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 280px !important;
+  margin: 0 auto !important;
+  flex-shrink: 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-photo-slot-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  background: var(--tier-card, #ffffff) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.13),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-frame {
+  width: 105px !important;
+  height: 140px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--tier-inset, #eef3f6) !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-input {
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--tier-card, #ffffff) !important;
+  color: #141414 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+  box-shadow:
+    inset 0 2px 4px rgba(19, 28, 49, 0.12),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-modal-footer {
+  justify-content: space-between !important;
+  margin-top: 0 !important;
+  border-top: 1px solid rgba(19, 28, 49, 0.10) !important;
+  padding: 10px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal #prof-metadata-sentence {
+  display: none !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-autocomplete-wrap {
+  position: relative !important;
+  width: 100% !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-textarea {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 6px 10px !important;
+  line-height: 1.35 !important;
+  resize: none !important;
+  text-align: center !important;
+  font-family: inherit !important;
+  overflow-y: hidden !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-input:disabled {
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+  background: var(--tier-surface, #f2f2f2) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal #btn-save-profile-modal-footer:disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-photo-new-btn.token-locked {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .intro-address-suggestions {
+  z-index: 50 !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal #btn-save-profile-modal-footer {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  padding: 0 20px !important;
+  background: var(--grade-a) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 2px 4px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-frame .profile-avatar-3x4,
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-frame img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: top center !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-empty {
+  border: 1.5px dashed var(--grade-a) !important;
+  color: var(--grade-a) !important;
+  gap: 4px !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-plus {
+  font-size: 28px !important;
+  font-weight: var(--fw-strong) !important;
+  line-height: 1 !important;
+  color: var(--grade-a) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-hint {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  color: var(--grade-a) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-photo-slot-label {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  color: #141414 !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .intro-group-title {
+  color: var(--grade-a) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-metadata-sentence {
+  color: var(--grade-a) !important;
+  font-weight: var(--fw-strong) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-split {
+  display: grid !important;
+  grid-template-columns: 1fr 120px !important;
+  gap: 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-field {
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: var(--tier-card, #ffffff) !important;
+  color: #141414 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  box-shadow:
+    inset 0 2px 4px rgba(19, 28, 49, 0.10),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-addr {
+  white-space: pre-line !important;
+  line-height: 1.4 !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .profile-security-inline {
+  justify-content: space-between !important;
+  padding: 5px 10px !important;
+}
+html[data-theme="light"] body.dashboard-page #profile-modal .btn-open-pin-modal {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--hdr-dark, #111111) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-input,
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-select {

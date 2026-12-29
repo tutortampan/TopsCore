@@ -129,7 +129,7 @@ body.global-edit-mode-on .student-cell-view {
   min-height: 30px !important;
   max-height: 30px !important;
   padding: 0 6px !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;

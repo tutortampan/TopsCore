@@ -329,7 +329,7 @@ textarea {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   color: var(--fm-text-secondary) !important;
   font-size: 12px !important;
   font-weight: var(--fw-body) !important;
@@ -367,10 +367,14 @@ textarea {
 }
 
 .admin-nav-item.active {
-  background: var(--fm-bg-panel-elevated) !important;
-  color: #cccccc !important;
+  background: var(--tier-canvas, #333333) !important;
+  color: #ffffff !important;
   font-weight: var(--fw-strong) !important;
-  border-color: var(--fm-border-medium) !important;
+  border: none !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
 .admin-nav-item.active .nav-icon {
@@ -409,7 +413,7 @@ textarea {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
 }
@@ -481,7 +485,7 @@ textarea {
 
 .btn-tenant-toggle.active {
   background: var(--primary-tactical) !important;
-  color: #060b18 !important;
+  color: #ffffff !important;
 }
 
 .btn-tenant-toggle[data-tenant="CEC"].active {
@@ -528,8 +532,83 @@ textarea {
   align-items: center !important;
   justify-content: center !important;
 }
+/* Top-Right Banner Single Active Click-to-Toggle Button (CEC Blue A / TOP Green A — Claymorphism) */
+#admin-topbar .admin-topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  align-self: center !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+.topbar-tenant-switcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex-shrink: 0 !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle:not(.active) {
+  display: none !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 10px !important;
+  min-width: 60px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  letter-spacing: 0.06em !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
+}
+#admin-topbar .topbar-tenant-switcher .btn-tenant-toggle[data-tenant="CEC"].active {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+}
+#admin-topbar .topbar-tenant-switcher .btn-tenant-toggle[data-tenant="TOP"].active {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active:hover {
+  filter: brightness(1.06) !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active:active {
+  transform: scale(0.975) !important;
+}
+
 .sidebar-top-tenant-switcher .btn-tenant-toggle {
-  opacity: 0.35 !important;
+  opacity: 0.55 !important;
   transition: opacity 0.15s ease !important;
 }
 .sidebar-top-tenant-switcher .btn-tenant-toggle:hover {
@@ -641,7 +720,7 @@ textarea {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 20px;
+  padding: 0 10px;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.85);
   -webkit-backdrop-filter: none;

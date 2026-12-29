@@ -1376,8 +1376,8 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
         </div>
 
-        <!-- 3. Modal Footer: Standardized 60px CTA Area (Solid Zero-Glow) -->
-        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding:0 10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- 3. Modal Footer: Standardized 50px CTA Area (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left -->
           <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#ffffff; background:#2b2b2b; border:none; box-shadow:none; cursor:pointer; text-transform:uppercase;">
             CLOSE
@@ -1462,8 +1462,8 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="late-modal-students-list" style="display:none;"></div>
         </div>
 
-        <!-- Standardized 60px CTA Area Invariant (Solid Navy, Left Red Cancel & Right Green Add) -->
-        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- Standardized 50px CTA Area (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
           <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE
@@ -1554,8 +1554,8 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="live-modal-students-container" style="display:none;"></div>
         </div>
 
-        <!-- Standardized 60px CTA Panel (Solid Navy, Left Red Close CTA & Right Operational Panel) -->
-        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- Standardized 50px CTA Panel (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Left: Bottom-Left Close CTA Invariant (Red Accent) -->
           <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE

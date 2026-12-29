@@ -37,7 +37,7 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
 
 ### 3. Dual-Scale Typography & Font Sizes (Inter SSOT)
 - **Single-Font Architecture**: 100% **`Inter`** (`--font-sans`, `--fm-font-display`). Zero Outfit font.
-- **Scale**: `20px` Workspace Title • `16px` Title Area / Modal Titles (ALL CAPS) • `14px` Modal CTAs (40px) / Passages / Dropdowns • `12px` Table cells (`td`/`th`), Sub Panel buttons (30px), badges, form inputs.
+- **Scale**: `20px` Workspace Title • `16px` Title Area / Modal Titles (ALL CAPS) • `14px` Passages / Standalone Dropdowns • `12px` Modal CTAs (`30px` inside `50px` Footer), Table cells (`td`/`th`), Sub Panel buttons (`30px`), badges, form inputs.
 - **Zero Sub-12px Font** anywhere. Numeric columns use tabular alignment.
 
 ### 4. Table & Datagrid Standardization (13 Pillars)
@@ -54,6 +54,7 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
 11. Level promotion threshold: minimum **>= 60%** (Grade C *Good*), Grade F (forgiven), or Grade R (remedial).
 12. Super-Header & Sub-Header exact group color match with parent quadrants.
 13. Pending grades render neutral slate (`#64748b`), never false red; entity codes immediately follow numbering before long titles; demographics use `Male`/`Female`; legends dock in Sub Panel (`setBottomInfobar`). Summary footer locked to `40px` (`.datagrid-summary-row`).
+14. **Dynamic Row Fill**: When a table sits in a card/panel with leftover vertical space, stretch rows (`height: 100%; min-height: 100%;` on the table, `tbody tr { min-height: 40px; height: auto; }`) so there is zero blank bottom gap.
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
 - **Single Hybrid Light Theme — 4 Dark (`D1–D4`) & 4 Light (`L1–L4`) Tiers**:
@@ -66,10 +67,12 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
   - **CEC**: `★/A` Butterfly Pea `#0369A1` (`#38BDF8` dark, sole cyan) · `B` Mint Tea `#0D9488` (`#2DD4BF` dark).
   - **Grade C Text Contrast**: Text on **Grade C (`#B58900` / `#FACC15`)** MUST be **pure white `#FFFFFF`** everywhere (single variant, zero dark ink on Grade C).
 - **One-Touch Propagation**: Use CSS custom properties (`var(--grade-a)`, `var(--grade-c)`, `var(--grade-e)`, `var(--quad-c)`, `.text-success`, `.text-warning`, `.text-fail`), zero `color-mix()` tints, zero decorative `opacity < 1`, zero `< 4.5:1` contrast pairs.
+- **Claymorphism & Zero Satin Hairline**: Cards, modals, buttons, inputs, and bars use borderless Claymorphism (`border: none`, `border-radius: 10px`, soft outer + blurred inner clay highlights such as `inset 0 2px 4px rgba(255,255,255,...)`), while keeping crisp `td`/`th` gridlines inside tables. Zero legacy Satin Hairline remnants (`--satin-*`, `inset 0 1px 0 rgba(255,255,255,...)`, `inset 0 0 0 1px`, or `180deg` white sheen gradients).
+- **Pure White Text & SVG on Colored Surfaces**: Active dock/tab buttons and colored badges (including Grade C Honey) must keep `#FFFFFF` text and SVG strokes — check for CSS `!important` overrides (`var(--hdr-dark) !important`) sneaking onto active icons/labels.
 
 ### 6. Button Sizes & CTA Golden Rules (`ui-invariants.md` §1.5.4)
 - **In-Panel / Toolbar Buttons**: `30px` height (`height: 30px !important; line-height: 28px !important; border-radius: 10px !important;`).
-- **Modal CTA Buttons (inside `40px` Footer)**: `30px` Round-Ten height (`height: 30px !important; font-size: 12px !important; border-radius: 10px !important;`).
+- **Modal CTA Buttons (inside `50px` Footer — `10px` top + `30px` button + `10px` bottom)**: `30px` Round-Ten height (`height: 30px !important; font-size: 12px !important; border-radius: 10px !important;`).
 - **Stationary Hover**: `transform: none !important;`, zero neon glow. Legacy Admin dark-footer toolbars may use Ghost-to-Solid outline buttons.
 - **CTA Distribution & `CANCEL` vs `CLOSE` Policy**:
   - **1 Button**: Centered. **2 Buttons**: Flush opposite ends (`CANCEL`/`CLOSE` left, primary action right). **3 Buttons**: Left, center, right.
@@ -90,6 +93,7 @@ Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/
 
 ### 10. Person Identity Card, Gate/Desk Parity & Lobby Layout
 - Student & Tutor Cards use `.person-bento-card` (`border: none`, `border-radius: 10px`, `10px` padding/gap/perimeter).
+- **Canvas-Based Name Auto-Fit**: Size `.person-bento-name`, `#result-student-name-label`, and `#welcome-student-name` against measured `<canvas>` pixel width (`availPx`), never arbitrary character-count caps (e.g., 17-char mobile truncation caps).
 - `40px` Title Card (`16px` Title Case name + honorific left; `16px` metadata right).
 - Gate/Desk parity: zero `.tutor-gate-card` double-containment; `#tutor-login-select` (`40px`) above Tutor Card; Student Gate Program & Batch pills locked to `40px`; zero `"Forgot your PIN?"` text; neutral PIN keys (`C` & `⌫`).
 

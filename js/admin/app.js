@@ -1074,7 +1074,9 @@ if (typeof window !== 'undefined') {
 
       buttons.forEach(b => {
         b.onclick = () => {
-          const tenant = String(b.dataset.tenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+          const isSingleToggle = Boolean(b.closest('.topbar-tenant-switcher'));
+          const clickedTenant = String(b.dataset.tenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+          const tenant = isSingleToggle ? (clickedTenant === 'TOP' ? 'CEC' : 'TOP') : clickedTenant;
           applyTenantFilter(tenant, true);
           if (typeof showToast === 'function') {
             showToast(`Institution switched: ${tenant}`, 'info');
@@ -1122,9 +1124,9 @@ if (typeof window !== 'undefined') {
                 return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:${isActive ? '#6b21a8' : 'var(--tier-surface,#f2f2f2)'};color:${isActive ? '#ffffff' : '#141414'};font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
-            <div style="height:40px;padding:0 10px;background:var(--hdr-dark,#111111);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="height:50px;padding:0 10px;background:var(--tier-inset,#eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLOSE</button>
-              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--dark-chrome,#222222);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLEAR</button>
+              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--tier-card,#ffffff);color:#141414;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.14);">CLEAR</button>
             </div>
           </div>
         `;
@@ -1595,6 +1597,7 @@ if (typeof window !== 'undefined') {
           const name = String(cls.name || '').toLowerCase();
           const code = String(cls.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
           if (code === 'CAMP-2STORY' || (name.includes('storytelling') && /2nd|level\s*2/i.test(name))) return 'System';
+          if (code === 'CAMP-3SPEAK' || (name.includes('speaking') && /3rd|level\s*3/i.test(name))) return 'System';
           const saved = JSON.parse(localStorage.getItem('topscore_class_mode_map') || '{}');
           if (code && saved[code]) return /^system|cbt$/i.test(saved[code]) ? 'System' : 'Manual';
           if (name.includes('basic english') && /1st|level\s*1/i.test(name)) return 'System';
@@ -2049,6 +2052,7 @@ if (typeof window !== 'undefined') {
             const name = String(cls.name || '').toLowerCase();
             const code = String(cls.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
             if (code === 'CAMP-2STORY' || (name.includes('storytelling') && /2nd|level\s*2/i.test(name))) return true;
+            if (code === 'CAMP-3SPEAK' || (name.includes('speaking') && /3rd|level\s*3/i.test(name))) return true;
             const saved = JSON.parse(localStorage.getItem('topscore_class_mode_map') || '{}');
             if (code && saved[code]) return /^system|cbt$/i.test(saved[code]);
           } catch (_) {}
@@ -8549,9 +8553,9 @@ if (typeof window !== 'undefined') {
                 </div>
               </div>
 
-              <!-- Standardized 60px CTA Area (§1.5.2 & §1.5.4 Centered Single Button SSOT) -->
-              <div class="modal-footer cta-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #111111) !important; flex-shrink:0 !important; margin:0 !important; padding: 0 10px !important;">
-                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:10px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
+              <!-- Standardized 50px CTA Area (Centered Single Button Clay SSOT) -->
+              <div class="modal-footer cta-area" style="height:50px !important; min-height:50px !important; max-height:50px !important; border-top:none !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #111111) !important; flex-shrink:0 !important; margin:0 !important; padding:0 10px !important; gap:10px !important;">
+                <button type="button" id="btn-close-topic-attempts-modal" style="height:30px; padding:0 20px; border-radius:10px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:var(--grade-e); border:none; color:#ffffff; cursor:pointer; transition:transform 0.16s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;">
                   CLOSE
                 </button>
               </div>

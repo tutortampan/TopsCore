@@ -342,7 +342,7 @@ textarea {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   color: var(--fm-text-secondary) !important;
   font-size: 12px !important;
   font-weight: var(--fw-body) !important;
@@ -380,10 +380,14 @@ textarea {
 }
 
 .admin-nav-item.active {
-  background: var(--fm-bg-panel-elevated) !important;
-  color: #cccccc !important;
+  background: var(--tier-canvas, #333333) !important;
+  color: #ffffff !important;
   font-weight: var(--fw-strong) !important;
-  border-color: var(--fm-border-medium) !important;
+  border: none !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
 .admin-nav-item.active .nav-icon {
@@ -422,7 +426,7 @@ textarea {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
 }
@@ -494,7 +498,7 @@ textarea {
 
 .btn-tenant-toggle.active {
   background: var(--primary-tactical) !important;
-  color: #060b18 !important;
+  color: #ffffff !important;
 }
 
 .btn-tenant-toggle[data-tenant="CEC"].active {
@@ -541,8 +545,83 @@ textarea {
   align-items: center !important;
   justify-content: center !important;
 }
+/* Top-Right Banner Single Active Click-to-Toggle Button (CEC Blue A / TOP Green A — Claymorphism) */
+#admin-topbar .admin-topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  align-self: center !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+.topbar-tenant-switcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex-shrink: 0 !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle:not(.active) {
+  display: none !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 10px !important;
+  min-width: 60px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  letter-spacing: 0.06em !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
+}
+#admin-topbar .topbar-tenant-switcher .btn-tenant-toggle[data-tenant="CEC"].active {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+}
+#admin-topbar .topbar-tenant-switcher .btn-tenant-toggle[data-tenant="TOP"].active {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active:hover {
+  filter: brightness(1.06) !important;
+}
+.topbar-tenant-switcher .btn-tenant-toggle.active:active {
+  transform: scale(0.975) !important;
+}
+
 .sidebar-top-tenant-switcher .btn-tenant-toggle {
-  opacity: 0.35 !important;
+  opacity: 0.55 !important;
   transition: opacity 0.15s ease !important;
 }
 .sidebar-top-tenant-switcher .btn-tenant-toggle:hover {
@@ -654,7 +733,7 @@ textarea {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 20px;
+  padding: 0 10px;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.85);
   -webkit-backdrop-filter: none;
@@ -2830,15 +2909,21 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 /* Universal Card & Surface Overrides for Admin Console */
 .card, .glass-card {
   background: var(--fm-bg-panel) !important;
-  border: 1px solid var(--fm-border-subtle) !important;
-  border-radius: var(--fm-radius-md) !important;
-  box-shadow: none !important;
+  border: none !important;
+  border-radius: var(--fm-radius-md, 10px) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
 .card:hover, .glass-card:hover {
-  border-color: var(--fm-border-medium) !important;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
 /* Empty States & Spinners (Universal Centered Loading - Rule 22 / Rule 2.35) */
@@ -4976,7 +5061,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   box-sizing: border-box !important;
   padding: 0 10px !important;
   font-size: 12px !important;
-  border-radius: var(--fm-radius-sm, 6px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   background: var(--fm-bg-input, #111111) !important;
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.12)) !important;
   color: var(--fm-text-primary, #f8fafc) !important;
@@ -5003,7 +5088,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   justify-content: center !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  border-radius: var(--fm-radius-sm, 6px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   box-sizing: border-box !important;
   white-space: nowrap !important;
 }
@@ -6414,7 +6499,7 @@ table.measuring-autofit td .student-cell-view span {
   height: 100%;
   border-radius: 10px;
   background: var(--fm-accent-pitch);
-  transition: width 0.4s ease;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .progress-fill.danger  { background: var(--fm-accent-crimson); }
@@ -10326,7 +10411,7 @@ body.global-edit-mode-on .student-cell-view {
   min-height: 30px !important;
   max-height: 30px !important;
   padding: 0 6px !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
+  border-radius: var(--fm-radius-sm, 10px) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
@@ -10834,8 +10919,13 @@ body.admin-body[data-theme="light"] .sidebar-corner-bottom {
 }
 
 body.admin-body[data-theme="light"] .admin-nav-item.active {
-  background: #334155 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  background: var(--tier-canvas, #333333) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
 body.admin-body[data-theme="light"] .admin-nav-item:hover {
@@ -13314,6 +13404,179 @@ body.admin-body .modal-footer .btn {
     inset 0 2px 3px rgba(255, 255, 255, 0.22),
     inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
+
+/* ============================================================
+   UNIFIED ADMIN CLAYMORPHISM, 50px CTA FOOTER & SMOOTH MORPH SSOT
+   (Preserves crisp Excel gridlines inside .table-wrap datagrids)
+   ============================================================ */
+@keyframes adminMorphEnter {
+  0% {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.admin-body .modal-overlay:not(.hidden) .modal-box,
+  body.admin-body .modal-overlay:not(.hidden) .modal-content,
+  body.admin-body .modal-overlay:not(.hidden) .wizard-box,
+  body.admin-body .modal-overlay:not(.hidden) .popup-box,
+  body.admin-body .modal-overlay:not(.hidden) .dialog-box {
+    animation: adminMorphEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+body.admin-body .modal-box,
+body.admin-body[data-theme="light"] .modal-box,
+body.admin-body .modal-content,
+body.admin-body[data-theme="light"] .modal-content,
+body.admin-body .wizard-box,
+body.admin-body[data-theme="light"] .wizard-box,
+body.admin-body .popup-box,
+body.admin-body[data-theme="light"] .popup-box,
+body.admin-body .dialog-box,
+body.admin-body[data-theme="light"] .dialog-box {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.42),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.32) !important;
+}
+
+body.admin-body .modal-box > .modal-header,
+body.admin-body .modal-box > .title-area,
+body.admin-body .modal-content > .modal-header,
+body.admin-body .wizard-box > .modal-header,
+body.admin-body .popup-box > .modal-header {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  gap: 10px !important;
+  border: none !important;
+  border-radius: 10px 10px 0 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+body.admin-body .modal-box > .modal-header:has(svg),
+body.admin-body .modal-box > .title-area:has(svg),
+body.admin-body .modal-content > .modal-header:has(svg),
+body.admin-body .wizard-box > .modal-header:has(svg),
+body.admin-body .popup-box > .modal-header:has(svg) {
+  justify-content: space-between !important;
+}
+
+body.admin-body .cta-area,
+body.admin-body .cta-panel,
+body.admin-body .modal-footer,
+body.admin-body .modal-footer-bordered,
+body.admin-body .wizard-footer,
+body.admin-body .popup-footer,
+body.admin-body .exam-unified-footer {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 10px !important;
+  gap: 10px !important;
+  border: none !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+body.admin-body .cta-area:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .cta-panel:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .modal-footer:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .modal-footer-bordered:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .wizard-footer:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .popup-footer:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)),
+body.admin-body .exam-unified-footer:has(> :not(.hidden):not([style*="display:none"]):not([style*="display: none"]):nth-child(2)) {
+  justify-content: space-between !important;
+}
+
+body.admin-body .cta-area .btn,
+body.admin-body .cta-area button,
+body.admin-body .cta-panel .btn,
+body.admin-body .modal-footer .btn,
+body.admin-body .modal-footer button,
+body.admin-body .modal-footer-bordered .btn,
+body.admin-body .wizard-footer .btn,
+body.admin-body .popup-footer .btn,
+body.admin-body .exam-unified-footer .btn {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  padding: 0 20px !important;
+  font-size: 12px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.24) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
+}
+body.admin-body .cta-area .btn:active,
+body.admin-body .cta-area button:active,
+body.admin-body .modal-footer .btn:active,
+body.admin-body .modal-footer button:active,
+body.admin-body .wizard-footer .btn:active,
+body.admin-body .popup-footer .btn:active,
+body.admin-body .exam-unified-footer .btn:active {
+  transform: scale(0.975) !important;
+}
+
+/* Extended Claymorphism: Admin Drawers, Popovers, Dynamic Modal Cards & Toolbar Buttons */
+body.admin-body #datagrid-drawer,
+body.admin-body .modal-card,
+body.admin-body #admin-nick-picker-modal,
+body.admin-body #board-tutor-addr-popover,
+body.admin-body #ea-fine-modal > div,
+body.admin-body #ea-payment-modal > div,
+body.admin-body #vault-theme-assign-modal > .modal-box {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.42),
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.admin-body .datagrid-toolbar .btn,
+body.admin-body .table-toolbar-unified .btn,
+body.admin-body .btn-edit-mode-global,
+body.admin-body .modal-body .btn:not(.btn-ghost):not(.btn-link),
+body.admin-body #admin-bottom-infobar .btn,
+body.admin-body #admin-bottom-infobar button {
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.26),
+    inset 0 2px 3px rgba(255, 255, 255, 0.20),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.24) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+body.admin-body .datagrid-toolbar .btn:active,
+body.admin-body .table-toolbar-unified .btn:active,
+body.admin-body .btn-edit-mode-global:active,
+body.admin-body #admin-bottom-infobar .btn:active,
+body.admin-body #admin-bottom-infobar button:active {
+  transform: scale(0.975) !important;
+}
+
+/* Note: inside .table-wrap, Excel gridlines remain flat & crisp by design */
 
 /* --- [MODULE: admin-mobile.css] --- */
 /* ============================================================

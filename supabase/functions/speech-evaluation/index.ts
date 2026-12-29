@@ -669,6 +669,289 @@ Return strict JSON matching the schema.`;
       });
     }
 
+    // ─── MODE: project_passion_5w1h (Blank-Canvas Free Typing 5W1H Analysis) ──
+    if (mode === 'project_passion_5w1h') {
+      const text = String(body.text || '').trim();
+      if (!text || text.length < 15) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'Please write at least a couple of sentences before submitting for analysis.',
+        }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+
+      const PASSION_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          score: { type: 'INTEGER' },
+          grammar_score: { type: 'INTEGER' },
+          vocabulary_score: { type: 'INTEGER' },
+          coherence_score: { type: 'INTEGER' },
+          what_present: { type: 'BOOLEAN' },
+          what_excerpt: { type: 'STRING' },
+          what_feedback: { type: 'STRING' },
+          why_present: { type: 'BOOLEAN' },
+          why_excerpt: { type: 'STRING' },
+          why_feedback: { type: 'STRING' },
+          where_present: { type: 'BOOLEAN' },
+          where_excerpt: { type: 'STRING' },
+          where_feedback: { type: 'STRING' },
+          who_present: { type: 'BOOLEAN' },
+          who_excerpt: { type: 'STRING' },
+          who_feedback: { type: 'STRING' },
+          when_present: { type: 'BOOLEAN' },
+          when_excerpt: { type: 'STRING' },
+          when_feedback: { type: 'STRING' },
+          how_present: { type: 'BOOLEAN' },
+          how_excerpt: { type: 'STRING' },
+          how_feedback: { type: 'STRING' },
+          summary: { type: 'STRING' },
+        },
+        required: [
+          'score', 'grammar_score', 'vocabulary_score', 'coherence_score',
+          'what_present', 'why_present', 'where_present', 'who_present', 'when_present', 'how_present',
+          'summary',
+        ],
+      };
+
+      const prompt = `You are a supportive English writing coach evaluating a student's free-written "Passion & Ambition" essay (no prompt/hints were shown while writing).
+Analyze whether ALL 6 mandatory 5W1H elements naturally appear in the student's text:
+- WHAT: Target job / career ambition and industry/role.
+- WHY: Personal passion, reason, or motivation for choosing that job.
+- WHERE: Where the student would like to work (city, country, abroad, workplace type).
+- WHO: Person, mentor, family member, or figure who inspired them.
+- WHEN: Timeline or plan for when they will prepare or start pursuing this goal.
+- HOW: Concrete steps to achieve it, including current skills/strengths vs skill gaps to improve.
+
+Student text:
+"""
+${text.slice(0, 6000)}
+"""
+
+Rules:
+- Be fair and encouraging for Indonesian EFL learners (CEFR A2–B2).
+- Never invent content that is not present in the student's text.
+- If an element is missing or too vague, mark *_present = false and give 1 short actionable tip on what to add.
+- Score grammar_score, vocabulary_score, coherence_score, and overall score (0–100, factoring 5W1H completeness heavily).
+- Return strict JSON matching the schema.`;
+
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], PASSION_SCHEMA);
+      const detected_5w1h = {
+        what: { present: Boolean(ai.what_present), excerpt: String(ai.what_excerpt || ''), feedback: String(ai.what_feedback || '') },
+        why: { present: Boolean(ai.why_present), excerpt: String(ai.why_excerpt || ''), feedback: String(ai.why_feedback || '') },
+        where: { present: Boolean(ai.where_present), excerpt: String(ai.where_excerpt || ''), feedback: String(ai.where_feedback || '') },
+        who: { present: Boolean(ai.who_present), excerpt: String(ai.who_excerpt || ''), feedback: String(ai.who_feedback || '') },
+        when: { present: Boolean(ai.when_present), excerpt: String(ai.when_excerpt || ''), feedback: String(ai.when_feedback || '') },
+        how: { present: Boolean(ai.how_present), excerpt: String(ai.how_excerpt || ''), feedback: String(ai.how_feedback || '') },
+      };
+      const score = clampScore(ai.score);
+      const { grade, predicate } = scoreToGrade(score, 60, 100);
+      return new Response(JSON.stringify({
+        success: true,
+        score,
+        grade,
+        predicate,
+        grammar_score: clampScore(ai.grammar_score),
+        vocabulary_score: clampScore(ai.vocabulary_score),
+        coherence_score: clampScore(ai.coherence_score),
+        detected_5w1h,
+        summary: String(ai.summary || ''),
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // ─── MODE: project_cover_letter (8-Part Official Format + CV Consistency) ──
+    if (mode === 'project_cover_letter') {
+      const letter = body.coverLetter || {};
+      const cvCtx = JSON.stringify(body.cvContext || {}).slice(0, 3500);
+      const passionCtx = String(body.passionContext || '').slice(0, 2000);
+
+      const CL_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          score: { type: 'INTEGER' },
+          grammar_feedback: { type: 'STRING' },
+          vocabulary_feedback: { type: 'STRING' },
+          tone_feedback: { type: 'STRING' },
+          consistency_issues: { type: 'ARRAY', items: { type: 'STRING' } },
+          missing_or_weak_parts: { type: 'ARRAY', items: { type: 'STRING' } },
+          summary: { type: 'STRING' },
+        },
+        required: ['score', 'summary'],
+      };
+
+      const prompt = `You are a professional English career coach evaluating a student's 8-part Cover Letter (Headings, Date, Recipients, Salutation, Opening, Promoting Yourself, Call to Action, Name & Signature).
+
+Student Cover Letter JSON:
+${JSON.stringify(letter).slice(0, 5000)}
+
+Student CV Context (check consistency — education, skills, experience, target role):
+${cvCtx}
+
+Student Passion & Ambition Essay:
+"""
+${passionCtx}
+"""
+
+Evaluate:
+1. Completeness & formatting of all 8 official cover letter parts.
+2. Grammar, vocabulary, and professional tone.
+3. Consistency between the cover letter and the student's CV + Passion & Ambition essay (list concrete mismatches in consistency_issues, or empty array if consistent).
+4. Score 0–100 fairly for CEFR A2–B2 learners.
+Return strict JSON matching the schema.`;
+
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], CL_SCHEMA);
+      const score = clampScore(ai.score);
+      const { grade, predicate } = scoreToGrade(score, 60, 100);
+      return new Response(JSON.stringify({
+        success: true,
+        score,
+        grade,
+        predicate,
+        grammar_feedback: String(ai.grammar_feedback || ''),
+        vocabulary_feedback: String(ai.vocabulary_feedback || ''),
+        tone_feedback: String(ai.tone_feedback || ''),
+        consistency_issues: Array.isArray(ai.consistency_issues) ? ai.consistency_issues.map(String) : [],
+        missing_or_weak_parts: Array.isArray(ai.missing_or_weak_parts) ? ai.missing_or_weak_parts.map(String) : [],
+        summary: String(ai.summary || ''),
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // ─── MODE: project_interview_prep (10 Qs Context-Aware 4-Pillar Eval) ─────
+    if (mode === 'project_interview_prep') {
+      const questionText = String(body.questionText || '').trim();
+      const rawTranscript = cleanSttTranscript(body.transcript || '');
+      const cvCtx = JSON.stringify(body.cvContext || {}).slice(0, 3000);
+      const clCtx = JSON.stringify(body.coverLetterContext || {}).slice(0, 2000);
+      const passionCtx = String(body.passionContext || '').slice(0, 1500);
+
+      if (!rawTranscript && !audioBase64) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'No spoken or typed answer provided.',
+        }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+
+      const INT_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          fluency_coherence: { type: 'INTEGER' },
+          grammar: { type: 'INTEGER' },
+          vocabulary: { type: 'INTEGER' },
+          pronunciation: { type: 'INTEGER' },
+          consistency_note: { type: 'STRING' },
+          feedback_fluency_coherence: { type: 'STRING' },
+          feedback_grammar: { type: 'STRING' },
+          feedback_vocabulary: { type: 'STRING' },
+          feedback_pronunciation: { type: 'STRING' },
+          summary: { type: 'STRING' },
+        },
+        required: ['fluency_coherence', 'grammar', 'vocabulary', 'pronunciation', 'consistency_note', 'summary'],
+      };
+
+      const prompt = `You are a supportive HR interviewer evaluating a student's answer to a job interview question.
+Question: "${questionText}"
+${rawTranscript ? `Student Transcript/Answer: """${rawTranscript.slice(0, 3000)}"""` : 'Evaluate strictly from the attached audio.'}
+
+Student's Own Documents (check if the answer aligns honestly and consistently):
+- Passion & Ambition: ${passionCtx}
+- CV Data: ${cvCtx}
+- Cover Letter: ${clCtx}
+
+Score 0–100 across the 4 equal-weight (25% each) pillars:
+1. fluency_coherence: Natural flow, directness, professionalism.
+2. grammar: Sentence control and accuracy.
+3. vocabulary: Professional lexical choice (note: any natural English vocabulary is accepted).
+4. pronunciation: Intelligibility (if text-only with no audio, base on spelling/clarity conservatively and note text mode).
+
+In consistency_note, clearly state whether the answer matches the student's CV, Cover Letter, and Passion & Ambition (or flag any contradiction/missing link).
+Return strict JSON matching the schema.`;
+
+      const ai = await callGemini(
+        apiKey,
+        prompt,
+        audioBase64 || undefined,
+        audioMime || undefined,
+        0.2,
+        ['fluency_coherence', 'grammar', 'vocabulary', 'pronunciation'],
+        INT_SCHEMA
+      );
+      const result = buildFourPillarResponse(
+        ai.fluency_coherence,
+        ai.grammar,
+        ai.vocabulary,
+        ai.pronunciation,
+        {
+          fluency_coherence: ai.feedback_fluency_coherence,
+          grammar: ai.feedback_grammar,
+          vocabulary: ai.feedback_vocabulary,
+          pronunciation: ai.feedback_pronunciation,
+          summary: ai.summary,
+        },
+        {
+          audio_evaluated: Boolean(audioBase64),
+          consistency_note: String(ai.consistency_note || ''),
+        }
+      );
+      return new Response(JSON.stringify({
+        success: true,
+        score: result.overall_score,
+        grade: result.grade,
+        predicate: result.predicate,
+        consistency_note: String(ai.consistency_note || ''),
+        data: result,
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // ─── MODE: project_cv_review (8-Part CV Quality & Grammar Review) ─────────
+    if (mode === 'project_cv_review') {
+      const cvData = body.cvContext || {};
+      const passionCtx = String(body.passionContext || '').slice(0, 2000);
+
+      const CV_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          score: { type: 'INTEGER' },
+          grammar_feedback: { type: 'STRING' },
+          clarity_feedback: { type: 'STRING' },
+          missing_or_weak_sections: { type: 'ARRAY', items: { type: 'STRING' } },
+          consistency_note: { type: 'STRING' },
+          summary: { type: 'STRING' },
+        },
+        required: ['score', 'summary'],
+      };
+
+      const prompt = `You are a professional English career coach reviewing a student's 8-part Curriculum Vitae (CV) before they export it as PDF.
+
+Student CV JSON:
+${JSON.stringify(cvData).slice(0, 5000)}
+
+Student Passion & Ambition Essay (for alignment check):
+"""
+${passionCtx}
+"""
+
+Evaluate:
+1. Completeness of key CV parts (Personal Info, Target Role, About Me / Summary, Education, Experience, Skills, Training, Achievements, References).
+2. Grammar, spelling, and action-verb strength in About Me and Experience bullet points.
+3. Alignment between Target Role/Skills in CV and the student's Passion & Ambition essay.
+4. Score 0–100 fairly for CEFR A2–B2 learners.
+Return strict JSON matching the schema.`;
+
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, ['score', 'summary'], CV_SCHEMA);
+      const score = clampScore(ai.score);
+      const { grade, predicate } = scoreToGrade(score, 60, 100);
+      return new Response(JSON.stringify({
+        success: true,
+        score,
+        grade,
+        predicate,
+        grammar_feedback: String(ai.grammar_feedback || ''),
+        clarity_feedback: String(ai.clarity_feedback || ''),
+        missing_or_weak_sections: Array.isArray(ai.missing_or_weak_sections) ? ai.missing_or_weak_sections.map(String) : [],
+        consistency_note: String(ai.consistency_note || ''),
+        summary: String(ai.summary || ''),
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     return new Response(JSON.stringify({ success: false, error: `Unsupported mode: ${mode}` }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

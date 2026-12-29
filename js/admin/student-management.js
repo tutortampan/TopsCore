@@ -2810,8 +2810,7 @@ export async function renderStudents(area, options = {}) {
         if (isForgiven) {
           actionHtml = `
             <div style="display:inline-flex; align-items:center; gap:4px;">
-              <span style="font-size:12px; color:var(--grade-e); font-weight:var(--fw-strong); text-shadow:none;" title="Grade Exemption: ${escapeHtml(r.forgiven_reason || 'Admin Exemption')}">FORGIVEN</span>
-              <button class="btn btn-ghost btn-xs btn-prog-toggle-forgiven edit-mode-only" data-att-id="${attId}" style="padding:2px 6px; font-size: 12px;" title="Revoke grade exemption">${getSvgIcon('undo', 12)}</button>
+              <span style="font-size:12px; color:var(--grade-e); font-weight:var(--fw-strong); text-shadow:none;" title="Legacy Record: ${escapeHtml(r.forgiven_reason || 'Legacy')}">LEGACY</span>
             </div>
           `;
         } else if (isRem) {
@@ -2827,11 +2826,6 @@ export async function renderStudents(area, options = {}) {
               <button class="btn btn-warning btn-xs btn-prog-toggle-rem edit-mode-only" data-att-id="${attId}" data-set-remedial="true" style="padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); background:var(--grade-c); color:#ffffff; border-radius:10px; display:inline-flex; align-items:center; gap:4px;" title="Mark this exam result as Remedial">
                 ${getSvgIcon('target', 12)} Remedial
               </button>
-              ${r.isExam ? `
-                <button class="btn btn-danger btn-xs btn-prog-grant-forgiven edit-mode-only" data-att-id="${attId}" data-test-id="${r.testId}" data-student-id="${rec.id}" style="padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); background:var(--grade-e); color:#ffffff; border-radius:10px; display:inline-flex; align-items:center; gap:4px;" title="Exempt Grade (Admin Override)">
-                  ${getSvgIcon('zap', 12)} Exempt
-                </button>
-              ` : ''}
             </div>
           `;
         }
@@ -2987,7 +2981,7 @@ export async function renderStudents(area, options = {}) {
             </div>
           </div>
         </div>
-        <div class="modal-footer" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;display:flex;align-items:center;justify-content:flex-start;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.2);flex-shrink:0;">
+        <div class="modal-footer" style="height:50px;min-height:50px;max-height:50px;padding:0 10px;gap:10px;display:flex;align-items:center;justify-content:center;border-top:none;background:var(--admin-bg-card, #111111);flex-shrink:0;">
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-prog-details">CLOSE</button>
         </div>
       </div>
@@ -3029,62 +3023,6 @@ export async function renderStudents(area, options = {}) {
       };
     });
 
-    modal.querySelectorAll('.btn-prog-grant-forgiven').forEach(btn => {
-      btn.onclick = async (e) => {
-        e.stopPropagation();
-        const attId = btn.dataset.attId;
-
-        const reason = prompt('Skor F (Forgiven) — Prerogatif Mr. Top\n\nMasukkan alasan tertulis dispensasi (wajib diisi):');
-        if (!reason || !reason.trim()) {
-          showToast('Alasan dispensasi Skor F wajib diisi.', 'warning');
-          return;
-        }
-        try {
-          showLoading('Applying Grade F exemption...');
-          await labelAttemptForgiven(attId, reason.trim());
-
-          showToast('Grade Exemption (Grade F) granted successfully.', 'success');
-          modal.remove();
-          if (typeof window.loadSection === 'function') {
-            await window.loadSection(window._activeSectionAlias || window._currentSection || 'students');
-          }
-          setTimeout(() => {
-            window.showStudentProgressDetails(studentId);
-          }, 300);
-        } catch (err) {
-          console.error(err);
-          showToast('Failed to grant Grade Exemption: ' + err.message, 'error');
-        } finally {
-          hideLoading();
-        }
-      };
-    });
-
-    modal.querySelectorAll('.btn-prog-toggle-forgiven').forEach(btn => {
-      btn.onclick = async (e) => {
-        e.stopPropagation();
-        const attId = btn.dataset.attId;
-        if (!confirm('Revoke Grade F exemption (return to normal evaluation)?')) return;
-        try {
-          showLoading('Revoking Grade F exemption...');
-          await labelAttemptNormal(attId);
-
-          showToast('Grade exemption revoked.', 'success');
-          modal.remove();
-          if (typeof window.loadSection === 'function') {
-            await window.loadSection(window._activeSectionAlias || window._currentSection || 'students');
-          }
-          setTimeout(() => {
-            window.showStudentProgressDetails(studentId);
-          }, 300);
-        } catch (err) {
-          console.error(err);
-          showToast('Failed to revoke status: ' + err.message, 'error');
-        } finally {
-          hideLoading();
-        }
-      };
-    });
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -4315,7 +4253,7 @@ export async function renderStudents(area, options = {}) {
         </div>
 
         <!-- Modal Footer CTA Area: CLOSE & EDIT MODE (Left) | Student Pager (Center) | Export to PDF (Right) -->
-        <div class="modal-footer" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-top: 1.5px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.3); flex-shrink: 0; box-sizing: border-box;">
+        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; display:flex; align-items:center; justify-content:space-between; border-top:none; background:var(--admin-bg-card, #111111); flex-shrink:0; box-sizing:border-box;">
 
           <!-- Pojok Kiri Bawah: CLOSE, TRANSFER BATCH & EDIT MODE Buttons -->
           <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; gap: 8px;">
@@ -6962,7 +6900,9 @@ export async function renderStudents(area, options = {}) {
           const alumniScoreColor = !isNaN(alumniExitPct)
             ? ((typeof getGradeColorByScore === 'function') ? getGradeColorByScore(alumniExitPct) : (TOPSCORE_COLORS?.A || 'var(--grade-a)'))
             : (row.overallColor || (TOPSCORE_COLORS?.D || 'var(--grade-d)'));
-          const lvlColor = isLvlX ? alumniScoreColor : 'var(--clr-text-1)';
+          const lvlColor = (isLvlX || isNonLvl)
+            ? 'var(--bev-purple, #6b21a8)'
+            : (/^1/i.test(String(shortLvl)) ? 'var(--grade-e)' : /^2/i.test(String(shortLvl)) ? 'var(--grade-c)' : /^3/i.test(String(shortLvl)) ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)');
 
           const sortedLevels = (allLevels || []).slice().sort((a, b) => {
             const numA = (a.level_number === 99 || (a.name || '').toLowerCase() === 'alumni') ? 99 : (a.level_number ?? 1);
@@ -6981,7 +6921,7 @@ export async function renderStudents(area, options = {}) {
           if (isLvlX) {
             return `
               <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-                <span style="color:${lvlColor};font-weight:var(--fw-strong);font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;" title="Alumni (Level X) • Final Grade">${escapeHtml(shortLvl)}</span>
+                <span style="color:${lvlColor} !important;font-weight:400;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;" title="Alumni (Level X)">${escapeHtml(shortLvl)}</span>
               </div>
               <select class="student-inline-select student-level-select text-center" data-id="${row.id}" data-field="level_id" onclick="event.stopPropagation();">
                 ${levelOptionsHtml}
@@ -7000,7 +6940,7 @@ export async function renderStudents(area, options = {}) {
           }
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(shortLvl)}</span>
+              <span style="color:${lvlColor} !important;font-weight:400;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(shortLvl)}</span>
             </div>
             <select class="student-inline-select student-level-select text-center" data-id="${row.id}" data-field="level_id" onclick="event.stopPropagation();">
               ${levelOptionsHtml}
@@ -9133,8 +9073,8 @@ window.openTransferBatchModal = async function(studentId) {
 
       </div>
 
-      <!-- 3. Modal Footer CTA (Strict 60px Height, N-Button Dual Flush Ends per Invariant 1.5.2 & 1.5.4) -->
-      <div class="modal-footer cta-area" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
+      <!-- 3. Modal Footer CTA (Strict 50px Height, Borderless Clay SSOT) -->
+      <div class="modal-footer cta-area" style="height:50px;min-height:50px;max-height:50px;padding:0 10px;gap:10px;border-top:none;display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
         <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:10px !important;border:none !important;color:#cccccc !important;background:var(--dark-chrome, #222222) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
           onmouseover="this.style.background='rgba(255,255,255,0.12)';"
           onmouseout="this.style.background='transparent';">
@@ -9924,17 +9864,16 @@ export function openStudentPhotoZoomModal(studentId) {
 
     modal.innerHTML = `
       <div class="modal-card" style="width:min(780px, 96vw);max-height:85vh;display:flex;flex-direction:column;background:var(--admin-card-bg, #111111);border:1px solid var(--clr-border, rgba(148,163,184,0.22));border-radius:10px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.6);" onclick="event.stopPropagation();">
-        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--clr-border, rgba(148,163,184,0.18));gap:10px;">
+        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:var(--hdr-dark, #111111);gap:10px;">
           <div style="min-width:0;">
-            <div style="font-size:16px;font-weight:var(--fw-strong);color:var(--clr-text-1, #f8fafc);white-space:nowrap;overflow:hidden;text-transform:uppercase;">${escapeHtml(stuName)}</div>
-            <div style="font-size:12px;color:var(--clr-text-3, #94a3b8);font-variant-numeric:tabular-nums;">${escapeHtml(metaText)} (${currentIndex + 1} / ${Math.max(1, roster.length)})</div>
+            <div style="font-size:16px;font-weight:var(--fw-strong);color:#ffffff;white-space:nowrap;overflow:hidden;text-transform:uppercase;">${escapeHtml(stuName)}</div>
+            <div style="font-size:12px;color:#b8c2d4;font-variant-numeric:tabular-nums;">${escapeHtml(metaText)} (${currentIndex + 1} / ${Math.max(1, roster.length)})</div>
           </div>
-          <button type="button" id="spzm-close" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-weight:var(--fw-strong);" title="Close (Esc)">✕</button>
         </div>
 
         <div style="padding:10px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;">
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;">
-            <button type="button" id="spzm-prev" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:var(--fw-strong);${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.4;pointer-events:none;' : ''}" title="Previous Student (←)">‹</button>
+            <button type="button" id="spzm-prev" style="height:40px;min-width:40px;padding:0 10px;border:none;border-radius:10px;background:var(--dark-chrome, #222222);color:#ffffff;font-size:20px;font-weight:var(--fw-strong);cursor:pointer;${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.35;pointer-events:none;' : ''}" title="Previous Student (←)">‹</button>
             <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div style="display:flex;flex-direction:column;gap:10px;background:rgba(2,6,23,0.45);border:1px solid var(--clr-border, rgba(148,163,184,0.18));border-radius:10px;padding:10px;align-items:center;justify-content:center;min-height:300px;">
                 <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--clr-text-2, #cbd5e1);text-transform:uppercase;">BEFORE</span>
@@ -9945,19 +9884,20 @@ export function openStudentPhotoZoomModal(studentId) {
                 ${afterContentHtml}
               </div>
             </div>
-            <button type="button" id="spzm-next" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:var(--fw-strong);${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.4;pointer-events:none;' : ''}" title="Next Student (→)">›</button>
+            <button type="button" id="spzm-next" style="height:40px;min-width:40px;padding:0 10px;border:none;border-radius:10px;background:var(--dark-chrome, #222222);color:#ffffff;font-size:20px;font-weight:var(--fw-strong);cursor:pointer;${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.35;pointer-events:none;' : ''}" title="Next Student (→)">›</button>
           </div>
           <input type="file" id="spzm-file-input" accept="image/*" class="hidden">
         </div>
 
-        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--clr-border, rgba(148,163,184,0.18));">
+        <div style="height:50px;min-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tier-inset, #eef3f6);">
           <div style="display:flex;align-items:center;gap:10px;">
-            <button type="button" id="spzm-ai-reframe" class="btn btn-secondary" style="height:40px;padding:0 10px;font-weight:var(--fw-strong);border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--primary-tactical);" ${!canAiReframe ? 'disabled' : ''}>${isAiProcessing ? 'Processing...' : (pendingSource ? 'Regenerate AI' : 'AI Reframe (f/1.8)')}</button>
-            ${pendingSource ? `<button type="button" id="spzm-switch-upload" class="btn btn-secondary" style="height:40px;padding:0 10px;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Upload Other</button>` : ''}
+            <button type="button" id="spzm-close" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;" title="Close (Esc)">CLOSE</button>
+            <button type="button" id="spzm-ai-reframe" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;font-weight:var(--fw-strong);border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--primary-tactical);" ${!canAiReframe ? 'disabled' : ''}>${isAiProcessing ? 'Processing...' : (pendingSource ? 'Regenerate AI' : 'AI Reframe (f/1.8)')}</button>
+            ${pendingSource ? `<button type="button" id="spzm-switch-upload" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Upload Other</button>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
-            ${pendingSource ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:40px;padding:0 10px;font-weight:var(--fw-strong);" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Clear</button>` : ''}
-            <button type="button" id="spzm-confirm-replace" class="btn btn-primary" style="height:40px;padding:0 20px;font-weight:var(--fw-strong);" ${(!pendingSource || isSaving || isAiProcessing) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
+            ${pendingSource ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;font-weight:var(--fw-strong);" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Clear</button>` : ''}
+            <button type="button" id="spzm-confirm-replace" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${(!pendingSource || isSaving || isAiProcessing) ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${(!pendingSource || isSaving || isAiProcessing) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
           </div>
         </div>
       </div>

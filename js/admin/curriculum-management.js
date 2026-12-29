@@ -457,13 +457,13 @@ export async function renderCurriculum(area) {
       const computeLevelMetrics = (b, lvlNum, bStus, bLvlNum, cleanBatch, passRate) => {
         const isCamp = !b.program_id || b.program_id === cecProgramId || (b.name && String(b.name).match(/^\d+/));
         if (!isCamp && lvlNum !== 0) {
-          return { std: '—', stdNum: 0, att: null, attHtml: '<span style="color:#64748b;">—</span>', king: '—', queen: '—' };
+          return { std: '—', stdNum: 0, att: null, attHtml: '<span style="color:var(--clr-text-3);">—</span>', king: '—', queen: '—' };
         }
 
         // Check if cohort reached or completed this level
         const hasReached = (bLvlNum >= lvlNum) || (!b.is_active && bStus.length > 0) || (b.actual_final_date && bStus.length > 0);
         if (!hasReached) {
-          return { std: '—', stdNum: 0, att: null, attHtml: '<span style="color:#64748b;">—</span>', king: '—', queen: '—' };
+          return { std: '—', stdNum: 0, att: null, attHtml: '<span style="color:var(--clr-text-3);">—</span>', king: '—', queen: '—' };
         }
 
         // 1. Student count in this level
@@ -486,7 +486,7 @@ export async function renderCurriculum(area) {
 
         const attHtml = attPct !== null
           ? `<span style="font-weight:var(--fw-strong);color:${getGradeColorByScore(attPct)};font-variant-numeric:tabular-nums;">${attPct}%</span>`
-          : `<span style="color:#64748b;">—</span>`;
+          : `<span style="color:var(--clr-text-3);">—</span>`;
 
         // 3. King (Top Male Achiever in this level)
         let king = '—';
@@ -746,7 +746,7 @@ export async function renderCurriculum(area) {
       if (typeof window.setBottomInfobar === 'function') {
         const leftHtml = `
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
-            <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
+            <span style="color:var(--admin-text-muted);font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
             <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">ALL (${processedBatches.length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--admin-text-main,#f8fafc);color:var(--hdr-dark,#111111);border:1px solid transparent;' : 'background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
@@ -874,7 +874,7 @@ export async function renderCurriculum(area) {
                       <option value="" ${!b.raw.current_level_id ? 'selected' : ''}>—</option>
                       ${sortedLevels.map(l => `<option value="${l.id}" ${b.raw.current_level_id === l.id ? 'selected' : ''}>${escHtml(l.name)}</option>`).join('')}
                     </select>`
-                  : `<span style="font-weight:var(--fw-strong);color:var(--admin-text-main,#0f172a);">${escHtml(stepLabel)}</span>`}
+                  : `<span style="font-weight:400;color:${b.lvlNum === 1 ? 'var(--grade-e)' : b.lvlNum === 2 ? 'var(--grade-c)' : b.lvlNum === 3 ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)'} !important;">${escHtml(stepLabel)}</span>`}
               </td>
               <td style="text-align:center;padding:0 10px;white-space:nowrap;" ${isEditMode ? 'onclick="event.stopPropagation();" ondblclick="event.stopPropagation();"' : ''}>
                 ${isEditMode
