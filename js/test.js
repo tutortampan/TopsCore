@@ -3256,7 +3256,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         main.appendChild(questionBox);
         fitQuestionPromptText(questionBox);
 
-        // Place Flag / Progress / Arrow bar directly below the question box
+        // 3. Answer Box (Flex 3: Matches questionBox 1:1 — stacked directly under Question)
+        answerArea = document.createElement('div');
+        answerArea.id = 'answer-container-written';
+        answerArea.className = 'w-full flex flex-col justify-center items-center notranslate';
+        answerArea.setAttribute('translate', 'no');
+        answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; box-sizing:border-box; padding:10px; border-radius:10px; position:relative; margin:0 auto !important;';
+        main.appendChild(answerArea);
+
+        // Place Progress / Next bar below Answer Box (above Virtual Keyboard)
         if (parkedBottomBar) {
           parkedBottomBar.style.display = 'flex';
           parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
@@ -3265,14 +3273,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         if (fixedBottomArea) {
           fixedBottomArea.style.setProperty('display', 'none', 'important');
         }
-
-        // 3. Answer Box (Flex 3: Matches questionBox 1:1)
-        answerArea = document.createElement('div');
-        answerArea.id = 'answer-container-written';
-        answerArea.className = 'w-full flex flex-col justify-center items-center notranslate';
-        answerArea.setAttribute('translate', 'no');
-        answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; box-sizing:border-box; padding:10px; border-radius:10px; position:relative; margin:0 auto !important;';
-        main.appendChild(answerArea);
 
         // 4. Virtual Keyboard Container (Intrinsic height driven by key height + 10px row gap in test.css)
         if (vk) {
@@ -3452,7 +3452,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         fitQuestionPromptText(questionBox);
 
         if (answerType === 'speech_to_text' || answerType === 'spoken') {
-          // Place Flag / Progress / Arrow bar directly below the question box
+          // 3. Speaking Answer Transcript Box (stacked directly under Question)
+          answerArea = document.createElement('div');
+          answerArea.id = 'speech-answer-container';
+          answerArea.className = 'w-full flex flex-col justify-between';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; padding:10px; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; box-sizing:border-box; position:relative;';
+          main.appendChild(answerArea);
+
+          // Place Progress / Next bar directly BELOW Answer Box and ABOVE Start button
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
             parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
@@ -3461,13 +3468,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           if (fixedBottomArea) {
             fixedBottomArea.style.setProperty('display', 'none', 'important');
           }
-
-          // 3. Speaking Answer Transcript Box
-          answerArea = document.createElement('div');
-          answerArea.id = 'speech-answer-container';
-          answerArea.className = 'w-full flex flex-col justify-between';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; padding:10px; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; box-sizing:border-box; position:relative;';
-          main.appendChild(answerArea);
 
           // 4. Speaking Mic Control Panel (Pure 60px Start/Stop bar, zero wasted wrapper padding)
           controlArea = document.createElement('div');
@@ -3478,16 +3478,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
           renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
         } else {
-          // Place Prev / Answered / Next bar below the question box and above the options/chips
-          if (parkedBottomBar) {
-            parkedBottomBar.style.display = 'flex';
-            parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
-            main.appendChild(parkedBottomBar);
-          }
-          if (fixedBottomArea) {
-            fixedBottomArea.style.setProperty('display', 'none', 'important');
-          }
-
           if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
             // 3. Multiple Choice Options Container (Dynamic shrink-to-fit height + strict 10px gap)
             answerArea = document.createElement('div');
@@ -3507,13 +3497,23 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
             renderPhraseChips(answerArea, row, savedAnswer, snap);
           }
+
+          // Place Progress / Next bar below the options/chips
+          if (parkedBottomBar) {
+            parkedBottomBar.style.display = 'flex';
+            parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
+            main.appendChild(parkedBottomBar);
+          }
+          if (fixedBottomArea) {
+            fixedBottomArea.style.setProperty('display', 'none', 'important');
+          }
         }
         }
       }
 
-      // Place Prev / Counter / Next bar directly ABOVE the answer choices
+      // Place Progress / Next bar directly BELOW the answer area (above controls)
       if (fixedBottomArea && answerArea && answerArea.parentElement === main && answerType !== 'monologue') {
-        main.insertBefore(fixedBottomArea, answerArea);
+        main.insertBefore(fixedBottomArea, answerArea.nextSibling);
       }
 
       const bottomBar = document.querySelector('.bottom-nav-bar');

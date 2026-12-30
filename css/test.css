@@ -3317,7 +3317,6 @@ html[data-institution="TOP"] .submit-analysis-overlay {
 html[data-theme="light"] body.test-page .test-panel-title,
 html[data-theme="light"] body.test-page .test-panel-sync,
 html[data-theme="light"] body.test-page .test-timer,
-html[data-theme="light"] body.test-page .question-counter,
 html[data-theme="light"] body.test-page .modal-box,
 html[data-theme="light"] body.test-page .component-selector-modal-box,
 html[data-theme="light"] body.test-page .hazard-modal-card,
@@ -3330,15 +3329,65 @@ html[data-theme="light"] body.test-page .submit-analysis-card {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30) !important;
 }
 
-/* Question Display Cards — Light Clay Background + Black Text (SSOT) */
+/* White Progress Bar & Next Button (40px height locked, Flag removed) */
+.bottom-nav-bar .btn-giveup-flag,
+.btn-giveup-flag,
+#btn-giveup-flag {
+  display: none !important;
+}
+html[data-theme="light"] body.test-page .question-counter {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.14),
+    inset 0 2px 5px rgba(19, 28, 49, 0.08),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.88) !important;
+}
+html[data-theme="light"] body.test-page .question-counter #question-counter-text {
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] body.test-page .question-counter-fill {
+  background: rgba(3, 105, 161, 0.16) !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.test-page .question-counter-fill {
+  background: rgba(21, 128, 61, 0.16) !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.test-page .btn-nav-next,
+html[data-institution="TOP"][data-theme="light"] body.test-page .btn-nav-next,
+html[data-theme="light"] body.test-page .btn-nav-next {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  box-shadow:
+    0 6px 14px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
+}
+html[data-theme="light"] body.test-page .btn-nav-next svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+
+/* Question Display Cards — White Background + Black Text (SSOT) */
 html[data-theme="light"] body.test-page .question-card,
 html[data-theme="light"] body.test-page .question-box-prompt,
 html[data-theme="light"] body.test-page .test-main-content > .question-box-prompt,
 html[data-theme="light"] body.test-page #question-box-prompt,
 html[data-theme="light"] body.test-page .speech-question-card,
 html[data-theme="light"] body.test-page #monologue-questions-list {
-  background: #eeeeee !important;
-  background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
+  background: #ffffff !important;
+  background-image: none !important;
   color: #000000 !important;
   border: none !important;
   border-radius: 10px !important;
@@ -3827,7 +3876,7 @@ html[data-theme="light"] body.test-page #tc-phase-splash-btn:active {
   }
 }
 
-/* Inset / Sunken Clay Input & Answer Wells */
+/* Inset / Sunken White Input & Answer Wells */
 html[data-theme="light"] body.test-page #answer-container-written,
 html[data-theme="light"] body.test-page #speech-answer-container,
 html[data-theme="light"] body.test-page .question-stimulus,
@@ -3835,7 +3884,8 @@ html[data-theme="light"] body.test-page .story-passage,
 html[data-theme="light"] body.test-page .written-answer-input,
 html[data-theme="light"] body.test-page input[type="text"].answer-input,
 html[data-theme="light"] body.test-page .submit-analysis-row {
-  background: var(--tier-card, #ffffff) !important;
+  background: #ffffff !important;
+  color: #000000 !important;
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
@@ -3919,12 +3969,14 @@ html[data-theme="light"] body.test-page .btn-giveup-flag {
 }
 html[data-theme="light"] body.test-page .btn-nav-next,
 html[data-theme="light"] body.test-page .btn-nav-prev {
+  background: #ffffff !important;
+  color: #000000 !important;
   border: none !important;
   border-radius: 50% !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.26),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
+    0 6px 14px rgba(19, 28, 49, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
 }
 
 /* Primary Clay CTAs, Mic & Monologue Speak Button */
