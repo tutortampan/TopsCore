@@ -5726,9 +5726,9 @@ body.dashboard-page #bottom-app-banner,
   left: auto !important;
   right: auto !important;
   bottom: auto !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;

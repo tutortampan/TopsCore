@@ -15,8 +15,9 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
 import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
 import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261230_v726';
 
-    // Arm wake lock gestures on first interaction
+    // Arm wake lock immediately and re-acquire on first interaction/focus
     bindWakeLockGestures();
+    requestScreenWakeLock().catch(() => {});
     window.getWakeLockStatus = getWakeLockStatus;
     window.requestScreenWakeLock = requestScreenWakeLock;
     window.releaseScreenWakeLock = releaseScreenWakeLock;
@@ -3443,7 +3444,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         questionBox.setAttribute('translate', 'no');
         questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; border-radius:10px; margin:0 auto !important;';
         questionBox.innerHTML = `
-          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
+          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:var(--fw-strong); color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
           </div>
         `;
@@ -6131,9 +6132,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           // If both submit and auto_close fail, keep answers safe in local buffer and alert user
           showToast('Connection interrupted during submission. Your answers are safely saved. Please click Submit to retry.', 'error', 10000);
           isTestActive = true;
+          requestScreenWakeLock().catch(() => {});
         } else {
           showToast('Submission failed: ' + e.message, 'error', 8000);
           isTestActive = true;
+          requestScreenWakeLock().catch(() => {});
         }
         if (isAuto) {
           _pendingAutoSubmit = true;

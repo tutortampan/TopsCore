@@ -217,9 +217,9 @@
       width: 100% !important;
       max-width: 100% !important;
       margin: 0 auto !important;
-      height: 40px !important;
-      min-height: 40px !important;
-      max-height: 40px !important;
+      height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+      min-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+      max-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -2415,9 +2415,10 @@ body.test-page #fixed-bottom-area {
 .topscore-locked-banner,
 #bottom-app-banner {
   position: relative !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  flex-shrink: 0 !important;
+  height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3312,16 +3313,10 @@ html[data-institution="TOP"] .submit-analysis-overlay {
    MCQ, Phrase Chips, Speech, Monologue, Description & Modals.
    ============================================================ */
 
-/* Raised Light Clay Surfaces (borderless 10px, outer shadow + soft inner shade) */
+/* Raised Dark Clay Panels (borderless 10px, outer shadow) */
 html[data-theme="light"] body.test-page .test-panel-title,
 html[data-theme="light"] body.test-page .test-panel-sync,
 html[data-theme="light"] body.test-page .test-timer,
-html[data-theme="light"] body.test-page .question-card,
-html[data-theme="light"] body.test-page .question-box-prompt,
-html[data-theme="light"] body.test-page .test-main-content > .question-box-prompt,
-html[data-theme="light"] body.test-page #question-box-prompt,
-html[data-theme="light"] body.test-page .speech-question-card,
-html[data-theme="light"] body.test-page #monologue-questions-list,
 html[data-theme="light"] body.test-page .question-counter,
 html[data-theme="light"] body.test-page .modal-box,
 html[data-theme="light"] body.test-page .component-selector-modal-box,
@@ -3333,6 +3328,33 @@ html[data-theme="light"] body.test-page .submit-analysis-card {
   border: none !important;
   border-radius: 10px !important;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* Question Display Cards — Light Clay Background + Black Text (SSOT) */
+html[data-theme="light"] body.test-page .question-card,
+html[data-theme="light"] body.test-page .question-box-prompt,
+html[data-theme="light"] body.test-page .test-main-content > .question-box-prompt,
+html[data-theme="light"] body.test-page #question-box-prompt,
+html[data-theme="light"] body.test-page .speech-question-card,
+html[data-theme="light"] body.test-page #monologue-questions-list {
+  background: #eeeeee !important;
+  background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
+  color: #000000 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 4px 12px -2px rgba(0, 0, 0, 0.20),
+    0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+html[data-theme="light"] body.test-page .question-card .question-text,
+html[data-theme="light"] body.test-page .question-box-prompt .speech-question-text,
+html[data-theme="light"] body.test-page #question-box-prompt .speech-question-text,
+html[data-theme="light"] body.test-page .speech-question-card .speech-question-text,
+html[data-theme="light"] body.test-page #monologue-questions-list tbody td {
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
 /* Crisp light text on dark header panels (matches project.html SSOT) */

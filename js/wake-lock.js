@@ -82,7 +82,7 @@ async function requestNativeLock() {
   if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
     return false;
   }
-  if (nativeSentinel) return true;
+  if (nativeSentinel && !nativeSentinel.released) return true;
 
   try {
     nativeSentinel = await navigator.wakeLock.request('screen');
@@ -129,11 +129,11 @@ export async function requestScreenWakeLock() {
     pulseTimer = setInterval(() => {
       if (!isArmed) return;
       if (document.visibilityState === 'visible') {
-        if (!nativeSentinel && 'wakeLock' in navigator) {
+        if ((!nativeSentinel || nativeSentinel.released) && 'wakeLock' in navigator) {
           requestNativeLock().catch(() => {});
         }
         // Only pulse fallback video if native lock is absent and speech is NOT engaged
-        if (!nativeSentinel && (!('wakeLock' in navigator) || !wakeLockState.nativeActive)) {
+        if ((!nativeSentinel || nativeSentinel.released) && (!('wakeLock' in navigator) || !wakeLockState.nativeActive)) {
           if (typeof window !== 'undefined' && window._isSpeechRecognitionEngaged) return;
           if (!fallbackVideo || fallbackVideo.paused) {
             playFallbackVideo().catch(() => {});
@@ -194,11 +194,11 @@ export function bindWakeLockGestures() {
     if (isArmed) {
       // Never interfere with iOS/Android audio session while student is speaking or recording!
       if (typeof window !== 'undefined' && window._isSpeechRecognitionEngaged) return;
-      if (!nativeSentinel && 'wakeLock' in navigator) {
+      if ((!nativeSentinel || nativeSentinel.released) && 'wakeLock' in navigator) {
         await requestNativeLock().catch(() => {});
       }
       // Only play fallback video if native wake lock is not active
-      if (!nativeSentinel && (!fallbackVideo || fallbackVideo.paused)) {
+      if ((!nativeSentinel || nativeSentinel.released) && (!fallbackVideo || fallbackVideo.paused)) {
         playFallbackVideo().catch(() => {});
       }
     }

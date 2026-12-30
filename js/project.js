@@ -922,7 +922,7 @@ function openProjectExitConfirm(onConfirm) {
           </span>
         </div>
         <div class="project-confirm-body">
-          <p class="project-confirm-desc">Are you sure you want to leave this project and return to your class? Your saved draft is safe.</p>
+          <p class="project-confirm-desc">Are you sure you want to leave this project and return to your class? All unsaved work will be cleared.</p>
         </div>
         <div class="project-confirm-footer">
           <button type="button" class="project-confirm-btn project-confirm-btn-cancel" id="project-exit-btn-cancel">CANCEL</button>
