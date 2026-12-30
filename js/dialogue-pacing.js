@@ -20,7 +20,7 @@ export const STAGE_DEFINITIONS = [
     headline: 'Core Scenario Argumentation & Negotiation',
     guidelines: [
       'Present your core constraints and justify required project timelines or deliverables.',
-      'Active listening: address your partner’s concerns with structured counter-arguments.',
+      'Active listening: address your partner\'s concerns with structured counter-arguments.',
       'Propose creative alternative tradeoffs (e.g. scope vs. delivery date vs. staffing).'
     ]
   },

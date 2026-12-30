@@ -177,6 +177,10 @@
           "value": "strict-origin-when-cross-origin"
         },
         {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(self), fullscreen=(self), geolocation=(self), payment=(), usb=()"
+        },
+        {
           "key": "Strict-Transport-Security",
           "value": "max-age=31536000; includeSubDomains"
         },

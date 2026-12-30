@@ -24,8 +24,8 @@ import {
   loadAndApplyGlobalColorSystem,
   applyGlobalInterfaceSystem,
   loadAndApplyGlobalInterfaceSystem
-} from './grading.js?v=20261230_v460';
-import { getSvgIcon } from './svg-icons.js?v=20261114_01';
+} from './grading.js?v=20261230_v726';
+import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
 
 export {
   TOPSCORE_COLORS,
@@ -107,7 +107,7 @@ export function showToast(message, type = 'info', duration = 3000) {
   };
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
-  el.innerHTML = `<span>${icons[type] || ''}</span><span>${message}</span>`;
+  el.innerHTML = `<span>${icons[type] || ''}</span><span>${escapeHtml(message)}</span>`;
   getContainer().appendChild(el);
 
   const remove = () => {

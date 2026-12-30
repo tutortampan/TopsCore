@@ -166,7 +166,7 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'student');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
   const upRes = await syncToSheets('uploadPhoto', {
     institution: meta.institution || 'CEC',
     program: meta.program || '',
@@ -194,7 +194,7 @@ export async function uploadTutorAvatar(file, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'tutor');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
   const upRes = await syncToSheets('uploadPhoto', {
     isTutor: true,
     institution: meta.institution || 'CEC',
@@ -1071,13 +1071,12 @@ const _crownResizeObserver = (typeof ResizeObserver !== 'undefined')
 
 function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
   if (!crownEl || !imgEl || !anchor || !crownEl.isConnected) return;
+  if (_crownResizeObserver) {
+    try { _crownResizeObserver.observe(imgEl); } catch {}
+  }
   const imgRect = imgEl.getBoundingClientRect();
   const parent = crownEl.offsetParent || crownEl.parentElement;
   if (!parent || imgRect.width < 16 || imgRect.height < 16) {
-    // Watch hidden-tab images so we apply exact pixel geometry the instant they become visible
-    if (_crownResizeObserver) {
-      try { _crownResizeObserver.observe(imgEl); } catch {}
-    }
     crownEl.style.left = `${(anchor.x * 100).toFixed(2)}%`;
     crownEl.style.top = `${Math.max(6, anchor.y * 100).toFixed(2)}%`;
     crownEl.style.setProperty('--crown-angle', `${anchor.a.toFixed(1)}deg`);
@@ -1106,12 +1105,17 @@ function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
 
   const isKing = crownEl.classList.contains('is-king');
   // Override: King crown (+60% size, +6% right shift, +10% down); Queen tiara (+40% size, +10% down)
+  // Scale floor/ceiling proportionally to the rendered photo width so tiny grid cards never get oversized crowns.
   const CROWN_SCALE_BOOST = isKing ? (0.96 * 1.60) : (0.98 * 1.40);
-  const crownPx = Math.max(isKing ? 38 : 34, Math.min(isKing ? 86 : 73, Math.round(drawW * (anchor.w || 0.44) * CROWN_SCALE_BOOST)));
+  const minPx = Math.max(16, Math.min(isKing ? 38 : 34, Math.round(imgRect.width * 0.34)));
+  const maxPx = Math.max(minPx, Math.min(isKing ? 86 : 73, Math.round(imgRect.width * 0.78)));
+  const crownPx = Math.max(minPx, Math.min(maxPx, Math.round(drawW * (anchor.w || 0.44) * CROWN_SCALE_BOOST)));
   const adjustedX = isKing ? (targetX + (crownPx * 0.06)) : targetX;
   const adjustedY = targetY + (crownPx * 0.10);
-  const minTopPx = Math.round(crownPx * 0.42) + 1;
-  const clampedX = Math.max(crownPx * 0.42, Math.min(parentRect.width - crownPx * 0.42, adjustedX));
+  // SVG viewBox is 78x46 (h/w = 0.59) and CSS shifts up by -82% (0.484 * crownPx), so keep top edge unclipped
+  const halfW = crownPx * 0.50;
+  const minTopPx = Math.round(crownPx * 0.49) + 2;
+  const clampedX = Math.max(halfW, Math.min(parentRect.width - halfW, adjustedX));
   const clampedY = Math.max(minTopPx, Math.min(parentRect.height - 4, adjustedY));
 
   crownEl.style.setProperty('left', `${clampedX.toFixed(1)}px`, 'important');

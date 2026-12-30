@@ -27,8 +27,8 @@ import {
   getRemedialCooldownStatus,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from './api.js?v=20261228_v725';
-import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261228_v1';
+} from './api.js?v=20261230_v726';
+import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261230_v726';
 
 subscribeSsotSync((evt) => {
   const scope = evt?.scope || 'all';
@@ -44,10 +44,10 @@ subscribeSsotSync((evt) => {
     }
   }
 });
-    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
-    import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261228_v34';
+    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261230_v726';
+    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261230_v726';
+    import { testMicrophoneCapability } from './speech.js?v=20261230_v726';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261230_v726';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -77,12 +77,13 @@ subscribeSsotSync((evt) => {
       resolveUnifiedExamAttemptBreakdown,
       resolveVocabExamThemeCapacities,
       resolveProgramVocabDefaults,
-      resolveEffectivePrerequisites
-    } from './grading.js?v=20261127_v692';
-    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
-    import { getSvgIcon } from './svg-icons.js?v=20261228_v8';
-    import { getSupabase } from './supabase.js?v=20261121_v161';
-    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
+      resolveEffectivePrerequisites,
+      getGradeTheme
+    } from './grading.js?v=20261230_v726';
+    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage } from './indonesia-regions.js?v=20261230_v726';
+    import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+    import { getSupabase } from './supabase.js?v=20261230_v726';
+    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261230_v726';
 
     /**
      * Option 1B (TOP Light Mode): Maps dark-mode neon grade hexes to bright,
@@ -111,15 +112,9 @@ subscribeSsotSync((evt) => {
         '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
         '#70e000': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
-        '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#00e676': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
-        '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#cccccc', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
-        '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
         '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
         '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
-        '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
-        '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
-        '#ff0000': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#cccccc', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
         '#ef4444': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#cccccc', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
       };
       return { isLight: true, ...(LIGHT_MAP[norm] || { textClr: hexColor, badgeBg: hexColor, badgeTxt: fallbackBadgeTxt, tintRgb: parseHexRgb(hexColor), tintAlpha: 0.08 }) };
@@ -172,7 +167,7 @@ subscribeSsotSync((evt) => {
 
     function withInstParam(url) {
       try {
-        const s = typeof getStudentSession === 'function' ? getStudentSession() : null;
+        const s = typeof window.getStudentSession === 'function' ? window.getStudentSession() : null;
         const inst = String(s?.institution_name || '').trim().toUpperCase();
         if ((inst === 'CEC' || inst === 'TOP') && !/[?&]inst=/.test(url)) {
           return url + (url.includes('?') ? '&' : '?') + `inst=${inst}`;
@@ -210,7 +205,7 @@ subscribeSsotSync((evt) => {
     }
 
     // Single-Session Lock Check (non-blocking on initial paint, redirects if another device logged in)
-    import('./api.js?v=20261203_v713').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20261230_v726').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -1012,8 +1007,8 @@ subscribeSsotSync((evt) => {
 
       // Build local address autocomplete index (NTB villages/districts + All Indonesia regencies/provinces)
       const addressIndex = [];
-      if (typeof NTB_DISTRICTS_AND_VILLAGES !== 'undefined') {
-        Object.entries(NTB_DISTRICTS_AND_VILLAGES).forEach(([cityRaw, distMap]) => {
+      if (typeof window.NTB_DISTRICTS_AND_VILLAGES !== 'undefined') {
+        Object.entries(window.NTB_DISTRICTS_AND_VILLAGES).forEach(([cityRaw, distMap]) => {
           const cityFmt = typeof formatCityDistrict === 'function' ? formatCityDistrict(cityRaw) : cityRaw;
           Object.entries(distMap || {}).forEach(([distRaw, villages]) => {
             const distFmt = typeof formatDistrictName === 'function' ? formatDistrictName(distRaw) : distRaw;
@@ -1833,7 +1828,7 @@ subscribeSsotSync((evt) => {
         localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
         refreshPhotoRetakeUI();
         try {
-          const { setStudentSession } = await import('./session.js?v=20261106_v154');
+          const { setStudentSession } = await import('./session.js?v=20261230_v726');
           setStudentSession(session);
         } catch (_) {}
         uploadSucceeded = true;
@@ -2054,11 +2049,6 @@ subscribeSsotSync((evt) => {
           }
         } catch (_) {}
 
-        // Onboarding Step 1: Pop-up 01 ABOUT YOU (All-in-One: Gender + Birthday + Address + Education)
-        await checkAndPromptIntroduce();
-        // Onboarding Step 2: Pop-up 03 TAKE YOUR PHOTO (Webcam Snapshot Capture)
-        await checkAndPromptPhoto();
-
         showLoading('Loading your dashboard…');
 
         const studentLvl = fullProf?.resolved_level || await fetchStudentLevel(session.student_id);
@@ -2138,7 +2128,7 @@ subscribeSsotSync((evt) => {
           sessionStorage.removeItem('topscore_pending_levelup_celebration');
           setTimeout(() => {
             if (typeof window.Swal !== 'undefined') {
-              Swal.fire({
+              window.Swal.fire({
                 title: 'Level Up!',
                 text: `Congratulations! You have unlocked ${celebration}.`,
                 icon: 'success',
@@ -2179,6 +2169,10 @@ subscribeSsotSync((evt) => {
         renderClasses(Classes, progress, testsRaw, attempts);
         await renderSelectedClassDashboard();
         setupProfileModal(attempts);
+
+        // Run onboarding & microphone gates AFTER Lobby schedule is rendered so students never see an infinite "Loading Classes..." spinner
+        await checkAndPromptIntroduce();
+        await checkAndPromptPhoto();
       } catch(e) {
         hideLoading();
         showToast('Failed to load dashboard: ' + e.message, 'error');
@@ -2272,6 +2266,36 @@ subscribeSsotSync((evt) => {
       };
 
       if (isManualClass) {
+        if (isSpeakingProjectClass(validClass)) {
+          const progressMap = await fetchSpeakingProjectProgress();
+          const { activeTask, allDone } = computeSpeakingProjectState(progressMap);
+          container.classList.remove('is-story', 'is-basic', 'is-locked', 'is-manual', 'is-remedial');
+          if (allDone) {
+            container.classList.add('is-unlocked');
+            container.onclick = null;
+            setCardInteractive(false);
+            renderUnifiedCapsuleCard({
+              title: 'All Tasks Done — Ready for Exam',
+              centeredOnly: true,
+            });
+          } else {
+            container.classList.add('is-unlocked');
+            setCardInteractive(true);
+            container.onclick = () => {
+              try {
+                sessionStorage.setItem('topscore_project_step', activeTask.key);
+                sessionStorage.setItem('topscore_project_single', '1');
+                sessionStorage.setItem('topscore_return_class_id', String(validClass?.id || window._selectedClassId || ''));
+              } catch (_) {}
+              window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${activeTask.key}&single=1`);
+            };
+            renderUnifiedCapsuleCard({
+              title: `${activeTask.badge} - ${activeTask.title}`,
+              rightHtml: '<span class="next-test-play-arrow" aria-hidden="true">&rarr;</span>',
+            });
+          }
+          return;
+        }
         container.classList.remove('is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
         container.classList.add('is-manual');
         container.onclick = null;
@@ -2326,7 +2350,7 @@ subscribeSsotSync((evt) => {
         if (/\b(phrases?|phr)\b/i.test(fr)) return 'phrases';
         if (/\b(words?|wrd)\b/i.test(fr)) return 'words';
         const aid = att.test_id || att.Test_id || att.tests?.id;
-        const tObj = (typeof allTestsMap !== 'undefined' && allTestsMap ? allTestsMap[aid] : null) || att.tests;
+        const tObj = (window.allTestsMap ? window.allTestsMap[aid] : null) || att.tests;
         const isEx = tObj ? isExam(tObj) : /exam/i.test(att?.test_title || att?.title || '');
         const totalQ = Number(att?.total_questions || 0);
         const correctCount = Number(att?.correct_count || att?.score || 0);
@@ -3070,6 +3094,7 @@ subscribeSsotSync((evt) => {
     }
     window.renderNextAssignmentHero = renderNextAssignmentHero;
     function renderClasses(rawClasses, progress, allTests = [], allAttempts = []) {
+      window._dashboardClassesLoaded = true;
       window._loadedClasses = rawClasses;
       window._allTests = allTests;
       window._allAttempts = allAttempts;
@@ -3177,8 +3202,8 @@ subscribeSsotSync((evt) => {
         });
       }
 
-      // Keep only CBT classes in active Lobby switcher when CBT classes exist (manual-input classes are excluded from CBT Lobby)
-      const cbtOnlyClasses = activeClasses.filter(c => !isManualEvaluationClass(c));
+      // Keep CBT + Speaking Project classes in active Lobby switcher (other manual-input classes are excluded from CBT Lobby)
+      const cbtOnlyClasses = activeClasses.filter(c => !isManualEvaluationClass(c) || isSpeakingProjectClass(c));
       const lobbyClasses = cbtOnlyClasses.length > 0 ? cbtOnlyClasses : activeClasses;
 
       // For CEC stepped students, prioritize active step CBT classes (1st/2nd/3rd Step)
@@ -3202,6 +3227,59 @@ subscribeSsotSync((evt) => {
       }
       if (typeof window.loadStudentFinalExamReport === 'function') {
         window.loadStudentFinalExamReport();
+      }
+
+      // If returning from a task/project/result with ?open_class=speaking, ?class_id=..., OR sessionStorage return flag, reopen that classroom directly
+      if (!window._didHandleOpenClassParam) {
+        try {
+          const urlParams = new URLSearchParams(window.location.search);
+          const openClass = String(urlParams.get('open_class') || sessionStorage.getItem('topscore_return_open_class') || '').trim().toLowerCase();
+          const targetCid = String(urlParams.get('class_id') || sessionStorage.getItem('topscore_return_class_id') || '').trim();
+          const shouldReturn = urlParams.has('open_class') || urlParams.has('class_id') || sessionStorage.getItem('topscore_return_to_classroom') === '1';
+          if (shouldReturn) {
+            let matchedCls = null;
+            if (targetCid) {
+              matchedCls = finalActiveClasses.find(c => String(c.id) === targetCid);
+            }
+            if (!matchedCls && openClass === 'speaking') {
+              matchedCls = finalActiveClasses.find(c => isSpeakingProjectClass(c));
+            }
+            if (!matchedCls && targetCid) {
+              matchedCls = (window._loadedClasses || []).find(c => String(c.id) === targetCid);
+            }
+            if (!matchedCls) {
+              const lastCid = localStorage.getItem('topscore_student_last_class_id') || '';
+              if (lastCid) matchedCls = finalActiveClasses.find(c => String(c.id) === lastCid);
+            }
+            if (matchedCls) {
+              window._didHandleOpenClassParam = true;
+              window._selectedClassId = matchedCls.id;
+              try { localStorage.setItem('topscore_student_last_class_id', matchedCls.id); } catch (_) {}
+              const titleEl = document.getElementById('classroom-active-title');
+              if (titleEl) titleEl.textContent = matchedCls.name || 'Class';
+              if (typeof window.showLobbyScheduleHome === 'function') {
+                sessionStorage.removeItem('topscore_return_to_classroom');
+                sessionStorage.removeItem('topscore_return_open_class');
+                sessionStorage.removeItem('topscore_return_class_id');
+                window._pendingOpenClassroomId = null;
+                window.showLobbyScheduleHome(false);
+                const clsDock = document.getElementById('btn-main-dock-classes');
+                if (clsDock) clsDock.classList.add('active');
+                document.getElementById('btn-dock-completed')?.click();
+                if (typeof window.renderSelectedClassDashboard === 'function') {
+                  window.renderSelectedClassDashboard(matchedCls.id);
+                }
+                urlParams.delete('open_class');
+                urlParams.delete('class_id');
+                const qs = urlParams.toString();
+                history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+              } else {
+                // Dock init has not registered showLobbyScheduleHome yet — defer cleanly!
+                window._pendingOpenClassroomId = matchedCls.id;
+              }
+            }
+          }
+        } catch (_) {}
       }
       populateClassesSelectorModal(finalActiveClasses);
     }
@@ -3263,56 +3341,154 @@ subscribeSsotSync((evt) => {
     }
     window.renderSelectedClassDashboard = renderSelectedClassDashboard;
 
-    function renderSpeakingProjectEntryCard() {
-      const existing = document.getElementById('project-entry-banner');
-      const activeList = window._activeClasses || [];
+    function isSpeakingProjectClass(cls) {
+      if (!cls) return false;
+      const code = String(cls.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
+      const name = String(cls.name || '').toLowerCase();
+      return code.includes('3SPEAK') || (name.includes('speaking') && (code.includes('3') || /\b3rd\b|level\s*3/i.test(name) || Number(cls?.levels?.level_number) === 3));
+    }
+
+    const SPEAKING_PROJECT_TASKS = [
+      { key: 'passion_5w1h', badge: 'TASK 1', title: 'Passion & Ambition', sub: 'Free writing • 5W1H analysis' },
+      { key: 'cv_maker', badge: 'TASK 2', title: 'CV Maker', sub: '8-step profile • Export PDF' },
+      { key: 'cover_letter', badge: 'TASK 3', title: 'Cover Letter', sub: '8-part official format' },
+      { key: 'interview_prep', badge: 'TASK 4', title: 'Interview Preparation', sub: '10 monologue questions' }
+    ];
+
+    function isSpeakingProjectStepDone(rec) {
+      if (!rec) return false;
+      const st = String(rec.status || '').toUpperCase();
+      return st === 'SUBMITTED' || st === 'APPROVED' || (rec.ai_score != null && Number(rec.ai_score) >= 60);
+    }
+
+    async function fetchSpeakingProjectProgress(force = false) {
+      if (!force && window._speakingProjectProgress && typeof window._speakingProjectProgress === 'object') {
+        return window._speakingProjectProgress;
+      }
+      if (!force && window._speakingProjectProgressPromise) {
+        return window._speakingProjectProgressPromise;
+      }
+      const promise = (async () => {
+        const map = {};
+        try {
+          if (!session?.student_id) return map;
+          const sb = await getSupabase();
+          const { data } = await sb
+            .from('student_projects')
+            .select('step_key, status, ai_score')
+            .eq('student_id', session.student_id)
+            .eq('project_code', '3SPK-P1-INTERVIEW');
+          (data || []).forEach(row => {
+            if (row?.step_key) map[row.step_key] = row;
+          });
+        } catch (_) {}
+        window._speakingProjectProgress = map;
+        window._speakingProjectProgressPromise = null;
+        return map;
+      })();
+      window._speakingProjectProgressPromise = promise;
+      return promise;
+    }
+
+    function computeSpeakingProjectState(progressMap = {}) {
+      let activeIndex = SPEAKING_PROJECT_TASKS.length;
+      for (let i = 0; i < SPEAKING_PROJECT_TASKS.length; i++) {
+        if (!isSpeakingProjectStepDone(progressMap[SPEAKING_PROJECT_TASKS[i].key])) {
+          activeIndex = i;
+          break;
+        }
+      }
+      const allDone = activeIndex >= SPEAKING_PROJECT_TASKS.length;
+      const activeTask = allDone ? null : SPEAKING_PROJECT_TASKS[activeIndex];
+      return { activeIndex, activeTask, allDone };
+    }
+
+    async function renderSpeakingProjectEntryCard() {
+      const activeList = window._activeClasses || window._loadedClasses || [];
       const activeClass = activeList.find(c => c.id === window._selectedClassId) || activeList[0];
-      const code = String(activeClass?.code || '').toUpperCase();
-      const name = String(activeClass?.name || '').toLowerCase();
-      const is3rdSpeaking = code.includes('3SPEAK') || (name.includes('speaking') && (code.includes('3') || Number(activeClass?.levels?.level_number) === 3));
-      if (!is3rdSpeaking) {
-        if (existing) existing.remove();
+      if (!isSpeakingProjectClass(activeClass)) {
+        document.querySelectorAll('#project-entry-banner').forEach(el => el.remove());
         return;
       }
-      const host = document.getElementById('next-assignment-card') || document.getElementById('hero-assignment-container') || document.getElementById('dashboard-main-content');
+      const host = document.getElementById('completed-Tests-container');
       if (!host) return;
-      if (existing) return;
 
-      const tasks = [
-        { key: 'passion_5w1h', badge: 'TASK 1', title: 'Passion & Ambition', sub: 'Free writing • 5W1H analysis' },
-        { key: 'cv_maker', badge: 'TASK 2', title: 'CV Maker', sub: '8-step profile • Export PDF' },
-        { key: 'cover_letter', badge: 'TASK 3', title: 'Cover Letter', sub: '8-part official format' },
-        { key: 'interview_prep', badge: 'TASK 4', title: 'Interview Preparation', sub: '10 monologue questions' }
-      ];
+      const progressMap = await fetchSpeakingProjectProgress();
+      // Remove any existing banner(s) AFTER await to prevent duplicate insertion from concurrent calls
+      const stillActiveList = window._activeClasses || window._loadedClasses || [];
+      const stillActiveClass = stillActiveList.find(c => c.id === window._selectedClassId) || stillActiveList[0];
+      if (!isSpeakingProjectClass(stillActiveClass)) {
+        document.querySelectorAll('#project-entry-banner').forEach(el => el.remove());
+        return;
+      }
+      document.querySelectorAll('#project-entry-banner').forEach(el => el.remove());
+      host.querySelectorAll('.topscore-loading-center, .empty-state').forEach(el => el.remove());
+      const { activeIndex, allDone } = computeSpeakingProjectState(progressMap);
+
+      const lockSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const checkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      const arrowSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
 
       const wrap = document.createElement('div');
       wrap.id = 'project-entry-banner';
-      wrap.style.cssText = 'width:100%;margin:10px 0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;';
-      wrap.innerHTML = tasks.map(t => `
-        <button type="button" data-project-step="${t.key}" style="width:100%;min-height:50px;padding:10px;border:none;border-radius:10px;background:#141414;color:#ffffff;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-sizing:border-box;text-align:left;">
-          <div style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.05em;">${t.badge}</span>
-            <span style="font-size:14px;font-weight:800;color:#ffffff;">${t.title}</span>
-            <span style="font-size:12px;color:#cbd5e1;">${t.sub}</span>
+      wrap.className = 'sp-task-list';
+      wrap.innerHTML = SPEAKING_PROJECT_TASKS.map((t, idx) => {
+        const rec = progressMap[t.key];
+        const isDone = isSpeakingProjectStepDone(rec);
+        const isActive = idx === activeIndex;
+        const isLocked = idx > activeIndex;
+        const stateCls = isDone ? 'is-done' : (isActive ? 'is-active' : 'is-locked');
+        const badgeRight = isDone
+          ? `<span class="sp-task-status is-done">${rec?.ai_score != null ? `${Math.round(Number(rec.ai_score))}% ` : ''}DONE</span>`
+          : (isActive
+              ? '<span class="sp-task-status is-active">NEXT</span>'
+              : '<span class="sp-task-status is-locked">LOCKED</span>');
+        const iconHtml = isDone
+          ? `<span class="sp-task-icon is-done">${checkSvg}</span>`
+          : (isActive
+              ? `<span class="sp-task-icon is-active">${arrowSvg}</span>`
+              : `<span class="sp-task-icon is-locked">${lockSvg}</span>`);
+        const subText = isLocked ? `Complete Task ${idx} first` : t.sub;
+        return `
+          <button type="button" class="sp-task-card ${stateCls}" data-project-step="${t.key}" ${isLocked ? 'disabled aria-disabled="true"' : ''}>
+            <div class="sp-task-meta">
+              <div class="sp-task-top-row">
+                <span class="sp-task-badge">${t.badge}</span>
+                ${badgeRight}
+              </div>
+              <span class="sp-task-title">${t.title}</span>
+              <span class="sp-task-sub">${subText}</span>
+            </div>
+            ${iconHtml}
+          </button>
+        `;
+      }).join('') + `
+        <div class="sp-task-card sp-task-exam ${allDone ? 'is-ready' : 'is-locked'}" aria-disabled="${allDone ? 'false' : 'true'}">
+          <div class="sp-task-meta">
+            <div class="sp-task-top-row">
+              <span class="sp-task-badge">EXAM</span>
+              <span class="sp-task-status ${allDone ? 'is-ready' : 'is-locked'}">${allDone ? 'READY' : 'LOCKED'}</span>
+            </div>
+            <span class="sp-task-title">Speaking Exams (EX-1 to EX-4)</span>
+            <span class="sp-task-sub">${allDone ? 'Assessed via Tutor Desk' : 'Complete Tasks 1–4 first'}</span>
           </div>
-          <span style="font-size:16px;font-weight:800;">&rarr;</span>
-        </button>
-      `).join('') + `
-        <div style="width:100%;min-height:50px;padding:10px;border-radius:10px;background:#0f172a;color:#cbd5e1;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
-          <div style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-size:12px;font-weight:800;color:#facc15;letter-spacing:0.05em;">EXAM</span>
-            <span style="font-size:14px;font-weight:800;color:#ffffff;">Speaking Exams (EX-1 to EX-4)</span>
-            <span style="font-size:12px;color:#cbd5e1;">Assessed via Tutor Desk</span>
-          </div>
+          <span class="sp-task-icon ${allDone ? 'is-ready' : 'is-locked'}">${allDone ? checkSvg : lockSvg}</span>
         </div>
       `;
+
       wrap.querySelectorAll('[data-project-step]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           const step = btn.getAttribute('data-project-step');
+          try {
+            sessionStorage.setItem('topscore_project_step', step);
+            sessionStorage.setItem('topscore_project_single', '1');
+            sessionStorage.setItem('topscore_return_class_id', String(activeClass?.id || window._selectedClassId || ''));
+          } catch (_) {}
           window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
         });
       });
-      host.parentNode?.insertBefore(wrap, host.nextSibling);
+      host.prepend(wrap);
     }
 
     function updateClassesBarUI() {
@@ -4130,7 +4306,7 @@ subscribeSsotSync((evt) => {
         let manualGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20261230_v726');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
@@ -4436,7 +4612,7 @@ subscribeSsotSync((evt) => {
         let studentGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20261230_v726');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
@@ -4472,6 +4648,7 @@ subscribeSsotSync((evt) => {
               <p style="color:var(--clr-text-3); font-size:12px; margin:0;">No evaluation records registered yet for this class.</p>
             </div>
           `;
+          if (isSpeakingProjectClass(activeClass)) renderSpeakingProjectEntryCard();
           return;
         }
 
@@ -4479,7 +4656,7 @@ subscribeSsotSync((evt) => {
           <div class="table-wrap" style="width:100%; overflow-x:auto;">
             <table class="topscore-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="background:var(--clr-surface-elevated); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
+                <tr style="background:var(--hdr-dark, #111111); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
                   <th style="padding:6px 10px; color:var(--clr-text-1);">EXAM INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">PTS</th>
@@ -4506,7 +4683,7 @@ subscribeSsotSync((evt) => {
                   const pct = a.percentage != null ? Math.round(a.percentage) : 0;
                   const gColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'inherit';
                   return `
-                    <tr style="border-bottom:1px solid var(--clr-border-muted);">
+                    <tr style="border-bottom:1px solid var(--clr-border, rgba(15, 23, 42, 0.12));">
                       <td style="padding:8px 10px; font-weight:var(--fw-strong); color:var(--clr-text-1);">${escapeHtml(keyLabel)}</td>
                       <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:var(--fw-strong);">${escapeHtml(a.exam_type)}</span></td>
                       <td style="padding:8px 10px; text-align:center; font-weight:var(--fw-strong); color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
@@ -4520,6 +4697,7 @@ subscribeSsotSync((evt) => {
             </table>
           </div>
         `;
+        if (isSpeakingProjectClass(activeClass)) renderSpeakingProjectEntryCard();
         return;
       }
 
@@ -4572,7 +4750,7 @@ subscribeSsotSync((evt) => {
         if (/\b(phrases?|phr)\b/i.test(fr)) return 'phrases';
         if (/\b(words?|wrd)\b/i.test(fr)) return 'words';
         const aid = att.test_id || att.Test_id || att.tests?.id;
-        const tObj = (typeof allTestsMap !== 'undefined' && allTestsMap ? allTestsMap[aid] : null) || att.tests;
+        const tObj = (window.allTestsMap ? window.allTestsMap[aid] : null) || att.tests;
         const isEx = tObj ? isExam(tObj) : /exam/i.test(att?.test_title || att?.title || '');
         const totalQ = Number(att?.total_questions || 0);
         const correctCount = Number(att?.correct_count || att?.score || 0);
@@ -4737,11 +4915,11 @@ subscribeSsotSync((evt) => {
         const isUni = resolveTestCapabilities(tObj, activeClass).isUnified;
         const hasActualPass = isUni
           ? (compKey === 'words'
-              ? (wordsBestByTest[tObj.id] != null && wordsBestByTest[tObj.id] >= reqMin)
+              ? (wordsBestByTest[tObj.id]?.effPct != null && wordsBestByTest[tObj.id].effPct >= reqMin)
               : (compKey === 'phrases'
-                  ? (phrasesBestByTest[tObj.id] != null && phrasesBestByTest[tObj.id] >= reqMin)
-                  : ((wordsBestByTest[tObj.id] != null && wordsBestByTest[tObj.id] >= reqMin) && (phrasesBestByTest[tObj.id] != null && phrasesBestByTest[tObj.id] >= reqMin))))
-          : (bestMap[tObj.id] != null && bestMap[tObj.id] >= reqMin);
+                  ? (phrasesBestByTest[tObj.id]?.effPct != null && phrasesBestByTest[tObj.id].effPct >= reqMin)
+                  : ((wordsBestByTest[tObj.id]?.effPct != null && wordsBestByTest[tObj.id].effPct >= reqMin) && (phrasesBestByTest[tObj.id]?.effPct != null && phrasesBestByTest[tObj.id].effPct >= reqMin))))
+          : (bestByTest[tObj.id]?.effPct != null && bestByTest[tObj.id].effPct >= reqMin);
         if (hasActualPass) return null;
 
         const liveSess = resolveActiveTestSession(tObj, session?.student_id || session?.id);
@@ -4751,7 +4929,7 @@ subscribeSsotSync((evt) => {
           return 'Exam session is locked. Please wait for the Tutor to open the session.';
         }
         if (liveSess.status === 'REMEDIAL') {
-          if (isTestPassed(tObj)) {
+          if (bestByTest[tObj.id]?.effPct != null && bestByTest[tObj.id].effPct >= reqMin) {
             return 'You have already passed this exam. Remedial mode is only for students who have not passed yet.';
           }
           const minPass = Number(tObj.minimum_required_score) || Number(tObj.payload?.min_score) || 60;
@@ -5527,6 +5705,97 @@ subscribeSsotSync((evt) => {
       }
     }
 
+    let _classmatesResizeObserver = null;
+
+    function computeClassmatesGridLayout(count, containerW, containerH) {
+      const safeCount = Math.max(1, Number(count) || 1);
+      const W = Math.max(200, (Number(containerW) || 360) - 20);
+      const H = Math.max(200, (Number(containerH) || 440) - 20);
+      const gap = safeCount <= 12 ? 10 : (safeCount <= 24 ? 6 : 4);
+
+      if (safeCount <= 4) {
+        return {
+          cols: 2,
+          rows: 2,
+          gap,
+          cellH: (H - gap) / 2,
+          densityClass: 'is-spacious',
+          scrollable: false
+        };
+      }
+
+      const targetRatio = 0.78;
+      let best = null;
+      const maxCols = Math.min(8, safeCount);
+      for (let cols = 2; cols <= maxCols; cols++) {
+        const rows = Math.ceil(safeCount / cols);
+        const cellW = (W - gap * (cols - 1)) / cols;
+        const cellH = (H - gap * (rows - 1)) / rows;
+        if (cellW < 36 || cellH < 40) continue;
+        const infoH = cellH >= 96 ? 40 : (cellH >= 68 ? 22 : 0);
+        const photoH = Math.max(1, cellH - infoH);
+        const ratio = cellW / photoH;
+        const ratioPenalty = Math.abs(Math.log(Math.max(0.1, ratio) / targetRatio));
+        const emptyFrac = (cols * rows - safeCount) / safeCount;
+        const score = ratioPenalty + emptyFrac * 0.22;
+        if (!best || score < best.score) {
+          best = { cols, rows, gap, cellW, cellH, score, scrollable: false };
+        }
+      }
+
+      if (!best) {
+        const cols = Math.min(6, safeCount);
+        const rows = Math.ceil(safeCount / cols);
+        return {
+          cols,
+          rows,
+          gap: 4,
+          cellH: 64,
+          densityClass: 'is-ultra-dense',
+          scrollable: true
+        };
+      }
+
+      let densityClass = 'is-spacious';
+      if (best.cellH < 68 || best.cellW < 54) densityClass = 'is-ultra-dense';
+      else if (best.cellH < 96 || best.cellW < 76) densityClass = 'is-dense';
+
+      return {
+        cols: best.cols,
+        rows: best.rows,
+        gap: best.gap,
+        cellH: best.cellH,
+        densityClass,
+        scrollable: false
+      };
+    }
+
+    function applyDynamicClassmatesGridLayout(container, count) {
+      if (!container) return;
+      const grid = container.querySelector('.classmates-grid');
+      if (!grid) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 100 || rect.height < 100) return;
+
+      const layout = computeClassmatesGridLayout(count, rect.width, rect.height);
+      grid.style.setProperty('--cm-cols', String(layout.cols));
+      grid.style.setProperty('--cm-rows', String(layout.rows));
+      grid.style.setProperty('--cm-gap', `${layout.gap}px`);
+      grid.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = layout.scrollable
+        ? `repeat(${layout.rows}, minmax(64px, auto))`
+        : `repeat(${layout.rows}, minmax(0, 1fr))`;
+      grid.style.gap = `${layout.gap}px`;
+      grid.classList.remove('is-spacious', 'is-dense', 'is-ultra-dense', 'is-scrollable');
+      grid.classList.add(layout.densityClass);
+      if (layout.scrollable) {
+        grid.classList.add('is-scrollable');
+        container.classList.add('is-scrollable');
+      } else {
+        container.classList.remove('is-scrollable');
+      }
+    }
+
     function renderClassmatesGrid(studentsList = window._cachedBatchStudents) {
       const container = document.getElementById('classmates-grid-container');
       if (!container) return;
@@ -5544,7 +5813,7 @@ subscribeSsotSync((evt) => {
       });
 
       const html = `
-        <div class="classmates-grid">
+        <div class="classmates-grid is-spacious" data-count="${list.length}">
           ${list.map(st => {
             const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
             const shortName = st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean);
@@ -5582,6 +5851,22 @@ subscribeSsotSync((evt) => {
         </div>
       `;
       container.innerHTML = html;
+      applyDynamicClassmatesGridLayout(container, list.length);
+      if (typeof ResizeObserver !== 'undefined') {
+        if (!_classmatesResizeObserver) {
+          _classmatesResizeObserver = new ResizeObserver(() => {
+            const c = document.getElementById('classmates-grid-container');
+            const g = c?.querySelector('.classmates-grid');
+            if (c && g) {
+              applyDynamicClassmatesGridLayout(c, Number(g.dataset.count) || 0);
+            }
+          });
+        }
+        try {
+          _classmatesResizeObserver.disconnect();
+          _classmatesResizeObserver.observe(container);
+        } catch {}
+      }
       const photoEls = [...container.querySelectorAll('.classmate-photo')];
       // Priority 1: Scan King & Queen crown anchors first before background face-focus queue
       photoEls.forEach(imgEl => {
@@ -5788,7 +6073,7 @@ subscribeSsotSync((evt) => {
           if (/CAMP-3|CMP-3|\b3RD\b|THIRD/.test(refStr)) return 3;
           if (/CAMP-2|CMP-2|\b2ND\b|SECOND/.test(refStr)) return 2;
           if (/CAMP-1|CMP-1|\b1ST\b|FIRST/.test(refStr)) return 1;
-          const sess = (typeof getSession === 'function' ? getSession() : null) || {};
+          const sess = (typeof window.getSession === 'function' ? window.getSession() : null) || {};
           const lvl = Number(sess.level_number || 0);
           if (lvl === 1 || lvl === 2 || lvl === 3) return lvl;
           const lname = String(sess.level_name || '').toUpperCase();
@@ -5860,7 +6145,7 @@ subscribeSsotSync((evt) => {
           if (avg >= 87) return { g: 'A', p: 'EXCELLENT' };
           if (avg >= 74) return { g: 'B', p: 'VERY GOOD' };
           if (avg >= 60) return { g: 'C', p: 'GOOD' };
-          if (avg >= 40) return { g: 'D', p: 'ENOUGH' };
+          if (avg >= 30) return { g: 'D', p: 'ENOUGH' };
           return { g: 'E', p: 'LESS' };
         };
 
@@ -6033,7 +6318,16 @@ subscribeSsotSync((evt) => {
         };
 
         let rows = [];
-        if (isTopInst && activeClasses.length > 0) {
+        if (isTopInst) {
+          if (activeClasses.length === 0) {
+            listEl.classList.remove('is-single-class');
+            if (window._dashboardClassesLoaded) {
+              listEl.innerHTML = `<div class="empty-state" style="padding:20px 10px;text-align:center;"><p style="margin:0;font-size:12px;color:var(--clr-text-3);">No classes assigned yet.</p></div>`;
+            } else {
+              listEl.innerHTML = `<div class="topscore-loading-center" style="padding:20px 0;"><div class="spinner"></div><p>Loading Classes...</p></div>`;
+            }
+            return;
+          }
           rows = activeClasses.map(c => {
             const code = String(c.code || '').toUpperCase().trim();
             const s = savedSched[code] || {};
@@ -6119,6 +6413,14 @@ subscribeSsotSync((evt) => {
           return `${mm}:${ss}`;
         };
 
+        const selectedCbtRow = rows.find(r => r.id && activeId && String(r.id) === String(activeId))
+          || rows.find(r => Boolean(r.id))
+          || null;
+        if (selectedCbtRow?.id) {
+          window._pendingLobbyClassId = selectedCbtRow.id;
+          window._pendingLobbyClassName = selectedCbtRow.name || 'Class';
+        }
+
         const cardsHtml = rows.map((r, i) => {
           const parts = String(r.time || '').split(/\s*-\s*/);
           const startTime = (parts[0] || '').trim();
@@ -6129,13 +6431,14 @@ subscribeSsotSync((evt) => {
           const isNow = sM >= 0 && eM > sM && nowMins >= sM && nowMins < eM;
           const remainingSec = isNow ? Math.max(0, eM * 60 - nowSec) : 0;
           const accentBorder = r.grade && r.grade !== '-' ? r.gradeBg : '#cbd5e1';
+          const isSelected = Boolean(r.id && selectedCbtRow && String(r.id) === String(selectedCbtRow.id));
 
           const timeColHtml = isNow
             ? `<span class="ls-countdown-val" data-end-sec="${eM * 60}">${formatCountdownMmSs(remainingSec)}</span><span class="ls-time-end">${escHtml(endTime)}</span>`
             : `<span class="ls-time-start">${escHtml(startTime || '—')}</span>${endTime ? `<span class="ls-time-end">${escHtml(endTime)}</span>` : ''}`;
 
           return `
-            <div class="lobby-schedule-row lobby-schedule-row--capsule ${isNow ? 'is-live-now' : 'is-not-now'} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'}"
+            <div class="lobby-schedule-row lobby-schedule-row--capsule ${isNow ? 'is-live-now' : 'is-not-now'} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'}${isSelected ? ' is-selected' : ''}"
                  data-idx="${i}" data-cid="${escHtml(r.id || '')}" data-cname="${escHtml(r.name)}"
                  style="border-left: 4px solid ${accentBorder} !important;">
               <div class="ls-time-col">
@@ -6192,16 +6495,8 @@ subscribeSsotSync((evt) => {
           `;
         }
 
-        const scheduleHeaderHtml = `
-          <div class="lobby-schedule-hdr" aria-hidden="true">
-            <span class="lsh-time">TIME</span>
-            <span class="lsh-class">CLASS</span>
-            <span class="lsh-room">TUTOR</span>
-            <span class="lsh-grade">GRADE</span>
-          </div>
-        `;
         listEl.classList.toggle('is-single-class', rows.length === 1);
-        listEl.innerHTML = scheduleHeaderHtml + cardsHtml + summaryHtml;
+        listEl.innerHTML = cardsHtml + summaryHtml;
 
         // Live client-side countdown timer (0 Supabase egress!) for any in-session class
         if (window._scheduleCountdownTimer) {
@@ -6232,62 +6527,80 @@ subscribeSsotSync((evt) => {
           }, 1000);
         }
 
-        // Single-class programs (e.g., TOP Sheraton/Tamata) stay on the schedule/summary screen
-        // until the student explicitly clicks the class row or summary card.
+        // Select-only on class tap; enter exclusively via #btn-lobby-enter-classroom button
+        const enterBtn = document.getElementById('btn-lobby-enter-classroom');
+        const syncEnterBtn = () => {
+          if (!enterBtn) return;
+          const hasSelection = Boolean(window._pendingLobbyClassId);
+          enterBtn.disabled = !hasSelection;
+        };
+        syncEnterBtn();
+
+        const enterSelectedClassroom = async (cid, cname) => {
+          if (!cid) return;
+          const titleEl = document.getElementById('classroom-active-title');
+          if (titleEl) titleEl.textContent = cname || 'Class';
+          const prevCid = window._selectedClassId;
+          window._selectedClassId = cid;
+          try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
+          if (prevCid !== cid) {
+            const upNext = document.getElementById('up-next-container');
+            if (upNext) upNext.innerHTML = '';
+          }
+          showScheduleHome(false);
+          document.getElementById('btn-dock-completed')?.click();
+          if (typeof window.selectDashboardClassById === 'function') {
+            await window.selectDashboardClassById(cid);
+          } else if (typeof window.renderSelectedClassDashboard === 'function') {
+            await window.renderSelectedClassDashboard(cid);
+          }
+        };
+
+        if (enterBtn && !enterBtn._hasEnterBound) {
+          enterBtn._hasEnterBound = true;
+          enterBtn.addEventListener('click', () => {
+            enterSelectedClassroom(window._pendingLobbyClassId, window._pendingLobbyClassName);
+          });
+        }
+
+        const selectLobbyRow = (rowEl, cid, cname) => {
+          if (!cid) return;
+          window._pendingLobbyClassId = cid;
+          window._pendingLobbyClassName = cname || 'Class';
+          listEl.querySelectorAll('.lobby-schedule-row').forEach(r => r.classList.remove('is-selected'));
+          rowEl?.classList.add('is-selected');
+          syncEnterBtn();
+        };
 
         const summaryEl = listEl.querySelector('.lobby-single-summary');
         if (summaryEl) {
-          summaryEl.addEventListener('click', async () => {
+          summaryEl.addEventListener('click', () => {
             const cid = summaryEl.dataset.cid;
             const cname = summaryEl.dataset.cname || 'Class';
-            if (!cid) return;
-            const titleEl = document.getElementById('classroom-active-title');
-            if (titleEl) titleEl.textContent = cname;
-            const prevCid = window._selectedClassId;
-            window._selectedClassId = cid;
-            try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
-            if (prevCid !== cid) {
-              const upNext = document.getElementById('up-next-container');
-              if (upNext) upNext.innerHTML = '';
-            }
-            showScheduleHome(false);
-            document.getElementById('btn-dock-completed')?.click();
-            if (typeof window.selectDashboardClassById === 'function') {
-              await window.selectDashboardClassById(cid);
-            } else if (typeof window.renderSelectedClassDashboard === 'function') {
-              await window.renderSelectedClassDashboard(cid);
-            }
+            const firstRow = listEl.querySelector(`.lobby-schedule-row[data-cid="${cid}"]`);
+            selectLobbyRow(firstRow, cid, cname);
           });
         }
 
         listEl.querySelectorAll('.lobby-schedule-row').forEach(row => {
-          row.addEventListener('click', async () => {
+          row.addEventListener('click', () => {
             const cname = row.dataset.cname || 'Class';
             const cid = row.dataset.cid;
             if (!cid) return; // Non-CBT class row is informational schedule display
-            const titleEl = document.getElementById('classroom-active-title');
-            if (titleEl) titleEl.textContent = cname;
-            const prevCid = window._selectedClassId;
-            window._selectedClassId = cid;
-            try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
-            if (prevCid !== cid) {
-              const upNext = document.getElementById('up-next-container');
-              if (upNext) upNext.innerHTML = '';
-            }
-            showScheduleHome(false);
-            document.getElementById('btn-dock-completed')?.click();
-            if (typeof window.selectDashboardClassById === 'function') {
-              await window.selectDashboardClassById(cid);
-            } else if (typeof window.renderSelectedClassDashboard === 'function') {
-              await window.renderSelectedClassDashboard(cid);
-            }
+            selectLobbyRow(row, cid, cname);
           });
         });
       };
       window.renderLobbyScheduleHome = renderLobbyScheduleHome;
 
       if (btnBackClassrooms) {
-        btnBackClassrooms.addEventListener('click', () => showScheduleHome(true));
+        btnBackClassrooms.addEventListener('click', () => {
+          if (typeof window.confirmExitClassroom === 'function') {
+            window.confirmExitClassroom(() => showScheduleHome(true));
+          } else {
+            showScheduleHome(true);
+          }
+        });
       }
 
       if (btnMainClasses) btnMainClasses.addEventListener('click', () => { setMainDockTab('classes'); showScheduleHome(true); });
@@ -6298,8 +6611,39 @@ subscribeSsotSync((evt) => {
       btnCompleted.addEventListener('click', () => setSubTab('completed'));
       if (btnAttendance) btnAttendance.addEventListener('click', () => setSubTab('attendance'));
 
-      // Initial render of Schedule Home + unified bar color
-      showScheduleHome(true);
+      // Initial render: honor pending classroom return (never bounce back to front Lobby!)
+      let _shouldOpenClassroomNow = Boolean(window._didHandleOpenClassParam || window._pendingOpenClassroomId);
+      if (!_shouldOpenClassroomNow) {
+        try {
+          const _up = new URLSearchParams(window.location.search);
+          _shouldOpenClassroomNow = _up.has('open_class') || _up.has('class_id') || sessionStorage.getItem('topscore_return_to_classroom') === '1';
+        } catch (_) {}
+      }
+      if (_shouldOpenClassroomNow) {
+        showScheduleHome(false);
+        const clsDock = document.getElementById('btn-main-dock-classes');
+        if (clsDock) clsDock.classList.add('active');
+        setSubTab('completed');
+        if (window._pendingOpenClassroomId) {
+          const _pid = window._pendingOpenClassroomId;
+          window._pendingOpenClassroomId = null;
+          try {
+            sessionStorage.removeItem('topscore_return_to_classroom');
+            sessionStorage.removeItem('topscore_return_open_class');
+            sessionStorage.removeItem('topscore_return_class_id');
+            const _up2 = new URLSearchParams(window.location.search);
+            _up2.delete('open_class');
+            _up2.delete('class_id');
+            const _qs2 = _up2.toString();
+            history.replaceState(null, '', window.location.pathname + (_qs2 ? `?${_qs2}` : ''));
+          } catch (_) {}
+          if (typeof window.renderSelectedClassDashboard === 'function') {
+            window.renderSelectedClassDashboard(_pid);
+          }
+        }
+      } else {
+        showScheduleHome(true);
+      }
       syncUnifiedSplitBarColor();
 
       // Evaluation 3-Tab Switcher (FINAL PRACTICE | FINAL SCORE | ENGLISH AREA)
@@ -7010,7 +7354,7 @@ subscribeSsotSync((evt) => {
             if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: 'var(--grade-ink-a, var(--grade-a))' };
             if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: 'var(--grade-ink-b, var(--grade-b))' };
             if (avg >= 60) return { g: 'C', p: 'GOOD', c: 'var(--grade-ink-c, var(--grade-c))' };
-            if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: 'var(--grade-ink-d, var(--grade-d))' };
+            if (avg >= 30) return { g: 'D', p: 'ENOUGH', c: 'var(--grade-ink-d, var(--grade-d))' };
             return { g: 'E', p: 'LESS', c: 'var(--grade-ink-e, var(--grade-e))' };
           };
 
@@ -8072,12 +8416,12 @@ subscribeSsotSync((evt) => {
             '★': 'var(--grade-ink-star, #22c55e)',
             'S': 'var(--grade-ink-star, #22c55e)',
             'A': 'var(--grade-ink-a, #22c55e)',
-            'B': 'var(--grade-ink-b, #70e000)',
+            'B': 'var(--grade-ink-b, #6ce615)',
             'C': 'var(--grade-ink-c, #facc15)',
             'R': 'var(--grade-ink-c, #facc15)',
             'D': 'var(--grade-ink-d, #f47c2d)',
-            'E': 'var(--grade-ink-e, #ff0000)',
-            'F': 'var(--grade-ink-e, #ff0000)',
+            'E': 'var(--grade-ink-e, #ef4444)',
+            'F': 'var(--grade-ink-e, #ef4444)',
           };
           const theme = hasExam
             ? (typeof getGradeTheme === 'function' ? getGradeTheme(gradeKey) : (GRADE_PALETTE[gradeKey] || GRADE_PALETTE.E))
@@ -8146,7 +8490,7 @@ subscribeSsotSync((evt) => {
         lb.id = 'student-photo-lightbox';
         lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter: none;-webkit-backdrop-filter: none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
-          <div style="width:min(84vw,300px);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
+          <div style="width:min(84vw,300px);border-radius:10px;overflow:hidden;border:none;box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#111111;cursor:default;" onclick="event.stopPropagation();">
             <div style="position:relative;width:100%;aspect-ratio:1/1;background:#111111;display:flex;align-items:center;justify-content:center;overflow:hidden;">
               <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
               <div id="student-photo-lightbox-fallback" style="display:none;color:#ffffff;font-size:48px;font-weight:800;letter-spacing:0.04em;"></div>
@@ -8375,7 +8719,7 @@ subscribeSsotSync((evt) => {
         }
         heroAdrEl.title = fullAdrStr;
         requestAnimationFrame(() => {
-          if (typeof syncPhotoHeightWithBio === 'function') syncPhotoHeightWithBio();
+          if (typeof window.syncPhotoHeightWithBio === 'function') window.syncPhotoHeightWithBio();
         });
       }
 
@@ -8749,8 +9093,8 @@ subscribeSsotSync((evt) => {
             adrInp._hasAutoBound = true;
             if (!window._profAddressIndex) {
               const idx = [];
-              if (typeof NTB_DISTRICTS_AND_VILLAGES !== 'undefined') {
-                Object.entries(NTB_DISTRICTS_AND_VILLAGES).forEach(([cityRaw, distMap]) => {
+              if (typeof window.NTB_DISTRICTS_AND_VILLAGES !== 'undefined') {
+                Object.entries(window.NTB_DISTRICTS_AND_VILLAGES).forEach(([cityRaw, distMap]) => {
                   const cityFmt = typeof formatCityDistrict === 'function' ? formatCityDistrict(cityRaw) : cityRaw;
                   Object.entries(distMap || {}).forEach(([distRaw, villages]) => {
                     const distFmt = typeof formatDistrictName === 'function' ? formatDistrictName(distRaw) : distRaw;
@@ -9264,15 +9608,29 @@ subscribeSsotSync((evt) => {
       modal.addEventListener('click', onBackdrop, { once: true });
     };
 
+    const EXIT_DOOR_ICON_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"></path><polyline points="8 17 3 12 8 7"></polyline><line x1="3" y1="12" x2="15" y2="12"></line></svg>';
+
+    window.confirmExitClassroom = function(onConfirm) {
+      window.showConfirmDialog({
+        icon: EXIT_DOOR_ICON_SVG,
+        title: 'EXIT CLASS',
+        message: 'Are you sure you want to leave this class and return to the lobby?',
+        confirmText: 'EXIT CLASS',
+        cancelText: 'CANCEL',
+        type: 'danger',
+        onConfirm
+      });
+    };
+
     // Unified Context-Aware Back / Exit Button (Left corner of 40px banner)
-    // Inside Classroom -> Exit back to Lobby home | At Lobby home -> Sign out confirmation
+    // Inside Classroom -> Exit confirmation back to Lobby home | At Lobby home -> Sign out confirmation
     document.getElementById('logout-btn')?.addEventListener('click', () => {
       if (document.body.classList.contains('in-classroom-detail') && typeof window.showLobbyScheduleHome === 'function') {
-        window.showLobbyScheduleHome(true);
+        window.confirmExitClassroom(() => window.showLobbyScheduleHome(true));
         return;
       }
       window.showConfirmDialog({
-        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"></path><polyline points="8 17 3 12 8 7"></polyline><line x1="3" y1="12" x2="15" y2="12"></line></svg>',
+        icon: EXIT_DOOR_ICON_SVG,
         title: 'LOG OUT SESSION',
         message: 'Are you sure you want to sign out of your learning session?',
         confirmText: 'LOG OUT',

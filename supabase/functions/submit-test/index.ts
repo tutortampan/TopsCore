@@ -534,13 +534,18 @@ function evaluateStudentAnswer(
   return { result: "incorrect", score: 0.0, is_correct: false, similarity_score: 0.0 };
 }
 
-function calculateGrade(pct: number): string {
-  if (pct >= 100) return "★";
-  if (pct >= 90) return "A";
-  if (pct >= 80) return "B";
-  if (pct >= 60) return "C";
-  if (pct >= 30) return "D";
-  return "E";
+function calculateGrade(pct: number, passThreshold = 60, maxScore = 100): string {
+  const s = Number.isFinite(pct) ? pct : 0;
+  const max = maxScore > 0 ? maxScore : 100;
+  const pass = Math.max(0, passThreshold);
+  if (s >= max) return "★";
+  if (s < pass) {
+    return s < (pass / 2) - 1e-6 ? "E" : "D";
+  }
+  const span = Math.max(1e-9, max - pass);
+  if (s < pass + span / 3 - 1e-6) return "C";
+  if (s < pass + (span * 2) / 3 - 1e-6) return "B";
+  return "A";
 }
 
 Deno.serve(async (req) => {
@@ -712,7 +717,7 @@ Deno.serve(async (req) => {
     const isExamRec = (testRec?.test_type || '').toLowerCase() === 'exam' || (testRec?.test_subtype || '').toUpperCase().includes('EXAM');
     const passThresholdSnapshot = Number(testRec?.minimum_required_score) || Number(testRec?.payload?.min_score) || (isExamRec ? 60 : 50);
     const isPassed = Boolean(isForgiven || isRem || effectiveScore >= passThresholdSnapshot);
-    const grade = calculateGrade(effectiveScore);
+    const grade = calculateGrade(effectiveScore, passThresholdSnapshot, 100);
 
     // 6. Update Attempt Record with 60s network transmission grace period
     const now = new Date();
@@ -790,7 +795,7 @@ Deno.serve(async (req) => {
 
   } catch (err: any) {
     console.error("submit-test error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Internal server error." }), {
+    return new Response(JSON.stringify({ error: "Internal server error." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }

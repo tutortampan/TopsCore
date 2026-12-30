@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261228_v440" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261228_v440" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261230_v726" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261230_v726" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261228_v433" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261230_v726" />
   <link rel="modulepreload" href="./js/api.js" />
-  <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
+  <link rel="modulepreload" href="./js/app.js?v=20261230_v726" />
   <link rel="modulepreload" href="./js/grading.js" />
   <link rel="modulepreload" href="./js/supabase.js" />
   <link rel="modulepreload" href="./js/sheets-sync.js" />
@@ -115,7 +115,7 @@
       <span class="dch-class-name" id="dch-class-name">Class</span>
       <div class="dch-tutor-chip">
         <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
-        <img class="dch-tutor-avatar" id="dch-tutor-avatar" alt="Tutor" src="" />
+        <img class="dch-tutor-avatar" id="dch-tutor-avatar" alt="Tutor" referrerpolicy="no-referrer" />
       </div>
     </div>
 
@@ -190,15 +190,12 @@
 
           <!-- Section B: Persistent 5 Class Panels Matrix (TIME | CLASS | ROOM | TODAY) -->
           <div class="tutor-field" id="box-class-matrix" style="margin-bottom:0;">
-            <div class="class-columns-header">
-              <span class="col-hdr-time">TIME</span>
-              <span class="col-hdr-class">CLASS</span>
-              <span class="col-hdr-room">ROOM</span>
-              <span class="col-hdr-day" id="schedule-col-hdr-day">TODAY</span>
-            </div>
             <div class="class-matrix-grid" id="class-matrix-grid">
               <!-- Dynamically rendered 5 vertical class cards -->
             </div>
+            <button type="button" class="btn-launch-arena mode-regular" id="btn-start-class-master">
+              ENTER CLASSROOM
+            </button>
           </div>
 
           <!-- Section C: TUTOR CARD (Apple Bento Inset Person Card SSOT) -->
@@ -235,11 +232,6 @@
             </button>
           </div>
 
-          <!-- Section F: Master Start Button (height: 50px - Single Master Action) -->
-          <button type="button" class="btn-launch-arena mode-regular" id="btn-start-class-master">
-            ENTER CLASSROOM
-          </button>
-
         </div>
 
         <!-- ============================================================ -->
@@ -272,19 +264,19 @@
           <div class="arena-table-section">
             <!-- 4-Box P E S A Summary Bar -->
             <div class="attendance-summary-4bar hidden" id="attendance-summary-4bar" style="display:none !important;">
-              <div class="stat-pill stat-p" title="Present (Hadir)">
+              <div class="stat-pill stat-p" title="Present">
                 <span class="stat-letter">P</span>
                 <span class="stat-count" id="stat-count-p">0</span>
               </div>
-              <div class="stat-pill stat-e" title="Excused (Izin)">
+              <div class="stat-pill stat-e" title="Excused">
                 <span class="stat-letter">E</span>
                 <span class="stat-count" id="stat-count-e">0</span>
               </div>
-              <div class="stat-pill stat-s" title="Sick (Sakit)">
+              <div class="stat-pill stat-s" title="Sick">
                 <span class="stat-letter">S</span>
                 <span class="stat-count" id="stat-count-s">0</span>
               </div>
-              <div class="stat-pill stat-a" title="Absent (Alpa / Belum Hadir)">
+              <div class="stat-pill stat-a" title="Absent">
                 <span class="stat-letter">A</span>
                 <span class="stat-count" id="stat-count-a">0</span>
               </div>
@@ -443,7 +435,7 @@
     <div class="tutor-modal-overlay hidden" id="modal-close-session" role="dialog" aria-modal="true">
       <div class="tutor-modal-dialog">
         <div class="tutor-modal-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--grade-e, #ff0000)" stroke-width="2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--grade-e, #ef4444)" stroke-width="2.5">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -497,7 +489,7 @@
         </div>
         <div class="tutor-modal-body">
           <div class="modal-pay-student-name" id="modal-pay-student-name">Student Name</div>
-          <div class="modal-pay-debt-row">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:var(--fw-strong);color:var(--grade-e, #ff0000);">0</span></div>
+          <div class="modal-pay-debt-row">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:var(--fw-strong);color:var(--grade-e, #ef4444);">0</span></div>
 
           <div class="tutor-field">
             <label class="tutor-label" for="modal-pay-amount">Payment Amount</label>
@@ -611,6 +603,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261228_v433"></script>
+  <script type="module" src="js/tutor.js?v=20261230_v726"></script>
 </body>
 </html>

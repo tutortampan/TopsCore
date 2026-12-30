@@ -3,11 +3,11 @@ import {
   adminFetchAll,
   renderSmartStudentName,
   ensureXlsxLoaded
-} from '../api.js?v=20261125_v688';
-import { showToast, getGrade } from '../app.js?v=20261106_v160';
-import { openStudentProfile } from './student-management.js?v=20261106_v160';
-import { DataGrid } from './datagrid.js?v=20261227_v722';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { showToast, getGrade, escapeHtml } from '../app.js?v=20261230_v726';
+import { openStudentProfile } from './student-management.js?v=20261230_v726';
+import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 export async function renderResults(area) {
   const filterOpts = window._filterTestResults ? { test_id: window._filterTestResults } : { is_best_score: true };
@@ -263,7 +263,7 @@ export async function renderResults(area) {
         },
         { key: 'submitted_at', label: 'SUBMITTED', sortable: true, render: (v, r) => `<div class="text-center text-muted text-xs">${r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '&mdash;'}</div>` },
         { key: 'actions', label: 'ACTIONS', sortable: false, render: (v, r) => {
-           let btns = `<a href="result.html?attempt_id=${r.id}&from=admin" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 12px; padding:3px 8px; display:inline-flex; align-items:center; gap:4px; text-decoration:none;" title="Inspect Result & Answers Breakdown">Result</a>`;
+           let btns = `<a href="result.html?attempt_id=${r.id}&from=admin" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size: 12px; padding:3px 8px; display:inline-flex; align-items:center; gap:4px; text-decoration:none;" title="Inspect Result & Answers Breakdown">Result</a>`;
            btns += `<button class="btn btn-ghost btn-sm results-view-profile-btn" data-sid="${r.student_id}" style="font-size: 12px; padding:3px 10px; display:inline-flex; align-items:center; gap:4px;" title="View full student profile">Profile</button>`;
            return `<div class="text-center d-flex gap-2 justify-center flex-wrap" style="min-width:180px;">${btns}</div>`;
         } }
@@ -283,12 +283,12 @@ export async function renderResults(area) {
     batchSelect.value = '';
     searchInput.value = '';
     updateClassOptions();
-    loadSection('results');
+    window.loadSection?.('results');
   });
 
   document.getElementById('clear-Test-results-btn')?.addEventListener('click', () => {
     window._filterTestResults = null;
-    loadSection('results');
+    window.loadSection?.('results');
   });
 
   renderTable();

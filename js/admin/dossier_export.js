@@ -1,9 +1,9 @@
 // js/admin/dossier_export.js
 // Modern Certified Academic Dossier & Transcript Export Engine (A4 Print / PDF)
 
-import { escapeHtml } from '../app.js';
-import { getGradeColorByScore } from '../grading.js';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
+import { escapeHtml } from '../app.js?v=20261230_v726';
+import { getGradeColorByScore } from '../grading.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 export function exportStudentDossier(studentData, educationList = [], skillsList = [], testList = []) {
   const printWindow = window.open('', '_blank');
@@ -21,11 +21,11 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
 
   const eduHtml = educationList && educationList.length > 0
     ? educationList.map(e => `<div style="margin-bottom:6px;"><strong>[${escapeHtml(e.period || '')}]</strong> ${escapeHtml(e.institution || '')} &mdash; <span style="color:#64748b;">${escapeHtml(e.details || '')}</span></div>`).join('')
-    : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No formal education history recorded.</div>';
+    : '<div style="color:var(--admin-text-muted, #94a3b8);">No formal education history recorded.</div>';
 
   const skillHtml = skillsList && skillsList.length > 0
     ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
-    : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No skill competencies recorded.</div>';
+    : '<div style="color:var(--admin-text-muted, #94a3b8);">No skill competencies recorded.</div>';
 
   const testRowsHtml = testList && testList.length > 0
     ? testList.map((a) => {

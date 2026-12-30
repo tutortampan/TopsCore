@@ -9,6 +9,21 @@
 
 ---
 
+## [2026-12-30 14:40] — Phase 689: `D — Data → Drive & Sheets` Registry, WA CEC Link Sync, English Area Ledger (`C.132–C.135`), Legacy Secret Purge & 18-Table Backup
+- **New Admin Module (`js/admin/drive-sheets.js`, `js/admin/app.js`, `room.html`)**:
+  - Added **Drive & Sheets** under **`D — Data`** with 3 multi-tenant tabs (`Batch Sheets`, `Operational & Docs`, `Backup & GAS`), direct ceiling-docked datagrids, 40px bottom infobar, wrapped `NOTES`, numeric batch sort (`ACTIVE` first), `16px` ALL CAPS icon modal headers (no top-right `×`), and `50px` footers with left-anchored solid red `CANCEL`.
+  - Connected `Batch Sheets` to existing `site_settings.camp_batch_sheet_links` (reusing `openCampSheetTranslatorModal`) and added `site_settings.drive_operational_registry` for cross-batch sheets, Google Docs, and Master Data files.
+- **CEC & TOP Data Sync (`LINK LPM CAMP` WA group + Drive)**:
+  - Mapped live attendance sheet **`ABSEN C. 136 1ST DAN 135 3RD`** (`1o8-n0m6...`) to both **Camp 136 Step 1** and **Camp 135 Step 3** (verified `M2` attendance more current than `1kNi-8lP0...`, and verified all `25/25` active Camp 136 students exist in `REKAPAN ABSENSI` rows 6–30).
+  - Backfilled historical Camp `133`, `132`, `131`, `130` batch links plus **3 CEC learning operational entries** (`ABSEN C. 136 1ST DAN 135 3RD`, `ENGLISH AREA CAMP`, `ABSEN DAN LPM MS. AMELIA C. 132 3RD STEP` — non-learning dorm/activity docs excluded per user direction) and **TOP** batch/master spreadsheets (`EV07`, `SH01`, `TP26`, `TOP - Master Data`, `TOP-Students`, `TOP-Alumni`).
+  - Synced **English Area** sparse ledgers (`english_area_batch_*_step_1`, **0 unmatched**): `C. 135` (`24` / `598` words / active debt `Rp 1.196.000`), `C. 134` (`19` / `267` words / **PAID**), `C. 133` (`29` incl. 3 repeat from `130` / `996` words / **PAID**), `C. 132` (`26` / `142` words / **PAID**).
+- **Security, Post-Sync Protocol & Backup (`supabase/clean_migration_bundle/`, `scripts/export_clean_migration_bundle.mjs`, `.agents/skills/sheets-attendance-sync/SKILL.md`)**:
+  - Verified `sync-sheets` Edge Function `Deno.env` secrets live (`HTTP 400` probe) and purged unused legacy `sheets_webapp_secret` / `sheets_webapp_url` rows from `site_settings` (`0` hits in DB & backup JSON).
+  - Expanded `export_clean_migration_bundle.mjs` from `13` → **`18` authoritative tables** (added `tutor_profiles`, `student_academic_assessments`, `student_final_examinations`, `class_sessions`, `session_attendance`) and codified **§6 Post-Sync Verification & Completion Protocol**.
+  - Verified via `npm.cmd run test:fast`, `npm.cmd run check:hygiene`, `npm.cmd run check:ui` (100% PASS), and live browser verification (`CEC` & `TOP`).
+
+---
+
 ## [2026-12-22 04:30] — Phase 687: Universal Borderless Person Bento Card, Gate/Desk Structural Parity & Lobby 50px Layout (DECISION-102 & DECISION-103)
 - **Unified Person Identity Card (`.person-bento-card` — `css/style.css`, `css/auth.css`, `css/tutor.css`, `css/result.css`, `css/dashboard.css`)**:
   - Menyeragamkan seluruh Student Card (Gate, Lobby, Result) dan Tutor Card (Gate, Desk) dengan model Apple Bento Inset **borderless (`border: none`)**, `border-radius: 10px`, `gap/padding: 10px`, `40px` Title Card (`16px` nama Title Case + honorific di kiri, `16px` metadata di kanan), dan avatar `3:4` yang meregang otomatis mengikuti tinggi biodata (`Date of Birth`, `Age`, `Religion`, `Address` tanpa singkatan `NTB`).
@@ -319,7 +334,7 @@
 - **Pembersihan RPC `auto_close_expired_attempts` & `emergency_submit_attempt` (PostgreSQL / Supabase)**:
   - Mengeliminasi query `SELECT id, student_id, COALESCE(test_id, assessment_id)...` yang memicu PostgreSQL error `42703 (column "assessment_id" does not exist)` dan menyebabkan response `POST .../rpc/auto_close_expired_attempts 400 (Bad Request)` pada konsol browser.
   - Memperbarui fungsi `emergency_submit_attempt` langsung di PostgreSQL live dan file migrasi; kini pemanggilan RPC `auto_close_expired_attempts` sukses dengan response `204 No Content` (Clean Console).
-- **Audit Format Alamat Hero Profile Card ([js/dashboard.js](file:///d:/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
+- **Audit Format Alamat Hero Profile Card ([js/dashboard.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
   - Mengintegrasikan fungsi format resmi `formatVillageName`, `formatDistrictName`, `formatCityDistrict`, dan `formatProvinceName` pada `#hero-address-text` sehingga tampilan alamat siswa selaras 100% dengan SSOT (misal `Mataram City, NTB` bukan raw `Kota Mataram`, dan `Dalam, Alas, Sumbawa, NTB` tanpa redundant kata `Regency` atau `Desa`).
 - **Verifikasi Info Tangian (Tab Pencarian Pengguna)**:
   - Mengonfirmasi bahwa "Tangian" yang dicari pengguna adalah **Dusun Tangian** yang berada di bawah naungan administratif resmi **Desa Dalam**, Kecamatan Alas, Kabupaten Sumbawa (sehingga entri desa yang tepat di sistem TopsCore adalah **Dalam**).
@@ -330,7 +345,7 @@
 ---
 
 ## [2026-11-17 07:22] — Phase 618: NTB Comprehensive Administrative Hierarchy & Village Autocomplete Overhaul
-- **Kelengkapan 100% Desa Kecamatan Alas & Kabupaten Sumbawa ([js/indonesia-regions.js](file:///d:/Tutor%20Tampan/TopsCore/js/indonesia-regions.js))**:
+- **Kelengkapan 100% Desa Kecamatan Alas & Kabupaten Sumbawa ([js/indonesia-regions.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/indonesia-regions.js))**:
   - Memasukkan nama desa resmi **Dalam** (ibu kota kecamatan) serta melengkapi seluruh 8 desa resmi di Kecamatan Alas: `Baru`, `Dalam`, `Juran Alas`, `Kalimango`, `Labuhan Alas`, `Luar`, `Marente`, `Pulau Bungin` (membersihkan entri usang `Jompa` dan `Labaian`).
   - Mengembangkan cakupan Kabupaten Sumbawa dari 5 kecamatan menjadi **24 kecamatan lengkap** (Alas, Alas Barat, Batu Lanteh, Buer, Empang, Labangka, Labuhan Badas, Lantung, Lape, Lenangguar, Lopok, Lunyuk, Maronge, Moyo Hilir, Moyo Hulu, Moyo Utara, Orong Telu, Plampang, Rhee, Ropang, Sumbawa, Tarano, Unter Iwes, Utan) beserta seluruh desa/kelurahan definitif Kemendagri / BPS.
 - **Cakupan Komprehensif Seluruh NTB (10 Kabupaten & Kota)**:
@@ -340,7 +355,7 @@
   - **Kab. Dompu**: Melengkapi seluruh 8 kecamatan (Dompu, Woja, Hu'u, Kempo, Kilo, Manggelewa, Pajo, Pekat).
   - **Kab. Bima**: Melengkapi seluruh 18 kecamatan (Woha, Ambalawi, Belo, Bolo, Donggo, Lambitu, Lambu, Langgudu, Madapangga, Monta, Palibelo, Parado, Sanggar, Sape, Soromandi, Tambora, Wawo, Wera).
   - **Kota Mataram, Kab. Lombok Barat, Kab. Lombok Utara, Kota Bima**: Terverifikasi sinkron 100% dengan standar SSOT.
-- **Preservasi Nama Desa & Normalisasi Robust ([js/indonesia-regions.js](file:///d:/Tutor%20Tampan/TopsCore/js/indonesia-regions.js))**:
+- **Preservasi Nama Desa & Normalisasi Robust ([js/indonesia-regions.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/indonesia-regions.js))**:
   - `formatVillageName`: Menangani konversi prefix `Desa Dalam` -> `Dalam`, `Dalam Village` -> `Dalam`, sekaligus mempreservasi nama desa majemuk seperti `Bao Desa`.
   - `getVillagesForDistrict`: Mendukung pencarian fleksibel toleran spasi dan alias legacy (`Batuklik` -> `Batukliang`).
 - **Cache-Busting & Test Verification**:
@@ -356,7 +371,7 @@
   - Mengimplementasikan mekanisme **Auto-Heal**: ketika siswa berada di level tertentu (misal Level 3) dan kelasnya masih berstatus nonaktif di database, sistem secara otomatis mengaktifkannya (`is_active: true`) dan mengembalikan kelas yang tepat sehingga siswa langsung memperoleh kurikulum level barunya.
 - **Sinkronisasi Level Batch & Otomatisasi Aktivasi Kelas ([js/admin/student-management.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/student-management.js))**:
   - Memperbarui fungsi `promoteAllEligibleStudents` dan `promoteStudentNextLevel` agar saat promosi dieksekusi, `batches.current_level_id` otomatis disinkronkan ke level baru dan kelas-kelas pada level tujuan di program tersebut otomatis diaktifkan.
-- **Placement & Diagnostic Test Action Integration ([js/admin/classes-management.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/classes-management.js), [js/admin/vocab-vault.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/vocab-vault.js))**:
+- **Placement & Diagnostic Test Action Integration (`js/admin/classes-management.js` [legacy], [js/admin/vocab-vault.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/vocab-vault.js))**:
   - Menghadirkan tombol aksi **Add Placement** di Classes Management dan dukungan opsi penjenjangan Tryout / Diagnostic Test di Vocab Vault modal wizard.
 - **Database & Visual Parity Verification**:
   - Mengaktifkan `Camp 3rd Vocabulary` (`VOCAB_3`) dan menyelaraskan `current_level_id` Batch 134 ke 3rd Level.
@@ -368,7 +383,7 @@
 ---
 
 ## [2026-11-17 06:06] — Phase 616: Student Dashboard Hero Profile & Unified 3-Pillar Performance Card Redesign
-- **Redesain Hero Card Menjadi Profile & Demographic Card ([dashboard.html](file:///d:/Drives/Tutor%20Tampan/TopsCore/dashboard.html), [css/dashboard.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/dashboard.css), [js/dashboard.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
+- **Redesain Hero Card Menjadi Profile & Demographic Card (`dashboard.html` → `lobby.html`, [css/dashboard.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/dashboard.css), [js/dashboard.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
   - Mengubah layout `#welcome-banner-section` menjadi kartu profil horizontal berdimensi $110\text{px}$ dengan padding internal tepat $10\text{px}$.
   - Sisi kiri memuat foto profil resmi ($68 \times 88\text{px}$, rasio portrait 3:4 dengan tier glowing border) serta crown badge bagi batch champion.
   - Sisi kanan memuat 4 baris data identitas dan demografi terstruktur:
@@ -459,249 +474,6 @@
 
 ---
 
-## [2026-11-16 23:08] — Phase 609: Level Promotion Passing Threshold Bugfix & Batch 134 Level 3rd Synchronization
-- **Pemberantasan Bug Ambang Batas Kelulusan Promosi ([js/admin/student-management.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/student-management.js))**:
-  - Memperbaiki ambang batas kelulusan promosi level dari *hardcoded* `pct >= 70` menjadi **`pct >= minPass`** (default `60%` Grade C "Enough" / Lulus SSOT per Rule 2.10).
-  - Memperbarui dialog konfirmasi promosi dan modal kriteria persyaratan dari `&ge; 70%` menjadi `&ge; 60%`.
-  - Mengeliminasi penyebab 9 siswa dengan nilai Grade C (60%–69%) tertahan dan tidak bisa naik level bersamaan dengan siswa lainnya.
-- **Sinkronisasi Rata 15 Siswa Batch 134 ke 3rd Level (PostgreSQL Transaction)**:
-  - Sebanyak 9 siswa yang sebelumnya tertahan di 2nd Level (`Dahuri`, `Adinda`, `Ayya`, `Cinta`, `Lalu Yuda`, `Alifurrahman`, `Afyani`, `Riska`, `Wildian`) berhasil dinaikkan ke **`3rd Level`** via PostgreSQL transaction lengkap dengan *structured audit logs* (`LEVEL_PROMOTION`).
-  - Seluruh 15 siswa aktif di Batch 134 (`Camp 2nd Vocabulary`) kini **100% rata berada di 3rd Level**.
-  - Cache buster di [admin.html](file:///d:/Drives/Tutor%20Tampan/TopsCore/admin.html) dinaikkan ke `v=20261116_v603`.
-- **Verification**:
-  - Seluruh test suites lulus 100% green (*zero syntax errors, 10/10 table pillars green*).
-
 ---
 
-## [2026-11-16 19:35] — Phase 607: Student Dashboard Hero Next-Test Invariant, Leaderboard Waiver Exclusion & Cultural Honorific Title Fix
-- **Pembersihan False Positive Banner Hero Next Test ([js/dashboard.js](file:///d:/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
-  - Menambahkan guard proteksi `if (!published || published.length === 0)` pada `renderNextAssignmentHero`: jika array tes kosong atau belum ada tes terjadwal, sistem menampilkan pesan netral `"No active tests scheduled in this class."`, melenyapkan deklarasi keliru `"All tests in this class completed! ✓ 100%"`.
-  - Melindungi resolusi `activeClassId` agar selalu terverifikasi terhadap daftar kelas aktif siswa (`(classes || []).find(...)`), mencegah polusi dari ID kelas usang di `localStorage`.
-- **Eksklusi Dispensasi Waiver 0% pada Rata-Rata Leaderboard ([js/dashboard.js](file:///d:/Tutor%20Tampan/TopsCore/js/dashboard.js))**:
-  - Menyertakan kolom `is_forgiven` dan `is_manual_override` pada query `attempts` dan pemetaan `bestMap` di `loadBatchLeaderboard` dan `computeOverallStats`.
-  - Memastikan `validExamItems` mengeksklusikan tes dispensasi 0% (`isPureForgivenZero`) dari rata-rata ujian, memulihkan Grade dan persentase skor siswa berprestasi yang sebelumnya anjlok (Miss Riska Fetrosia 702 PTS pulih menjadi Grade C 78%, Mr. Lalu Yuda 659 PTS menjadi Grade C 76%, Mr. Wildian 609 PTS menjadi Grade C 69%).
-- **Koreksi Data Gender & Safeguard Gelar Kultural Bangsawan Lombok ([js/dashboard.js](file:///d:/Tutor%20Tampan/TopsCore/js/dashboard.js), Supabase DB)**:
-  - Memperbarui data gender siswa `Lalu Yuda Handika Prawira` dan `Lalu Arman Maulana` menjadi `male` di tabel `students`.
-  - Mengintegrasikan safeguard kultural otomatis: nama berawalan `Lalu ` diidentifikasi sebagai pria (`Mr.` / `King`), dan `Baiq ` sebagai wanita (`Miss` / `Queen`).
-- **Sinkronisasi Level Batch & Student Login Session ([js/api.js](file:///d:/Tutor%20Tampan/TopsCore/js/api.js), Supabase DB)**:
-  - Mengembalikan `level_id` 18 siswa di Batch 134 agar selaras dengan `batches.current_level_id` (`9936683a` Level 2).
-  - Meng-upgrade `verifyStudentLogin` dan `fetchStudentClasses` dengan fallback tangguh ke kelas aktif program bila level siswa tidak memuat kelas.
-
----
-
-## [2026-11-16 18:35] — Phase 606: Comprehensive System-Wide Invariants, Typography, Entity Emojis & Legacy Hygiene Audit
-- **Zero HTML Entity Emojis & Unicode Cleanliness**: Seluruh entitas numerik HTML emoji diganti vektor SVG resmi (`getSvgIcon`) atau teks bersih.
-- **Dual-Scale Typography Architecture**: Menormalisasi seluruh font liar (18px, 15px, 13px, 11px) ke skala terpusat (12px, 14px, 16px, 20px, 30px).
-
----
-
-## [2026-11-16 18:25] — Phase 605: Student Dashboard Zero-Truncation Invariant & Dual-Tab Label Harmonization
-- **Pemulihan Penuh Zero-Truncation Nama Siswa pada Klasemen ([css/dashboard.css](file:///d:/Tutor%20Tampan/TopsCore/css/dashboard.css))**:
-  - Mengkalibrasi proporsi kolom grid tabel klasemen (Pane A) menjadi `grid-template-columns: 24px 1fr 38px 28px !important;` dengan padding 10px rapi, menghasilkan penambahan ruang horizontal masif (+46px) untuk nama siswa.
-  - Mengubah `.leaderboard-student-name` dan `.leaderboard-name-wrap` dari `nowrap` + `ellipsis` menjadi pembungkusan teks alami (`white-space: normal; line-height: 1.25; word-break: break-word; text-overflow: clip;`).
-  - Menghapus pemotongan elipsis (`...`) pada nama panjang (seperti `Queen Isnantika Salsabila` kini tampil 100% penuh dan utuh dalam 1 baris), menaati **Rule 2.21 (*Universal Zero-Truncation Invariant*)**.
-  - Mengkalibrasi tabel Completed Tests (Pane B) menjadi `grid-template-columns: 24px 1fr 38px 28px 34px !important;` untuk memberikan ruang seimbang pada nama tes.
-- **Penyelarasan Tab Navigasi Ganda ([dashboard.html](file:///d:/Tutor%20Tampan/TopsCore/dashboard.html))**:
-  - Menyederhanakan label tab pertama dari `RANKING: MY RANK` menjadi **`MY RANK`** bersanding dengan chip `#9`, berpasangan simetris dan elegan dengan tab kedua **`COMPLETED TESTS`** `10` tanpa tanda baca redundan.
-- **Verifikasi Snapshot Visual Mobile 390×800**:
-  - Snapshot Playwright membuktikan seluruh nama siswa dari peringkat 1 s/d 6 tampil 100% utuh tanpa elipsis.
-
----
-
-## [2026-11-16 16:15] — Phase 604: PIN Micro-Interactions, Smooth Digit Navigation, Grade E Error Shake & Universal PWA Network Status Resilience
-- **Eradikasi Drifting PWA Banner & Restorasi Centering Bottom Banner Desktop (§2.28 SSOT)**:
-  - **Isolasi Mutlak Banner PWA ke Student Gate**: Memperbaiki fallback pada [js/pwa.js](file:///d:/Tutor%20Tampan/TopsCore/js/pwa.js) yang sebelumnya menyisipkan banner ke `body` saat berada di halaman selain login. Banner instalasi PWA kini strictly hanya dirender di [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) (`.login-wrapper`). Di layar internal ([dashboard.html](file:///d:/Tutor%20Tampan/TopsCore/dashboard.html), [test.html](file:///d:/Tutor%20Tampan/TopsCore/test.html), [result.html](file:///d:/Tutor%20Tampan/TopsCore/result.html)), banner tidak akan pernah muncul sehingga melenyapkan teks mengambang tanpa gaya di pojok kiri atas desktop (`x:0, y:0`).
-  - **Restorasi Penengahan Bottom Banner di Desktop**: Menghapus deklarasi `margin: 0 !important;` duplikat di [css/dashboard.css](file:///d:/Tutor%20Tampan/TopsCore/css/dashboard.css) yang sebelumnya menimpa `margin: 0 auto !important;`. Banner bawah `#bottom-ad-banner` kini terkunci rapi terpusat (*centered*) tepat di bawah koridor mobile 430px di seluruh resolusi layar desktop maupun laptop.
-- **Ergonomi Input PIN & Navigasi Digit Mulus ([js/auth.js](file:///d:/Tutor%20Tampan/TopsCore/js/auth.js) & [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css))**:
-  - **Auto-Focus ke Digit 1**: Saat siswa memilih nama di Langkah 4, fokus kursor otomatis berpindah ke `#pin-0` tanpa memerlukan tap tambahan.
-  - **Click/Focus Routing**: Mencegah kursor melompati kotak kosong saat siswa mengklik kotak digit 2/3/4 ketika digit sebelumnya masih kosong; kursor otomatis dialihkan ke kotak kosong pertama.
-  - **Navigasi Backspace & Panah**: Tombol `Backspace` pada kotak kosong secara mulus memundurkan fokus ke kotak sebelumnya dan menghapus digitnya; navigasi panah kiri/kanan (`ArrowLeft`, `ArrowRight`) diaktifkan untuk kenyamanan navigasi keyboard fisik.
-  - **Animasi Getar & Border Merah Grade E saat PIN Salah (`@keyframes pinShake`)**: Saat verifikasi PIN gagal, baris PIN bergetar lembut (`.pin-row.shake`) dan kotak digit memancarkan border merah Grade E (`var(--grade-e)` / `#FF0000`) selama 450ms sebelum otomatis dibersihkan dan kursor dikembalikan ke digit pertama.
-- **Deteksi Jaringan & Ketahanan Offline Universal PWA ([js/pwa.js](file:///d:/Tutor%20Tampan/TopsCore/js/pwa.js) & [css/style.css](file:///d:/Tutor%20Tampan/TopsCore/css/style.css))**:
-  - Menyematkan pemantau status jaringan universal di `initPWA()` yang aktif di seluruh ekosistem halaman siswa (`index.html`, `dashboard.html`, `test.html`, `result.html`).
-  - Menampilkan badge status mengambang terpusat (`.pwa-offline-badge`):
-    - **Saat Offline**: Kuning Grade C (`var(--grade-c)` / `#FFFF00`) dengan animasi titik berdenyut (*pulsing dot*) dan pesan *"Offline Mode — Using Cached Data"*.
-    - **Saat Online Kembali**: Berganti ke Hijau Grade A (`var(--grade-a)` / `#00c000`) dengan pesan *"Back Online"* selama 2.5 detik sebelum memudar secara halus (*fade out*).
-  - Mengikuti 7 pilar SSOT: jarak 10px dari batas atas, font 12px bold (Level 3 Baseline), 100% Bahasa Inggris, dan nol redudansi/clutter.
-
----
-
-## [2026-11-16 16:05] — Phase 603: Official Option A Emblem Logo & Production PWA Architecture
-- **Kalibrasi Golden Sweet Spot 25% Lebar Layar (98px × 98px) & Eradikasi Judul Redundan**:
-  - Mengunci dimensi emblem logo pada [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) dan [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) tepat **`98px × 98px`** (persis 25% dari koridor layar mobile 392px), squircle radius 24px, border 2.5px Tactical Cyan, dan ambient cyan glow yang elegan.
-  - Menghapus permanen elemen teks `<h1>TOPS CORE</h1>` di bawah logo (*Zero Redundant Heading Clutter*) karena tulisan `TOPS` dan `CORE` sudah tertera jelas dan tegas di dalam emblem logo.
-  - Membungkus emblem logo ke dalam tag `<h1>` dengan `aria-label="TOPS CORE"` untuk kepatuhan semantik dan aksesibilitas pembaca layar (a11y).
-  - Mengunci margin bawah logo tepat **10px** ke Langkah 1 Institusi (*Strict 10px Container Gap Invariant*).
-- **Penetapan Resmi Logo Emblem "TOPS CORE" Opsi A (Outfit 900, Zero Divider, 100% Identical Font Size)**:
-  - Mengganti ikon buku terbuka generik dengan logo emblem otentik resmi bertuliskan **`TOPS`** (putih bersih) di atas dan **`CORE`** (Tactical Cyan `#38bdf8`) di bawah.
-  - Memastikan ukuran font atas dan bawah **100% persis sama** (38px / 90px pada icon master), tanpa garis pembatas, dengan font tegak tebal geometris (*Outfit 900*) murni non-kursif.
-  - Memasang emblem squircle baru pada badge login Student Gate di [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) dan [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) (`border-radius: 14px`, ambient cyan glow).
-- **Penerbitan Icon Pack Lengkap PWA Resmi**:
-  - Mengenerate ulang seluruh paket ikon resmi via Playwright headless engine ke [icons/](file:///d:/Tutor%20Tampan/TopsCore/icons/): `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `icon.svg`.
-  - Icon maskable diatur dengan zona aman 20% agar terhindar dari pemotongan pada launcher Android lingkaran/squircle.
-- **Standarisasi Web App Manifest & Service Worker Network-First ([manifest.json](file:///d:/Tutor%20Tampan/TopsCore/manifest.json) & [sw.js](file:///d:/Tutor%20Tampan/TopsCore/sw.js))**:
-  - `manifest.json` dikonfigurasi penuh dengan `display: standalone`, `theme_color: #060911`, `orientation: portrait`, dan icon pack baru.
-  - Cache Service Worker diperbarui ke `topscore-cache-option-a-v140` dengan strategi *Network-First* untuk dokumen/script demi propagasi instan pembaruan materi.
-- **Suite Pengujian Integritas PWA ([scripts/test_pwa_integrity.mjs](file:///d:/Tutor%20Tampan/TopsCore/scripts/test_pwa_integrity.mjs))**:
-  - Ditambahkan ke `npm.cmd run test:pwa` dalam [package.json](file:///d:/Tutor%20Tampan/TopsCore/package.json), lolos 100% validasi manifest, icon file presence, HTML tags, dan cache registration.
-
----
-
-## [2026-11-16 15:45] — Phase 602: Student Gate Login Invariants, Step 1 Cascade Restoration & Open Book Brand Badge
-- **Relokasi & Restrukturisasi Ergonomis Banner PWA (Bab 5.3 & 1.2 SSOT)**:
-  - Memindahkan posisi rendering banner instalasi PWA di [js/pwa.js](file:///d:/Tutor%20Tampan/TopsCore/js/pwa.js) agar disisipkan tepat di bawah judul brand `TOPS CORE` dan tepat di atas bilah pilihan institusi (`secInstitution.parentNode.insertBefore(banner, secInstitution)`).
-  - Menyelaraskan jarak margin menjadi murni `margin: 0;` di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) sehingga gap atas ke judul dan gap bawah ke bilah institusi terkunci tepat **10px presisi** mengikuti flex gap `.login-wrapper`.
-  - Menstandarisasi bahasa menjadi **Bahasa Inggris murni**: tombol "Later" (menggantikan teks "Nanti") dan `aria-label="Dismiss"`.
-  - Menghapus permanen teks deskripsi kecil di bawah judul (*Zero Description Clutter*), merampingkan banner ke profil ergonomis (~48px tinggi) dengan padding 10px dan font judul 14px (Level 2.5 SSOT).
-- **Pembesaran Judul Brand ke 30px & Eliminasi Subtitle (Level 0 Brand Hero Landmark SSOT)**:
-  - Menaikkan ukuran font judul brand `TOPS CORE` pada [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) dan [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) dari 20px menjadi **30px (`Outfit 900`, line-height: 1.1, margin: 0)**.
-  - Mengkategorisasikannya secara resmi ke dalam **Level 0 (Brand Hero Landmark)** pada Secondary Functional Scale, selaras matematis dengan kisi 10px kelipatan 3 ($10\text{px} \times 3$). Menolak angka perantara liar 18px demi menjaga kemurnian skala tipografi dual-scale.
-  - Menghapus permanen teks deskripsi/subtitle di bawah judul (`Student Gate — Sign in to continue`) (*Zero Subtitle Clutter*), memaksimalkan ruang vertikal koridor mobile 430px agar seluruh langkah cascade login tetap berada *above-the-fold* secara elegan dan fokus.
-  - Meratifikasi aturan baku di [.agents/rules/ui-invariants.md](file:///.agents/rules/ui-invariants.md) §2.1 & §5.3 dan [AGENTS.md](file:///d:/Tutor%20Tampan/TopsCore/AGENTS.md) §2.3.
-- **Eliminasi Total Gap Dobel 20px & Phantom Gaps pada Seksi Terkunci (Strict 10px Lock)**:
-  - Mengunci seluruh jarak vertikal antar-seksi menjadi murni **10px SSOT** dari `gap: 10px` pada `.login-wrapper`.
-  - Menghapus aturan `margin-bottom: 10px` pada `.cascade-section` dan `margin: 10px 0` pada `.remember-me-banner` yang sebelumnya bertumpuk dengan flex gap (menghasilkan 20px–30px dobel).
-  - Menetapkan `display: none` pada seksi yang belum aktif (`:not(.unlocked):not(.selected)`), melenyapkan celah kosong hantu (*phantom flex gaps*) sebesar 40px–60px antara langkah aktif dan banner.
-  - Memperbaiki bug pada `change-institution-btn` (`resetFrom('program')` bukan `'institution'`) sehingga langkah institusi tidak pernah hilang saat tombol Change ditekan.
-  - Merapikan posisi titik dua (`:`) pada label terlipat agar menempel rapi tepat 1px setelah nama label (`margin-left: 1px; margin-right: 8px; width: auto;`), melenyapkan ruang kosong aneh sebelum titik dua.
-- **Pelegaan Kapsul Nama Siswa & Standarisasi Touch Target 44px (Level 2.5 SSOT)**:
-  - Memperluas dimensi kapsul tombol siswa `.opt-card` di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css): `min-height: 44px`, `padding: 11px 14px`, `border-radius: 10px`, dan `gap: 12px` (melenyapkan kesan sempit/gepeng).
-  - Teks nama siswa tetap menggunakan ukuran proporsional **14px** (`font-weight: 600; line-height: 1.35;`) dengan bullet dot Tactical Cyan yang rapi dan aksen neon glow lembut saat aktif.
-  - Memperbaiki `.cascade-label` dari `width: 96px` kaku menjadi `min-width: 68px; max-width: 90px;` agar label nama siswa terpilih pada baris terlipat tidak terpotong (*zero truncation*).
-- **Eradikasi Gap Kosong Berlebih pada Options Grid (Eliminasi `min-height: 120px`)**:
-  - Menghapus aturan `min-height: 120px` dan `padding-bottom: 8px` pada `.options-grid` di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css).
-  - Ketika sebuah daftar hanya berisi 1 item (misal opsi tunggal `TOP`), kontainer kini menyesuaikan tinggi secara pas (*shrink-to-fit*), sehingga jarak antara bagian bawah tombol `TOP` ke garis batas bawah kotak tepat **10px** konsisten sesuai aturan baku 10px (*Universal 10px Container Gap Invariant*).
-- **Neutralization PIN Digit Filled State & Tactical Button (Gambar 2)**:
-  - Mengubah warna border dan background `.pin-digit.filled` di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) dari warna hijau (`rgba(0, 192, 0, 0.5)` — Grade A) menjadi warna netral (`rgba(255, 255, 255, 0.35)` dengan background `rgba(255, 255, 255, 0.08)`), melenyapkan bias false-success pada input PIN belum terverifikasi.
-  - Mengubah gradient tombol `.btn-signin` dari ungu legacy ke Tactical Blue (`#0284c7` s/d `#0369a1` dengan border `#38bdf8`), serta teks sapaan nama siswa menjadi Tactical Blue.
-- **Standarisasi Spasial 10px Universal & Padding Kartu Internal 10px (Bab 1.2)**:
-  - Mengunci jarak elemen internal kartu ke garis luar kotak (`padding: 10px`) pada `.cascade-header`, `.cascade-body`, dan `.pin-section`.
-  - Mengunci seluruh jarak antar-item tepat `10px`: `.options-grid { gap: 10px; }`, `.pin-row { gap: 10px; margin-bottom: 10px; }`, `.cascade-search { margin-bottom: 10px; }`, `.pin-actions { gap: 10px; }`.
-- **Standarisasi Ukuran Font Dropdown ke 14px (Level 2.5 SSOT)**:
-  - Menyelaraskan ukuran teks item dropdown (.opt-card dan .opt-card-name) dari 16px menjadi **14px** (Level 2.5 Specialized Dropdown/Selects) dengan padding `8px 10px`, menghemat ruang vertikal dan mencegah tumpang tindih nama panjang siswa.
-- **Pemulihan Step 1 (Institution) pada Alur Login Siswa (`js/auth.js`)**:
-  - Memperbaiki bug kritis pemanggilan `resetFrom('institution')` menjadi `resetFrom('program')` saat institusi terpilih di [js/auth.js](file:///d:/Tutor%20Tampan/TopsCore/js/auth.js).
-  - Mengembalikan Step 1 (Institution) agar tetap tampil utuh dan terlipat rapi dengan label nama institusi dan tombol `Change` yang berfungsi penuh, memulihkan hierarki resmi AGENTS.md §2.3: `INSTITUTION -> PROGRAM -> BATCH -> STUDENT -> PIN`.
-- **Badge Logo Buku Vektor SVG Resmi (`index.html` & `css/auth.css`)**:
-  - Memasang badge lingkaran berefek neon glow dan floating subtle di atas `TOPS CORE` pada [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) menggunakan vektor SVG Open Book (`.brand-badge-wrap .brand-book-icon`).
-  - Menyelaraskan styling di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) dengan token Tactical Cyan `#38bdf8`.
-- **Penerapan Universal 10px Container Gap Invariant (Bab 1.2)**:
-  - Mengunci jarak seluruh kontainer dan seksi cascade di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) tepat `10px` (`.login-wrapper { gap: 10px; }`, `.cascade-section.unlocked { margin-bottom: 10px; }`, `.cascade-section.selected { margin-bottom: 10px; }`, `.remember-me-banner { margin: 10px 0; }`).
-- **Harmonisasi Skala Tipografi & Zero Sub-12px (Bab 2.1 & 2.2)**:
-  - Menyelaraskan ukuran subtitle brand (`.login-brand p`) menjadi 14px (Level 2.5 Lead Subtitle) dan teks banner (`.rmb-text`) menjadi 14px.
-- **Eradikasi Unicode Emojis (Bab 2.3 Strict Zero Emojis Invariant)**:
-  - Mengganti seluruh emoji unicode kaca pembesar `&#128269;` pada kolom pencarian di [index.html](file:///d:/Tutor%20Tampan/TopsCore/index.html) dan pesan kosong di [js/auth.js](file:///d:/Tutor%20Tampan/TopsCore/js/auth.js) dengan ikon vektor SVG Search resmi.
-- **Penerapan Strict Zero-Movement Hover Invariant (Bab 3.4 Poin 5)**:
-  - Menghapus animasi translasi `transform: translateX(3px)` pada `.opt-card:hover` di [css/auth.css](file:///d:/Tutor%20Tampan/TopsCore/css/auth.css) dan menguncinya menjadi stationary (`transform: none !important;`).
-  - Menambahkan `padding-bottom: 8px` pada `.options-grid` untuk melenyapkan visual clipping pada baris nama terbawah.
-- **Unifikasi Warna Kontrol ke Tactical Blue (`#38bdf8`)**:
-  - Menyeragamkan warna badge nomor langkah yang aktif dan toggle switch `Remember me` dari warna ungu legacy menjadi Tactical Blue `#38bdf8` / `#0284c7`.
-
-## [2026-11-16 14:45] — Phase 601: System Governance Rules Harmonization & Operational Discipline Codification
-- **Kodifikasi Aturan Operasional (Cepat, Cermat, Tepat, Akurat — Rule 0.2 SSOT)**:
-  - Membukukan resmi 4 pilar kedisiplinan mutlak di setiap eksekusi perintah:
-    1. **Cepat**: Langsung ke inti perubahan tanpa overhead seremonial dokumen.
-    2. **Cermat**: Teliti memeriksa dampak sistemik dan keterkaitan file (CSS, JS, DB, DOM).
-    3. **Tepat**: Eksekusi presisi sesuai kemauan pengguna dan standar SSOT tanpa menyimpang.
-    4. **Akurat**: Seluruh sintaks, formula, dan layout terverifikasi otomatis 100% green tests.
-  - Diratifikasi di [AGENTS.md](file:///d:/Drives/Tutor%20Tampan/TopsCore/AGENTS.md) §0.2, [.agents/rules/agent-workflow.md](file:///.agents/rules/agent-workflow.md) §0, dan [.antigravityrules](file:///.antigravityrules).
-- **Pembersihan & Restrukturisasi [ui-invariants.md](file:///.agents/rules/ui-invariants.md)**:
-  - **Pemisahan Bab 5 & Bab 6**: Memisahkan Bab 5 (*Student Dashboard & Mobile Realm Invariants*) dan Bab 6 (*DataGrid & Roster Table Architecture*), melenyapkan duplikasi header Bab 5 dan nomor sub-bab 5.1.
-  - **Penyelarasan Dimensi Title Area (40px Default / 60px Dual-Line)**: Menyelaraskan teks §1.5.1 dengan implementasi CSS aktual (`admin-modals.css`), di mana tinggi baku Title Area adalah **40px**, dan **60px** khusus varian *Dual-Line* (judul + subtitle) serta CTA Area.
-  - **Pembaruan Quick Index**: Menghubungkan Bab 1 s/d Bab 6 secara presisi.
-- **Kompaksi [CURRENT_STATE.md](file:///d:/Drives/Tutor%20Tampan/TopsCore/docs/CURRENT_STATE.md) ($\le 120$ Baris)**:
-  - Mengompakkan resume keadaan proyek menjadi 69 baris bernilai tinggi, patuh penuh pada batasan $\le 120$ baris per AGENTS.md §5.3.
-
-## [2026-11-16 03:55] — Phase 600: Student Dashboard Dual-Panel Invariants & Tri-Font System Codification
-- **Penyelesaian Tumpang Tindih Kolom Pane B (GRADERETRY Eradicated)**:
-  - Di [dashboard.html](file:///d:/Drives/Tutor%20Tampan/TopsCore/dashboard.html), menghapus perbenturan class `.standings-table-header` pada `.completed-table-header` dan mengunci grid 5 kolom independen (`grid-template-columns: 28px 1fr 48px 40px 38px !important;`) di [css/dashboard.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/dashboard.css).
-  - Header Pane B distandarisasi ringkas: **`NO`**, **`TEST NAME`**, **`SCORE`**, **`GRD`**, dan **`ACT`** (melenyapkan tumpang tindih `GRADERETRY`).
-- **Pane A Standings Header & Harmonization**:
-  - Header Pane A distandarisasi: **`NO`**, **`STUDENT NAME`**, **`PTS`** (Rule 2.9 3-letter invariant), dan **`GRD`**.
-  - Angka **`PTS`** (Global Points) diselaraskan warnanya dengan `theme.color` (warna **Global Grade** siswa) di [js/dashboard.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/dashboard.js), sehingga warna angka poin persis seirama dengan badge huruf Grade siswa.
-- **Penetapan Aturan Sub-Row 7 Nilai Terbaik Task (SSOT Invariant §5.1)**:
-  - 7 pips pada sub-row Task Completed Tests dibukukan resmi sebagai **Daftar 7 Nilai Riwayat Terbaik (Top 7 Highest Attempts sorted descending)** untuk menghitung rata-rata nilai dan grade task. Dilarang diubah menjadi rainbow pips.
-- **Dashboard Honors & Gelar Kehormatan Siswa (SSOT Invariant §5.1)**:
-  - Gelar siswa (`King`/`Queen` untuk Rank 1, `Mr.`/`Miss` untuk siswa lain) dipertahankan penuh pada tabel peringkat (leaderboard) dashboard siswa sebagai elemen motivasi.
-- **Kodifikasi Tri-Font System (SSOT §2.0)**:
-  - `Outfit` (Display, Headings, Hero Metrics), `Inter` (Body Text, Data Tables, Form Controls), dan `JetBrains Mono` (Technical, PIN, Security Logs) resmi dikodifikasikan di [.agents/rules/ui-invariants.md](file:///.agents/rules/ui-invariants.md) Bab 2.
-
-## [2026-11-16 03:10] — Phase 599: Overall Performance Completion Header Standardization (DONE Replacing PRGRS)
-- **Penggantian Header Progress Overall Menjadi DONE**:
-  - Sesuai instruksi pengguna ("pakai DONE"):
-  - Header kolom persentase capaian kurikulum pada Overall Performance resmi diganti dari `PROGRESS` / `PRGRS` menjadi **`DONE`** di [js/admin/app.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/app.js) dan [js/admin/datagrid.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/datagrid.js).
-  - Melenyapkan total kerancuan singkatan `PRGRS` / `PRG` dengan istilah Program.
-  - Struktur 3 subheader Overall Performance kini ultra-ringkas: **`DONE`** (Completion Rate %), **`PTS`** (Total Points whole integer), dan **`GRD`** (Overall Grade).
-- **Codification**:
-  - Dibukukan resmi di [AGENTS.md](file:///d:/Drives/Tutor%20Tampan/TopsCore/AGENTS.md) §2.9 dan [.agents/rules/ui-invariants.md](file:///.agents/rules/ui-invariants.md) §4.2.
-- **Verification**:
-  - Seluruh test suites lolos 100% green.
-
-## [2026-11-16 03:05] — Phase 598: Modules Warehouse Architecture & Class Allocation System
-- **Unifikasi 'Module' SSOT & Alokasi Kelas Interaktif**:
-  - Unifikasi istilah mesin evaluasi ujian menjadi **`Module`** (`m1` s/d `m8`), meniadakan kerancuan legacy *Answer Type* dan *Method*.
-  - Pemetaan disiplin kelas terpadu (Vocabulary, Storytelling, Speaking, Basic English) langsung pada setiap kartu modul.
-  - Penambahan seksi **`APPLICABLE CLASSES`** dengan pil interaktif tersusun vertikal atas ke bawah dengan jarak tepat **10px** (`gap: 10px !important;`).
-- **Tata Letak Simetris 4-Over-4 & Kepatuhan UI Invariants (§1.5)**:
-  - Grid kartu modul dikunci strictly 4 kolom di atas dan 4 kolom di bawah (`repeat(4, minmax(0, 1fr))`).
-  - Standardized Badge Area (§1.5.0): Wadah 48px × 48px radius 12px di bagian paling atas membingkai ikon SVG vektor 24px.
-  - Standardized 40px Title Area (§1.5.1): Judul modul 16px Outfit Bold ALL CAPS dan subtitle terintegrasi kode modul (`M1 — VISUAL CONTEXT`, `M2 — STANDARDIZED CHOICES`, dst).
-  - Relokasi pil ringkasan kelas ke **Sub Panel 40px** (`#admin-bottom-infobar`) setinggi 28px per pil, dan elevasi judul ke **Topbar** workstation, melenyapkan seluruh header ganda dari area konten.
-- **Wizard Test Lockdown**:
-  - `getAllowedModulesForClass()` di `modules.js`, `test-builder.js`, dan `crud-modals.js` otomatis mengunci pilihan modul pada form tes sesuai kelas terpilih.
-
-## [2026-11-16 03:00] — Phase 597: Theme Status Column Quadrant Color Alignment (STS Theme Color Matching)
-- **Penyelarasan Warna Header STS Sesuai Kuadran Tema**:
-  - Sesuai instruksi pengguna ("bagian status warna disamakan dengan yang tema"):
-  - Menambahkan selector kuadran tema untuk `col-test-theme-status-*` di [css/admin/admin-tables.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/admin/admin-tables.css):
-    - Theme A: `col-test-theme-status-a` $\to$ Electric Pink (`var(--quad-a, #ff2d87)`).
-    - Theme B: `col-test-theme-status-b` $\to$ Dark Orange (`var(--quad-b, #ff8c00)`).
-    - Theme C: `col-test-theme-status-c` $\to$ Electric Lime (`var(--quad-c, #95ff00)`).
-    - Theme D: `col-test-theme-status-d` $\to$ Vibrant Violet (`var(--quad-d, #c084fc)`).
-  - Kelima subheader tema kini 100% selaras memancarkan warna kuadran tema masing-masing.
-- **Verification**:
-  - Seluruh test suites lolos 100% green.
-
-## [2026-11-16 02:53] — Phase 594: 5-Pillar Theme Matrix Compact Header Standardization (TASK, RATE, PTS, GRD, STS)
-- **Standarisasi 5 Subheader Tema (Strict 3–4 Karakter)**:
-  - Sesuai instruksi pengguna ("GRADE = GRD lalu kolom Progress ganti namanya dengan TASK saja, STATUS ini pakai nama STS, simpan dalam aturan"):
-  - 1. Formative Progress $\to$ **`TASK`** (bukan `PROGRESS`/`PRGRS`).
-  - 2. Exam Rate % $\to$ **`RATE`**.
-  - 3. Exam Points $\to$ **`PTS`** (Math.round whole integer).
-  - 4. Exam Grade $\to$ **`GRD`** (bukan `GRADE`).
-  - 5. Administrative Status $\to$ **`STS`** (bukan `STATUS`).
-- **Integrasi Kamus DataGrid & App**:
-  - Diselaraskan di [js/admin/datagrid.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/datagrid.js) dan [js/admin/app.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/app.js) (`dynamicAsmCols` dan Overall Performance).
-  - Meniadakan seluruh penumpukan teks dan tumpang tindih kolom (*zero text wrapping / anti-crowding*).
-- **Codification**:
-  - Dibukukan resmi di [AGENTS.md](file:///d:/Drives/Tutor%20Tampan/TopsCore/AGENTS.md) §2.9 dan [.agents/rules/ui-invariants.md](file:///.agents/rules/ui-invariants.md) §4.2.
-- **Verification**:
-  - Seluruh tes unit AST, 10 pilar standarisasi tabel, dan super-header divider tests 100% green.
-
-## [2026-11-16 02:48] — Phase 592: Strict Zero-Movement Hover Discipline & Border Clipping Eradication
-- **Strict Zero-Movement Button Hover Invariant (§3.4 SSOT)**:
-  - Sesuai instruksi pengguna ("saat tombolnya hover di atas tombolnya ada animasi bergerak sedikit, itu membuat bagian garis atas tombol malah hilang,,, jangan buat gerak, cukup efek sedikit pendar yang ada"):
-  - Seluruh efek pergeseran fisik (`transform: translateY(-1px)`, `translateY(-2px)`, `scale(...)`) pada state `:hover` dan `:active` tombol telah dieliminasi total dari seluruh stylesheet ([css/style.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/style.css), [css/admin.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/admin.css), [css/dashboard.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/dashboard.css), [css/test.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/test.css), [css/result.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/result.css), [css/auth.css](file:///d:/Drives/Tutor%20Tampan/TopsCore/css/auth.css), dan modular `css/admin/` files).
-  - Mengunci aturan baku global `button:hover, .btn:hover, button:active, .btn:active { transform: none !important; }`.
-- **Eradikasi Border Clipping Garis Atas**:
-  - Tombol tetap diam 100% di tempat (*strictly stationary*), memastikan garis batas atas tombol (*top border*) tidak terpotong oleh overflow kontainer (tabel data, sub panel, kartu, popover, modal).
-  - Efek hover murni pendaran cahaya halus (*subtle glow* via `box-shadow`) dan peningkatan kecerahan/saturasi warna latar tipis (*subtle background tint*).
-- **Codification**:
-  - Dibukukan resmi di [`.agents/rules/ui-invariants.md`](file:///.agents/rules/ui-invariants.md) §3.4 butir 5.
-- **Verification**:
-  - Seluruh 28 test suites lolos 100% green (`node scripts/run_all_tests_parallel.mjs`).
-
-## [2026-11-16 02:40] — Phase 589: Points Half-Up Whole Integer Invariant & 3-Letter 'PTS' Header Standardization
-- **Points (PTS) Half-Up Whole Integer Invariant (Math.round)**:
-  - Sesuai instruksi pengguna ("nilai yang ada .5 lebih, dibulatkan ke atas. ini jadikan aturan dalam penghitungan poin! simpan dalam sistem"):
-  - Seluruh akumulasi dan nilai poin siswa/kelas (Theme Exam Points, Overall Points, Class Average Points, Student Academic Profile, Result Summary) yang memiliki desimal $\ge 0.5$ dibulatkan ke atas menjadi bilangan bulat penuh via `Math.round()` (misal `274.5` $\to$ `275`, `257.5` $\to$ `258`, `229.5` $\to$ `230`, `176.5` $\to$ `177`, `225.9` $\to$ `226`, `473.2` $\to$ `473`, `814.6` $\to$ `815`).
-  - Meniadakan seluruh angka pecahan/berkoma pada kolom dan metrik poin.
-- **3-Letter 'PTS' Header Standardization**:
-  - Sesuai permintaan pengguna ("bisakah kita pakai singkatan 3 huruf agar tidak menumpuk?"):
-  - Header kolom poin diubah dari `POINT` (5-huruf) menjadi singkatan resmi 3-huruf **`PTS`** di seluruh resolusi kolom (di [js/admin/datagrid.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/datagrid.js) dan [js/admin/app.js](file:///d:/Drives/Tutor%20Tampan/TopsCore/js/admin/app.js)).
-  - Kolom poin bernapas lega tanpa tumpang tindih (*anti-crowding / zero text wrapping*).
-- **Codification**:
-  - Dibukukan resmi di [AGENTS.md](file:///d:/Drives/Tutor%20Tampan/TopsCore/AGENTS.md) §2.9 dan [.agents/rules/ui-invariants.md](file:///.agents/rules/ui-invariants.md) §4.2.
-- **Verification**:
-  - Seluruh 10 Pilar Standarisasi Tabel lolos 100%.
-  - `node scripts/test_class_hub_super_headers_and_continuous_dividers.mjs` lolos 16/16 assertions.
+> *Older entries (Phase 589–609 and earlier) are archived in docs/archive/CHANGELOG_ARCHIVE_5.md.gz and CHANGELOG_ARCHIVE*.md.gz.*

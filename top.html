@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>TOP Gate</title>
   <script>
     (function () {
       try {
-        if (sessionStorage.getItem('topscore_student_session') || localStorage.getItem('topscore_student_session')) {
-          window.location.replace('lobby.html');
+        if (sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session') || sessionStorage.getItem('topscore_student_session') || localStorage.getItem('topscore_student_session')) {
+          window.location.replace('lobby.html?inst=TOP');
           return;
         }
       } catch (_) {}

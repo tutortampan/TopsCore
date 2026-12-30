@@ -1,4 +1,4 @@
-import { getSvgIcon } from '../svg-icons.js?v=20261226_01';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 export const OFFICIAL_MODULES = [
   { id: 'm1', key: 'description', name: 'Description & Structure', icon: 'target', desc: 'Visual context, pronouns, and sentence mechanics.' },

@@ -6,11 +6,11 @@
  * Google Drive (Tutor Photos), tutor_profiles, and deck_faculty_registry.
  */
 
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { showToast, calcAge } from '../app.js?v=20261202_v703';
-import { clearAdminCache } from '../api.js?v=20261125_v688';
-import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { showToast, calcAge } from '../app.js?v=20261230_v726';
+import { clearAdminCache } from '../api.js?v=20261230_v726';
+import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 import {
   uploadTutorAvatar,
   generateAvatarDataUri,
@@ -18,7 +18,7 @@ import {
   mountPhotoCropper,
   getAvatarObjectPosition,
   hydrateAvatarFaceFocus
-} from '../utils/avatar-engine.js?v=20261215_v1';
+} from '../utils/avatar-engine.js?v=20261230_v726';
 import {
   INDONESIA_REGIONS,
   NTB_DISTRICTS_AND_VILLAGES,
@@ -28,11 +28,11 @@ import {
   formatVillageName,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261117_v547';
+} from '../indonesia-regions.js?v=20261230_v726';
 import {
   searchEducationInstitutions,
   searchMajors
-} from '../indonesia-education.js?v=20261228_v2';
+} from '../indonesia-education.js?v=20261230_v726';
 
 const TUTOR_EDUCATION_DEFAULTS = {
   'taufan hadi ahmad': {
@@ -420,14 +420,14 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
           `}
         </div>
 
-        <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <input type="file" id="tpzm-file-input" accept="image/*" style="display:none;" />
           ${!isReplaceMode ? `
-            <button type="button" id="tpzm-btn-done" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
-            <button type="button" id="tpzm-btn-choose" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Replace / Upload Photo</button>
+            <button type="button" id="tpzm-btn-done" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+            <button type="button" id="tpzm-btn-choose" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Replace / Upload Photo</button>
           ` : `
-            <button type="button" id="tpzm-btn-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
-            <button type="button" id="tpzm-btn-save" ${isSaving ? 'disabled' : ''} style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">${isSaving ? 'Uploading to Drive…' : 'Save & Upload Photo'}</button>
+            <button type="button" id="tpzm-btn-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
+            <button type="button" id="tpzm-btn-save" ${isSaving ? 'disabled' : ''} style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">${isSaving ? 'Uploading to Drive…' : 'Save & Upload Photo'}</button>
           `}
         </div>
       </div>

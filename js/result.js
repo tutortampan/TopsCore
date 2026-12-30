@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261228_v19';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261230_v726';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -23,13 +23,13 @@ import {
   renderSmartStudentName,
   formatAcademicTier,
   isCampContext
-} from './api.js?v=20261228_v725';
-import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261202_v703';
-import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
-import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
-import { getSupabase } from './supabase.js?v=20261106_v160';
-import { getSvgIcon } from './svg-icons.js?v=20261228_v8';
-import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
+} from './api.js?v=20261230_v726';
+import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261230_v726';
+import { getStudentSession, getAdminSession } from './session.js?v=20261230_v726';
+import { showToast, getGrade, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261230_v726';
+import { getSupabase } from './supabase.js?v=20261230_v726';
+import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261230_v726';
 
 const urlParams = new URLSearchParams(window.location.search);
 const isAdminParam = urlParams.get('admin') === '1' || urlParams.get('is_admin') === 'true' || urlParams.get('from') === 'admin' || urlParams.get('mode') === 'tutor';
@@ -690,7 +690,7 @@ setTimeout(purgeExternalBadges, 2000);
             ? 'var(--grade-a, #22c55e)'
             : isPartial
               ? 'var(--grade-c, #facc15)'
-              : 'var(--grade-e, #FF0000)';
+              : 'var(--grade-e, #ef4444)';
 
           const qNum = a.question_index !== undefined ? (a.question_index + 1) : (idx + 1);
           const qText = snap.question_text || snap.question || snap.indonesian || snap.english || `Question ${qNum}`;
@@ -1453,15 +1453,20 @@ setTimeout(purgeExternalBadges, 2000);
 
         if (profileBtn) {
           profileBtn.title = 'Back to Class';
-          profileBtn.onclick = () => location.href = _scopedLobby;
+          profileBtn.onclick = () => {
+            try { sessionStorage.setItem('topscore_return_to_classroom', '1'); } catch (_) {}
+            location.href = _scopedLobby;
+          };
         }
         if (logoutBtn) {
           logoutBtn.onclick = () => {
-            sessionStorage.clear();
             try {
+              sessionStorage.removeItem('topscore_student_session');
+              sessionStorage.removeItem('topscore_session');
               localStorage.removeItem('topscore_student_session');
               localStorage.removeItem('topscore_session');
               if (_resInst === 'CEC' || _resInst === 'TOP') {
+                sessionStorage.removeItem(`topscore_session_${_resInst}`);
                 localStorage.removeItem(`topscore_session_${_resInst}`);
               }
             } catch (_) {}
@@ -2336,10 +2341,10 @@ setTimeout(purgeExternalBadges, 2000);
       } catch(e) {
         showToast('Failed to load results: ' + e.message, 'error');
         document.getElementById('result-loading').innerHTML = `
-          <div class="empty-state__icon" style="color:var(--grade-e, #FF0000);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
+          <div class="empty-state__icon" style="color:var(--grade-e, #ef4444);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
           <h3>Could not load results</h3>
           <p class="text-muted">${escapeHtml(e.message)}</p>
-          <a href="lobby.html" class="btn btn-primary mt-4">Back to Class</a>
+          <a href="lobby.html" onclick="try{sessionStorage.setItem('topscore_return_to_classroom','1')}catch(_){}" class="btn btn-primary mt-4">Back to Class</a>
         `;
       }
     }
@@ -2766,7 +2771,13 @@ setTimeout(purgeExternalBadges, 2000);
       if (rec?.tutor_notes) feedbackLines.push(`<div><strong>Tutor Notes:</strong> ${esc(rec.tutor_notes)}</div>`);
 
       const editUrl = `project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(stepKey)}&single=1&inst=${inst}`;
-      const lobbyHref = `lobby.html?inst=${inst}`;
+      const lobbyHref = `lobby.html?inst=${inst}&open_class=speaking`;
+      try {
+        sessionStorage.setItem('topscore_project_step', stepKey);
+        sessionStorage.setItem('topscore_project_single', '1');
+        sessionStorage.setItem('topscore_return_to_classroom', '1');
+        sessionStorage.setItem('topscore_return_open_class', 'speaking');
+      } catch (_) {}
       const avatarHtml = photoUrl
         ? `<img src="${esc(photoUrl)}" referrerpolicy="no-referrer" alt="${esc(stuName)}" style="width:50px;height:70px;border-radius:10px;object-fit:cover;object-position:50% 10%;flex-shrink:0;display:block;">`
         : `<div style="width:50px;height:70px;border-radius:10px;background:#334155;color:#ffffff;font-size:20px;font-weight:var(--fw-title);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${esc(initials)}</div>`;

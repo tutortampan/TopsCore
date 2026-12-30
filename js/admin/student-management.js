@@ -1,4 +1,4 @@
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261230_v726';
 import {
   adminFetchAll,
   cleanStudentName,
@@ -16,15 +16,15 @@ import {
   adminApplyForgiven,
   getBatchScheduleConfig,
   ensureXlsxLoaded
-} from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261230_v460';
-import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261230_v460';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261215_v1';
-import { DataGrid } from './datagrid.js?v=20261230_v460';
-import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
-import { isTutorRole } from '../session.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getGrade, showToast, showLoading, hideLoading, escapeHtml, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261230_v726';
+import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor, isVocabularyClass } from '../grading.js?v=20261230_v726';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261230_v726';
+import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { exportStudentDossier } from './dossier_export.js?v=20261230_v726';
+import { isTutorRole } from '../session.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 import {
   INDONESIA_REGIONS,
   PROVINCE_DISPLAY_MAP,
@@ -35,11 +35,10 @@ import {
   getDefaultDistrictAndVillage,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261117_v547';
-import { getCertificatePredicate } from './exam-rules-engine.js';
-import { renderBatchAttendance, renderClassMeetingsAttendance, openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261230_v463';
-import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261201_v2';
-import { openCampSheetTranslatorModal } from './camp-sheet-translator.js?v=20261214_v2';
+} from '../indonesia-regions.js?v=20261230_v726';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20261230_v726';
+import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v726';
+import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261230_v726';
 
 if (typeof window !== 'undefined') {
   window.exportStudentDossier = exportStudentDossier;
@@ -2257,13 +2256,13 @@ export async function renderStudents(area, options = {}) {
           <span style="color:var(--grade-c, #facc15);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 20)}</span>
           <div>
             <div class="fw-700 text-sm" style="font-size: 12px;color:#cccccc;">Detected ${totalDuplicates} Duplicate Student Profiles</div>
-            <div class="text-xs text-muted" style="font-size:12px;color:rgba(255,255,255,0.75)!important;">
+            <div class="text-xs text-muted" style="font-size:12px;color:rgba(255,255,255,0.75) !important;">
               Found ${duplicateGroups.length} groups of duplicate student profiles. Merge them to unify their Test progress.
             </div>
           </div>
         </div>
         <button class="btn btn-warning btn-sm" id="btn-banner-merge-duplicates" style="background:var(--dark-chrome, #222222);color:var(--grade-c, #facc15);font-size: 12px;font-weight:var(--fw-strong);border:none;border-radius:10px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:none;transition:all 0.15s ease;"
-          onmouseover="this.style.background='var(--grade-c, #facc15)';this.style.color='#0f172a';"
+          onmouseover="this.style.background='var(--grade-c, #facc15)';this.style.color='#ffffff';"
           onmouseout="this.style.background='transparent';this.style.color='var(--grade-c, #facc15)';">
           ${getSvgIcon('alert-triangle', 14)} Resolve All Duplicates
         </button>
@@ -2544,9 +2543,6 @@ export async function renderStudents(area, options = {}) {
         <button type="button" class="btn btn-sm" id="btn-promote-all-eligible" style="${neutralGhostBtn}" title="${nextBtnTitle}">${getSvgIcon('chevrons-up', 14)} ${isCampProgram ? 'STEP UP ALL' : 'LEVEL UP ALL'} (${eligibleCount} Eligible)</button>
       ` : ''}
       <button type="button" class="btn btn-sm" id="btn-add-student-direct" style="${neutralGhostBtn}" title="Register New Student">${getSvgIcon('plus', 14)} Add Student</button>
-      ${(isCampProgram || isAlumniPanel) ? `
-        <button type="button" class="btn btn-sm" id="btn-camp-sheet-sync-link" style="${neutralGhostBtn}" title="Bidirectional Sync Grades &amp; Attendance between System &amp; Google Sheets">${getSvgIcon('refresh-cw', 14)} Sync Grades &amp; Attendance</button>
-      ` : ''}
       <button type="button" class="btn btn-sm" id="btn-import-students-direct" style="${neutralGhostBtn}" title="Import Students from Excel / CSV">${getSvgIcon('upload', 14)} Import Excel / CSV</button>
       <button type="button" class="btn btn-sm" id="btn-toggle-roster-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
     </div>`;
@@ -2645,33 +2641,6 @@ export async function renderStudents(area, options = {}) {
         }
       };
     }
-    const openTranslator = async (autoFetchFromLink = false) => {
-      const sbClient = await getSupabase();
-      const resolvedBatchId = (isAlumniPanel && window._alumniFilterBatchId && window._alumniFilterBatchId !== 'all')
-        ? window._alumniFilterBatchId
-        : (activeBatchId || window._filterBatchId || '');
-      const activeBatchObj = (allBatches || []).find(b => b.id === resolvedBatchId);
-      const resolvedBatchName = activeBatchObj?.name || (isAlumniPanel ? 'All Alumni Batches' : (window._filterBatchName || ''));
-      const resolvedProgId = activeBatchObj?.program_id || currentProgramId || window._selectedProgramId || '';
-      const resolvedProgObj = (allPrograms || []).find(p => p.id === resolvedProgId) || currentProgram;
-      openCampSheetTranslatorModal({
-        students: filteredGridData || gridData || [],
-        batchId: resolvedBatchId,
-        batchName: resolvedBatchName,
-        institutionId: resolvedProgObj?.institution_id || null,
-        programId: resolvedProgId,
-        programName: resolvedProgObj?.name || window._selectedProgramName || 'Camp',
-        levelId: activeBatchObj?.current_level_id || null,
-        sb: sbClient,
-        syncToSheets,
-        clearAdminCache,
-        showToast,
-        onSaved: () => renderStudents(area, { isAlumniPanel }),
-        autoFetchFromLink
-      });
-    };
-    const campSheetSyncBtn = document.getElementById('btn-camp-sheet-sync-link');
-    if (campSheetSyncBtn) campSheetSyncBtn.onclick = () => openTranslator(true);
     const importStudentsBtn = document.getElementById('btn-import-students-direct');
     if (importStudentsBtn) {
       importStudentsBtn.onclick = () => {
@@ -2984,7 +2953,7 @@ export async function renderStudents(area, options = {}) {
             </div>
           </div>
         </div>
-        <div class="modal-footer" style="height:50px;min-height:50px;max-height:50px;padding:0 10px;gap:10px;display:flex;align-items:center;justify-content:center;border-top:none;background:var(--admin-bg-card, #111111);flex-shrink:0;">
+        <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:0 10px;gap:10px;display:flex;align-items:center;justify-content:center;border-top:none;background:var(--admin-bg-card, #111111);flex-shrink:0;">
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-prog-details">CLOSE</button>
         </div>
       </div>
@@ -3005,7 +2974,13 @@ export async function renderStudents(area, options = {}) {
         const msg = targetRemedial
           ? 'Mark this exam result as REMEDIAL (Grade R)?'
           : 'Revert this exam result to NORMAL?';
-        if (!confirm(msg)) return;
+        const ok = await window.showAdminConfirm({
+          title: targetRemedial ? 'MARK REMEDIAL' : 'REVERT REMEDIAL',
+          message: msg,
+          confirmText: 'CONFIRM',
+          danger: targetRemedial
+        });
+        if (!ok) return;
         try {
           showLoading('Updating remedial status...');
           await labelAttemptRemedial(attId, targetRemedial, 60);
@@ -3546,7 +3521,7 @@ export async function renderStudents(area, options = {}) {
       const sObj = rec.stepSummaries?.[stepNum] || {};
       const stepAvg = sObj.stepAvg;
       const predicate = sObj.predicate || '—';
-      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
+      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ef4444)')));
 
       const fourthSubjCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
       const fourthSubjName = stepNum === 1 ? 'Basic English' : (stepNum === 2 ? 'Grammar for Speaking' : 'Pronunciation');
@@ -3893,7 +3868,7 @@ export async function renderStudents(area, options = {}) {
       `;
     }).join('') : `
       <tr>
-        <td colspan="6" style="text-align: center; padding: 30px; color: var(--admin-text-muted, #94a3b8); font-style: italic; font-size: 16px; font-family: var(--fm-font-sans, 'Inter', sans-serif);">
+        <td colspan="6" style="text-align: center; padding: 30px; color: var(--admin-text-muted, #94a3b8); font-size: 16px; font-family: var(--fm-font-sans, 'Inter', sans-serif);">
           No official class evaluations recorded for this student yet.
         </td>
       </tr>
@@ -3911,7 +3886,7 @@ export async function renderStudents(area, options = {}) {
             ${validSummarySteps.map(st => {
               const sObj = recSummaries[st];
               const ord = st === 1 ? '1st' : st === 2 ? '2nd' : '3rd';
-              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (sObj.predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
+              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (sObj.predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ef4444)')));
               return `
                 <div style="background:#cccccc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
                   <span style="font-size:12px;font-weight:var(--fw-strong);color:#64748b;text-transform:uppercase;">${ord} Step Average</span>
@@ -3969,20 +3944,20 @@ export async function renderStudents(area, options = {}) {
       <div id="dossier-certificate-view" style="display:none; width:100%; box-sizing:border-box;">
         <!-- Status Notification Banner -->
         ${hasLessPredicate ? `
-          <div style="background:#450a0a; border:1.5px solid var(--grade-e, #ff0000); border-radius:10px; padding:10px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(239,68,68,0.2);">
+          <div style="background:#450a0a; border:1.5px solid var(--grade-e, #ef4444); border-radius:10px; padding:10px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(239,68,68,0.2);">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:22px;">⚠️</span>
+              <span style="display:inline-flex; align-items:center; color:var(--grade-e, #ef4444);">${getSvgIcon('alert-triangle', 20)}</span>
               <div>
-                <strong style="color:var(--grade-e, #ff0000); font-size:14px; text-transform:uppercase; letter-spacing:0.04em; display:block;">CERTIFICATE STATUS: LOCKED / RETAKE REQUIRED</strong>
-                <span style="color:var(--grade-e, #ff0000); font-size:12px;">Student received a 'LESS' predicate. In accordance with TopsCore academic SSOT, certificate is withheld until the remedial examination achieves at least 'ENOUGH' (Grade C ≥ 60%).</span>
+                <strong style="color:var(--grade-e, #ef4444); font-size:14px; text-transform:uppercase; letter-spacing:0.04em; display:block;">CERTIFICATE STATUS: LOCKED / RETAKE REQUIRED</strong>
+                <span style="color:var(--grade-e, #ef4444); font-size:12px;">Student received a 'LESS' predicate. In accordance with TopsCore academic SSOT, certificate is withheld until the remedial examination achieves at least 'GOOD' (Grade C ≥ 60%).</span>
               </div>
             </div>
-            <span style="background:var(--grade-e, #ff0000); color:#cccccc; font-size: 12px; font-weight:var(--fw-strong); padding:5px 10px; border-radius:10px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">RETAKE REQUIRED</span>
+            <span style="background:var(--grade-e, #ef4444); color:#ffffff; font-size: 12px; font-weight:var(--fw-strong); padding:5px 10px; border-radius:10px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">RETAKE REQUIRED</span>
           </div>
         ` : `
           <div style="background:#052e16; border:1.5px solid var(--grade-a, #22c55e); border-radius:10px; padding:10px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(34,197,94,0.15);">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:22px;">✅</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--grade-a, #22c55e)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
               <div>
                 <strong style="color:#bbf7d0; font-size:14px; text-transform:uppercase; letter-spacing:0.04em; display:block;">CERTIFICATE STATUS: VERIFIED & READY FOR ISSUANCE</strong>
                 <span style="color:var(--grade-a, #22c55e); font-size:12px;">All evaluated competencies have achieved passing threshold. Official certificate authorized for printing and credentialing.</span>
@@ -4010,7 +3985,7 @@ export async function renderStudents(area, options = {}) {
             <div style="font-family: 'Inter', sans-serif; font-size:12px; font-weight:var(--fw-strong); color:#64748b; letter-spacing:0.05em; margin-bottom:20px;">Certificate No: ${escapeHtml(certNis)}</div>
 
             <!-- Certification Body -->
-            <div style="font-family:'Inter', sans-serif; font-style:italic; font-size:14px; color:#475569; margin-bottom:6px;">This is to certify that</div>
+            <div style="font-family:'Inter', sans-serif; font-size:14px; color:#475569; margin-bottom:6px;">This is to certify that</div>
             <h2 style="font-family:'Inter', sans-serif; font-size:26px; font-weight:var(--fw-strong); color:#0f172a; text-transform:uppercase; letter-spacing:0.04em; margin:6px 0 4px;">${escapeHtml(rec.displayName || rec.name)}</h2>
 
             <div style="font-family:'Inter', sans-serif; font-size:12px; font-weight:var(--fw-strong); color:#334155; margin-bottom:10px;">
@@ -4140,7 +4115,7 @@ export async function renderStudents(area, options = {}) {
           </h3>
           <!-- Segmented Control Tab Switcher -->
           <div class="dossier-tab-control" style="display:inline-flex; background:var(--admin-bg-card, #111111); border:1px solid #334155; border-radius:10px; padding:3px; gap:4px;">
-            <button type="button" id="tab-btn-raport" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:var(--primary-tactical); color:#141414; transition:all 0.15s ease;">
+            <button type="button" id="tab-btn-raport" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:var(--primary-tactical); color:#ffffff; transition:all 0.15s ease;">
               REPORT CARD
             </button>
             <button type="button" id="tab-btn-certificate" class="btn btn-sm" style="border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:5px 10px; cursor:pointer; background:transparent; color:var(--admin-text-muted, #94a3b8); transition:all 0.15s ease;">
@@ -4256,11 +4231,11 @@ export async function renderStudents(area, options = {}) {
         </div>
 
         <!-- Modal Footer CTA Area: CLOSE & EDIT MODE (Left) | Student Pager (Center) | Export to PDF (Right) -->
-        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; display:flex; align-items:center; justify-content:space-between; border-top:none; background:var(--admin-bg-card, #111111); flex-shrink:0; box-sizing:border-box;">
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 10px; gap:10px; display:flex; align-items:center; justify-content:space-between; border-top:none; background:var(--admin-bg-card, #111111); flex-shrink:0; box-sizing:border-box;">
 
           <!-- Pojok Kiri Bawah: CLOSE, TRANSFER BATCH & EDIT MODE Buttons -->
           <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; gap: 8px;">
-            <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-dossier-modal" style="display: inline-flex !important; align-items: center; justify-content: center; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-weight:var(--fw-strong); font-size: 14px; background: rgba(255, 255, 255, 0.08); color: var(--admin-text-main, #f8fafc); border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 20px; border-radius: 10px; cursor: pointer;">
+            <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-dossier-modal" style="display: inline-flex !important; align-items: center; justify-content: center; height: 40px; min-height: 40px; line-height: 40px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-weight:var(--fw-strong); font-size: 12px; background: rgba(255, 255, 255, 0.08); color: var(--admin-text-main, #f8fafc); border: 1px solid rgba(255, 255, 255, 0.2); padding: 0 20px; border-radius: 10px; cursor: pointer;">
               CLOSE
             </button>
             <button type="button" class="btn btn-sm" id="btn-dossier-transfer-batch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12);border:1px solid var(--quad-c);color:var(--quad-c);transition:all 0.15s ease;" title="Transfer this student to another active batch">
@@ -4533,7 +4508,7 @@ export async function renderStudents(area, options = {}) {
             });
             const newStepAvg = naVals.length > 0 ? Math.round((naVals.reduce((a, b) => a + b, 0) / naVals.length) * 100) / 100 : null;
             const newPred = newStepAvg != null ? getCertificatePredicate(newStepAvg) : '—';
-            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (newPred === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (newPred === 'GOOD' ? 'var(--grade-c, #facc15)' : (newPred === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
+            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (newPred === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (newPred === 'GOOD' ? 'var(--grade-c, #facc15)' : (newPred === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ef4444)')));
 
             const headerAvg = stepContainer.querySelector('.step-header-avg');
             if (headerAvg) headerAvg.textContent = newStepAvg != null ? `${Math.round(newStepAvg)}%` : '—';
@@ -4763,7 +4738,7 @@ export async function renderStudents(area, options = {}) {
         if (toggleEditBtn) toggleEditBtn.style.display = 'none';
         if (exportPdfBtn) {
           if (hasLessPredicate) {
-            exportPdfBtn.innerHTML = `⚠️ Locked (Retake Required)`;
+            exportPdfBtn.innerHTML = `${getSvgIcon('alert-triangle', 14)} Locked (Retake Required)`;
             exportPdfBtn.disabled = true;
             exportPdfBtn.style.opacity = '0.5';
             exportPdfBtn.style.cursor = 'not-allowed';
@@ -5082,43 +5057,21 @@ export async function renderStudents(area, options = {}) {
           </div>
         `;
 
-        const syncBtnHtml = `
-          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Pull & Sync Attendance from Google Sheets">
-            Sync Attendances
-          </button>
-        `;
-
         const rightHtml = mode === 'daily' ? `
           <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:20px;font-size:12px;">P</span> Present</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:20px;font-size:12px;">E</span> Excused</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:20px;font-size:12px;">S</span> Sick</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:20px;font-size:12px;">A</span> Absent</span>
-            ${syncBtnHtml}
           </div>
         ` : `
           <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);">●</span> Full</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-c, #facc15);font-weight:var(--fw-strong);">●</span> Partial</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);">●</span> Missed</span>
-            ${syncBtnHtml}
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-e, #ef4444);font-weight:var(--fw-strong);">●</span> Missed</span>
           </div>
         `;
         window.setBottomInfobar(leftHtml, rightHtml, '');
-        setTimeout(() => {
-          const syncBtn = document.getElementById('batch-att-sheets-sync-btn');
-          if (syncBtn) {
-            syncBtn.onclick = (ev) => {
-              ev.stopPropagation();
-              openAttendanceSheetsSyncModal(gridContainer, {
-                batchId: window._filterBatchId,
-                batchName: batchLabel,
-                programId: currentProgramId,
-                levelNumber: attLvl
-              }, attendanceClasses, filteredGridData);
-            };
-          }
-        }, 0);
       }
     };
 
@@ -6859,7 +6812,7 @@ export async function renderStudents(area, options = {}) {
         const nowIso = new Date().toISOString();
         const alumniLvl = (allLevels || []).find(l => Number(l.level_number) === 99 || /^(alumni|x)$/i.test(String(l.name || '').trim()));
         const repeatRows = selectedIds
-          .map(id => (allStudents || []).find(st => st.id === id))
+          .map(id => (gridData || []).find(st => st.id === id))
           .filter(st => st && st.is_repeat && st.original_batch_id);
         const repeatIdSet = new Set(repeatRows.map(st => st.id));
         const normalIds = selectedIds.filter(id => !repeatIdSet.has(id));
@@ -7369,7 +7322,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayVal)}">
-              <span style="font-size: 12px;font-weight:var(--fw-body);color:${displayVal === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};">${escapeHtml(displayVal)}</span>
+              <span style="font-size: 12px;font-weight:var(--fw-body);color:${displayVal === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayVal)}</span>
             </div>
             <select class="student-inline-select text-center student-province-select" data-id="${row.id}" data-field="province" onclick="event.stopPropagation();">
               <option value="" ${!rawProv ? 'selected' : ''} disabled>Select Province</option>
@@ -8360,7 +8313,13 @@ export async function renderStudents(area, options = {}) {
             return;
           }
           const studentName = target.dataset.name || 'this student';
-          if (!confirm(`Are you sure you want to delete ${studentName}? This will soft-delete the record.`)) return;
+          const ok = await window.showAdminConfirm({
+            title: 'DELETE STUDENT',
+            message: `Are you sure you want to delete ${studentName}? This will soft-delete the record.`,
+            confirmText: 'DELETE',
+            danger: true
+          });
+          if (!ok) return;
           pendingStudentEdits.delete(studentId);
           if (pendingStudentEdits.size > 0) {
             await flushPendingStudentEdits();
@@ -8726,7 +8685,7 @@ window.promoteStudentNextLevel = async function(rowOrId) {
     if (updErr) throw updErr;
 
     // Auto-activate class for target level in student's program if needed
-    const progId = row.program_id || currentProgramId;
+    const progId = row.program_id || window._filterProgramId;
     if (nextLevelNum !== 0 && nextLevelNum !== 99 && progId && targetLevel?.id) {
       await sb.from('classes').update({ is_active: true }).eq('program_id', progId).eq('level_id', targetLevel.id);
     }
@@ -8944,7 +8903,7 @@ window.promoteAllEligibleStudents = async function() {
     const targetLvl = (levels || []).find(l => parseInt(l.level_number, 10) === nextNum || (nextNum === 99 && (l.name || '').toLowerCase() === 'alumni'));
     if (targetLvl && nextNum !== 99) {
       await sb.from('batches').update({ current_level_id: targetLvl.id }).eq('id', window._filterBatchId);
-      const progId = eligible[0].program_id || currentProgramId;
+      const progId = eligible[0].program_id || window._filterProgramId;
       if (progId) {
         await sb.from('classes').update({ is_active: true }).eq('program_id', progId).eq('level_id', targetLvl.id);
       }
@@ -9085,7 +9044,7 @@ window.openTransferBatchModal = async function(studentId) {
                 }).join('')
             }
           </select>
-          ${availableBatches.length === 0 ? `<div style="font-size:12px;color:var(--grade-e);font-weight:var(--fw-strong);margin-top:2px;">⚠️ No other active batches are currently open for transfer.</div>` : ''}
+          ${availableBatches.length === 0 ? `<div style="font-size:12px;color:var(--grade-e);font-weight:var(--fw-strong);margin-top:2px;display:flex;align-items:center;gap:4px;">${getSvgIcon('alert-triangle', 12)} No other active batches are currently open for transfer.</div>` : ''}
         </div>
 
         <!-- Inherit Level Card (Strict 10px Card Padding, Zero Description Clutter) -->
@@ -9117,15 +9076,15 @@ window.openTransferBatchModal = async function(studentId) {
 
       </div>
 
-      <!-- 3. Modal Footer CTA (Strict 50px Height, Borderless Clay SSOT) -->
-      <div class="modal-footer cta-area" style="height:50px;min-height:50px;max-height:50px;padding:0 10px;gap:10px;border-top:none;display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
-        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:10px !important;border:none !important;color:#cccccc !important;background:var(--dark-chrome, #222222) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
+      <!-- 3. Modal Footer CTA (Strict 60px Height, Borderless Clay SSOT) -->
+      <div class="modal-footer cta-area" style="height:60px;min-height:60px;max-height:60px;padding:0 10px;gap:10px;border-top:none;display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
+        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:40px !important;min-height:40px !important;max-height:40px !important;line-height:40px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:10px !important;border:none !important;color:#cccccc !important;background:var(--dark-chrome, #222222) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
           onmouseover="this.style.background='rgba(255,255,255,0.12)';"
           onmouseout="this.style.background='transparent';">
           CLOSE
         </button>
         <button id="tb-save-btn" class="btn btn-tactical" ${availableBatches.length === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;' : 'style="'}height:40px !important;min-height:40px !important;max-height:40px !important;line-height:40px !important;padding:0 20px !important;font-size:14px !important;font-weight:var(--fw-strong) !important;border-radius:10px !important;border:none !important;color:var(--primary-tactical) !important;background:var(--dark-chrome, #222222) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
-          onmouseover="if(!this.disabled){this.style.background='var(--primary-tactical)';this.style.color='#0f172a';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.4)';}"
+          onmouseover="if(!this.disabled){this.style.background='var(--primary-tactical)';this.style.color='#ffffff';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.4)';}"
           onmouseout="if(!this.disabled){this.style.background='transparent';this.style.color='var(--primary-tactical)';this.style.boxShadow='none';}">
           CONFIRM TRANSFER
         </button>
@@ -9248,9 +9207,14 @@ function buildFullEditModal() {
   document.body.appendChild(modal);
 }
 
-function handleGuardClose(modal, onDiscard) {
+async function handleGuardClose(modal, onDiscard) {
   if (window.isProfileDirty) {
-    const saveIt = confirm("You have unsaved profile changes.\\n\\nClick OK to SAVE and leave, or CANCEL to discard changes and leave.");
+    const saveIt = await window.showAdminConfirm({
+      title: 'UNSAVED PROFILE CHANGES',
+      message: 'You have unsaved profile changes.\n\nClick SAVE to keep changes and leave, or CANCEL to discard changes and leave.',
+      confirmText: 'SAVE',
+      cancelText: 'DISCARD'
+    });
     if (saveIt) {
       document.getElementById('bfe-save')?.click();
       return;
@@ -9396,7 +9360,7 @@ export async function openStudentFullEdit(student, onSaved) {
       <div class="room-student-form-grid" style="flex:1;min-width:300px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:0.75rem 1rem;">
         <div class="form-group mb-0" style="grid-column:span 2;">
           <label class="form-label">Full Name *</label>
-          <input class="form-control" id="bfe-name" value="${escHtml(initialName)}" placeholder="e.g. Johnathan Doe">
+          <input class="form-control" id="bfe-name" value="${escapeHtml(initialName)}" placeholder="e.g. Johnathan Doe">
         </div>
 
         <div class="form-group mb-0">
@@ -9414,25 +9378,25 @@ export async function openStudentFullEdit(student, onSaved) {
             <span style="font-size:12px;font-weight:var(--fw-body,400);color:var(--clr-text-3);">Select a word from full name</span>
           </label>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input class="form-control" id="bfe-nickname" value="${escHtml(initialNickname)}" placeholder="Select word below (optional)" readonly style="flex:1;min-width:160px;max-width:240px;cursor:default;">
+            <input class="form-control" id="bfe-nickname" value="${escapeHtml(initialNickname)}" placeholder="Select word below (optional)" readonly style="flex:1;min-width:160px;max-width:240px;cursor:default;">
             <div id="bfe-nickname-chips" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
           </div>
         </div>
 
         <div class="form-group mb-0">
           <label class="form-label">Birthplace (Tempat Lahir)</label>
-          <input class="form-control" id="bfe-birthplace" value="${escHtml(initialBirthplace)}" placeholder="e.g. Praya, Mataram">
+          <input class="form-control" id="bfe-birthplace" value="${escapeHtml(initialBirthplace)}" placeholder="e.g. Praya, Mataram">
         </div>
 
         <div class="form-group mb-0">
           <label class="form-label">Date of Birth <span style="color:var(--grade-e);font-weight:var(--fw-strong);" title="Required">*</span></label>
-          <input type="date" class="form-control" id="bfe-birth" value="${escHtml(initialBirth)}" required>
+          <input type="date" class="form-control" id="bfe-birth" value="${escapeHtml(initialBirth)}" required>
           <div style="font-size: 12px;color:var(--admin-text-muted, #94a3b8);margin-top:2px;line-height:1.25;">Required — used to calculate student age in the roster.</div>
         </div>
 
         <div class="form-group mb-0">
           <label class="form-label">Personal PIN (Reset)</label>
-          <input type="text" class="form-control" id="bfe-pin" value="${escHtml(initialPin)}" placeholder="Leave blank to keep unchanged" autocomplete="new-password">
+          <input type="text" class="form-control" id="bfe-pin" value="${escapeHtml(initialPin)}" placeholder="Leave blank to keep unchanged" autocomplete="new-password">
         </div>
 
         <div class="form-group mb-0">
@@ -9478,7 +9442,7 @@ export async function openStudentFullEdit(student, onSaved) {
             <label class="form-label">Assigned Batch</label>
             <select class="form-control" id="bfe-batch">
               <option value="">-- No Batch Assigned --</option>
-              ${batches.map(b => `<option value="${b.id}" ${b.id === initialBatchId ? 'selected' : ''}>${escHtml(b.name)}</option>`).join('')}
+              ${batches.map(b => `<option value="${b.id}" ${b.id === initialBatchId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}
             </select>
           </div>
 
@@ -9495,7 +9459,7 @@ export async function openStudentFullEdit(student, onSaved) {
           if (!levels || levels.length === 0) return '';
           let options = '<option value="">-- Inherit from Batch --</option>';
           levels.forEach(lvl => {
-            options += '<option value="' + lvl.id + '" ' + (lvl.id === initialLevelId ? 'selected' : '') + '>' + escHtml(lvl.name) + '</option>';
+            options += '<option value="' + lvl.id + '" ' + (lvl.id === initialLevelId ? 'selected' : '') + '>' + escapeHtml(lvl.name) + '</option>';
           });
           return `
             <div style="grid-column:1/-1; margin-top:0.25rem; border-top:1px solid var(--clr-border); padding-top:0.75rem;">
@@ -9557,7 +9521,7 @@ export async function openStudentFullEdit(student, onSaved) {
     const curNick = (nickInput.value || '').trim().toLowerCase();
     chipsWrap.innerHTML = candidates.map(c => {
       const isAct = curNick === c.word.toLowerCase();
-      return `<button type="button" class="btn btn-sm bfe-nick-chip" data-word="${escHtml(c.word)}" style="height:30px !important;padding:0 10px;border-radius:10px;border:1px solid ${isAct ? 'var(--primary-tactical)' : 'var(--clr-border)'};background:${isAct ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'transparent'};color:${isAct ? 'var(--primary-tactical)' : 'inherit'};font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">${escHtml(c.word)}</button>`;
+      return `<button type="button" class="btn btn-sm bfe-nick-chip" data-word="${escapeHtml(c.word)}" style="height:30px !important;padding:0 10px;border-radius:10px;border:1px solid ${isAct ? 'var(--primary-tactical)' : 'var(--clr-border)'};background:${isAct ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'transparent'};color:${isAct ? 'var(--primary-tactical)' : 'inherit'};font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">${escapeHtml(c.word)}</button>`;
     }).join('');
     chipsWrap.querySelectorAll('.bfe-nick-chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -9933,15 +9897,15 @@ export function openStudentPhotoZoomModal(studentId) {
           <input type="file" id="spzm-file-input" accept="image/*" class="hidden">
         </div>
 
-        <div style="height:50px;min-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tier-inset, #eef3f6);">
+        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tier-inset, #eef3f6);">
           <div style="display:flex;align-items:center;gap:10px;">
-            <button type="button" id="spzm-close" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;" title="Close (Esc)">CLOSE</button>
-            <button type="button" id="spzm-ai-reframe" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;font-weight:var(--fw-strong);border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--primary-tactical);" ${!canAiReframe ? 'disabled' : ''}>${isAiProcessing ? 'Processing...' : (pendingSource ? 'Regenerate AI' : 'AI Reframe (f/1.8)')}</button>
-            ${pendingSource ? `<button type="button" id="spzm-switch-upload" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Upload Other</button>` : ''}
+            <button type="button" id="spzm-close" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;" title="Close (Esc)">CLOSE</button>
+            <button type="button" id="spzm-ai-reframe" class="btn btn-secondary" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;font-weight:var(--fw-strong);border-color:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--primary-tactical);" ${!canAiReframe ? 'disabled' : ''}>${isAiProcessing ? 'Processing...' : (pendingSource ? 'Regenerate AI' : 'AI Reframe (f/1.8)')}</button>
+            ${pendingSource ? `<button type="button" id="spzm-switch-upload" class="btn btn-secondary" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Upload Other</button>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
-            ${pendingSource ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:30px;padding:0 10px;border-radius:10px;font-weight:var(--fw-strong);" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Clear</button>` : ''}
-            <button type="button" id="spzm-confirm-replace" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${(!pendingSource || isSaving || isAiProcessing) ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${(!pendingSource || isSaving || isAiProcessing) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
+            ${pendingSource ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;font-weight:var(--fw-strong);" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Clear</button>` : ''}
+            <button type="button" id="spzm-confirm-replace" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${(!pendingSource || isSaving || isAiProcessing) ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${(!pendingSource || isSaving || isAiProcessing) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
           </div>
         </div>
       </div>

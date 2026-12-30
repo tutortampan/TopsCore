@@ -1,6 +1,6 @@
 // js/pwa.js
 // Production PWA Registration & Install Handler for TopsCore LMS
-import { detectBrowserCompatibility } from './speech.js?v=20261209_v308';
+import { detectBrowserCompatibility } from './speech.js?v=20261230_v726';
 
 let deferredInstallPrompt = null;
 let _pwaInitialized = false;
@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261230_v449';
+const SW_VERSION = '20261230_v726';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
@@ -564,7 +564,7 @@ function mountBrowserCompatibilityGuard() {
     card.style.cssText = 'width:100%; max-width:400px; background:var(--dark-anchor); border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); border-radius:10px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
 
     card.innerHTML = `
-      <div style="height:40px; min-height:40px; padding:0 10px; background:var(--dark-anchor); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">
+      <div style="height:40px; min-height:40px; padding:0 10px; background:var(--dark-anchor); border-bottom:none; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c, #facc15)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span style="font-size:16px; font-weight:var(--fw-strong); color:#eeeeee; letter-spacing:0.02em; text-transform:uppercase; line-height:1;">${titleText}</span>
       </div>
@@ -576,8 +576,8 @@ function mountBrowserCompatibilityGuard() {
             : 'Tip: You can also tap the menu (⋮) at the top right and choose "Open in Chrome".'}
         </div>
       </div>
-      <div style="height:60px; min-height:60px; padding:10px; background:var(--dark-anchor); border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
-        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
+      <div style="height:60px; min-height:60px; padding:0 10px; background:var(--dark-anchor); border-top:none; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
+        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; border-radius:10px; background:var(--grade-e, #b91c2e); border:none; color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
         <div style="display:flex; align-items:center; gap:10px;">
           ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:var(--quad-c); border:1px solid var(--quad-c); color:#ffffff; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
           <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:10px; background:${compat.isAndroid ? 'transparent' : 'var(--quad-c)'}; border:1px solid var(--quad-c); color:${compat.isAndroid ? 'var(--quad-c)' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>

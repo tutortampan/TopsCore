@@ -1,12 +1,12 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
-import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261202_v703';
-import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261215_v1';
-import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
-import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261106_v160';
-import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
-import { notifySsotSync } from './data-ssot.js?v=20261228_v1';
+import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261230_v726';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261230_v726';
+import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261230_v726';
+import { escapeHtml, escHtml, showToast } from './app.js?v=20261230_v726';
+import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261230_v726';
+import { syncToSheets } from './sheets-sync.js?v=20261230_v726';
+import { notifySsotSync } from './data-ssot.js?v=20261230_v726';
 
 export function getGrade(pct, options) {
   return calculateGrade(pct, options);
@@ -506,7 +506,9 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
       let chosen = fullWithNick;
 
       if (mobileCapNeeded || fullPx > availPx) {
-        const minFloor = Math.max(12, nickname ? nickname.length + 4 : 12);
+        const minFloor = isCardHeaderName
+          ? Math.max(12, nickname ? nickname.length + 4 : 12)
+          : Math.max(6, nickname ? nickname.length + 2 : 6);
         const startTarget = mobileCapNeeded ? Math.min(fullWithNick.length - 1, 17) : fullWithNick.length - 1;
         let best = fullWithNick;
         for (let target = startTarget; target >= minFloor; target--) {
@@ -1064,21 +1066,38 @@ export async function fetchInstitutions(forceRefresh = false) {
   });
 }
 
-export async function fetchPrograms(institutionId, forceRefresh = false) {
-  const cacheKey = `programs_${institutionId}`;
+export async function fetchPrograms(institutionId, forceRefresh = false, activeOnly = false) {
+  const cacheKey = `programs_${institutionId}${activeOnly ? '_active' : ''}`;
   if (forceRefresh) clearApiCache(cacheKey);
   return withCache(cacheKey, async () => {
-    let list = MOCK_PROGRAMS.filter(c => c.institution_id === institutionId);
+    let list = MOCK_PROGRAMS.filter(c => c.institution_id === institutionId && (!activeOnly || c.is_active !== false));
     if (!isPlaceholderUrl()) {
       try {
         const sb = await getSupabase();
-        const { data, error } = await sb.from('programs')
+        let query = sb.from('programs')
           .select('id, name, institution_id, is_active')
           .eq('institution_id', institutionId)
-          .is('deleted_at', null)
-          .order('name');
+          .is('deleted_at', null);
+        if (activeOnly) {
+          query = query.eq('is_active', true);
+        }
+        const { data, error } = await query.order('name');
         if (error) throw error;
-        if (data && data.length) list = data;
+        if (data) {
+          list = data;
+          if (activeOnly && list.length > 0) {
+            const programIds = list.map(p => p.id);
+            const { data: activeBatches, error: batchErr } = await sb.from('batches')
+              .select('program_id')
+              .in('program_id', programIds)
+              .eq('is_active', true)
+              .is('deleted_at', null);
+            if (!batchErr && Array.isArray(activeBatches)) {
+              const activeSet = new Set(activeBatches.map(b => b.program_id));
+              list = list.filter(p => activeSet.has(p.id));
+            }
+          }
+        }
       } catch (e) {
         console.warn('Supabase fetch programs failed, falling back to mock data:', e.message);
       }

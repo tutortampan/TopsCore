@@ -275,7 +275,7 @@ Previously, the admin console was titled "Top Office" and student dashboard was 
 ## DECISION-016 — Authoritative Solid Color Palette and 50px Bottom Banner Standardization
 
 Date: 2026-10-25
-Status: SUPERSEDED by DECISION-019, DECISION-020, and DECISION-070 regarding color palette, and AGENTS.md §0.2.3 regarding 40px Lower Panel
+Status: SUPERSEDED by DECISION-094 (Beverage Palette color tokens) and AGENTS.md §2.32 (40px `#bottom-app-banner` & 40px Lower Panel)
 
 ### Context
 User issued explicit non-negotiable directives:
@@ -397,7 +397,7 @@ User provided the official Grading Scale diagram (tablet & printout specificatio
 ## DECISION-020 — Elimination of Grades "S", "F", and "R" in Favor of Canonical 6-Tier Scale (★, A, B, C, D, E)
 
 Date: 2026-10-27
-Status: ACCEPTED (Star tier color governed by DECISION-070 #c084fc; SUPERSEDES DECISION-019 regarding the letter representation of the 100% Star tier)
+Status: PARTIALLY SUPERSEDED (Star/grade palette superseded by DECISION-094 Beverage Palette; operational waiver/remedial tokens `R` & `F` remain defined in AGENTS.md §2.10; supersedes DECISION-019 regarding the 100% Star tier symbol)
 
 ### Context
 User requirement: "hilangkan grade 'S' dan 'F', serta 'R'".
@@ -422,7 +422,7 @@ User requirement: "hilangkan grade 'S' dan 'F', serta 'R'".
 ## DECISION-021 — Complete Deprecation and Absolute Purge of Term "Assessment" in Favor of "Test" (Plural: "Tests", Sub-categories: "Quiz" & "Exam")
 
 Date: 2026-10-27
-Status: ACCEPTED
+Status: PARTIALLY SUPERSEDED (`Quiz` sub-category permanently superseded by `Task` per DECISION-039; deprecation of `Assessment` in favor of `Test` remains active)
 
 ### Context
 Over the platform's history, the term "Assessment" was used alongside "Exam", "Task", and "Quiz" resulting in lexical overlap, ambiguous table names (`assessments`, `assessment_questions`), and inconsistent UI labels.
@@ -1731,9 +1731,9 @@ In Vocabulary classes (e.g. Camp 1st/2nd/3rd Vocabulary, Evnikom/Sheraton/Tamata
 
 ---
 
-## DECISION-064 — Modality and Level Structure for Vocabulary Classes (Level 2 Words-Only 7 Repetitions Architecture & Non-Phrases Governance)
+## DECISION-064 — Modality and Level Structure for Vocabulary Classes (Level 2 Words-Only Architecture & Non-Phrases Governance)
 **Date:** 2026-11-21  
-**Status:** Approved & Enforced
+**Status:** PARTIALLY SUPERSEDED (Words-only Level 2 structure remains active; fixed `7` repetitions superseded by dynamic `taskRepetitions` per DECISION-100 — CEC default `3x`, range `1–7`)
 
 ### Context
 In Vocabulary classes across levels, curriculum structures differ fundamentally:
@@ -2352,7 +2352,7 @@ Pengguna memerintahkan penyelarasan terminologi: CEC resmi beralih menggunakan i
 ## DECISION-084: 3rd Step (Level 3) Milestone Exam Passing Threshold (70%)
 
 ### Status
-ACCEPTED (Authoritative Academic Standard for 3rd Step Final Exams)
+SUPERSEDED by DECISION-100 (Default passing threshold unified to `60%` dynamically across all classes/tests; per-class/test overrides such as `70%` remain configurable via metadata)
 
 ### Date
 2026-11-24
@@ -2415,7 +2415,7 @@ Investigasi akar masalah menemukan 3 celah:
 ## DECISION-086: Unification of Legacy Color Variants into Authoritative 4-Color Palette (Hijau #00c000, Kuning #ffff00, Merah #ff0000, Ungu #a855f7)
 
 ### Status
-ACCEPTED (Authoritative Color Palette Unification SSOT)
+SUPERSEDED by DECISION-094 (Dynamic 9-Color Beverage Palette via `--grade-*` & `--quad-*` CSS tokens replaces these legacy neon hex values)
 
 ### Date
 2026-11-25
@@ -2453,7 +2453,7 @@ Pengguna menetapkan standardisasi mutlak untuk mengeliminasi varian-varian legac
 ## DECISION-087: Single Product Accent Color SSOT (#38bdf8 / Tactical Cyan) with High-Contrast Dark Text
 
 ### Status
-ACCEPTED (Single Product Accent Architecture SSOT)
+SUPERSEDED by DECISION-094 & AGENTS.md §2.10 (Shared brand accent for BOTH CEC & TOP is now Honey Grade C `#B58900`/`#FACC15` with pure white `#FFFFFF` text everywhere; `#38BDF8` Butterfly Pea serves CEC Grade A / dark surface highlights)
 
 ### Date
 2026-11-25
@@ -2872,7 +2872,7 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
 - **Decisions**:
   1. **Priority Student Name Column & Minimum-Resize Floor (`AGENTS.md §0.2.8`, `ui-invariants.md §2.8.2`)**: `STUDENT NAME` / `.col-name` columns never shrink below `getMinStudentNameColWidth` (longest legally-abbreviated name via `formatMatrixStudentName`, keeping protected nicknames and >= 1 full non-initial word intact with zero ellipsis).
   2. **Read-Mode Reference & Edit-Mode Geometry Parity (`ui-invariants.md §4.3`)**: Read Mode is the sole layout reference; Edit Mode preserves identical column widths, alignment, and split layouts (`min-width: 0; appearance: textfield` on inline numeric inputs).
-  3. **Cyan Box Sort Highlight & Zero Sort-Resize (`ui-invariants.md §4.5`)**: Active sorted headers use `.datagrid-sorted-active` (Cyan inset border `#38bdf8` / `#0284c7` on Light) with zero triangle icons; `autoSizeTableColumns` excludes `rows[0]` text length from its cache signature and skips `#class-attendance-grid` tables.
+  3. **Cyan Box Sort Highlight & Zero Sort-Resize (`ui-invariants.md §4.5`)**: Active sorted headers use `.datagrid-sorted-active` (Cyan inset border `#38bdf8` / `#0284c7` on Light) with zero triangle icons; `autoSizeTableColumns` excludes `rows[0]` text length from its cache signature. *(Updated note: `#class-attendance-grid` IS delegated to `autoSizeTableColumns()` by `applyClassGridColumnLayout()` in `js/admin/app.js` per `table-matrix-guards.md` #6 so `STUDENTS DATA` honors the locked `20%`/`25%` tier.)*
   4. **English Area (`js/admin/english-area.js` & `js/english-area-store.js`)**: Active CEC Batch tabs in Top Panel + 12-week Monday–Saturday (`79` columns) 3-tier Step-grouped matrix (`1ST STEP`, `2ND STEP`, `3RD STEP`).
   5. **Batch Student Attendance (`js/admin/class-attendance.js`)**: Opsi 1 — 4-week per-step fit-screen matrix synced to the Sub Panel Step switcher (`1ST STEP` W1–4, `2ND STEP` W5–8, `3RD STEP` W9–12).
   6. **Vocab 3rd Step Overview (`js/admin/app.js`)**: `W-PTS`, `P-PTS`, and `EXP-1`–`EXP-4` display `Percentage | Point` (bidirectionally editable in Edit Mode for Words & Phrases), with Tier 3 headers displaying `Min% | MaxPts` (`60% | 160`, `60% | 40`, `60% | 200`, `60% | 2000`).
@@ -2931,7 +2931,7 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
      3. **`VCB`** — **Vocabulary** / Lexical Resource (`25%`)
      4. **`PRN`** — **Pronunciation** (`25%`)
   2. **Dynamic 3-Tier Header Label Standard (Full → 5-Letter → 3-Letter)**: Table column headers rendered via `DataGrid`'s `resolveHeaderLabel(label, width, shortLabel, microLabel)` MUST show the **full name** whenever column width permits (`FLUENCY & COHERENCE`, `GRAMMAR`, `VOCABULARY`, `PRONUNCIATION`, `TOTAL`, `PRACTICE`, `PREDICATE`), shorten to **5 letters** when moderately tight (`FL&CO`, `GRAMM`, `VOCAB`, `PRONN`, `PRACT`, `PRDCT`), and shorten to **3 letters** only when narrow (`F&C`, `GRM`, **`VCB`** [matching class code SSOT], `PRN`, `TOT`, `PRC`, `PRD`). Two-letter cryptic abbreviations (`FC`, `GR`, `VC`, `PR`) are prohibited.
-  3. **Backward-Compatible Final Exam DB Mapping**: Until a dedicated schema migration renames columns in `final_exams`, UI column `VOC` maps cleanly to `examiner_idea` / `tutor_comprehension` without breaking existing records.
+  3. **Backward-Compatible Final Exam DB Mapping**: Until a dedicated schema migration renames columns in `final_exams`, UI column `VCB` maps cleanly to `examiner_idea` / `tutor_comprehension` without breaking existing records.
 
 ---
 

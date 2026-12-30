@@ -30,14 +30,16 @@ import {
   getBatchScheduleConfig,
   cleanStudentName,
   isCecVocabularyTest,
-  getServerTimeWita
-} from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js';
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
-import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261106_v160';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js';
+  getServerTimeWita,
+  resetStudentTestAlarms,
+  clearAdminCache
+} from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261230_v726';
+import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js?v=20261230_v726';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ef4444)', bgRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.35)' },
@@ -701,7 +703,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
     const isEnrolledLive = isLiveSession && enrolledLiveSet.has(student.id);
 
     let statusText = 'Not Ready';
-    let statusColor = 'var(--grade-e, #ff0000)';
+    let statusColor = 'var(--grade-e, #ef4444)';
     let tooltipText = nEval?.reason || nEval?.statusLabel || 'Prerequisites incomplete';
     let liveSubRank = 9;
 
@@ -722,7 +724,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
         const inactiveMins = lastActMs > 0 ? Math.floor((nowMs - lastActMs) / 60000) : 0;
         if (inactiveMins >= 3) {
           statusText = `Inactive ${inactiveMins}m`;
-          statusColor = 'var(--grade-e, #ff0000)';
+          statusColor = 'var(--grade-e, #ef4444)';
           liveSubRank = 0;
         } else {
           statusText = 'In Progress';
@@ -872,7 +874,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
     const badgeLabel = isNormal ? 'ELIGIBLE' : (isRemedial ? 'REMEDIAL' : (nEval?.statusType === 'success' ? 'PASSED' : 'NOT READY'));
     const badgeColor = isNormal
       ? 'var(--grade-a, #22c55e)'
-      : (isRemedial ? 'var(--grade-c, #facc15)' : (nEval?.statusType === 'success' ? 'var(--quad-c)' : 'var(--grade-e, #ff0000)'));
+      : (isRemedial ? 'var(--grade-c, #facc15)' : (nEval?.statusType === 'success' ? 'var(--quad-c)' : 'var(--grade-e, #ef4444)'));
     const detail = isNormal
       ? 'Ready for Exam'
       : (isRemedial ? (rEval?.statusLabel || 'Eligible for Remedial') : (nEval?.statusLabel || 'Prerequisites Incomplete'));
@@ -925,7 +927,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
           }
           const scColor = typeof getGradeColorByScore === 'function'
             ? getGradeColorByScore(sc)
-            : (sc >= 60 ? 'var(--grade-a, #22c55e)' : 'var(--grade-e, #ff0000)');
+            : (sc >= 60 ? 'var(--grade-a, #22c55e)' : 'var(--grade-e, #ef4444)');
           return `<td style="padding:6px 6px; text-align:center; color:${scColor}; font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;" title="EX-${i + 1}: ${sc}%">${sc}%</td>`;
         }).join('');
 
@@ -976,7 +978,7 @@ export async function renderClassTestSessions(container, context = {}) {
     if (cid && (!window._roomCrossDeviceSyncHandle || window._roomCrossDeviceSyncClassId !== cid)) {
       window._roomCrossDeviceSyncHandle?.close?.();
       window._roomCrossDeviceSyncClassId = cid;
-      Promise.all([getSupabase(), import('../waiting-pool-desk.js')]).then(([sb, mod]) => {
+      Promise.all([getSupabase(), import('../waiting-pool-desk.js?v=20261230_v726')]).then(([sb, mod]) => {
         if (!sb || !mod?.connectExamSessionBroadcast || window._roomCrossDeviceSyncClassId !== cid) return;
         window._roomCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
           sb,
@@ -1485,10 +1487,10 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
         </div>
 
-        <!-- 3. Modal Footer: Standardized 50px CTA Area (Borderless Clay SSOT) -->
-        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- 3. Modal Footer: Standardized 60px CTA Area (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#ffffff; background:#2b2b2b; border:none; box-shadow:none; cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#ffffff; background:#2b2b2b; border:none; box-shadow:none; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1496,7 +1498,7 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="open-modal-footer-summary" style="font-size:12px; color:#eeeeee; font-weight:var(--fw-strong); text-align:center;"></div>
 
           <!-- Confirm Unlock Button: Strictly on Right -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:none; box-shadow:none; cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:none; box-shadow:none; cursor:pointer;">
             Unlock Test Now
           </button>
         </div>
@@ -1571,10 +1573,10 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="late-modal-students-list" style="display:none;"></div>
         </div>
 
-        <!-- Standardized 50px CTA Area (Borderless Clay SSOT) -->
-        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- Standardized 60px CTA Area (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1584,7 +1586,7 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
 
           <!-- Confirm Add Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:1.5px solid var(--grade-a); box-shadow: none !important; cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:1.5px solid var(--grade-a); box-shadow: none !important; cursor:pointer;">
             Add to Test Now
           </button>
         </div>
@@ -1663,10 +1665,10 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="live-modal-students-container" style="display:none;"></div>
         </div>
 
-        <!-- Standardized 50px CTA Panel (Borderless Clay SSOT) -->
-        <div class="modal-footer" style="height:50px; min-height:50px; max-height:50px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- Standardized 60px CTA Panel (Borderless Clay SSOT) -->
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 10px; gap:10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Left: Bottom-Left Close CTA Invariant (Red Accent) -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow: none !important; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1681,7 +1683,7 @@ export async function renderClassTestSessions(container, context = {}) {
             <div style="position:relative; display:inline-block;" id="live-modal-add-time-wrapper">
               <button type="button" class="btn btn-session-edit-time" id="btn-live-modal-add-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.22); color:var(--grade-c); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; white-space:nowrap;" title="Adjust Remaining Exam Time (+ / -)">
                 <span>EDIT TIME</span>
-                <span style="font-size:12px;">▲</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
               <div id="live-modal-add-time-menu" class="hidden" style="position:absolute; right:0; bottom:calc(100% + 8px); background:var(--admin-bg-card, #111111); border:2px solid var(--grade-c); border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92); z-index:99999; width:220px; padding:8px; display:none; flex-direction:column; gap:6px;">
                 <!-- Yellow Header Banner -->
@@ -1713,20 +1715,20 @@ export async function renderClassTestSessions(container, context = {}) {
 
                 <!-- Section 2: Reduce Time (-) -->
                 <div>
-                  <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:flex; align-items:center; gap:4px;">
+                  <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ef4444); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:flex; align-items:center; gap:4px;">
                     REDUCE TIME (-)
                   </div>
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <button type="button" class="btn-add-time-option" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -5 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -10 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -15 Min
                     </button>
-                    <button type="button" class="btn-add-time-option" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+                    <button type="button" class="btn-add-time-option" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
                       -30 Min
                     </button>
                   </div>
@@ -1775,9 +1777,9 @@ export async function renderClassTestSessions(container, context = {}) {
             </div>
           </label>
         </div>
-        <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:var(--dark-anchor); box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-confirm-kick" style="height:30px; min-height:30px; line-height:30px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow: none !important;">
+        <div style="height:60px; min-height:60px; max-height:60px; padding:0 10px; gap:10px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:var(--dark-anchor); box-sizing:border-box;">
+          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-confirm-kick" style="height:40px; min-height:40px; line-height:40px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:10px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow: none !important;">
             Expel Now
           </button>
         </div>
@@ -2336,7 +2338,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
               label: 'Remaining Time:',
               valueHtml: isLive ? formatExamDuration(remainingMinutes) : '—',
               valueAttrs: isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : '',
-              valueStyle: `color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #facc15)' : 'var(--grade-a, #22c55e)')) : 'var(--admin-text-muted, #94a3b8)'};`
+              valueStyle: `color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ef4444)' : (isRemedial ? 'var(--grade-c, #facc15)' : 'var(--grade-a, #22c55e)')) : 'var(--admin-text-muted, #94a3b8)'};`
             }
           ], { variant: 'admin' })}
         </div>
@@ -2402,14 +2404,14 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
 
             <!-- Reduce Time (-) -->
             <div>
-              <div style="font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:flex; align-items:center; gap:4px;">
+              <div style="font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-e, #ef4444); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:flex; align-items:center; gap:4px;">
                 REDUCE TIME (-)
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-5m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-10m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-15m</button>
-                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ff0000); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-30m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-5" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-5m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-10" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-10m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-15" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-15m</button>
+                <button type="button" class="btn-card-add-time-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mins="-30" style="background:rgba(var(--grade-e-rgb), 0.08); border:1px solid rgba(var(--grade-e-rgb), 0.4); color:var(--grade-e, #ef4444); padding:5px 6px; border-radius:10px; font-size: 12px; font-weight:var(--fw-strong); cursor:pointer;">-30m</button>
               </div>
             </div>
 
@@ -2427,7 +2429,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
           <div id="card-edit-mode-menu-${code}" class="card-edit-mode-menu" style="display:none; position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); background:var(--admin-bg-card, #111111); border:2px solid var(--quad-c); border-radius:10px; box-shadow:0 16px 36px rgba(0,0,0,0.92), 0 0 14px rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25); z-index:99999; width:230px; padding:8px; flex-direction:column; gap:6px;">
             <div style="background:var(--quad-c); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:5px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; justify-content:space-between;">
               <span>LIVE MODALITY &bull; THEME ${code}</span>
-              <span style="font-size:12px; background:rgba(0,0,0,0.25); color:#0f172a; padding:1px 5px; border-radius:3px; font-weight:var(--fw-strong);">AUTO NEXT</span>
+              <span style="font-size:12px; background:rgba(0,0,0,0.25); color:#ffffff; padding:1px 5px; border-radius:3px; font-weight:var(--fw-strong);">AUTO NEXT</span>
             </div>
 
             <!-- Words Module Selection -->
@@ -2437,9 +2439,9 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 <span id="label-live-words-${code}" style="color:#cccccc; font-weight:var(--fw-strong);">${curWordsMode}</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="written" style="background:${curWordsMode === 'written' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'written' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="multiple_choice" style="background:${curWordsMode === 'multiple_choice' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'multiple_choice' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="words" data-mode="spoken" style="background:${curWordsMode === 'spoken' ? 'var(--quad-c)' : 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.1)'}; color:${curWordsMode === 'spoken' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-c); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
               </div>
             </div>
 
@@ -2450,9 +2452,9 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}
                 <span id="label-live-phrases-${code}" style="color:#cccccc; font-weight:var(--fw-strong);">${curPhrasesMode}</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="written" style="background:${curPhrasesMode === 'written' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'written' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="multiple_choice" style="background:${curPhrasesMode === 'multiple_choice' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'multiple_choice' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
-                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="spoken" style="background:${curPhrasesMode === 'spoken' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'spoken' ? '#0f172a' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="written" style="background:${curPhrasesMode === 'written' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'written' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Written</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="multiple_choice" style="background:${curPhrasesMode === 'multiple_choice' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'multiple_choice' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Select</button>
+                <button type="button" class="btn-live-mode-opt" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-section="phrases" data-mode="spoken" style="background:${curPhrasesMode === 'spoken' ? 'var(--quad-d)' : 'rgba(192, 132, 252, 0.1)'}; color:${curPhrasesMode === 'spoken' ? '#ffffff' : '#cbd5e1'}; border:1px solid var(--quad-d); padding:4px 2px; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Spoken</button>
               </div>
             </div>
 
@@ -2515,7 +2517,7 @@ function activateInlineColumnWizard(colEl, container, theme, mode, context, them
   if (!bodyEl || !theme) return;
 
   const isRemedial = mode === 'remedial';
-  const targetBatchId = context?.activeBatchId || context?.selectedBatchId || context?.activeBatchStudents?.[0]?.batch_id || '';
+  const targetBatchId = context?.activeBatchId || context?.selectedBatchId || context?.activeBatchStudents?.[0]?.batch_id || _selectedBatchId || '';
   const defaultDuration = Math.max(
     10,
     Math.round(Number(theme.defaultDuration || theme.examTest?.working_duration_minutes || theme.examTest?.duration_minutes || theme.examTest?.payload?.duration_minutes || (isRemedial ? 1440 : 120)))
@@ -2765,8 +2767,29 @@ function activateInlineColumnWizard(colEl, container, theme, mode, context, them
     }
     const duration = Math.max(5, parseInt(durInput?.value, 10) || defaultDuration);
     const examModeSel = bodyEl.querySelector('.inline-wiz-exam-mode');
-    const selectedWordsMode = _selectedAnswerModeWords || 'written';
-    const selectedPhrasesMode = _selectedAnswerModePhrases || 'multiple_choice';
+    const clsCfg = context?.classTestSettings || {};
+    const normalizeModeVal = (v, fallback) => {
+      const norm = String(v || '').toLowerCase();
+      if (norm === 'selection' || norm === 'recognition') return 'multiple_choice';
+      if (['multiple_choice', 'spoken', 'written'].includes(norm)) return norm;
+      return fallback;
+    };
+    const isStrictCecRemedial = isRemedial && isCecVocabularyTest(theme.examTest || theme.wordsTest || theme.phrasesTest);
+    const existingSessModes = theme.examTest?.payload?.test_session?.answering_modes ||
+      theme.wordsTest?.payload?.test_session?.answering_modes ||
+      theme.phrasesTest?.payload?.test_session?.answering_modes;
+    const existingSessMode = theme.examTest?.payload?.test_session?.answering_mode ||
+      theme.wordsTest?.payload?.test_session?.answering_mode;
+    const existingRemModes = theme.examTest?.payload?.remedial_session?.answering_modes ||
+      theme.wordsTest?.payload?.remedial_session?.answering_modes;
+    const existingRemMode = theme.examTest?.payload?.remedial_session?.answering_mode ||
+      theme.wordsTest?.payload?.remedial_session?.answering_mode;
+    const selectedWordsMode = isStrictCecRemedial
+      ? normalizeModeVal(existingRemModes?.words || existingRemMode || clsCfg.wordsRemedialAnswer, 'spoken')
+      : normalizeModeVal(existingSessModes?.words || existingSessMode || theme.examTest?.payload?.words_answer_type || theme.examTest?.answer_type || clsCfg.wordsExamAnswer, 'written');
+    const selectedPhrasesMode = isStrictCecRemedial
+      ? normalizeModeVal(existingRemModes?.phrases || existingRemMode || clsCfg.phrasesRemedialAnswer, 'spoken')
+      : normalizeModeVal(existingSessModes?.phrases || theme.examTest?.payload?.phrases_answer_type || clsCfg.phrasesExamAnswer, 'multiple_choice');
 
     showLoading();
     try {
@@ -2933,13 +2956,12 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
       if (!attemptId) return;
 
-      const input = prompt(
-        `Adjust remaining time for ${studentName}:\n` +
-        `• Enter a positive number to extend (e.g. 10 or +10)\n` +
-        `• Enter a negative number to reduce (e.g. -5)\n` +
-        `Allowed range: -180 to +180 minutes (cannot be 0).`,
-        '10'
-      );
+      const input = await window.showAdminPrompt({
+        title: 'ADJUST STUDENT TIME',
+        message: `Adjust remaining time for ${studentName}:\n• Enter a positive number to extend (e.g. 10 or +10)\n• Enter a negative number to reduce (e.g. -5)\nAllowed range: -180 to +180 minutes (cannot be 0).`,
+        defaultValue: '10',
+        confirmText: 'APPLY'
+      });
       if (input === null) return;
       const mins = parseInt(input.trim(), 10);
       if (isNaN(mins) || mins === 0 || mins < -180 || mins > 180) {
@@ -2971,7 +2993,11 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
       if (!attemptId) return;
 
-      const confirmed = confirm(`Reopen exam session for ${studentName}?\nStatus will be restored to 'in_progress' and exam time extended by +30 minutes so the student can resume.`);
+      const confirmed = await window.showAdminConfirm({
+        title: 'REOPEN EXAM SESSION',
+        message: `Reopen exam session for ${studentName}?\nStatus will be restored to 'in_progress' and exam time extended by +30 minutes so the student can resume.`,
+        confirmText: 'REOPEN'
+      });
       if (!confirmed) return;
 
       showLoading();
@@ -3063,13 +3089,12 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       if (menu) menu.style.display = 'none';
 
       const targetLabel = theme.isNonVocab ? theme.name : `Theme ${theme.code}`;
-      const input = prompt(
-        `Adjust exam time for ${targetLabel}:\n` +
-        `• Enter a positive number to extend (e.g. 15 or +15)\n` +
-        `• Enter a negative number to reduce (e.g. -10)\n` +
-        `Allowed range: -180 to +180 minutes (cannot be 0).`,
-        '10'
-      );
+      const input = await window.showAdminPrompt({
+        title: 'ADJUST EXAM TIME',
+        message: `Adjust exam time for ${targetLabel}:\n• Enter a positive number to extend (e.g. 15 or +15)\n• Enter a negative number to reduce (e.g. -10)\nAllowed range: -180 to +180 minutes (cannot be 0).`,
+        defaultValue: '10',
+        confirmText: 'APPLY'
+      });
       if (input === null) return;
       const cleanInput = input.trim();
       const mins = parseInt(cleanInput, 10);
@@ -3179,7 +3204,12 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       if (!theme) return;
 
       const targetSessionLabel = theme.isNonVocab ? theme.name : `THEME ${theme.code} (${theme.name})`;
-      const confirmed = confirm(`Close test session for ${targetSessionLabel} for ${theme.liveBatchName}?\nStudents will no longer be able to access the test once closed.`);
+      const confirmed = await window.showAdminConfirm({
+        title: 'CLOSE TEST SESSION',
+        message: `Close test session for ${targetSessionLabel} for ${theme.liveBatchName}?\nStudents will no longer be able to access the test once closed.`,
+        confirmText: 'CLOSE SESSION',
+        danger: true
+      });
       if (!confirmed) return;
 
       showLoading();
@@ -3279,7 +3309,7 @@ function bindTestSessionsEvents(container, themesData, context) {
         }
       } else if (el.hasAttribute('data-card-remaining-value')) {
         el.textContent = `${mm}:${ss}`;
-        if (mm < 5) el.style.color = 'var(--grade-e, #ff0000)';
+        if (mm < 5) el.style.color = 'var(--grade-e, #ef4444)';
       }
     });
   };
@@ -3381,7 +3411,7 @@ function bindTestSessionsEvents(container, themesData, context) {
         b.style.color = '#94a3b8';
         b.style.borderColor = 'rgba(255,255,255,0.15)';
       });
-      const colorMap = { PRESENT: 'var(--grade-a, #22c55e)', EXCUSED: 'var(--primary-tactical)', SICK: 'var(--grade-d, #f47c2d)', ABSENT: 'var(--grade-e, #ff0000)' };
+      const colorMap = { PRESENT: 'var(--grade-a, #22c55e)', EXCUSED: 'var(--primary-tactical)', SICK: 'var(--grade-d, #f47c2d)', ABSENT: 'var(--grade-e, #ef4444)' };
       const selColor = colorMap[status] || 'var(--grade-a, #22c55e)';
       e.currentTarget.style.background = selColor;
       e.currentTarget.style.color = '#cccccc';
@@ -3718,7 +3748,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     if (isBasicModal && !basicEx1SheetMap && batchStudents.length > 0) {
       basicEx1SheetMap = {};
       try {
-        const { syncToSheets } = await import('../sheets-sync.js');
+        const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
         const bObj = (context.allBatches || []).find(b => b.id === curBatchId);
         const s0 = batchStudents[0];
         const bName = String(bObj?.name || s0?.batch_name || '').replace(/^Batch\s+/i, '').trim();
@@ -4003,6 +4033,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
   }
 
   // Safe removal / guard of ineligible toggle button
+  let showIneligible = false;
   const toggleIneligBtn = modal.querySelector('#btn-toggle-ineligible-view');
   if (toggleIneligBtn) {
     toggleIneligBtn.onclick = () => {
@@ -4833,7 +4864,7 @@ async function openThemeLiveMonitorModal(container, theme, context) {
       if (kpiAlarmsTitle) kpiAlarmsTitle.style.color = 'var(--grade-e)';
       if (kpiAlarmsValue) {
         kpiAlarmsValue.style.color = 'var(--grade-e)';
-        kpiAlarmsValue.innerHTML = `${totalAlarms} <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000);">(${studentsWithAlarms} Students)</span>`;
+        kpiAlarmsValue.innerHTML = `${totalAlarms} <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-e, #ef4444);">(${studentsWithAlarms} Students)</span>`;
       }
     } else {
       if (kpiAlarmsCard) {
@@ -5082,13 +5113,12 @@ async function openThemeLiveMonitorModal(container, theme, context) {
         const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
         if (!attemptId) return;
 
-        const input = prompt(
-          `Adjust remaining time for ${studentName}:\n` +
-          `• Enter a positive number to extend (e.g. 10 or +10)\n` +
-          `• Enter a negative number to reduce (e.g. -5)\n` +
-          `Allowed range: -180 to +180 minutes (cannot be 0).`,
-          '10'
-        );
+        const input = await window.showAdminPrompt({
+          title: 'ADJUST STUDENT TIME',
+          message: `Adjust remaining time for ${studentName}:\n• Enter a positive number to extend (e.g. 10 or +10)\n• Enter a negative number to reduce (e.g. -5)\nAllowed range: -180 to +180 minutes (cannot be 0).`,
+          defaultValue: '10',
+          confirmText: 'APPLY'
+        });
         if (input === null) return;
         const mins = parseInt(input.trim(), 10);
         if (isNaN(mins) || mins === 0 || mins < -180 || mins > 180) {
@@ -5117,7 +5147,11 @@ async function openThemeLiveMonitorModal(container, theme, context) {
         const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
         if (!attemptId) return;
 
-        const confirmed = confirm(`Reopen exam session for ${studentName}?\nStatus will be restored to 'in_progress' and exam time extended by +30 minutes so the student can resume.`);
+        const confirmed = await window.showAdminConfirm({
+        title: 'REOPEN EXAM SESSION',
+        message: `Reopen exam session for ${studentName}?\nStatus will be restored to 'in_progress' and exam time extended by +30 minutes so the student can resume.`,
+        confirmText: 'REOPEN'
+      });
         if (!confirmed) return;
 
         showLoading();
@@ -5237,13 +5271,12 @@ async function openThemeLiveMonitorModal(container, theme, context) {
         e.stopPropagation();
         addTimeMenu.style.display = 'none';
         addTimeMenu.classList.add('hidden');
-        const inputStr = prompt(
-          `Adjust live exam session time:\n` +
-          `• Enter a positive number to extend (e.g. 15 or +15)\n` +
-          `• Enter a negative number to reduce (e.g. -10)\n` +
-          `Allowed range: -180 to +180 minutes (cannot be 0).`,
-          '10'
-        );
+        const inputStr = await window.showAdminPrompt({
+          title: 'ADJUST LIVE EXAM TIME',
+          message: `Adjust live exam session time:\n• Enter a positive number to extend (e.g. 15 or +15)\n• Enter a negative number to reduce (e.g. -10)\nAllowed range: -180 to +180 minutes (cannot be 0).`,
+          defaultValue: '10',
+          confirmText: 'APPLY'
+        });
         if (!inputStr) return;
         const mins = parseInt(inputStr.trim(), 10);
         if (isNaN(mins) || mins === 0 || mins < -180 || mins > 180) {
@@ -5275,7 +5308,7 @@ async function openThemeLiveMonitorModal(container, theme, context) {
         if (cardVal) {
           cardVal.textContent = `${res.remainingMinutes} mins`;
           cardVal.style.color = res.remainingMinutes <= 5
-            ? 'var(--grade-e, #ff0000)'
+            ? 'var(--grade-e, #ef4444)'
             : (theme.isRemedial ? 'var(--grade-c, #facc15)' : 'var(--grade-a, #22c55e)');
         }
         const resultMsg = mins > 0
@@ -5368,7 +5401,13 @@ function openStudentAlarmDetailModal(container, student, alarmsList = [], theme,
   if (resetBtn) {
     resetBtn.onclick = async () => {
       const testIds = [theme.examTest?.id, theme.wordsTest?.id, theme.phrasesTest?.id].filter(Boolean);
-      if (!confirm(`Reset all exam integrity alarms for ${student.name}? This will treat previous warnings as false alarms.`)) return;
+      const ok = await window.showAdminConfirm({
+        title: 'RESET INTEGRITY ALARMS',
+        message: `Reset all exam integrity alarms for ${student.name}? This will treat previous warnings as false alarms.`,
+        confirmText: 'RESET ALARMS',
+        danger: true
+      });
+      if (!ok) return;
 
       try {
         await resetStudentTestAlarms({ studentId: student.id, testIds });

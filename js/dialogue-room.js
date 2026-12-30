@@ -1,15 +1,15 @@
 // TopsCore LMS — Peer-to-Peer Dialogue Room Controller
 // Wires WebRTC audio mesh, pacing, and 4-Pillar Speech Evaluation.
 
-import { getSupabase } from './supabase.js';
-import { WebRTCCallEngine } from './webrtc-call.js';
-import { DialoguePacingEngine } from './dialogue-pacing.js';
-import { evaluateAndSaveSpeech } from './speech-eval.js';
-import { TOPSCORE_COLORS } from './grading.js';
-import { applyInstitutionTheme } from './app.js?v=20261106_v160';
-import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
-import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
-import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js';
+import { getSupabase } from './supabase.js?v=20261230_v726';
+import { WebRTCCallEngine } from './webrtc-call.js?v=20261230_v726';
+import { DialoguePacingEngine } from './dialogue-pacing.js?v=20261230_v726';
+import { evaluateAndSaveSpeech } from './speech-eval.js?v=20261230_v726';
+import { TOPSCORE_COLORS } from './grading.js?v=20261230_v726';
+import { applyInstitutionTheme } from './app.js?v=20261230_v726';
+import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+import { syncToSheets } from './sheets-sync.js?v=20261230_v726';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20261230_v726';
 
 const FINAL_EXAM_TOPICS = [
   'Internet',
@@ -1104,12 +1104,12 @@ export class DialogueRoomApp {
 
   _getGradeStage(pct) {
     const isCec = this._isCecInstitution();
-    if (pct >= 100) return { grade: 'A', color: isCec ? '#0369a1' : '#15803d', isBlue: isCec };
-    if (pct >= 80) return { grade: 'A', color: isCec ? '#0369a1' : '#15803d', isBlue: false };
-    if (pct >= 60) return { grade: 'B', color: isCec ? '#0d9488' : '#65a30d', isBlue: false };
-    if (pct >= 40) return { grade: 'C', color: '#b58900', isBlue: false };
-    if (pct >= 20) return { grade: 'D', color: '#ea580c', isBlue: false };
-    return { grade: 'E', color: '#b91c2e', isBlue: false };
+    if (pct >= 100) return { grade: 'A', color: 'var(--grade-a)', isBlue: isCec };
+    if (pct >= 80) return { grade: 'A', color: 'var(--grade-a)', isBlue: false };
+    if (pct >= 60) return { grade: 'B', color: 'var(--grade-b)', isBlue: false };
+    if (pct >= 40) return { grade: 'C', color: 'var(--grade-c)', isBlue: false };
+    if (pct >= 20) return { grade: 'D', color: 'var(--grade-d)', isBlue: false };
+    return { grade: 'E', color: 'var(--grade-e)', isBlue: false };
   }
 
   _updateTurnProgressVisuals() {
@@ -1130,7 +1130,7 @@ export class DialogueRoomApp {
       fillEl.style.background = stage.color;
       fillEl.style.opacity = '1';
       barBtn.style.borderColor = 'transparent';
-      barBtn.style.background = isReady ? (isCec ? '#0369a1' : '#15803d') : '#475569';
+      barBtn.style.background = isReady ? 'var(--grade-a)' : '#475569';
       barBtn.style.color = '#ffffff';
       barBtn.classList.toggle('is-ready-blue', isReady);
 

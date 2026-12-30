@@ -3,19 +3,19 @@
 // Panel Kiri: Batch Performance Matrix (Rank, Batch, Program, LVL, STD, Avg Score, Pass %, Top Achiever, Most Diligent, Least Active, Status)
 // Panel Kanan: Classes Performance Matrix (Rank, Code, Class Name, Tutor, STD, Avg Score, Pass %, Top Student, Least Active, Status)
 
-import { adminFetchAll, clearAdminCache, fetchBatchScheduleMap, getBatchScheduleConfig, saveBatchScheduleConfig } from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { openCrudModal } from './crud-modals.js?v=20261115_v528';
-import { showToast, escHtml } from '../app.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { calculateGrade, getGradeColorByScore } from '../grading.js?v=20261116_v591';
-import { renderBoardTutorsView } from './board-tutors.js?v=20261228_v6';
+import { adminFetchAll, clearAdminCache, fetchBatchScheduleMap, getBatchScheduleConfig, saveBatchScheduleConfig } from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { openCrudModal } from './crud-modals.js?v=20261230_v726';
+import { showToast, escHtml } from '../app.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { calculateGrade, getGradeColorByScore } from '../grading.js?v=20261230_v726';
+import { renderBoardTutorsView } from './board-tutors.js?v=20261230_v726';
 
 // Theme Colors (SSOT Vault)
 const C = {
   STAR: 'var(--grade-star, #22c55e)',
   A: 'var(--grade-a, #22c55e)',
-  B: 'var(--grade-b, #70e000)',
+  B: 'var(--grade-b, #6ce615)',
   C: 'var(--grade-c, #facc15)',
   D: 'var(--grade-d, #f47c2d)',
   E: 'var(--grade-e)',
@@ -791,7 +791,7 @@ export async function renderCurriculum(area) {
       // ────────────────────────────────────────────────────────────
       let batchRowsHtml = '';
       if (filteredBatches.length === 0) {
-        batchRowsHtml = `<tr><td colspan="${identityColspan + 11 + timeColspan + statusColspan}" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
+        batchRowsHtml = `<tr><td colspan="${identityColspan + 11 + timeColspan + statusColspan}" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);">No batches match the selected criteria.</td></tr>`;
       } else {
         batchRowsHtml = filteredBatches.map((b, idx) => {
           const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
@@ -1049,6 +1049,6 @@ export async function renderCurriculum(area) {
 
   } catch (error) {
     console.error('[BoardHub] Load error:', error);
-    area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error loading Board Data: ${error.message}</p></div>`;
+    area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error loading Board Data: ${escHtml(error.message)}</p></div>`;
   }
 }

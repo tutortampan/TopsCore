@@ -214,8 +214,9 @@ Deno.serve(async (req: Request) => {
       }
     );
   } catch (err: any) {
+    console.error("evaluate-test error:", err);
     return new Response(
-      JSON.stringify({ success: false, error: err.message }),
+      JSON.stringify({ success: false, error: "Internal server error." }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

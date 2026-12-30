@@ -613,7 +613,6 @@
     }
 
     .login-page.gate-fixed-layout .login-brand,
-    .login-page.gate-fixed-layout .login-brand,
     .login-page.gate-fixed-layout .login-header-brand {
       width: 100% !important;
       height: auto !important;

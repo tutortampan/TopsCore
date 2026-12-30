@@ -44,13 +44,28 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
         <div class="cv-photo-wrap">${photoHtml}</div>
 
         <section class="cv-side-section">
-          <h3>Personal Info</h3>
-          ${phone ? `<p><strong>Phone:</strong> ${esc(phone)}</p>` : ''}
-          ${email ? `<p><strong>Email:</strong> ${esc(email)}</p>` : ''}
-          ${address ? `<p><strong>Address:</strong> ${esc(address)}</p>` : ''}
+          <h3>Contact</h3>
+          ${phone ? `<p>${esc(phone)}</p>` : ''}
+          ${email ? `<p>${esc(email)}</p>` : ''}
+          ${address ? `<p>${esc(address)}</p>` : ''}
         </section>
 
+        ${education.length ? `
+          <div class="cv-side-divider"></div>
+          <section class="cv-side-section">
+            <h3>Education</h3>
+            ${education.map(ed => `
+              <div class="cv-edu-item">
+                <div class="cv-edu-school">${esc(ed.school || '')}</div>
+                ${ed.degree || ed.level ? `<div class="cv-edu-degree">${esc([ed.degree, ed.level].filter(Boolean).join(' — '))}</div>` : ''}
+                ${ed.years ? `<div class="cv-edu-years">${esc(ed.years)}</div>` : ''}
+              </div>
+            `).join('')}
+          </section>
+        ` : ''}
+
         ${skills.length ? `
+          <div class="cv-side-divider"></div>
           <section class="cv-side-section">
             <h3>Skills</h3>
             <ul class="cv-side-list">
@@ -60,6 +75,7 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
         ` : ''}
 
         ${training.length ? `
+          <div class="cv-side-divider"></div>
           <section class="cv-side-section">
             <h3>Training</h3>
             ${training.map(t => `<p><strong>${esc(t.year || '')}</strong> ${esc(t.title || '')}</p>`).join('')}
@@ -71,56 +87,53 @@ export function renderCvPreviewHtml(cvData, photoSrc, esc) {
         <header class="cv-hero-right">
           <h2 class="cv-name">${esc(fullName)}</h2>
           <p class="cv-role">${esc(targetRole)}</p>
-          ${summary ? `<p class="cv-summary">${esc(summary)}</p>` : ''}
         </header>
 
-        ${education.length ? `
-          <section class="cv-main-section">
-            <h3>Education</h3>
-            ${education.map(ed => `
-              <div class="cv-exp-item">
-                <div class="cv-exp-company">${esc(ed.school || '')}${ed.level ? ` <span class="cv-edu-tag">${esc(ed.level)}</span>` : ''}</div>
-                <div class="cv-exp-meta">${[ed.degree, ed.years].filter(Boolean).map(esc).join(' • ')}</div>
-              </div>
-            `).join('')}
+        <div class="cv-timeline">
+          <section class="cv-main-section cv-timeline-section">
+            <span class="cv-timeline-node" aria-hidden="true"></span>
+            <h3>About Me</h3>
+            <p class="cv-summary">${summary ? esc(summary) : 'Motivated professional ready to contribute strong communication and problem-solving skills to a collaborative team.'}</p>
           </section>
-        ` : ''}
 
-        <section class="cv-main-section">
-          <h3>Experience</h3>
-          ${isFreshGrad ? `
-            <p class="cv-summary"><strong>Fresh Graduate</strong> — Eager to apply strong English communication and learning mindset in a professional team.</p>
-          ` : (experience.length ? experience.map(ex => {
-            const bullets = String(ex.duties || '').split(/\n/).map(b => b.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
-            return `
-              <div class="cv-exp-item">
-                <div class="cv-exp-company">${esc(ex.company || '')}</div>
-                <div class="cv-exp-meta">${esc(ex.role || '')}${ex.duration ? ` • ${esc(ex.duration)}` : ''}</div>
-                ${bullets.length ? `<ul class="cv-exp-bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-              </div>
-            `;
-          }).join('') : `<p class="cv-summary">No work experience listed yet.</p>`)}
-        </section>
-
-        ${achievements.length ? `
-          <section class="cv-main-section">
-            <h3>Achievements</h3>
-            <ul class="cv-exp-bullets">
-              ${achievements.map(a => `<li>${esc(a)}</li>`).join('')}
-            </ul>
+          <section class="cv-main-section cv-timeline-section">
+            <span class="cv-timeline-node" aria-hidden="true"></span>
+            <h3>Experience</h3>
+            ${isFreshGrad ? `
+              <p class="cv-summary"><strong>Fresh Graduate</strong> — Eager to apply strong English communication and learning mindset in a professional team.</p>
+            ` : (experience.length ? experience.map(ex => {
+              const bullets = String(ex.duties || '').split(/\n/).map(b => b.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+              return `
+                <div class="cv-exp-item">
+                  <div class="cv-exp-meta">${esc(ex.role || '')}${ex.duration ? ` | ${esc(ex.duration)}` : ''}</div>
+                  <div class="cv-exp-company">${esc(ex.company || '')}</div>
+                  ${bullets.length ? `<ul class="cv-exp-bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+                </div>
+              `;
+            }).join('') : `<p class="cv-summary">No work experience listed yet.</p>`)}
           </section>
-        ` : ''}
 
-        <section class="cv-main-section">
+          ${achievements.length ? `
+            <section class="cv-main-section cv-timeline-section">
+              <span class="cv-timeline-node" aria-hidden="true"></span>
+              <h3>Achievements</h3>
+              <ul class="cv-exp-bullets">
+                ${achievements.map(a => `<li>${esc(a)}</li>`).join('')}
+              </ul>
+            </section>
+          ` : ''}
+        </div>
+
+        <section class="cv-main-section cv-references-section">
           <h3>References</h3>
           ${references.length ? `
             <div class="cv-ref-grid">
               ${references.map(r => `
                 <div class="cv-ref-card">
                   <strong>${esc(r.name || '')}</strong>
-                  ${r.role ? `<div>${esc(r.role)}</div>` : ''}
-                  ${r.phone ? `<div>Phone: ${esc(r.phone)}</div>` : ''}
-                  ${r.email ? `<div>Email: ${esc(r.email)}</div>` : ''}
+                  ${r.role ? `<div class="cv-ref-role">${esc(r.role)}</div>` : ''}
+                  ${r.phone ? `<div class="cv-ref-line"><span class="cv-ref-label">Phone:</span> ${esc(r.phone)}</div>` : ''}
+                  ${r.email ? `<div class="cv-ref-line"><span class="cv-ref-label">Email:</span> ${esc(r.email)}</div>` : ''}
                 </div>
               `).join('')}
             </div>

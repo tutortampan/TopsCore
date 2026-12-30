@@ -1,3 +1,5 @@
+import { escapeHtml } from '../app.js?v=20261230_v726';
+
 const _measureCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 const _measureCtx = _measureCanvas ? _measureCanvas.getContext('2d') : null;
 
@@ -1409,6 +1411,9 @@ export function autoSizeTableColumns(tableEl) {
       subThs[i].style.setProperty('padding-left', isPic ? '2px' : '4px', 'important');
       subThs[i].style.setProperty('padding-right', isPic ? '2px' : '4px', 'important');
       subThs[i].style.setProperty('text-overflow', 'clip', 'important');
+    } else {
+      subThs[i].style.setProperty('padding-left', '6px', 'important');
+      subThs[i].style.setProperty('padding-right', '6px', 'important');
     }
   }
 
@@ -1428,6 +1433,8 @@ export function autoSizeTableColumns(tableEl) {
         td.style.setProperty('padding-left', isPic ? '2px' : '4px', 'important');
         td.style.setProperty('padding-right', isPic ? '2px' : '4px', 'important');
       } else {
+        td.style.setProperty('padding-left', '6px', 'important');
+        td.style.setProperty('padding-right', '6px', 'important');
         td.style.setProperty('overflow', 'hidden', 'important');
       }
     }
@@ -1436,10 +1443,140 @@ export function autoSizeTableColumns(tableEl) {
   if (fitsInViewport) {
     tableEl.style.setProperty('table-layout', 'fixed', 'important');
     tableEl.style.setProperty('width', `${availableWidth}px`, 'important');
-    const baseOtherW = Math.floor(remainingW / otherThs.length);
-    const extraPx = remainingW - baseOtherW * otherThs.length;
+
+    // Content-aware width allocation so wide text cols (e.g. PROVINCE) fit on 1 line
+    // without wasting horizontal space on compact cols (e.g. M/F, AGE, PIN, STATUS)
+    const colMetrics = otherThs.map((th, idx) => {
+      const colIdx = spanCount + idx;
+      const hdrText = (th.textContent || '').trim().replace(/\s+/g, ' ');
+      const hdrUpper = hdrText.toUpperCase();
+      const isCompact = /^(M\/F|SEX|GENDER|AGE|PIN|STATUS|GRD|PTS|SCR|AVG|W\/P|#)$/.test(hdrUpper);
+      const isWrapCol = th.classList.contains('col-wrap') || /^(BIRTHPLACE|EDUCATION|VILLAGE|ADDRESS)$/.test(hdrUpper);
+      const isNoWrapPriority = /^(PROVINCE|REGENCY|DISTRICT|DOB|PIN|STATUS|M\/F|AGE)$/.test(hdrUpper);
+      let hdrW = 36;
+      if (_measureCtx && hdrText) {
+        _measureCtx.font = '700 12px Inter, sans-serif';
+        hdrW = Math.ceil(_measureCtx.measureText(hdrText).width) + 18;
+      }
+      let maxContentW = hdrW;
+      let maxTwoLineW = hdrW;
+      if (_measureCtx) {
+        const bodyFont = /^(PIN|STATUS)$/.test(hdrUpper) ? '700 12px Inter, sans-serif' : '600 12px Inter, sans-serif';
+        const cellPad = hdrUpper === 'PIN' ? 28 : 24;
+        _measureCtx.font = bodyFont;
+        for (let r = 0; r < tbodyRows.length; r++) {
+          const td = tbodyRows[r].children[colIdx];
+          if (!td || td.colSpan !== 1) continue;
+          const view = td.querySelector('.student-cell-view');
+          const txt = (view ? view.textContent : td.textContent || '').trim().replace(/\s+/g, ' ');
+          if (!txt || txt === '—') continue;
+          const w = Math.ceil(_measureCtx.measureText(txt).width) + cellPad;
+          if (w > maxContentW) maxContentW = w;
+          if (!isWrapCol && /\d/.test(txt)) {
+            if (w > maxTwoLineW) maxTwoLineW = w;
+          } else {
+            const words = txt.split(' ').filter(Boolean);
+            if (words.length <= 1) {
+              if (w > maxTwoLineW) maxTwoLineW = w;
+            } else {
+              // Max 2 lines / ideal 1–2 words per line (§0.2.9): allow balanced 2-line split for 2+ word wrap cells
+              const splitAt = Math.min(2, Math.ceil(words.length / 2));
+              const line1 = words.slice(0, splitAt).join(' ');
+              const line2 = words.slice(splitAt).join(' ');
+              const w2 = Math.max(
+                Math.ceil(_measureCtx.measureText(line1).width),
+                Math.ceil(_measureCtx.measureText(line2).width)
+              ) + cellPad;
+              if (w2 > maxTwoLineW) maxTwoLineW = w2;
+            }
+          }
+        }
+      }
+      const floorW = hdrUpper === 'PIN'
+        ? Math.max(58, hdrW, maxContentW)
+        : hdrUpper === 'STATUS'
+          ? Math.max(62, hdrW, maxContentW)
+          : /^(DOB|PROVINCE|REGENCY)$/.test(hdrUpper)
+            ? Math.max(40, hdrW, Math.min(maxContentW, 190))
+            : isWrapCol
+              ? Math.max(40, hdrW, Math.min(maxTwoLineW, 136))
+              : Math.max(40, hdrW);
+      const capW = isCompact
+        ? Math.max(floorW, Math.min(maxContentW, 76))
+        : isNoWrapPriority
+          ? Math.min(maxContentW, 190)
+          : isWrapCol
+            ? Math.min(maxContentW, 136)
+            : Math.min(maxContentW, 160);
+      return { floorW, desiredW: Math.max(floorW, capW), isCompact, isWrapCol, isNoWrapPriority, isEducation: hdrUpper === 'EDUCATION' };
+    });
+
+    const sumDesired = colMetrics.reduce((s, m) => s + m.desiredW, 0);
+    const allocated = colMetrics.map(m => m.desiredW);
+
+    if (sumDesired <= remainingW) {
+      const surplus = remainingW - sumDesired;
+      const flexIdxs = colMetrics.map((m, i) => (!m.isCompact ? i : -1)).filter(i => i >= 0);
+      const targets = flexIdxs.length > 0 ? flexIdxs : colMetrics.map((_, i) => i);
+      const baseAdd = Math.floor(surplus / targets.length);
+      const rem = surplus - baseAdd * targets.length;
+      targets.forEach((ti, k) => {
+        allocated[ti] += baseAdd + (k === targets.length - 1 ? rem : 0);
+      });
+    } else {
+      let deficit = sumDesired - remainingW;
+      // Shrink wrapping columns first so single-line priority columns (e.g. PROVINCE) never truncate
+      const shrinkOrder = [
+        colMetrics.map((m, i) => (m.isWrapCol ? i : -1)).filter(i => i >= 0),
+        colMetrics.map((m, i) => (!m.isWrapCol && !m.isNoWrapPriority ? i : -1)).filter(i => i >= 0),
+        colMetrics.map((m, i) => (m.isNoWrapPriority ? i : -1)).filter(i => i >= 0)
+      ];
+      for (const group of shrinkOrder) {
+        if (deficit <= 0 || group.length === 0) break;
+        const groupSlack = group.reduce((s, i) => s + Math.max(0, allocated[i] - colMetrics[i].floorW), 0);
+        if (groupSlack <= 0) continue;
+        const take = Math.min(deficit, groupSlack);
+        let taken = 0;
+        group.forEach(i => {
+          const slack = Math.max(0, allocated[i] - colMetrics[i].floorW);
+          if (slack <= 0) return;
+          const cut = Math.min(slack, Math.floor((slack / groupSlack) * take));
+          allocated[i] -= cut;
+          taken += cut;
+        });
+        deficit -= taken;
+        for (const i of group) {
+          if (deficit <= 0) break;
+          const slack = allocated[i] - colMetrics[i].floorW;
+          if (slack > 0) {
+            const cut = Math.min(slack, deficit);
+            allocated[i] -= cut;
+            deficit -= cut;
+          }
+        }
+      }
+      const finalSum = allocated.reduce((s, w) => s + w, 0);
+      let diff = remainingW - finalSum;
+      if (diff > 0 && allocated.length > 0) {
+        allocated[allocated.length - 1] += diff;
+      } else if (diff < 0) {
+        // Never crush STATUS/PIN below their floor; absorb tiny overflow across wrap cols first, then widest cols
+        const absorbOrder = [
+          ...colMetrics.map((m, i) => (m.isWrapCol && !m.isEducation ? i : -1)).filter(i => i >= 0),
+          ...colMetrics.map((m, i) => (!m.isWrapCol && !m.isCompact ? i : -1)).filter(i => i >= 0),
+        ];
+        for (const i of absorbOrder) {
+          if (diff >= 0) break;
+          const spare = Math.max(0, allocated[i] - Math.max(40, colMetrics[i].isWrapCol ? 78 : colMetrics[i].floorW));
+          const cut = Math.min(spare, -diff);
+          allocated[i] -= cut;
+          diff += cut;
+        }
+      }
+    }
+
     otherThs.forEach((th, idx) => {
-      const wPx = `${baseOtherW + (idx === otherThs.length - 1 ? extraPx : 0)}px`;
+      const wPx = `${allocated[idx]}px`;
       setColW(spanCount + idx, wPx);
       th.style.setProperty('width', wPx, 'important');
       th.style.setProperty('min-width', wPx, 'important');

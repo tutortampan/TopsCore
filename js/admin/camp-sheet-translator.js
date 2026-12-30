@@ -102,8 +102,8 @@ function canonicalSlotKey(subjName, rawSub) {
   if (!s) return null;
   if (s === 'PT' || s === 'PRE-TEST' || s === 'PRETEST') return 'PT';
   if (s === 'PRACTICE' || s === 'PRAC') return 'PRAC';
-  const subj = normalizeSubject(subjName);
-  const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subj);
+  const subj = canonicalSubjectName(subjName);
+  const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC', 'BASIC ENGLISH', 'GFS', 'PRONUNCIATION'].includes(subj);
   if (s === '1' || s === 'EX1' || s === 'EX-1' || s === 'U1' || (!isPeriodicU && s === 'W1')) return 'EX1';
   if (s === '2' || s === 'EX2' || s === 'EX-2' || s === 'U2' || (!isPeriodicU && s === 'W2')) return 'EX2';
   if (s === '3' || s === 'EX3' || s === 'EX-3' || s === 'U3' || (!isPeriodicU && s === 'W3')) return 'EX3';
@@ -651,7 +651,7 @@ export async function saveCampBatchSheetLink(sb, batchKey, batchName, url, extra
     : (existing.links || {
         attendance: { 1: '', 2: '', 3: '' }
       });
-  const primaryUrl = String(url || existing.url || '').trim();
+  const primaryUrl = String(url ?? existing.url ?? '').trim();
   const next = {
     ...current,
     [batchKey]: {
@@ -670,7 +670,8 @@ export async function saveCampBatchSheetLink(sb, batchKey, batchName, url, extra
   return next[batchKey];
 }
 
-import { ensureXlsxLoaded } from '../api.js?v=20261125_v688';
+import { ensureXlsxLoaded } from '../api.js?v=20261230_v726';
+import { escapeHtml } from '../app.js?v=20261230_v726';
 
 export async function openCampSheetTranslatorModal({ students, batchId, batchName, institutionId, programId, programName, levelId, sb, syncToSheets, clearAdminCache, showToast, onSaved, autoFetchFromLink = false }) {
   let XLSXLib;
@@ -696,8 +697,8 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
   modal.innerHTML = `
     <style>
       #camp-sheet-translator-modal .cst-box {
-        background: var(--admin-surface-card, #111111);
-        border: 1px solid var(--admin-border-perimeter, rgba(255,255,255,0.28));
+        background: var(--admin-surface-card);
+        border: none;
         border-radius: 10px;
         width: 100%;
         max-width: 780px;
@@ -706,7 +707,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         flex-direction: column;
         overflow: hidden;
         box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        color: var(--admin-text-main, #f8fafc);
+        color: var(--admin-text-main);
         font-family: var(--font-sans, 'Inter', sans-serif);
       }
       #camp-sheet-translator-modal .cst-title-area {
@@ -714,21 +715,23 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         min-height: 40px;
         max-height: 40px;
         flex-shrink: 0;
-        padding: 0 10px;
-        background: #7e22ce;
-        border-bottom: 1.5px solid rgba(255,255,255,0.16);
+        padding: 0 20px;
+        background: var(--hdr-dark);
+        border-bottom: none;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-title-text {
         font-size: 16px;
-        font-weight:var(--fw-strong);
+        font-weight: var(--fw-title);
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #cccccc;
+        color: #FFFFFF;
         line-height: 1.2;
+        text-align: left;
       }
       #camp-sheet-translator-modal .cst-body {
         padding: 10px;
@@ -748,19 +751,19 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-card-violet {
-        border: 1px solid rgba(168,85,247,0.40);
-        background: rgba(168,85,247,0.08);
+        border: none;
+        background: var(--admin-surface-subtle);
       }
       #camp-sheet-translator-modal .cst-card-cyan {
-        border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.40);
-        background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08);
+        border: none;
+        background: var(--admin-surface-subtle);
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
       #camp-sheet-translator-modal .cst-card-neutral {
-        border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));
-        background: var(--admin-surface-card, #111111);
+        border: none;
+        background: var(--admin-surface-card);
       }
       #camp-sheet-translator-modal .cst-input {
         flex: 1;
@@ -796,44 +799,41 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         transform: none !important;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-ghost {
-        background: transparent;
-        border: 1.5px solid var(--alumni-tag-color, #c084fc);
-        color: var(--alumni-tag-color, #c084fc);
+        background: var(--quad-d);
+        border: none;
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-ghost:hover {
-        background: #7c3aed;
-        border-color: #7c3aed;
-        color: #cccccc;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        background: var(--quad-d);
+        color: #FFFFFF;
+        box-shadow: none;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-solid {
-        background: #7c3aed;
-        border: 1.5px solid #7c3aed;
-        color: #cccccc;
+        background: var(--quad-d);
+        border: none;
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-solid:hover {
-        background: #7e22ce;
-        border-color: #7e22ce;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        background: var(--quad-d);
+        box-shadow: none;
       }
       #camp-sheet-translator-modal .cst-panel-btn-cyan {
-        background: transparent;
-        border: 1.5px solid var(--cyan-adaptive);
-        color: var(--cyan-adaptive);
+        background: var(--quad-c);
+        border: none;
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-panel-btn-cyan:hover {
-        background: #0369a1;
-        border-color: #0369a1;
-        color: #cccccc;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        background: var(--quad-c);
+        color: #FFFFFF;
+        box-shadow: none;
       }
       #camp-sheet-translator-modal .cst-panel-btn-neutral {
-        background: transparent;
-        border: 1px solid var(--admin-border-active, #64748b);
-        color: var(--admin-text-main, #f8fafc);
+        background: var(--dark-chrome);
+        border: none;
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-panel-btn-neutral:hover {
-        background: var(--admin-row-hover, rgba(255,255,255,0.08));
+        background: var(--dark-chrome);
       }
       #camp-sheet-translator-modal .cst-preview-box {
         font-size: 12px;
@@ -847,13 +847,13 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-cta-area {
-        height: 60px;
-        min-height: 60px;
-        max-height: 60px;
+        height: 50px;
+        min-height: 50px;
+        max-height: 50px;
         flex-shrink: 0;
-        padding: 0 20px;
-        border-top: 1.5px solid var(--admin-border-divider, rgba(255,255,255,0.16));
-        background: var(--admin-surface-subtle, #0d1424);
+        padding: 10px 20px;
+        border-top: none;
+        background: var(--admin-surface-subtle);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -861,87 +861,78 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-cta-btn {
-        height: 40px;
+        height: 30px;
+        min-height: 30px;
+        line-height: 30px;
         padding: 0 20px;
-        font-size: 14px;
-        font-weight:var(--fw-strong);
+        font-size: 12px;
+        font-weight: var(--fw-strong);
         text-transform: uppercase;
         border-radius: 10px;
+        border: none;
         cursor: pointer;
-        background: transparent;
-        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         transform: none !important;
         box-sizing: border-box;
       }
       #camp-sheet-translator-modal .cst-cta-close {
-        border: 1.5px solid var(--admin-border-active, #64748b);
-        color: var(--admin-text-main, #f8fafc);
-      }
-      #camp-sheet-translator-modal .cst-cta-close:hover {
-        background: var(--admin-border-active, #475569);
-        color: #cccccc;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        background: var(--grade-e);
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-cta-apply {
-        border: 1.5px solid var(--grade-a, #22c55e);
-        color: var(--grade-a, #22c55e);
-      }
-      #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
-        background: var(--grade-a, #22c55e);
-        color: #0f172a;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      }
-      body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
-        color: #cccccc;
+        background: var(--grade-a);
+        color: #FFFFFF;
       }
       #camp-sheet-translator-modal .cst-cta-apply:disabled {
         opacity: 0.45;
         cursor: not-allowed;
       }
       body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-card-violet {
-        background: rgba(126,34,206,0.06);
-        border-color: rgba(126,34,206,0.30);
+        background: var(--admin-surface-subtle);
+        border: none;
       }
       body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-card-cyan {
-        background: rgba(3, 105, 161,0.06);
-        border-color: rgba(3, 105, 161,0.30);
+        background: var(--admin-surface-subtle);
+        border: none;
       }
     </style>
     <div class="cst-box">
       <div class="cst-title-area">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cccccc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <div class="cst-title-text">SYNC GRADES &amp; ATTENDANCE (${escapeHtml(titleProgram)} — ${escapeHtml(titleBatch)})</div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <polyline points="14 2 14 8 20 8"></polyline>
           <line x1="8" y1="13" x2="16" y2="13"></line>
           <line x1="8" y1="17" x2="16" y2="17"></line>
         </svg>
-        <div class="cst-title-text">SYNC GRADES &amp; ATTENDANCE (${titleProgram} — ${titleBatch})</div>
       </div>
 
       <div class="cst-body">
         <div class="cst-card cst-card-violet">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#7e22ce);">Grades Google Sheet Link (${batchName || 'Selected Batch'})</div>
-            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#64748b);">Loading saved links...</span>
+            <div style="font-size:14px;font-weight:var(--fw-strong);color:var(--quad-d);">Grades Google Sheet Link (${escapeHtml(batchName || 'Selected Batch')})</div>
+            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);">Loading saved links...</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="Grades Sheet URL — 1 file per batch (https://docs.google.com/spreadsheets/d/...)" />
             <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Links</button>
             <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Fetch &amp; Compare</button>
           </div>
-          <details id="cst-multi-links-panel" open style="margin-top:4px;border:1px solid rgba(3,105,161,0.22);border-radius:10px;padding:10px;background:rgba(255,255,255,0.75);">
-            <summary style="cursor:pointer;font-size:12px;font-weight:var(--fw-strong,700);color:#0369a1;user-select:none;">Attendance Sheet Links (1st / 2nd / 3rd Step)</summary>
+          <details id="cst-multi-links-panel" open style="padding-top:10px;border-top:1px solid var(--admin-border-subtle);">
+            <summary style="cursor:pointer;font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);user-select:none;">Attendance Sheet Links (1<sup style="font-size:0.75em;vertical-align:super;line-height:0;">st</sup> / 2<sup style="font-size:0.75em;vertical-align:super;line-height:0;">nd</sup> / 3<sup style="font-size:0.75em;vertical-align:super;line-height:0;">rd</sup> Step)</summary>
             <div style="display:grid;gap:6px;margin-top:10px;">
-              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
-                <span>1st</span>
+              <label style="display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);">
+                <span>1<sup style="font-size:0.75em;vertical-align:super;line-height:0;">st</sup></span>
                 <input type="url" id="cst-link-att-1" class="cst-input" style="height:30px;font-size:12px;" placeholder="1st Step Attendance Sheet URL" />
               </label>
-              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
-                <span>2nd</span>
+              <label style="display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);">
+                <span>2<sup style="font-size:0.75em;vertical-align:super;line-height:0;">nd</sup></span>
                 <input type="url" id="cst-link-att-2" class="cst-input" style="height:30px;font-size:12px;" placeholder="2nd Step Attendance Sheet URL" />
               </label>
-              <label style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;">
-                <span>3rd</span>
+              <label style="display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:center;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted);">
+                <span>3<sup style="font-size:0.75em;vertical-align:super;line-height:0;">rd</sup></span>
                 <input type="url" id="cst-link-att-3" class="cst-input" style="height:30px;font-size:12px;" placeholder="3rd Step Attendance Sheet URL" />
               </label>
             </div>
@@ -951,27 +942,27 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         <div class="cst-card cst-card-neutral">
           <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main, #111111);">Sync Scope (Sheets ↔ System)</div>
           <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main, #111111);align-items:center;">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#0369a1;font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Student Data (NIS / WA)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--quad-c);font-weight:var(--fw-strong);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--quad-c);margin:0;" /> Student Data (NIS / WA)</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Grammar</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Speaking</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Basic / GFS / Pronunciation</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#0369a1);margin:0;" /> Final Exam</label>
           </div>
           <div id="cst-preview-box" class="cst-preview-box" style="display:grid;gap:10px;">
-            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
-              <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
-              <div id="cst-pull-status" style="font-size:12px;color:#475569;">Checking Google Sheet...</div>
+            <div style="border:none;border-radius:10px;padding:10px;background:var(--admin-surface-card);">
+              <div style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-d);margin-bottom:4px;">PULL (Google Sheets → System)</div>
+              <div id="cst-pull-status" style="font-size:12px;color:var(--admin-text-muted);">Checking Google Sheet...</div>
             </div>
-            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
-              <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
-              <div id="cst-push-status" style="font-size:12px;color:#475569;">Checking system scores...</div>
+            <div style="border:none;border-radius:10px;padding:10px;background:var(--admin-surface-card);">
+              <div style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
+              <div id="cst-push-status" style="font-size:12px;color:var(--admin-text-muted);">Checking system scores...</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="cst-cta-area">
-        <button type="button" id="cst-close-btn" class="cst-cta-btn cst-cta-close">CLOSE</button>
+        <button type="button" id="cst-close-btn" class="cst-cta-btn cst-cta-close">CANCEL</button>
         <button type="button" id="cst-apply-btn" class="cst-cta-btn cst-cta-apply">SYNC</button>
       </div>
     </div>
@@ -979,7 +970,12 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
 
   document.body.appendChild(modal);
 
-  const closeModal = () => modal.remove();
+  const onCstEsc = (e) => { if (e.key === 'Escape') closeModal(); };
+  const closeModal = () => {
+    document.removeEventListener('keydown', onCstEsc);
+    modal.remove();
+  };
+  document.addEventListener('keydown', onCstEsc);
   modal.querySelector('#cst-close-btn').onclick = closeModal;
   modal.onclick = (e) => { if (e.target === modal) closeModal(); };
 
@@ -1072,7 +1068,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     (students || []).forEach(s => { if (s?.id) mergedMap.set(s.id, s); });
     if (sb) {
       try {
-        const selectCols = 'id, name, nis, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status, deleted_at, batches!batch_id(name)';
+        const selectCols = 'id, name, nis, phone, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status, deleted_at, batches!batch_id(name)';
         const queries = [];
         // Load ALL students in the same program/institution (including Alumni, Inactive, and Repeat across all batches)
         // so existing students are NEVER re-registered as duplicates on import.
@@ -1167,7 +1163,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       const newStudents = currentMatched.unmatchedList || [];
       if (newStudents.length > 0) {
         totalChanges += newStudents.length;
-        lines.push(`<div style="color:var(--grade-c,#facc15);"><b>+ ${newStudents.length} New Student(s):</b> ${newStudents.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--grade-c);"><b>+ ${newStudents.length} New Student(s):</b> ${newStudents.map(escapeHtml).join(', ')}</div>`);
       }
       const enriched = [];
       const seenEnr = new Set();
@@ -1184,7 +1180,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       });
       if (enriched.length > 0) {
         totalChanges += enriched.length;
-        lines.push(`<div style="color:var(--cyan-adaptive);"><b>~ ${enriched.length} Student Info Update(s):</b> ${enriched.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--quad-c);"><b>~ ${enriched.length} Student Info Update(s):</b> ${enriched.map(escapeHtml).join(', ')}</div>`);
       }
     }
 
@@ -1202,7 +1198,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       });
       if (changedExams.length > 0) {
         totalChanges += changedExams.length;
-        lines.push(`<div style="color:var(--grade-b,#6ce615);"><b>~ ${changedExams.length} Final Exam Update(s):</b> ${changedExams.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--grade-b);"><b>~ ${changedExams.length} Final Exam Update(s):</b> ${changedExams.map(escapeHtml).join(', ')}</div>`);
       }
     }
 
@@ -1273,20 +1269,20 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(rec => {
             const cell = (lvl) => rec[lvl] > 0
-              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
-              : `<td style="text-align:center;padding:4px 8px;color:#64748b;border-bottom:1px solid rgba(255,255,255,0.08);">—</td>`;
-            return `<tr><td style="text-align:left;padding:4px 8px;color:var(--admin-text-main,#f8fafc);white-space:nowrap;border-bottom:1px solid rgba(255,255,255,0.08);">${escapeHtml(rec.name)}</td>${cell(1)}${cell(2)}${cell(3)}</tr>`;
+              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--admin-border-subtle);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
+              : `<td style="text-align:center;padding:4px 8px;color:var(--admin-text-muted);border-bottom:1px solid var(--admin-border-subtle);">—</td>`;
+            return `<tr><td style="text-align:left;padding:4px 8px;color:var(--admin-text-main);white-space:nowrap;border-bottom:1px solid var(--admin-border-subtle);">${escapeHtml(rec.name)}</td>${cell(1)}${cell(2)}${cell(3)}</tr>`;
           }).join('');
         lines.push(`
-          <div style="color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
-          <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:10px;">
-            <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <thead style="position:sticky;top:0;background:var(--admin-header-bg, #111111);">
+          <div style="color:var(--grade-a);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1<sup style="font-size:0.75em;vertical-align:super;line-height:0;">st</sup>: ${changedByStep[1]} | 2<sup style="font-size:0.75em;vertical-align:super;line-height:0;">nd</sup>: ${changedByStep[2]} | 3<sup style="font-size:0.75em;vertical-align:super;line-height:0;">rd</sup>: ${changedByStep[3]})</div>
+          <div style="max-height:140px;overflow-y:auto;border:1px solid var(--admin-border-subtle);border-radius:10px;">
+            <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:12px;">
+              <thead style="position:sticky;top:0;background:var(--admin-header-bg);">
                 <tr>
-                  <th style="text-align:left;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);border-bottom:1px solid rgba(255,255,255,0.16);">NAME</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">1st</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">2nd</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">3rd</th>
+                  <th style="text-align:left;padding:4px 8px;color:#cccccc;font-weight:var(--fw-strong);border-bottom:1px solid var(--admin-border-subtle);">NAME</th>
+                  <th style="text-align:center;padding:4px 8px;color:#cccccc;font-weight:var(--fw-strong);width:54px;border-bottom:1px solid var(--admin-border-subtle);">1<sup style="font-size:0.75em;vertical-align:super;line-height:0;text-transform:none;">st</sup></th>
+                  <th style="text-align:center;padding:4px 8px;color:#cccccc;font-weight:var(--fw-strong);width:54px;border-bottom:1px solid var(--admin-border-subtle);">2<sup style="font-size:0.75em;vertical-align:super;line-height:0;text-transform:none;">nd</sup></th>
+                  <th style="text-align:center;padding:4px 8px;color:#cccccc;font-weight:var(--fw-strong);width:54px;border-bottom:1px solid var(--admin-border-subtle);">3<sup style="font-size:0.75em;vertical-align:super;line-height:0;text-transform:none;">rd</sup></th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -1356,19 +1352,19 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       console.warn('Fetch sheet link fallback:', err);
       const pullEl = modal.querySelector('#cst-pull-status');
       const pushEl = modal.querySelector('#cst-push-status');
-      const msgHtml = `<div style="color:#b45309;font-weight:700;">Could not read Google Sheet automatically (CORS / private link).</div><div style="font-size:12px;color:#475569;margin-top:2px;">Nothing to pull right now. Push from System / CBT is still available via <strong>SYNC</strong>.</div>`;
+      const msgHtml = `<div style="color:var(--grade-c);font-weight:var(--fw-strong);">Could not read Google Sheet automatically (CORS / private link).</div><div style="font-size:12px;color:var(--admin-text-muted);margin-top:2px;">Nothing to pull right now. Push from System / CBT is still available via <strong>SYNC</strong>.</div>`;
       if (pullEl) {
         pullEl.innerHTML = msgHtml;
       } else {
         previewBox.innerHTML = `
           <div style="display:grid;gap:10px;">
-            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
-              <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
+            <div style="border:none;border-radius:10px;padding:10px;background:var(--admin-surface-card);">
+              <div style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-d);margin-bottom:4px;">PULL (Google Sheets → System)</div>
               ${msgHtml}
             </div>
-            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#ffffff;">
-              <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
-              <div id="cst-push-status-fb" style="font-size:12px;color:#475569;">${(Array.isArray(students) && students.length > 0) ? `Ready to push system/CBT scores for <strong>${students.length}</strong> student(s) via <strong>SYNC</strong>.` : 'Nothing to push.'}</div>
+            <div style="border:none;border-radius:10px;padding:10px;background:var(--admin-surface-card);">
+              <div style="font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
+              <div id="cst-push-status-fb" style="font-size:12px;color:var(--admin-text-muted);">${(Array.isArray(students) && students.length > 0) ? `Ready to push system/CBT scores for <strong>${students.length}</strong> student(s) via <strong>SYNC</strong>.` : 'Nothing to push.'}</div>
             </div>
           </div>
         `;

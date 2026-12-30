@@ -10,10 +10,10 @@ import {
   clearAdminCache,
   sha256,
   ensureXlsxLoaded
-} from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20261106_v160';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 function renderLoadingState(msg = 'Loading...') {
   if (typeof window !== 'undefined' && typeof window.getLoadingStateHtml === 'function') {
@@ -966,7 +966,12 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       showToast('Please select a Program first before creating a batch.', 'warning');
       return;
     }
-    const batchName = prompt('Enter new Batch name (e.g. Batch 99):');
+    const batchName = await window.showAdminPrompt({
+      title: 'CREATE NEW BATCH',
+      message: 'Enter new Batch name (e.g. Batch 99):',
+      placeholder: 'Batch 99',
+      confirmText: 'CREATE'
+    });
     if (!batchName || !batchName.trim()) return;
 
     try {
@@ -991,7 +996,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
   // --- Open Full Edit Modal Shortcut ---
   document.getElementById('btn-open-modal-add')?.addEventListener('click', () => {
     if (typeof window.openStudentFullEdit === 'function') {
-      window.openStudentFullEdit(null, () => renderIndividualRegView(container));
+      window.openStudentFullEdit(null, () => renderUnifiedRegistrationView(container));
     } else {
       showToast('Modal editor unavailable.', 'error');
     }

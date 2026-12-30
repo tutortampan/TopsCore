@@ -1,12 +1,12 @@
 import {
   adminFetchAll,
   toShortLevel
-} from '../api.js?v=20261125_v688';
-import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
-import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261127_v693';
-import { openTestBuilder } from './test-builder.js?v=20261106_v160';
+} from '../api.js?v=20261230_v726';
+import { showToast, escapeHtml } from '../app.js?v=20261230_v726';
+import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261230_v726';
+import { openTestBuilder } from './test-builder.js?v=20261230_v726';
 
 export async function renderClassesHub(area) {
   if (!area.querySelector('.classes-hub-container') && !area.querySelector('.curriculum-hub-container')) {
@@ -156,7 +156,7 @@ export async function renderClassesHub(area) {
         name: 'Speaking',
         badge: 'Oral Performance & Speech',
         icon: 'mic',
-        color: 'var(--grade-b, #70e000)',
+        color: 'var(--grade-b, #6ce615)',
         description: 'Speech fluency, audio dialogue turn-taking, and pronunciation evaluation.',
         levels: ['2nd Level', 'Intermediate Speech'],
         skus: ['CAMP-2SPEAK', 'EVNK-SPEAK', 'SHRT-SPEAK', 'TPTC-SPEAK'],
@@ -240,7 +240,7 @@ export async function renderClassesHub(area) {
     // Open Full Class Test Settings & Blueprint Rules Modal directly from Classes Hub
     window.openClassTestSettingsFromHub = async (classId, className) => {
       try {
-        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261106_v140');
+        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261230_v726');
         await openTestSystemSettingsModal({
           classId,
           className,
@@ -611,7 +611,7 @@ export async function renderClassesHub(area) {
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.openClassTestSettingsFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Configure Test & Scoring Rules for this class">
                 ${getSvgIcon('award', 12)} Rules
               </button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="window.openClassTestBuilderFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:var(--primary-tactical); color:#141414; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6);" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.openClassTestBuilderFromHub('${cls.id}','${escapeHtml(cls.name).replace(/'/g, "\\'")}')" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:var(--primary-tactical); color:#ffffff; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6);" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">
                 ${getSvgIcon('plus', 12)} Test Builder
               </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="if(typeof window.loadSection==='function'){window.loadSection('class-hub');}else{window.location.hash='#class-hub';}" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius:10px; cursor:pointer; color:var(--cyan-adaptive); border-color:var(--cyan-adaptive, rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4));" title="Open Workstation Binder">
@@ -693,7 +693,7 @@ export async function renderClassesHub(area) {
           ? `<span style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.active}</span>`
           : '<span style="color:var(--admin-text-dim, #64748b);font-size:12px;font-variant-numeric:tabular-nums;">0</span>';
         const inactiveStuHtml = stuStats.inactive > 0
-          ? `<span style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.inactive}</span>`
+          ? `<span style="color:var(--grade-e, #ef4444);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.inactive}</span>`
           : '<span style="color:var(--admin-text-dim, #64748b);font-size:12px;font-variant-numeric:tabular-nums;">0</span>';
         const totalStuHtml = stuStats.total > 0
           ? `<span style="color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.total}</span>`
@@ -759,7 +759,7 @@ export async function renderClassesHub(area) {
               <span style="color:var(--grade-c, #facc15);font-weight:var(--fw-strong);">${examLabel}</span>
             </td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;">
-              <span style="font-weight:var(--fw-strong);font-size:12px;color:${cls.is_active ? 'var(--grade-a, #22c55e)' : 'var(--grade-e, #ff0000)'};">
+              <span style="font-weight:var(--fw-strong);font-size:12px;color:${cls.is_active ? 'var(--grade-a, #22c55e)' : 'var(--grade-e, #ef4444)'};">
                 ${cls.is_active ? 'ACTIVE' : 'INACTIVE'}
               </span>
             </td>

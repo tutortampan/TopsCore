@@ -12,10 +12,10 @@ const LIGHT_THEME = {
   SUBHEADER_TEXT: '#f8fafc',
   ROW_EVEN: '#ffffff',
   ROW_ODD: '#f1f5f9',
-  PILLAR_A: '#ff2d87', // Admin / Attendance / Schedule / English Area
-  PILLAR_B: '#FF8C00', // Batch / Students / Batches
-  PILLAR_C: '#95FF00', // Class / Grades / Vocab
-  PILLAR_D: '#38bdf8'  // Data / Tutors / Audit
+  PILLAR_A: '#ef4444', // Admin / Attendance / Schedule / English Area (Grade E Red Wine)
+  PILLAR_B: '#facc15', // Batch / Students / Batches (Grade C Honey)
+  PILLAR_C: '#22c55e', // Class / Grades / Vocab (Grade A Jade Tea)
+  PILLAR_D: '#c084fc'  // Data / Tutors / Audit (Ube Latte / Taro Milk)
 };
 
 // ============================================================

@@ -8,9 +8,9 @@ import {
   clearAdminCache,
   escapeHtml,
   showToast
-} from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261027c';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 function inferStoryLevel(className = '') {
   const s = String(className || '').toLowerCase();
@@ -157,9 +157,9 @@ export async function openStorytellingSystemModal(options = {}) {
         </div>
       </div>
 
-      <div style="height:50px; padding:0 10px; background:var(--hdr-dark); border-top:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:flex-end; gap:10px;">
-        <button type="button" id="stt-sys-cancel" style="height:30px; padding:0 10px; border-radius:10px; border:none; background:var(--dark-chrome, #222222); color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
-        <button type="button" id="stt-sys-save" style="height:30px; padding:0 10px; border-radius:10px; border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.6); background:var(--quad-c); color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Save &amp; Apply to All Tests</button>
+      <div style="height:60px; padding:0 10px; background:var(--hdr-dark); border-top:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <button type="button" id="stt-sys-cancel" style="height:40px; line-height:40px; padding:0 20px; border-radius:10px; border:none; background:var(--grade-e, #b91c2e); color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
+        <button type="button" id="stt-sys-save" style="height:40px; line-height:40px; padding:0 20px; border-radius:10px; border:none; background:var(--grade-a, #15803d); color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Save &amp; Apply to All Tests</button>
       </div>
     </div>
   `;

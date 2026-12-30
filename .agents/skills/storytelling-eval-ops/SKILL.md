@@ -6,6 +6,8 @@ description: >-
 
 # Storytelling Evaluation & Drive Audio Operations
 
+> **Execution Standard — "Leave no stone unturned":** Audit setiap perekaman audio, varian penilaian/attempt, diff skor sebelum–sesudah, dan pembersihan folder Google Drive secara **teliti, presisi, hati-hati, cepat, cermat, tepat, dan akurat** — pastikan nol skor terhapus salah, nol duplikasi folder, dan nol anomali terlewat.
+
 ## 1. Audio Capture & Intonation Analysis (`js/test.js` + `speech-evaluation`)
 - Record compressed Opus audio at `audioBitsPerSecond: 16000` (`~60 KB / 30s`, `~360 KB / 3m`) on both Android and Desktop.
 - Always invoke `speech-evaluation` (`mode: 'quick_check'`) whenever `audioPayload?.base64` exists—even if browser STT already produced text—passing existing text only as a hint without overwriting valid transcripts.

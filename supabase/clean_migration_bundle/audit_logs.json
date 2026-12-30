@@ -1,5 +1,1374 @@
 [
   {
+    "id": "28709806-910c-40fd-87ca-ea72ed51dd1d",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "POLICY_VERIFY_TEST",
+    "entity_type": "system",
+    "entity_id": null,
+    "old_value": null,
+    "new_value": {
+      "verified": true
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-15T17:16:39.265617+00:00"
+  },
+  {
+    "id": "ac659995-ec4d-4949-9918-e62af97dd8f8",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "9061b732-ae90-4786-a781-013b5ee68310",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:15.826+00:00"
+  },
+  {
+    "id": "140ec7c3-b41b-4509-bd49-1fb51a054aaa",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b0fce8b7-37c4-41c0-93b9-f3bab8142c83",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:16.882+00:00"
+  },
+  {
+    "id": "0b143f77-a655-4c69-9e17-c7c7b4f561ea",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "9061b732-ae90-4786-a781-013b5ee68310",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:03.496+00:00"
+  },
+  {
+    "id": "71c2ed45-c927-4246-8c82-e5c69dda99a7",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "3e8e4a9c-8d25-4318-b9c6-2d629d0d70b8",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:04.669+00:00"
+  },
+  {
+    "id": "772085df-952a-4ebd-ab9d-a5f120fa1cdf",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:05.708+00:00"
+  },
+  {
+    "id": "10136951-9c8b-4ed9-97e4-32e32e056926",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "FORGIVEN_SCORE_GRANTED",
+    "entity_type": "attempts",
+    "entity_id": "2abf9bc5-0435-45d8-b437-a321aa34fa80",
+    "old_value": null,
+    "new_value": {
+      "reason": "Test Score Exemption by Tutor",
+      "test_id": "2439a060-2292-4280-a70e-5cfb15b93065",
+      "student_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+      "is_forgiven": true
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-18T07:50:55.123+00:00"
+  },
+  {
+    "id": "93a8d43a-6161-47ce-b6e3-f2b2f7c8644e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T02:50:59.248+00:00"
+  },
+  {
+    "id": "9786fba9-1b1e-45d0-a866-7987e1386213",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "MANUAL_SCORE_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Manual Grade Input",
+      "studentCount": 5
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T13:26:16.367+00:00"
+  },
+  {
+    "id": "d661bdfa-4db1-434c-86b2-3e7452107896",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "cf3aad93-493d-4109-93fe-b358184786bc",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:16.388639+00:00"
+  },
+  {
+    "id": "80cd9607-0379-447c-a70c-ae1038874053",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "b47afdeb-cfc9-44a1-a830-441c81495882",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:17.507731+00:00"
+  },
+  {
+    "id": "583bbfbd-e58c-46e3-860a-43bcff727a63",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "b7c6392a-ad60-43b3-a391-c7ae6a37b89a",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:18.382161+00:00"
+  },
+  {
+    "id": "b214504c-18a6-4955-9269-8716a774f3af",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "11321d2b-c6cb-4f85-8882-39b4875d9798",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:19.224841+00:00"
+  },
+  {
+    "id": "8d843f9a-9dc8-417c-9dec-943786dc198e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "713590bb-e38b-4b33-baa6-88b2f7cd8642",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:20.126859+00:00"
+  },
+  {
+    "id": "8de7f228-1515-41f7-9a5a-25c6ea79d2ea",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e7743c0a-2a1a-4fba-b105-4c7ea38aa973",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:21.021867+00:00"
+  },
+  {
+    "id": "317e85b9-d683-43ab-9989-519e3a5591d0",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "1ff4cd97-1925-4b2b-949d-a0c0a45b2eb4",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:21.899992+00:00"
+  },
+  {
+    "id": "bf224f29-b66f-4416-b556-99c603661f73",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e79eb985-713c-424e-bc1c-d68a2b1c44ac",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:22.808011+00:00"
+  },
+  {
+    "id": "112b9bb2-5768-45e3-84fe-350cf668627e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "6aea5ec1-2bed-4114-a6d1-bcf1ebff8d71",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:23.413601+00:00"
+  },
+  {
+    "id": "7249229d-f172-4518-b4fe-3e4893f559c6",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "793d9848-393d-49fb-b356-399426b282c4",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:23.765167+00:00"
+  },
+  {
+    "id": "9d7b67e5-d4b3-42a3-bf70-5e42f0c07136",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e341e8bf-94be-4ac6-96a8-6646d8d67cb5",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:24.389924+00:00"
+  },
+  {
+    "id": "d01082e2-c73a-482c-a44b-1a201d32668b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "79f66409-c12b-484d-a8de-675677ad1d95",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:24.962999+00:00"
+  },
+  {
+    "id": "d9b261c8-3e58-4954-9408-32d7ddd4f14e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "9e06bf3b-a2cc-4ca1-bf59-4d2b28b0472d",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:25.270492+00:00"
+  },
+  {
+    "id": "7717a849-2a66-45f2-bf3c-f3861d763d15",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "ACTIVE"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:25.846033+00:00"
+  },
+  {
+    "id": "1f05b953-e1ba-489c-9c7f-e872d1692000",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e7eb1594-3c56-4cd6-b00e-128e7f914eb5",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:26.435749+00:00"
+  },
+  {
+    "id": "1f3ba1cf-5fd6-4a12-98c8-4154882c6d1c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "2ccf6468-1e03-41d1-b72b-1d84dcad85b2",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6705f171-7b17-48d1-9391-e301f663a411"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-15T20:03:57.743+00:00"
+  },
+  {
+    "id": "6c648523-d689-4cb8-bda8-8500de32b487",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "4df43f93-048d-426b-a86a-0aab33912329",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:16.204+00:00"
+  },
+  {
+    "id": "b370d759-f5d8-463c-a0e6-95c0bac7a54e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:17.229+00:00"
+  },
+  {
+    "id": "4f413a25-1928-4870-80a6-3a721a8bd74f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "4df43f93-048d-426b-a86a-0aab33912329",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:04.114+00:00"
+  },
+  {
+    "id": "78743258-eb32-403a-9082-491a8e3acaba",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b0fce8b7-37c4-41c0-93b9-f3bab8142c83",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:05.163+00:00"
+  },
+  {
+    "id": "0d9358f1-9878-43b3-9b06-f68da6bb5ae0",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "63f0c1af-720e-4ff8-8e27-409b3b9eaaf7",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T14:50:06.213+00:00"
+  },
+  {
+    "id": "bf9a00bf-f6d7-4b72-bcc3-363803056754",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "FORGIVEN_SCORE_GRANTED",
+    "entity_type": "attempts",
+    "entity_id": "2abf9bc5-0435-45d8-b437-a321aa34fa80",
+    "old_value": null,
+    "new_value": {
+      "reason": "Test Score Exemption by Tutor",
+      "test_id": "2439a060-2292-4280-a70e-5cfb15b93065",
+      "student_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+      "is_forgiven": true
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-18T07:51:05.913+00:00"
+  },
+  {
+    "id": "a34edb78-4a07-4f09-beae-8beaaea4c467",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T02:55:19.11+00:00"
+  },
+  {
+    "id": "ddf9667f-96eb-482a-88cf-bbe8519425aa",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 0,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T02:55:41.041+00:00"
+  },
+  {
+    "id": "e2b642e0-8f0e-4732-98b1-3667c0c99185",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "MANUAL_SCORE_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Manual Grade Input",
+      "studentCount": 13
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T14:02:20.858+00:00"
+  },
+  {
+    "id": "1e47d709-7b5b-4a81-8fd4-d9b23b365226",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "d82e1660-4825-41df-b3f6-32c1150bb307",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:16.783278+00:00"
+  },
+  {
+    "id": "8b99c359-8874-446e-b40f-a4c8afaef58a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "678f120d-519e-4c7d-9d73-fe3b77fa8984",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:17.806653+00:00"
+  },
+  {
+    "id": "7c2b0027-660f-4050-b243-1593f8abad6b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "7db1204a-0081-4535-9d1f-e4e62bb6effb",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:18.664184+00:00"
+  },
+  {
+    "id": "7a8a0bd0-aa88-49fc-ab38-4533ba6c7d0b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e49f8db0-3a5c-47f9-a4cf-25198a4d46f1",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:19.5084+00:00"
+  },
+  {
+    "id": "73e7f213-ba15-4069-90be-7cf93e47a818",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "e1d151bb-08b7-4f7c-bdff-775bfe48600f",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:20.405388+00:00"
+  },
+  {
+    "id": "7cf1562c-e0e5-4daa-8eae-6b7813d034a3",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "bd927248-1999-4b9a-8c31-365a553d39ea",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:21.328435+00:00"
+  },
+  {
+    "id": "9a58df9b-24d3-4cf8-88e1-7659bfb82797",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "215df5e5-e78a-4040-8d01-feb35dd65589",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:22.253081+00:00"
+  },
+  {
+    "id": "87930d2f-e2b9-42f3-92ea-ad7b6316b9de",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "151bc378-b99a-4583-8ef3-bf1007a69531",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:23.12156+00:00"
+  },
+  {
+    "id": "3d71dd18-6c39-4938-a2bb-51bf10f6e351",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "8d4dc134-c84d-488d-a5b8-5fe69892d980",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:24.105712+00:00"
+  },
+  {
+    "id": "22b30ed2-afd2-4a15-b56e-c34cfa0653b1",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "14bd4810-1395-4056-ae19-822e71af1ad0",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:24.670814+00:00"
+  },
+  {
+    "id": "5c31065f-579a-46ea-970c-91c05bcb1bda",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "d6f0c718-4861-40fa-836f-55e387ebcff9",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:25.555919+00:00"
+  },
+  {
+    "id": "2b8ab241-542e-4865-8f6f-d5036d8cd3ce",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "301be589-aba1-43be-a999-aa8ddaf6c509",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:26.141382+00:00"
+  },
+  {
+    "id": "26d992db-5bf4-41ef-a33f-36d18e0c16ff",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "19c78854-2fb8-41cb-ad24-00842f1373d9",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:26.729876+00:00"
+  },
+  {
+    "id": "b914f437-aa2e-428b-84be-d3a6fb6c51ad",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-20T23:23:07.754+00:00"
+  },
+  {
+    "id": "c6409e4f-fbed-416a-97bd-b0e349beeaa7",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "2ccf6468-1e03-41d1-b72b-1d84dcad85b2",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6705f171-7b17-48d1-9391-e301f663a411"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-15T20:04:00.73+00:00"
+  },
+  {
+    "id": "685f4f2a-bbda-4eeb-be03-b48eea18a6ff",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "3e8e4a9c-8d25-4318-b9c6-2d629d0d70b8",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:16.553+00:00"
+  },
+  {
+    "id": "59907e6d-81b3-43eb-9de4-ec92f3017f03",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "63f0c1af-720e-4ff8-8e27-409b3b9eaaf7",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T04:05:17.572+00:00"
+  },
+  {
+    "id": "108a7aaa-79ba-4c12-964c-fe48704a92d5",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b64a9245-1630-46f6-bcf3-4e291f4b3f8c",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "f46c8f58-e46b-4cea-84b1-b81ecbc595d3",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "66d73c5f-3f58-41d0-9be9-aad3158afb62",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "8ea7fbee-a7eb-4ef8-953e-b372562a3641",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "bae52c8d-3456-4334-8f7a-7ba3c268c642",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "2ca3d4d0-b496-4980-999d-75d777e940d9",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "240b1078-79f8-4158-9298-ffde0addb2e6",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "85ba9281-ff5f-4d1c-8050-a3a98eb3aa92",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "d8fc0882-cc75-4aa9-ae46-7a74615b0243",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "6ac39a7c-437b-4603-a482-6a7664f7d04b",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "8422cae8-7fe5-45c4-b596-ec6f7bdb7f3c",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "265b7b69-c774-4fa7-b930-5cbb16b6cc6b",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "60b73aba-b99c-4227-9615-b8e296538d5a",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "90a76493-da7d-44fa-afa5-524a98f52418",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b3ed594c-6700-4f38-be11-cf3dd6c40c29",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "de206029-ccae-443e-8fea-656f1de1ebb5",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "eca2a6ae-57b0-4d83-854f-32a9b13ca9ce",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-16T15:03:33.293+00:00"
+  },
+  {
+    "id": "c657a9a3-0489-4546-a2fd-8bfb418bc3f6",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "0694c6f5-076c-43d1-99ee-0a8800975bcb",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T02:47:47.53+00:00"
+  },
+  {
+    "id": "311bdafa-2dfe-4768-9627-a5812033a87e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "MANUAL_SCORE_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Manual Grade Input",
+      "studentCount": 13
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T13:25:38.702+00:00"
+  },
+  {
+    "id": "a569e2b5-792b-49b4-a913-c332af979168",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "MANUAL_SCORE_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Manual Grade Input",
+      "studentCount": 13
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T14:03:18.993+00:00"
+  },
+  {
+    "id": "564c381e-d680-423a-80a7-749c14eff0f0",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "3bb843f6-2188-44fa-89e1-91d110981eb9",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:17.179291+00:00"
+  },
+  {
+    "id": "5d6a4a1f-77fb-4e75-aa52-460cc38a48b4",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "a426eff5-8a46-42b8-901c-234c1514b715",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:18.093245+00:00"
+  },
+  {
+    "id": "6552535d-a734-459a-893e-144b8f1d83cd",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "1b613d8a-ea7b-44ed-83c8-f3e6e1d4b68b",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:18.939472+00:00"
+  },
+  {
     "id": "f65c1b00-962f-4e78-8034-5a4713dfdfa2",
     "actor_user_id": "301be589-aba1-43be-a999-aa8ddaf6c509",
     "actor_role": "student",
@@ -13,6 +1382,1026 @@
     "created_at": "2026-10-10T17:05:06.687+00:00"
   },
   {
+    "id": "187b1243-2c65-427c-8d25-e5644f952d74",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "179d4a6b-c611-4cd5-8dd0-6cc4ecd4bdfe",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:19.819464+00:00"
+  },
+  {
+    "id": "dcc5ac61-a6b8-42f5-a72d-960fe200477a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "01e50c96-f8da-4ac7-be50-f65c3c42506d",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:20.697398+00:00"
+  },
+  {
+    "id": "f799d154-b73e-4fd1-84ac-07f4e5fe4a04",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "2899b602-0c00-4f23-9f8a-9adabfea7a19",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:21.607829+00:00"
+  },
+  {
+    "id": "943f467a-5f24-436a-b1c8-4e762b69ba6c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "b829d934-00a5-428d-87aa-e1aa6ae87f3b",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "program_status": "PROGRAM_COMPLETED"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:22.526941+00:00"
+  },
+  {
+    "id": "cfbcda11-be0a-4222-a64f-131305a2ae4b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "MANUAL_SCORE_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Manual Grade Input",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:29:54.568+00:00"
+  },
+  {
+    "id": "ec1c06ab-7227-4ea4-babf-d613b80a15ef",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "4363c0a9-5aaf-43fb-819e-807c6ee9cbeb",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:27.01326+00:00"
+  },
+  {
+    "id": "1a6f7cd7-1eb8-435c-b21f-0c30a5890fa9",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "c7faeb2c-f59e-4a21-b1cc-5a21ff279596",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:28.686422+00:00"
+  },
+  {
+    "id": "d5529fa6-ca96-4f21-8416-4f3b34761d31",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "dea16453-7eb0-4627-9828-c8e4e29b6409",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:29.534572+00:00"
+  },
+  {
+    "id": "28b4f730-d3ac-41e5-b566-e195c386731c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "dbd5cd81-4fa9-4092-a6e8-c28319b208d1",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:30.424216+00:00"
+  },
+  {
+    "id": "49538677-6abc-47fd-bcb8-22f0e34190db",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "65cee7d8-135b-433e-a956-4c7dbf9da485",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:27.295517+00:00"
+  },
+  {
+    "id": "be893b26-539e-40c3-837f-2c045cbc8ac4",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "732b223a-619a-45aa-a2b4-5f6582fac554",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:27.840199+00:00"
+  },
+  {
+    "id": "2af59785-e1cf-4cf7-8521-33e5710d38f0",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "36a921e3-956a-48bd-a299-bd1cfd9eaa13",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:28.402121+00:00"
+  },
+  {
+    "id": "2b2c4424-f0a0-4bb0-a9ad-d14a70621d3e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "be42f8a4-41f2-4317-8052-5f24043a2f0e",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:29.261636+00:00"
+  },
+  {
+    "id": "c71c3bbc-b709-4791-b5b4-e8cf14040dca",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "96a3217e-ad68-47db-93b2-c57bf16e2171",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:30.107408+00:00"
+  },
+  {
+    "id": "3b6c0a0a-d3a8-448a-b909-5f25454ca5e3",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "73fd981f-a133-47a8-aa3c-268122fff996",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:27.569207+00:00"
+  },
+  {
+    "id": "af702557-6386-4c69-b7eb-7f58395ffc7c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "abc0fe6a-7213-4951-9b95-1fb4f36438e6",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:28.108598+00:00"
+  },
+  {
+    "id": "44adf4ca-eec6-47a0-8ef9-8bc5ccf94c5c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "8caf0c0d-eac5-4e0c-b382-72ca224a0919",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:28.982909+00:00"
+  },
+  {
+    "id": "75cb0519-b7c8-4101-b4c7-727a49cb711d",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "7fb8dafe-4f32-4830-9867-893363e1f8b6",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:29.814016+00:00"
+  },
+  {
+    "id": "c4bb8f01-feb0-464b-93a6-5c70e6f5bc3c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "STUDENT_GRADUATED_ALUMNI",
+    "entity_type": "students",
+    "entity_id": "3aae33f0-d61c-4ca6-990b-85956146c73c",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": false,
+      "program_status": "IN_PROGRESS"
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99,
+      "program_status": "ALUMNI"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-19T15:06:30.701133+00:00"
+  },
+  {
+    "id": "87e6acf5-3ad4-481f-940c-8be09a879b91",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:06.034+00:00"
+  },
+  {
+    "id": "3166d89f-daa8-4f42-8608-a19a4d2f3bee",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:14.865+00:00"
+  },
+  {
+    "id": "3ae198fa-9e46-4bc1-967f-6752f24ac9bd",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:25.105+00:00"
+  },
+  {
+    "id": "3b67ff9f-4ff2-40fd-8034-c854cb45bc49",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:31.264+00:00"
+  },
+  {
+    "id": "df42cb9f-5cdc-4c50-982d-3669242dbe76",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:37.163+00:00"
+  },
+  {
+    "id": "44e9f19f-a038-4ccd-9131-8625a62989e0",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:43.675+00:00"
+  },
+  {
+    "id": "52e08f42-caf9-494f-9d9b-dd9339fb5adf",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:47.668+00:00"
+  },
+  {
+    "id": "be0c0aaa-2edb-4719-98eb-a8d441824584",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:56:51.308+00:00"
+  },
+  {
+    "id": "eea8d7b0-1dcb-4467-9bd1-8155dfb4b8f4",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:57:01.111+00:00"
+  },
+  {
+    "id": "17108b7c-0e33-4303-aebf-8b521bf10cda",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:57:10.015+00:00"
+  },
+  {
+    "id": "38ec0369-98c9-49c0-8312-1d3249aeb4b0",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:57:14.218+00:00"
+  },
+  {
+    "id": "356ecaae-7d10-4b6e-a07d-948f63b86351",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "FORGIVEN_OVERRIDE",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Tutor Result Waiver",
+      "actions": [
+        {
+          "action": "forgive",
+          "testId": "6a308fde-58c6-41a1-b58c-2c21a21ad787"
+        }
+      ],
+      "testCount": 1,
+      "forgivenBy": "Mr. Top",
+      "createdCount": 0,
+      "studentCount": 1,
+      "updatedCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T08:57:18.552+00:00"
+  },
+  {
+    "id": "ec5cc1ae-9d7b-45f1-932e-2ed4c76bacc7",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 13
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T15:28:06.476+00:00"
+  },
+  {
+    "id": "e6f1dcef-7220-4b8c-bdfc-49b94e65e9c8",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T15:28:14.722+00:00"
+  },
+  {
+    "id": "49eefa9f-20f3-44cb-ba6d-30ca6fd41689",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 12
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T15:30:33.399+00:00"
+  },
+  {
+    "id": "5cb9878b-6cb2-41b6-95ed-79b8f810f70f",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 7
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T15:31:00.618+00:00"
+  },
+  {
+    "id": "46a216b7-7905-4301-9e39-e50be5a480ce",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T15:36:09.079+00:00"
+  },
+  {
+    "id": "2dad024f-d829-406a-8d38-dddebadb5864",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_BATCH_TRANSFER",
+    "entity_type": "students",
+    "entity_id": "6353b138-6bb5-4145-a5a7-d3f34eb760bf",
+    "old_value": {
+      "batch_id": "3e7288b7-a90e-4323-9b02-24e73991f0d7",
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555"
+    },
+    "new_value": {
+      "batch_id": "a4ce15e5-32d0-4745-9b99-3004c75ba806",
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "is_active": true,
+      "program_status": "ACTIVE",
+      "inherited_level": true
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T16:55:16.165+00:00"
+  },
+  {
+    "id": "5ebb557d-384f-4485-ad4b-f74875ccc2bd",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "946064dc-f3b2-4590-abe9-be1fbc8c8cf7",
+    "old_value": {
+      "reason": "Wardatul Husna belongs to Batch 133 only, removed erroneous Batch 132 profile",
+      "merged_from": "a9eed995-4fa3-4f62-a455-613b8fb4621c"
+    },
+    "new_value": {
+      "kept_id": "946064dc-f3b2-4590-abe9-be1fbc8c8cf7",
+      "batch_id": "3b697c66-da5d-4a68-b823-ba3d06353852",
+      "batch_name": "133"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T18:28:57.531323+00:00"
+  },
+  {
+    "id": "7754b0b4-9614-474c-ab37-65a48c8b8f0e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "ff97dab7-2076-4951-b136-f1788fc44706",
+    "old_value": {
+      "merged_from": "97e39bb9-b7b1-4f05-a83b-2ab591226f16"
+    },
+    "new_value": {
+      "kept_id": "ff97dab7-2076-4951-b136-f1788fc44706",
+      "removed_id": "97e39bb9-b7b1-4f05-a83b-2ab591226f16",
+      "inherited_fields": {
+        "phone": "085942875732",
+        "is_repeat": true,
+        "original_batch_id": "6c7cfacf-5def-4116-8c8c-6211d05138f7"
+      }
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T23:57:11.279+00:00"
+  },
+  {
+    "id": "03357d71-bab4-4a35-84b3-5ea6f95efa32",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "d58a87a8-8846-4cbb-92dd-8bfd65342f94",
+    "old_value": {
+      "merged_from": "8d4dc134-c84d-488d-a5b8-5fe69892d980"
+    },
+    "new_value": {
+      "kept_id": "d58a87a8-8846-4cbb-92dd-8bfd65342f94",
+      "removed_id": "8d4dc134-c84d-488d-a5b8-5fe69892d980",
+      "inherited_fields": {
+        "phone": "081999959839",
+        "gender": "male",
+        "education": "[{\"institution\":\"SMK\",\"year\":2026}]",
+        "is_repeat": true,
+        "birth_date": "2008-08-08",
+        "birthplace": "BUNKATE",
+        "original_batch_id": "6c7cfacf-5def-4116-8c8c-6211d05138f7"
+      }
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-24T23:57:12.044+00:00"
+  },
+  {
+    "id": "a0a48ed1-a92f-4138-beb1-91a5982e9f7f",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "a463e750-c61c-493e-86ad-270aa2d0ca63",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-25T05:59:56.723+00:00"
+  },
+  {
+    "id": "e9c4f595-954b-4417-976f-1cb22fd90c6a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-27T23:22:41.667+00:00"
+  },
+  {
+    "id": "25088f7e-29f5-4582-9582-3a8f3ec6019d",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-11-27T23:22:56.264+00:00"
+  },
+  {
+    "id": "dc972a05-1006-4d76-a5de-eb3a9de600fd",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "8ea8318b-2582-4cc1-a4c7-6788192ef3fb",
+    "old_value": {
+      "merged_from": "05a086f3-48c0-41cd-87a0-d9396bb15992"
+    },
+    "new_value": {
+      "kept_id": "8ea8318b-2582-4cc1-a4c7-6788192ef3fb",
+      "removed_id": "05a086f3-48c0-41cd-87a0-d9396bb15992",
+      "inherited_fields": {
+        "is_repeat": true,
+        "original_batch_id": "738110df-6e37-4018-96b6-41faa7c5d7a1"
+      }
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-03T20:05:19.923+00:00"
+  },
+  {
+    "id": "860bd4d8-29b0-4f96-a6cb-d8672c295879",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "f20eb4ac-3195-431f-a87b-a058953ec6df",
+    "old_value": {
+      "merged_from": "647819bb-89fb-45bd-ae10-a4ceb3b2b500"
+    },
+    "new_value": {
+      "kept_id": "f20eb4ac-3195-431f-a87b-a058953ec6df",
+      "removed_id": "647819bb-89fb-45bd-ae10-a4ceb3b2b500",
+      "inherited_fields": {
+        "is_repeat": true,
+        "original_batch_id": "738110df-6e37-4018-96b6-41faa7c5d7a1"
+      }
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-03T20:05:20.422+00:00"
+  },
+  {
+    "id": "91d6f378-32a9-4f77-b044-3b6150798c41",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-04T00:06:37.643+00:00"
+  },
+  {
+    "id": "a1bec96b-9337-4f44-9fdc-d1cc4df3b9cd",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-04T00:08:06.017+00:00"
+  },
+  {
     "id": "341ffab0-c8ed-43b9-b5ab-2cada3ed553d",
     "actor_user_id": "9ef81498-7576-4c7a-905d-d4473842dda4",
     "actor_role": "student",
@@ -24,6 +2413,38 @@
     "ip_address": "172.18.0.1",
     "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
     "created_at": "2026-10-11T10:09:58.167+00:00"
+  },
+  {
+    "id": "b670cd74-5329-42fb-87bd-7e5636b5902b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "0fd0354d-99af-4dcb-ac7c-4cc729ee7f5b",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-04T03:20:32.909+00:00"
+  },
+  {
+    "id": "5415d888-e192-4e04-a82f-6f1cda9cd128",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 5
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-04T15:36:12.454+00:00"
   },
   {
     "id": "c0af4f4b-384e-4447-a49a-2b4df2fcab19",
@@ -78,6 +2499,22 @@
     "created_at": "2026-10-09T04:14:34.354+00:00"
   },
   {
+    "id": "21ca955d-8103-4686-ad6a-bde47daa02c7",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 5
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-04T15:37:20.083+00:00"
+  },
+  {
     "id": "0b6cf821-fd0c-46ed-9fc9-4e48b8fbaabe",
     "actor_user_id": "301be589-aba1-43be-a999-aa8ddaf6c509",
     "actor_role": "student",
@@ -89,6 +2526,38 @@
     "ip_address": "110.136.216.165,110.136.216.165, 99.82.173.54",
     "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "created_at": "2026-10-05T02:14:48.914+00:00"
+  },
+  {
+    "id": "b6ad3b91-b611-42b1-b637-f0dce55878b8",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:07:34.234+00:00"
+  },
+  {
+    "id": "1bc64aca-4d9b-41eb-8550-eb44b12b4017",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:10:42.119+00:00"
   },
   {
     "id": "6513a7bb-19d0-40c3-a960-433c80860981",
@@ -104,6 +2573,38 @@
     "created_at": "2026-10-05T15:54:55.059+00:00"
   },
   {
+    "id": "4b1984d4-2175-4a0c-adeb-707bf24abf33",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:08:14.267+00:00"
+  },
+  {
+    "id": "25697710-c858-401e-b463-f1ac2caa931c",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:10:01.895+00:00"
+  },
+  {
     "id": "f5a9993a-3dd7-4c46-a358-c59f58b1608c",
     "actor_user_id": "e0f3a7d5-f6ec-4f59-8aff-3499bf2a9694",
     "actor_role": "student",
@@ -115,6 +2616,22 @@
     "ip_address": "172.18.0.1",
     "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
     "created_at": "2026-10-09T08:53:06.946+00:00"
+  },
+  {
+    "id": "0bde54bf-4046-40bf-abbf-bdbebd1658ca",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:24:36.795+00:00"
   },
   {
     "id": "14a35d9c-a862-432d-a8e9-3bd333d68043",
@@ -154,6 +2671,22 @@
     "ip_address": "172.18.0.1",
     "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
     "created_at": "2026-10-10T08:50:45.595+00:00"
+  },
+  {
+    "id": "6f836c1e-18cf-43ea-8c39-20ef2824a097",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:25:23.373+00:00"
   },
   {
     "id": "8cfd34b5-c349-4f62-972c-7512318696b4",
@@ -650,6 +3183,22 @@
     "created_at": "2026-10-11T22:20:51.669+00:00"
   },
   {
+    "id": "1f621a3c-801b-4b29-8e4a-4048767c3508",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T01:47:55.809+00:00"
+  },
+  {
     "id": "c9d31e2b-5c4d-4fdf-b0ec-eec5a1847c87",
     "actor_user_id": "301be589-aba1-43be-a999-aa8ddaf6c509",
     "actor_role": "student",
@@ -845,6 +3394,23 @@
     "created_at": "2026-10-12T07:03:00.319+00:00"
   },
   {
+    "id": "49a1f852-d5a2-4dc7-8fa2-1ed9390cf891",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "47cef6f6-8436-453e-ac30-022b69902a0b",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-05T03:26:19.851Z",
+      "student_id": "ff299392-9eec-456b-b8cd-094e97567080"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T03:26:19.851+00:00"
+  },
+  {
     "id": "d7362d5f-bb82-4f67-9de2-1a9b895c2fa7",
     "actor_user_id": "301be589-aba1-43be-a999-aa8ddaf6c509",
     "actor_role": "student",
@@ -871,6 +3437,836 @@
     "created_at": "2026-10-12T07:19:02.32+00:00"
   },
   {
+    "id": "4689b89d-a7f5-498a-97ed-842ed5e7c771",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 5
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-05T16:23:44.52+00:00"
+  },
+  {
+    "id": "b763015a-5e26-4389-931d-53361fd37aad",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "9e06bf3b-a2cc-4ca1-bf59-4d2b28b0472d",
+    "old_value": {
+      "merged_from": "25c27f24-d0ab-4eef-990a-2b2bba710fe6"
+    },
+    "new_value": {
+      "kept_id": "9e06bf3b-a2cc-4ca1-bf59-4d2b28b0472d",
+      "removed_id": "25c27f24-d0ab-4eef-990a-2b2bba710fe6",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:21.288+00:00"
+  },
+  {
+    "id": "83bb09c9-65ee-4c2b-86ab-33fc1641bf2e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "00978ce4-9b79-4919-a985-356c214a699a",
+    "old_value": {
+      "merged_from": "43f82a78-1385-47bc-bcd8-1d0582be47c6"
+    },
+    "new_value": {
+      "kept_id": "00978ce4-9b79-4919-a985-356c214a699a",
+      "removed_id": "43f82a78-1385-47bc-bcd8-1d0582be47c6",
+      "inherited_fields": {
+        "is_repeat": true,
+        "original_batch_id": "3e7288b7-a90e-4323-9b02-24e73991f0d7"
+      }
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:21.789+00:00"
+  },
+  {
+    "id": "b770d21a-14f0-4006-8c23-93d22bdea7cd",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "7fb8dafe-4f32-4830-9867-893363e1f8b6",
+    "old_value": {
+      "merged_from": "e53c0509-30cf-4b8d-a8c3-4243f8dd62cf"
+    },
+    "new_value": {
+      "kept_id": "7fb8dafe-4f32-4830-9867-893363e1f8b6",
+      "removed_id": "e53c0509-30cf-4b8d-a8c3-4243f8dd62cf",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:25.809+00:00"
+  },
+  {
+    "id": "14211f5e-b5fd-47a3-8542-f86728b06284",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "28b831b8-b92e-4fdc-9494-08bae1048c15",
+    "old_value": {
+      "merged_from": "1087512b-6b84-461e-8c11-e1a84783770e"
+    },
+    "new_value": {
+      "kept_id": "28b831b8-b92e-4fdc-9494-08bae1048c15",
+      "removed_id": "1087512b-6b84-461e-8c11-e1a84783770e",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:22.243+00:00"
+  },
+  {
+    "id": "b7c95351-9716-411d-b7cf-e33e3b00bb7e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "774f2769-0753-4475-80e2-1e7f5ef69ce6",
+    "old_value": {
+      "merged_from": "012ad880-9e6d-4b98-975a-40e2acf16136"
+    },
+    "new_value": {
+      "kept_id": "774f2769-0753-4475-80e2-1e7f5ef69ce6",
+      "removed_id": "012ad880-9e6d-4b98-975a-40e2acf16136",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:23.509+00:00"
+  },
+  {
+    "id": "0e0d431b-f13b-4e5a-afc7-5c8192354f32",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "612dc644-0492-4565-b766-0e68270818fe",
+    "old_value": {
+      "merged_from": "f8781fad-4913-4585-b72f-c07fd62aa25a"
+    },
+    "new_value": {
+      "kept_id": "612dc644-0492-4565-b766-0e68270818fe",
+      "removed_id": "f8781fad-4913-4585-b72f-c07fd62aa25a",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:22.927+00:00"
+  },
+  {
+    "id": "7f42935a-2c0b-4353-8d86-8b026b98a6c2",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "0ab73d00-fff0-4e81-adf4-70856fadcc49",
+    "old_value": {
+      "merged_from": "6c342c27-23f5-42d7-9f9f-1c999d199928"
+    },
+    "new_value": {
+      "kept_id": "0ab73d00-fff0-4e81-adf4-70856fadcc49",
+      "removed_id": "6c342c27-23f5-42d7-9f9f-1c999d199928",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:23.996+00:00"
+  },
+  {
+    "id": "2fbc36ad-fd8b-40eb-8e11-22ab7d772768",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+    "old_value": {
+      "merged_from": "35d8c7d7-e5f7-402c-8220-c2f4e3d97836"
+    },
+    "new_value": {
+      "kept_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+      "removed_id": "35d8c7d7-e5f7-402c-8220-c2f4e3d97836",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:24.529+00:00"
+  },
+  {
+    "id": "773990dd-347c-43e6-b669-de463195dd7c",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "cf3aad93-493d-4109-93fe-b358184786bc",
+    "old_value": {
+      "merged_from": "dd5d772e-38f5-47f0-ad30-bf2ef9b21b5c"
+    },
+    "new_value": {
+      "kept_id": "cf3aad93-493d-4109-93fe-b358184786bc",
+      "removed_id": "dd5d772e-38f5-47f0-ad30-bf2ef9b21b5c",
+      "inherited_fields": {}
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T16:09:25.305+00:00"
+  },
+  {
+    "id": "e2f981c8-0ae4-4be7-af11-8b166e346902",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "2f5515df-7573-4910-b45a-35e6dca53806",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:03:54.215+00:00"
+  },
+  {
+    "id": "cf40125d-07aa-4fb7-978e-4ca8c52337d8",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "82101b63-8274-4d9c-af17-f629d98fdda3",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "e2217357-548e-495f-8263-e5e9053db49f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "85372deb-0458-4bb7-893e-e0e1da269816",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "778aae41-2a69-4706-8609-b20a123a862f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "32dded8e-4942-4bf0-97d1-bd34575adf54",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "782a91c4-a4c3-4f53-945d-4eb9b074210c",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "5f064839-21f4-40a2-8c8d-e0f7f3d9589f",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "b8ea9cec-e5d3-4aba-b379-c96474bf8373",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "05e9bea0-1f82-457a-9ce9-e9964955966c",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "af782d43-0ef0-41cc-896f-e5066abcfb8f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "c114a1a8-4214-4799-b05c-05c30e253937",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "7e847b8b-f98a-450b-aee2-0d7c699ccf7e",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a18e3d00-1dd3-4667-a384-d70da9c29ee8",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_number": 1
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level",
+      "level_number": 2,
+      "program_status": "IN_PROGRESS"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:07:49.324+00:00"
+  },
+  {
+    "id": "97b409f8-4d2e-4ad1-8785-eabb3a7b63e1",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_HARD_DELETED",
+    "entity_type": "students",
+    "entity_id": "57b58c5b-3682-4818-9e01-2416cc7607ca",
+    "old_value": {
+      "name": "Test Storytelling",
+      "batch": "135"
+    },
+    "new_value": null,
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:34:19.732+00:00"
+  },
+  {
+    "id": "12df5c2f-2b32-41d2-b22a-2a11bf5cf3ab",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_HARD_DELETED",
+    "entity_type": "students",
+    "entity_id": "09cd3cab-3d69-44ca-8f51-0c98b8502914",
+    "old_value": {
+      "name": "Tes 2",
+      "batch": "135"
+    },
+    "new_value": null,
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:34:19.734+00:00"
+  },
+  {
+    "id": "73ec6a6f-d059-4874-9d66-80a94bb3bd09",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_HARD_DELETED",
+    "entity_type": "students",
+    "entity_id": "a0ba5e3d-3b7f-4f1a-8254-e3d1e98b57e7",
+    "old_value": {
+      "name": "Tes 3",
+      "batch": "135"
+    },
+    "new_value": null,
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-06T17:34:19.734+00:00"
+  },
+  {
+    "id": "b40e5c37-c300-4b22-85ba-e9778b150313",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_BATCH_TRANSFER",
+    "entity_type": "students",
+    "entity_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+    "old_value": {
+      "batch_id": "738110df-6e37-4018-96b6-41faa7c5d7a1",
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2"
+    },
+    "new_value": {
+      "batch_id": "3e7288b7-a90e-4323-9b02-24e73991f0d7",
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "is_repeat": true,
+      "program_status": "ACTIVE",
+      "inherited_level": true,
+      "original_batch_id": "738110df-6e37-4018-96b6-41faa7c5d7a1"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T00:06:31.118+00:00"
+  },
+  {
+    "id": "efc63978-b516-4c19-b675-ba64cb8c4ac2",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_BATCH_TRANSFER",
+    "entity_type": "students",
+    "entity_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+    "old_value": {
+      "batch_id": "3e7288b7-a90e-4323-9b02-24e73991f0d7",
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555"
+    },
+    "new_value": {
+      "batch_id": "a4ce15e5-32d0-4745-9b99-3004c75ba806",
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "is_active": true,
+      "is_repeat": true,
+      "program_status": "ACTIVE",
+      "inherited_level": true
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T00:15:52.01+00:00"
+  },
+  {
+    "id": "a57ecf64-7877-4aa3-bbee-3ad1211033be",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+    "old_value": {
+      "old_nis": null,
+      "merged_from": "35d8c7d7-e5f7-402c-8220-c2f4e3d97836"
+    },
+    "new_value": {
+      "kept_id": "8a280be8-222d-432d-819b-6ce98e6b9164",
+      "removed_id": "35d8c7d7-e5f7-402c-8220-c2f4e3d97836",
+      "inherited_nis": "133012"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T13:34:07.71+00:00"
+  },
+  {
+    "id": "b61af1ad-6acd-4321-8265-5383df608b11",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "c114a1a8-4214-4799-b05c-05c30e253937",
+    "old_value": {
+      "merged_from": "00978ce4-9b79-4919-a985-356c214a699a"
+    },
+    "new_value": {
+      "kept_id": "c114a1a8-4214-4799-b05c-05c30e253937",
+      "removed_id": "00978ce4-9b79-4919-a985-356c214a699a"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T13:34:07.71+00:00"
+  },
+  {
+    "id": "57ff6cea-c68c-40c1-9608-fc50516f582b",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "MERGE_STUDENTS",
+    "entity_type": "students",
+    "entity_id": "c114a1a8-4214-4799-b05c-05c30e253937",
+    "old_value": {
+      "merged_from": "43f82a78-1385-47bc-bcd8-1d0582be47c6"
+    },
+    "new_value": {
+      "kept_id": "c114a1a8-4214-4799-b05c-05c30e253937",
+      "removed_id": "43f82a78-1385-47bc-bcd8-1d0582be47c6"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T13:34:07.71+00:00"
+  },
+  {
+    "id": "6cd391c3-d86e-4b0e-b8b6-1c7fb45d0615",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b99abd8f-3032-445c-8214-60a17b8f812e",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_name": "1st Level"
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T14:19:32.772+00:00"
+  },
+  {
+    "id": "7d290cb5-fc8a-4aba-a7b4-2353b9499edf",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "da5deef8-d544-4e16-8d42-bb21ca8dd437",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_name": "1st Level"
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T14:19:32.772+00:00"
+  },
+  {
+    "id": "9d777a3d-4498-4486-8f23-1df1a3d280ec",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "3e7cdf4d-5c23-4dcc-b32a-f9bce43b69be",
+    "old_value": {
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "level_name": "1st Level"
+    },
+    "new_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_name": "2nd Level"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-07T14:19:32.772+00:00"
+  },
+  {
+    "id": "4cb37c66-f5c4-4d8a-9ff3-49ff38c99680",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_BATCH_TRANSFER",
+    "entity_type": "students",
+    "entity_id": "3bb843f6-2188-44fa-89e1-91d110981eb9",
+    "old_value": {
+      "batch_id": "2bb3f43a-d618-4f8a-9a98-31c157ff7a30",
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1"
+    },
+    "new_value": {
+      "batch_id": "a4ce15e5-32d0-4745-9b99-3004c75ba806",
+      "level_id": "100120f3-ab12-4589-99da-cf65d11436b1",
+      "is_active": true,
+      "is_repeat": true,
+      "program_status": "ACTIVE",
+      "inherited_level": true,
+      "original_batch_id": "2bb3f43a-d618-4f8a-9a98-31c157ff7a30"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-08T01:07:19.88+00:00"
+  },
+  {
+    "id": "b7335e89-e425-4516-86c6-47c1bda533cb",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 4
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-08T01:58:22.002+00:00"
+  },
+  {
+    "id": "0ec2216d-697d-42a1-a783-b6a308650919",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-08T01:58:56.082+00:00"
+  },
+  {
+    "id": "54b79880-ed08-4fae-ad70-9cd5ec2bb3b4",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-12T03:17:16.812+00:00"
+  },
+  {
+    "id": "83df69c0-41b1-4c6e-8a59-823fb6c88b05",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-12T03:18:03.803+00:00"
+  },
+  {
+    "id": "f8cc6c77-cd89-4628-b2ff-b347e6adf2fd",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-13T10:02:24.048+00:00"
+  },
+  {
+    "id": "8aeecf0b-fc10-42d1-8f5c-ca4e2642980e",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "ab33498a-90e6-44b7-83f4-5765f964543e",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-13T10:03:46.667+00:00"
+  },
+  {
+    "id": "4b7120c5-e812-4714-84eb-28fae84e8caa",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "84cf262c-9c3b-4d82-b40c-865bfd45764a",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-17T07:16:27.892+00:00"
+  },
+  {
+    "id": "966a4357-e96e-4389-8644-adb4c9169277",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:11:22.74+00:00"
+  },
+  {
+    "id": "efe3400f-d540-4d50-9a73-51ebc1f9c099",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:12:46.545+00:00"
+  },
+  {
+    "id": "50645c38-471e-4fa8-9a24-712c68d5c023",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:13:40.109+00:00"
+  },
+  {
+    "id": "aaf43466-7b18-4bfb-81ca-ab6498616928",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:14:33.204+00:00"
+  },
+  {
+    "id": "07cba62d-73be-4278-b40a-f8b466f4fa44",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:13:56.708+00:00"
+  },
+  {
+    "id": "922c355f-82bb-4592-bb71-58c5d01b8086",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:14:47.221+00:00"
+  },
+  {
+    "id": "6adaed3a-fcc1-40e1-b89a-2065b0f36c45",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:14:10.417+00:00"
+  },
+  {
+    "id": "1d7f4488-e3b2-4ddc-8549-4d16dca33e51",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-18T10:15:50.852+00:00"
+  },
+  {
     "id": "bc0a6f8c-9c0c-4bcc-a73f-37370139680a",
     "actor_user_id": null,
     "actor_role": "admin",
@@ -893,6 +4289,22 @@
     "created_at": "2026-11-02T22:59:06.686454+00:00"
   },
   {
+    "id": "556b9be7-2ba7-4d4b-bac3-ab025aa43df7",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:01:19.648+00:00"
+  },
+  {
     "id": "61d009b9-597c-4a2d-b064-79019b9baaa6",
     "actor_user_id": null,
     "actor_role": "admin",
@@ -913,6 +4325,942 @@
     "created_at": "2026-11-02T22:59:23.097842+00:00"
   },
   {
+    "id": "5d919a81-89d4-4eaf-aa6e-7f541c78e19a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:03:14.496+00:00"
+  },
+  {
+    "id": "05a83f27-71f0-42eb-91bb-e4e44da23c2a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:04:56.778+00:00"
+  },
+  {
+    "id": "4b28df60-446e-4b0e-89b8-7fc741a29718",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "cancel",
+      "timestamp": "2026-12-22T01:08:59.348Z",
+      "student_id": "5a13275c-be72-41e4-9a3d-b19482c4237c"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:08:59.348+00:00"
+  },
+  {
+    "id": "b7040882-60ce-45c9-bbc3-4f7df495ebb4",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "cancel",
+      "timestamp": "2026-12-22T01:09:15.302Z",
+      "student_id": "2f5515df-7573-4910-b45a-35e6dca53806"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:09:15.302+00:00"
+  },
+  {
+    "id": "986d1a9d-fda8-4b2e-a67d-e9478c2b95c1",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:09:23.101Z",
+      "student_id": "af87633a-5fcf-407b-87cd-129a11951998"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:09:23.101+00:00"
+  },
+  {
+    "id": "d6ba496f-a33e-41f4-8be8-15c1dd8e19b2",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:11:31.573Z",
+      "student_id": "5a13275c-be72-41e4-9a3d-b19482c4237c"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:11:31.573+00:00"
+  },
+  {
+    "id": "b83289bb-f8f7-441d-80dd-3dd5f963ac41",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:11:39.713Z",
+      "student_id": "af87633a-5fcf-407b-87cd-129a11951998"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:11:39.713+00:00"
+  },
+  {
+    "id": "41fd5c29-2205-424a-b140-822942ec544a",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:11:49.087Z",
+      "student_id": "fe1731c8-e000-49e7-8327-682ca74dd8c1"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:11:49.087+00:00"
+  },
+  {
+    "id": "44b420b0-99f9-4e9d-8d31-bb2e1e02056f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:13:08.094Z",
+      "student_id": "5a13275c-be72-41e4-9a3d-b19482c4237c"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:13:08.094+00:00"
+  },
+  {
+    "id": "432ebfdc-d153-4917-b4d1-af686406196b",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T01:13:20.734Z",
+      "student_id": "af87633a-5fcf-407b-87cd-129a11951998"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:13:20.734+00:00"
+  },
+  {
+    "id": "ef46c6a7-f931-425b-87ca-929d6495223d",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T01:30:24.935+00:00"
+  },
+  {
+    "id": "0c40c11d-37e8-48c7-8f34-c9457fa66e52",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_RESTORE",
+    "entity_type": "attempt",
+    "entity_id": "43d90022-5ff7-4b2a-915c-1663d429623a",
+    "old_value": {
+      "grade": "D",
+      "score": 5,
+      "is_passed": false,
+      "percentage": 50,
+      "total_questions": 120
+    },
+    "new_value": {
+      "grade": "B",
+      "score": 63,
+      "reason": "Restored Exam 3 score to 63 for Zahira Mawla Putri",
+      "test_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+      "class_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+      "is_passed": true,
+      "percentage": 63,
+      "student_id": "fe1731c8-e000-49e7-8327-682ca74dd8c1",
+      "total_questions": 100
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T02:03:45.017413+00:00"
+  },
+  {
+    "id": "bee57d5b-ab9a-419e-b2e7-50e85b4bdb31",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "REMOVE_STUDENT_FROM_TEST_SESSION",
+    "entity_type": "test",
+    "entity_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+    "old_value": null,
+    "new_value": {
+      "action": "submit",
+      "timestamp": "2026-12-22T02:06:36.618Z",
+      "student_id": "9b2ac2ed-d84c-40f9-bb33-3aae35719a66"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T02:06:36.618+00:00"
+  },
+  {
+    "id": "82868f0f-1874-474e-8832-483a674268bd",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT",
+    "entity_type": "attempt",
+    "entity_id": "43d90022-5ff7-4b2a-915c-1663d429623a",
+    "old_value": {
+      "grade": "B",
+      "score": 63,
+      "is_passed": true,
+      "percentage": 63,
+      "total_questions": 100
+    },
+    "new_value": {
+      "grade": "B",
+      "score": 73,
+      "reason": "Adjusted Exam 3 score to 73 for Zahira Mawla Putri",
+      "test_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+      "class_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+      "is_passed": true,
+      "percentage": 73,
+      "student_id": "fe1731c8-e000-49e7-8327-682ca74dd8c1",
+      "total_questions": 100
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T02:14:13.811685+00:00"
+  },
+  {
+    "id": "d3181b8d-f1db-46bb-8660-076583d2a3d1",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT",
+    "entity_type": "attempt",
+    "entity_id": "43d90022-5ff7-4b2a-915c-1663d429623a",
+    "old_value": {
+      "grade": "B",
+      "score": 73,
+      "is_passed": true,
+      "percentage": 73,
+      "total_questions": 100
+    },
+    "new_value": {
+      "grade": "A",
+      "score": 83,
+      "reason": "Adjusted Exam 3 score to 83 for Zahira Mawla Putri",
+      "test_id": "2d1c13bc-b5f3-4b76-9f1b-426ac023d862",
+      "class_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+      "is_passed": true,
+      "percentage": 83,
+      "student_id": "fe1731c8-e000-49e7-8327-682ca74dd8c1",
+      "total_questions": 100
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-22T02:14:29.491821+00:00"
+  },
+  {
+    "id": "9dbac32a-7012-4c55-9bbc-0fcc45848b09",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-24T08:49:20.936+00:00"
+  },
+  {
+    "id": "2f953e05-1f31-4660-8c96-a0b4fe863326",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-24T08:49:43.479+00:00"
+  },
+  {
+    "id": "79bb418b-fcfc-40e0-a02e-b83513d2f555",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 2
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T11:51:21.557+00:00"
+  },
+  {
+    "id": "650e08c5-885b-48af-8d8a-5b1a60a2df45",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T11:54:14.037+00:00"
+  },
+  {
+    "id": "ab5d4fdc-7f33-460c-9214-5df53d5c9bb3",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T11:54:42.813+00:00"
+  },
+  {
+    "id": "8e36e27b-af0a-4d71-b805-e04b9ce71ce2",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T11:55:14.553+00:00"
+  },
+  {
+    "id": "8e5a10c2-62d1-453e-87f4-923d02acaeec",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 2
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T17:47:13.641+00:00"
+  },
+  {
+    "id": "37744d18-75f1-4e0c-aaea-395dc71541c2",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 2
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-25T17:47:34.28+00:00"
+  },
+  {
+    "id": "86c47acc-a3b6-459b-8aeb-450c311fcb93",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 2
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-26T01:26:45.229+00:00"
+  },
+  {
+    "id": "e1431b39-7cbf-457e-a2c8-e379dc5e0c0d",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 2
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-26T01:27:07.282+00:00"
+  },
+  {
+    "id": "bc47f05d-93c1-4c92-806d-968ae524972a",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "02d023cb-59c4-42a8-9952-227fe7280174",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 8
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-26T12:07:04.008+00:00"
+  },
+  {
+    "id": "bfd9645b-9a16-4447-85f6-2c94a679795b",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "a463e750-c61c-493e-86ad-270aa2d0ca63",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T04:17:51.489+00:00"
+  },
+  {
+    "id": "a36c0e28-102b-4f1e-967f-6ed42faf9f0f",
+    "actor_user_id": null,
+    "actor_role": "ADMIN",
+    "action": "SCORE_EDIT_BATCH",
+    "entity_type": "class",
+    "entity_id": "a463e750-c61c-493e-86ad-270aa2d0ca63",
+    "old_value": null,
+    "new_value": {
+      "reason": "Score Edit Batch",
+      "studentCount": 1
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T04:18:08.648+00:00"
+  },
+  {
+    "id": "176ecb11-6f01-425b-a792-c03c45a82a6c",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "4df43f93-048d-426b-a86a-0aab33912329",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:42.341+00:00"
+  },
+  {
+    "id": "2afdf2af-a729-4667-b37b-51e94cd21797",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b0fce8b7-37c4-41c0-93b9-f3bab8142c83",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:44.039+00:00"
+  },
+  {
+    "id": "9687171c-2254-4961-935a-52b59935744c",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "3e8e4a9c-8d25-4318-b9c6-2d629d0d70b8",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:33.296+00:00"
+  },
+  {
+    "id": "46042e24-4688-45c1-8e5d-03677055aeb0",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "bae52c8d-3456-4334-8f7a-7ba3c268c642",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:42.81+00:00"
+  },
+  {
+    "id": "438cb6ed-2a06-49a6-978f-efe353bd1bff",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "eca2a6ae-57b0-4d83-854f-32a9b13ca9ce",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:46.439+00:00"
+  },
+  {
+    "id": "dba580e5-ec37-4bbb-b58a-49015d80e3f7",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "d8fc0882-cc75-4aa9-ae46-7a74615b0243",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:34.437+00:00"
+  },
+  {
+    "id": "1d8460fe-7d42-4ea6-b98c-367ff0532043",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "240b1078-79f8-4158-9298-ffde0addb2e6",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:43.18+00:00"
+  },
+  {
+    "id": "7a98fed8-ce3a-404f-9ec9-66bdf53c751d",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "3e8e4a9c-8d25-4318-b9c6-2d629d0d70b8",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:43.604+00:00"
+  },
+  {
+    "id": "d91a6a3a-1941-4eba-bbd3-b030b33a8b0a",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "240b1078-79f8-4158-9298-ffde0addb2e6",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:32.866+00:00"
+  },
+  {
+    "id": "2f13690d-4f84-45e5-b3df-614e2f8bfbc3",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:44.505+00:00"
+  },
+  {
+    "id": "9850b54c-1fbc-4c92-b5c4-2ccbf288a48d",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "d8fc0882-cc75-4aa9-ae46-7a74615b0243",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:44.911+00:00"
+  },
+  {
+    "id": "982f12cd-6b49-4755-b4a9-97909020ee3f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "60b73aba-b99c-4227-9615-b8e296538d5a",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:34.843+00:00"
+  },
+  {
+    "id": "710c4262-0d06-4c8a-bb0d-cbe893c76da8",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "60b73aba-b99c-4227-9615-b8e296538d5a",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:45.313+00:00"
+  },
+  {
+    "id": "30827b79-7a74-4a30-b605-394818ffadf7",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "8422cae8-7fe5-45c4-b596-ec6f7bdb7f3c",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:35.163+00:00"
+  },
+  {
+    "id": "f0d70e9f-e617-49f5-beb7-9ebed1565aa1",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "8422cae8-7fe5-45c4-b596-ec6f7bdb7f3c",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:45.67+00:00"
+  },
+  {
+    "id": "f0094316-995b-4ceb-9a1e-15220ba827eb",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "4df43f93-048d-426b-a86a-0aab33912329",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:32.028+00:00"
+  },
+  {
+    "id": "c486721e-816a-43ff-9a68-c831134d5aac",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b0fce8b7-37c4-41c0-93b9-f3bab8142c83",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:33.621+00:00"
+  },
+  {
+    "id": "8c92bd59-2a95-4476-b579-f37337830103",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "63f0c1af-720e-4ff8-8e27-409b3b9eaaf7",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:16:46.06+00:00"
+  },
+  {
+    "id": "05037c6d-accd-4670-9531-3e32177ddcc5",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "bae52c8d-3456-4334-8f7a-7ba3c268c642",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:32.473+00:00"
+  },
+  {
+    "id": "bf0c1b75-220e-4a2c-a6aa-cadbbcc9133a",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e",
+    "old_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_number": 3
+    },
+    "new_value": {
+      "level_id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
+      "level_name": "Alumni",
+      "level_number": 99
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T15:17:33.939+00:00"
+  },
+  {
+    "id": "a31c8603-add5-460f-bcd4-b5fb78693e29",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "2f5515df-7573-4910-b45a-35e6dca53806",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:06.294+00:00"
+  },
+  {
+    "id": "c1d6bf46-df22-42a6-b5a3-d40b2df8dc50",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "5a13275c-be72-41e4-9a3d-b19482c4237c",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:06.75+00:00"
+  },
+  {
     "id": "15ea26a3-6ab8-4a40-aeff-01fe32247e26",
     "actor_user_id": "a5e9451f-9bb5-493c-8c2d-27dbdcbb5a6e",
     "actor_role": "student",
@@ -930,6 +5278,66 @@
     "created_at": "2026-11-08T23:31:41.276+00:00"
   },
   {
+    "id": "5de71c01-a9f4-4ac0-b6ba-74eedb0c5226",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "9b2ac2ed-d84c-40f9-bb33-3aae35719a66",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:07.152+00:00"
+  },
+  {
+    "id": "6ecf8242-2cea-4ec5-9949-806603a5a8f5",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "b99abd8f-3032-445c-8214-60a17b8f812e",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:07.516+00:00"
+  },
+  {
+    "id": "2da6150f-6353-4e4b-9b6c-cf1ed176b37f",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "05e9bea0-1f82-457a-9ce9-e9964955966c",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:08.004+00:00"
+  },
+  {
     "id": "453d54b0-8c92-46c7-b151-d2cf71530668",
     "actor_user_id": "d8fc0882-cc75-4aa9-ae46-7a74615b0243",
     "actor_role": "student",
@@ -945,6 +5353,152 @@
     "ip_address": null,
     "user_agent": null,
     "created_at": "2026-11-10T09:01:55.677+00:00"
+  },
+  {
+    "id": "997439b7-8717-4ab0-b990-183a9e91b2f9",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "2274e763-680c-4374-b7cd-5ce4d436f66c",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:08.361+00:00"
+  },
+  {
+    "id": "0c4e3476-e44b-4c3f-a139-58845ce5355d",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "a18e3d00-1dd3-4667-a384-d70da9c29ee8",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:08.805+00:00"
+  },
+  {
+    "id": "7fa623d3-7a18-4428-aba2-739832cc46e1",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "fe1731c8-e000-49e7-8327-682ca74dd8c1",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T19:58:09.196+00:00"
+  },
+  {
+    "id": "cb79bc8d-44b6-4c03-b162-59f174644040",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "STUDENT_BATCH_TRANSFER",
+    "entity_type": "students",
+    "entity_id": "e5ee30b7-3e3a-4dab-867c-68058e39c416",
+    "old_value": {
+      "batch_id": "3b697c66-da5d-4a68-b823-ba3d06353852",
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555"
+    },
+    "new_value": {
+      "batch_id": "a4ce15e5-32d0-4745-9b99-3004c75ba806",
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "is_active": true,
+      "is_repeat": true,
+      "program_status": "ACTIVE",
+      "inherited_level": true,
+      "original_batch_id": "3b697c66-da5d-4a68-b823-ba3d06353852"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-29T22:37:18.605+00:00"
+  },
+  {
+    "id": "d35cc806-13af-43ab-b867-4ca8a8c8eb21",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "af87633a-5fcf-407b-87cd-129a11951998",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-30T02:36:40.512+00:00"
+  },
+  {
+    "id": "9320be56-fefc-410a-831d-f648f9ce6a70",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "af87633a-5fcf-407b-87cd-129a11951998",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-30T02:36:41.887+00:00"
+  },
+  {
+    "id": "80bf852a-eed9-4a63-aee0-0281e507ec29",
+    "actor_user_id": null,
+    "actor_role": "admin",
+    "action": "LEVEL_PROMOTION",
+    "entity_type": "students",
+    "entity_id": "af87633a-5fcf-407b-87cd-129a11951998",
+    "old_value": {
+      "level_id": "9936683a-5b4a-4796-bb5d-a7fd8ecf0b71",
+      "level_number": 2
+    },
+    "new_value": {
+      "level_id": "51589e1a-d96e-496e-92a3-d9d350483555",
+      "level_name": "3rd Level",
+      "level_number": 3,
+      "program_status": "ACTIVE"
+    },
+    "ip_address": null,
+    "user_agent": null,
+    "created_at": "2026-12-30T02:36:41.89+00:00"
   },
   {
     "id": "61151888-af3c-43ab-8e2e-491461dd01db",

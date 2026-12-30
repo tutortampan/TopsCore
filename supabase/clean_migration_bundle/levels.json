@@ -22,9 +22,16 @@
   },
   {
     "id": "b70a0ea2-785d-4291-9adf-a4cbd7a2c9a2",
-    "level_number": 0,
+    "level_number": 99,
     "name": "Alumni",
-    "description": "Completed",
+    "description": "Graduated Alumni (Level X)",
     "created_at": "2026-09-25T18:44:51.709+00:00"
+  },
+  {
+    "id": "0e1c49fb-d8a8-4fd5-a239-a50466875c23",
+    "level_number": 0,
+    "name": "Non-Level",
+    "description": "Program / Kelas tanpa jenjang (Unleveled)",
+    "created_at": "2026-11-19T03:27:42.665085+00:00"
   }
 ]

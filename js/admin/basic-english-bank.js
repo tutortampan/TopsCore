@@ -1,5 +1,5 @@
-import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
-import { escapeHtml } from '../app.js?v=20261106_v160';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { escapeHtml } from '../app.js?v=20261230_v726';
 
 /**
  * Canonical 1st Basic English Questions Bank (100 Core + 2 Bonus Round).
@@ -299,7 +299,7 @@ export async function syncBasicEnglishExamToDb({
     is_dynamic_shell: false
   };
 
-  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20261125_v688');
+  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20261230_v726');
   const recordData = {
     institution_id: institutionId || existing?.institution_id || null,
     program_id: programId || existing?.program_id || null,

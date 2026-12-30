@@ -23,12 +23,26 @@ jobs:
     - name: Install Dependencies
       run: npm ci
 
-    - name: Validate JavaScript Syntax (All 40 Modules)
-      run: node scripts/check_all_js_syntax.cjs
+    - name: Validate JavaScript Syntax (In-Process AST Engine)
+      run: node --no-warnings --experimental-vm-modules scripts/check_all_js_syntax.mjs
+
+    - name: Lint JavaScript for Undefined Symbols (ESLint)
+      run: npx eslint js/ sw.js --rule "no-undef:error" --quiet
 
     - name: Validate Service Worker Cache Manifest
       run: node scripts/generate_sw_manifest.mjs
 
+    - name: Verify Version Sync & ES Module Singletons (Strict)
+      run: node scripts/check_versions.mjs --strict
+
+    - name: Verify Zero-Egress & Production Parity Guard
+      run: node scripts/check_zero_egress.mjs
+
+    - name: Lint Root HTML Files
+      run: npm run lint:html
+
+    - name: Verify Workspace Hygiene
+      run: node scripts/check_workspace_hygiene.mjs
+
     - name: Run Student Dashboard Exam Parity Suite
       run: node scripts/test_student_dashboard_exam_parity.mjs
-

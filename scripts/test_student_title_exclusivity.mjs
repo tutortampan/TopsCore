@@ -111,9 +111,9 @@ console.log('\n▶ Pillar 5: Auditing SSOT Governance codification...');
 
 // 5.1 AGENTS.md
 const agentsContent = fs.readFileSync('AGENTS.md', 'utf8');
-assert(agentsContent.includes('## 2.23 Standard Student Name (`studentName`) & Identity Presentation Titles (`Mr.` / `Miss`)') || agentsContent.includes('## 2.23 Standard Student Name (`studentName`) & Dashboard/Result Title (`Mr.` / `Miss`)'),
+assert(agentsContent.includes('2.23 Standard Student Name (`studentName`)'),
   'AGENTS.md must define Rule 2.23');
-assert(agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the approved identity presentation screens') || agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the Student Dashboard and Result Page'),
+assert(agentsContent.includes('DO NOT prepend `Mr.`/`Miss` outside `.person-bento-card`') || agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the approved identity presentation screens'),
   'AGENTS.md Section 5.2 must contain prohibition');
 console.log('  ✅ [PASS] AGENTS.md §2.23 & §5.2 authoritatively codified');
 

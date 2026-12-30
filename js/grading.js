@@ -1,6 +1,6 @@
 // TOPS CORE — Authoritative Centralized Grading & Vocabulary Engine
 // Phases 9, 10, 11, 15, 16
-import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js';
+import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js?v=20261230_v726';
 export { evaluateMonologueAnswer, evaluateMonologueAttempt };
 
 /**
@@ -1405,7 +1405,7 @@ export const GRADE_PALETTE = {
     symbol: 'F',
     label: 'Forgiven',
     predicate: 'Forgiven',
-    color: TOPSCORE_COLORS.E, // Merah seperti Grade E (#FF0000)
+    color: TOPSCORE_COLORS.E, // Merah seperti Grade E (var(--grade-e))
     dark: '#cc0000',
     light: '#ff9999',
     rgb: TOPSCORE_COLORS.E_RGB,
@@ -2955,7 +2955,7 @@ export {
   calculateMainExaminerScore,
   calculateSpeakingTutorScore,
   generateStudentCertificateTranscript
-} from './admin/exam-rules-engine.js';
+} from './admin/exam-rules-engine.js?v=20261230_v726';
 
 /**
  * Component-specific Certificate Predicate SSOT (per CEC LEMBAR NILAI EXAM):

@@ -1,31 +1,17 @@
 {
   "recommendations": [
     // ─── 📱 LIVE PREVIEW & BROWSER TESTING ──────────────────────────────
-    "yandeu.five-server",                  // Five Server — Instant Live Server (5-portal auto-open via fiveserver.config.cjs)
+    "yandeu.five-server",                  // Five Server — Instant Live Server (fiveserver.config.cjs)
     "ms-playwright.playwright",            // Playwright Test — Automated E2E & mobile viewport verification
 
-    // ─── 🎨 HTML, CSS & VISUAL ACCURACY ────────────────────────────────
-    "HTMLHint.vscode-htmlhint",            // HTMLHint — Real-time HTML validation using workspace .htmlhintrc
-    "zignd.html-css-class-completion",     // IntelliSense for CSS class names in HTML
-    "pranaygp.vscode-css-peek",            // CSS Peek — Jump to CSS definitions directly from HTML classes/IDs
-    "naumovs.color-highlight",             // Color Highlight — Inline color previews for hex/rgb (TopsCore grade tokens)
-
-    // ─── ⚡ PRODUCTIVITY & CODE HYGIENE ─────────────────────────────────
-    "christian-kohler.path-intellisense",  // Path Intellisense — Autocompletes filenames for assets, scripts, and styles
-    "mikestead.dotenv",                    // DotENV — Syntax highlighting & env variable support for .env files
-    "streetsidesoftware.code-spell-checker", // Code Spell Checker — Enforces typo-free 100% English UI & identifiers
-
-    // ─── 🛡️ CODE QUALITY & RUNTIME SAFETY ──────────────────────────────
+    // ─── 🛡️ AUTOMATED AI BUG-CATCHING (LINTERS & DIAGNOSTICS) ───────────
     "usernamehw.errorlens",                // Error Lens — Instant inline error & warning highlighting
-    "dbaeumer.vscode-eslint",              // ESLint — Integrates ESLint for JavaScript quality checks
-    "esbenp.prettier-vscode",              // Prettier — Code formatter for consistent clean formatting
-    "denoland.vscode-deno",                // Deno — Language server for Supabase Edge Functions (isolated in supabase/functions)
+    "dbaeumer.vscode-eslint",              // ESLint — Catches JS bugs (e.g. undefined vars) via eslint.config.js
+    "HTMLHint.vscode-htmlhint",            // HTMLHint — Validates HTML via .htmlhintrc
+    "denoland.vscode-deno",                // Deno — Diagnostics for Supabase Edge Functions (supabase/functions)
 
-    // ─── 🔍 VERSION CONTROL & TRACEABILITY ──────────────────────────────
-    "eamodio.gitlens",                     // GitLens — Visual file history & line blame (optional; disable if RAM-constrained)
-
-    // ─── 🤖 AI PAIR PROGRAMMING & DOCS ─────────────────────────────────
-    "kanezal.better-antigravity",          // Better Antigravity — Community-driven fixes and optimizations for Antigravity IDE
-    "bierner.markdown-mermaid"             // Markdown Mermaid — Renders Mermaid architecture diagrams in preview
+    // ─── 🤖 AI WORKFLOW & DOCS ──────────────────────────────────────────
+    "kanezal.better-antigravity",          // Better Antigravity — Antigravity IDE UX fixes & improvements
+    "tomoki1207.pdf"                       // PDF Viewer — View generated reports/vault PDFs directly in IDE
   ]
 }

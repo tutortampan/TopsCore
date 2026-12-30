@@ -15,9 +15,13 @@
 
 ## 3. Universal Card / Modal / Popup Geometry
 - **Title Area (`40px`)**: Tanpa ikon → teks **center**; dengan ikon → teks **kiri** + ikon **kanan** (`.custom-confirm-header-icon:empty { display: none; }`).
-- **CTA Footer (`50px`)**: `height: 50px; padding: 0 10px; gap: 10px;` dengan tombol **`30px`** (`10px + 30px + 10px`). Borderless Claymorphism (tanpa rim putih `rgba(255,255,255,0.16)`).
+- **CTA Footer (`60px`)**: `height: 60px; padding: 0 10px; gap: 10px;` dengan tombol **`40px`** (`10px + 40px + 10px`). Borderless Claymorphism (tanpa rim putih `rgba(255,255,255,0.16)`).
   - **1 tombol** → center.
   - **2+ tombol** → edge-to-edge (`space-between`).
+- **Mandatory Student Exit / Back Confirmation (Zero Accidental Exit)**:
+  - Setiap tombol keluar interaktif siswa — **Log Out**, **Exit Class** di Lobby (`#btn-back-to-classrooms` & `#logout-btn` saat `in-classroom-detail` melalui `window.confirmExitClassroom()`), dan **`← CLASS`** di `project.html` — WAJIB menampilkan modal konfirmasi custom SSOT (`40px` dark header + ikon kanan, body putih clay, `60px` dark footer, tombol `40px` merah **`CANCEL`** kiri & hijau aksi kanan; **dilarang** memakai `confirm()` bawaan browser).
+  - Navigasi programatis (mis. redirect internal atau `window.showLobbyScheduleHome(false)`) tetap langsung tanpa popup.
+  - Selama ujian aktif `test.html`, **tidak ada** tombol `← CLASS` (hanya `#btn-giveup-flag` untuk submit; tombol `Return to Dashboard` / `CLOSE` khusus layar error/prasyarat).
 
 ## 4. Bottom Dock 3-Segment E/C/A & Gate Polarity
 - **3-Segment Straight-Cut Capsule**: Outer `border-radius: 10px; overflow: hidden;`, segmen dalam **`border-radius: 0`** dengan garis vertikal tipis `1px`.
@@ -29,7 +33,7 @@
 ## 5. Test & Result Exact Standards
 - **Test Header Photo (`test.html`)**: Rasio **`3:4`** (`90×120px`, `object-position: top center`).
 - **Session / Test Locked**: Dilarang tampilkan kartu locked — langsung `window.location.replace(window._scopedLobbyUrl || withInstQuery('lobby.html'))`.
-- **Anti-Cheat `WARNING!` (Option B)**: Header `40px` flashing merah, teks **`STRIKE X / 10`** (tanpa `{` atau `}`), lingkaran putih clay `140×140px` dengan ring flashing merah `8px` dan countdown `64px`, label `SECONDS TO AUTO-SUBMIT` `#141414`, footer `50px`.
-- **`PREREQUISITE INCOMPLETE`**: Header `40px` kuning Grade C (`var(--grade-c)`), footer `50px`.
+- **Anti-Cheat `WARNING!` (Option B)**: Header `40px` flashing merah, teks **`STRIKE X / 10`** (tanpa `{` atau `}`), lingkaran putih clay `140×140px` dengan ring flashing merah `8px` dan countdown `64px`, label `SECONDS TO AUTO-SUBMIT` `#141414`, footer `60px` dengan tombol `40px`.
+- **`PREREQUISITE INCOMPLETE`**: Header `40px` kuning Grade C (`var(--grade-c)`), footer `60px` dengan tombol `40px`.
 - **`ANALYZING YOUR ANSWERS`**: Margin viewport `20px`, header gelap `40px`, spinner CSS putih pada baris aktif.
 - **Result Unified Score Bar (`result.html`)**: Ketiga elemen (`#result-percentage`, `#result-predicate-text`, `#result-grade-val`) WAJIB seragam **`20px`** (`#result-score-box` `100px` | `#result-motivation-msg` `flex: 1; opacity: 1 !important;` | `#result-grade-box` `70px`, `padding: 0 10px`).

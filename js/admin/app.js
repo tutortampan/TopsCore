@@ -1,4 +1,4 @@
-import { DataGrid } from './datagrid.js?v=20261229_v457';
+import { DataGrid } from './datagrid.js?v=20261230_v726';
 import {
   escapeHtml,
   escHtml,
@@ -14,8 +14,9 @@ import {
   isWeeklyExam,
   computeMilestoneExamMastery,
   applyInstitutionTheme
-} from '../app.js?v=20261106_v160';
-import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites } from '../grading.js?v=20261207_v710';
+} from '../app.js?v=20261230_v726';
+import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites, getClassSvgIcon, getCertificatePredicateColor, formatTestDisplay } from '../grading.js?v=20261230_v726';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20261230_v726';
 import {
   fetchClassTestSettings,
   updateTestPassingScore,
@@ -27,9 +28,10 @@ import {
   calculateAutoDurationMinutes,
   getLastAdminSyncTs,
   setLastAdminSyncTs
-} from '../api.js?v=20261125_v688';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { renderEnglishArea } from './english-area.js?v=20261229_v450';
+} from '../api.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { renderEnglishArea } from './english-area.js?v=20261230_v726';
+import { renderDriveSheets } from './drive-sheets.js?v=20261230_v726';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -415,6 +417,116 @@ export function setBottomInfobar(leftHtml = '', rightHtml = '', centerHtml = '')
   `;
 }
 window.setBottomInfobar = setBottomInfobar;
+
+// =========================================================
+// UNIVERSAL ADMIN CONFIRM / PROMPT MODALS (ui-invariants §1.5.1–§1.5.4)
+// Replaces all native browser confirm()/prompt() dialogs across Admin Workstation.
+// =========================================================
+export function showAdminConfirm({
+  title = 'CONFIRM ACTION',
+  message = 'Are you sure you want to continue?',
+  confirmText = 'CONFIRM',
+  cancelText = 'CANCEL',
+  danger = false
+} = {}) {
+  return new Promise((resolve) => {
+    document.getElementById('tc-admin-confirm-modal')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'tc-admin-confirm-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:20px;';
+    const headerBg = danger ? 'var(--grade-e)' : 'var(--hdr-dark)';
+    const confirmBg = danger ? 'var(--grade-e)' : 'var(--grade-a)';
+    const safeMsg = escapeHtml(String(message || '')).replace(/\\n/g, '\n').replace(/\n/g, '<br>');
+    overlay.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="width:100%;max-width:460px;border-radius:10px;overflow:hidden;background:var(--admin-surface-card);color:var(--admin-text-main);box-shadow:0 20px 50px rgba(15,23,42,0.35);display:flex;flex-direction:column;border:none;font-family:var(--font-sans,'Inter',sans-serif);">
+        <div style="height:40px;min-height:40px;max-height:40px;padding:0 20px;background:${headerBg};color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+          <span style="font-size:16px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;text-align:left;white-space:nowrap;">${escapeHtml(title)}</span>
+          ${getSvgIcon(danger ? 'alert-triangle' : 'info', 16)}
+        </div>
+        <div style="padding:20px;font-size:12px;font-weight:var(--fw-body);line-height:1.5;color:var(--admin-text-main);text-align:left;max-height:60vh;overflow-y:auto;">${safeMsg}</div>
+        <div style="height:60px;min-height:60px;max-height:60px;padding:0 10px;background:var(--admin-surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+          <button type="button" id="tc-ac-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e);color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;white-space:nowrap;">${escapeHtml(cancelText)}</button>
+          <button type="button" id="tc-ac-ok" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:${confirmBg};color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;white-space:nowrap;">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    let done = false;
+    const finish = (val) => {
+      if (done) return;
+      done = true;
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      else if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) finish(false); });
+    overlay.querySelector('#tc-ac-cancel').onclick = () => finish(false);
+    overlay.querySelector('#tc-ac-ok').onclick = () => finish(true);
+    overlay.querySelector('#tc-ac-ok')?.focus();
+  });
+}
+
+export function showAdminPrompt({
+  title = 'ENTER VALUE',
+  message = '',
+  defaultValue = '',
+  placeholder = '',
+  confirmText = 'CONFIRM',
+  cancelText = 'CANCEL'
+} = {}) {
+  return new Promise((resolve) => {
+    document.getElementById('tc-admin-prompt-modal')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'tc-admin-prompt-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:20px;';
+    const safeMsg = message ? `<div style="font-size:12px;font-weight:var(--fw-body);line-height:1.5;color:var(--admin-text-muted);text-align:left;margin-bottom:10px;">${escapeHtml(String(message)).replace(/\\n/g, '\n').replace(/\n/g, '<br>')}</div>` : '';
+    overlay.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="width:100%;max-width:460px;border-radius:10px;overflow:hidden;background:var(--admin-surface-card);color:var(--admin-text-main);box-shadow:0 20px 50px rgba(15,23,42,0.35);display:flex;flex-direction:column;border:none;font-family:var(--font-sans,'Inter',sans-serif);">
+        <div style="height:40px;min-height:40px;max-height:40px;padding:0 20px;background:var(--hdr-dark);color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+          <span style="font-size:16px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;text-align:left;white-space:nowrap;">${escapeHtml(title)}</span>
+          ${getSvgIcon('edit', 16)}
+        </div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:0;max-height:60vh;overflow-y:auto;">
+          ${safeMsg}
+          <input id="tc-ap-input" type="text" value="${escapeHtml(String(defaultValue ?? ''))}" placeholder="${escapeHtml(placeholder)}" style="width:100%;height:40px;min-height:40px;padding:0 10px;border-radius:10px;border:none;background:var(--admin-surface-subtle);color:var(--admin-text-main);font-size:12px;font-weight:var(--fw-body);outline:none;box-sizing:border-box;box-shadow:inset 0 2px 4px rgba(15,23,42,0.08);" />
+        </div>
+        <div style="height:60px;min-height:60px;max-height:60px;padding:0 10px;background:var(--admin-surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+          <button type="button" id="tc-ap-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e);color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;white-space:nowrap;">${escapeHtml(cancelText)}</button>
+          <button type="button" id="tc-ap-ok" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a);color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;white-space:nowrap;">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const inp = overlay.querySelector('#tc-ap-input');
+    let done = false;
+    const finish = (val) => {
+      if (done) return;
+      done = true;
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); finish(null); }
+      else if (e.key === 'Enter') { e.preventDefault(); finish(inp ? inp.value : ''); }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) finish(null); });
+    overlay.querySelector('#tc-ap-cancel').onclick = () => finish(null);
+    overlay.querySelector('#tc-ap-ok').onclick = () => finish(inp ? inp.value : '');
+    setTimeout(() => { inp?.focus(); inp?.select(); }, 0);
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.showAdminConfirm = showAdminConfirm;
+  window.showAdminPrompt = showAdminPrompt;
+}
 import {
   adminFetchAll,
   adminInsert,
@@ -427,27 +539,27 @@ import {
   autoSyncClassTestsForLevel,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from '../api.js?v=20261125_v688';
-import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261230_v463';
-import { openTestBuilder } from './test-builder.js?v=20261106_v160';
-import { renderResults } from './class.js?v=20261116_v572';
-import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
-import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261229_v450';
-import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261229_v451';
-import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
-import { renderModules } from './modules.js?v=20261106_v160';
-import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
-import { renderExamRules } from './exam-rules.js?v=20261202_v3';
-import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v463';
-import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261115_v528';
-import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
-import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
-import { renderDashboard } from './admin-deck.js?v=20261221_v716';
-import { openStudentFullEdit } from './student-management.js?v=20261230_v463';
-import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
-import { renderAcademicGradebook } from './academic-gradebook.js?v=20261229_v457';
+} from '../api.js?v=20261230_v726';
+import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261230_v726';
+import { openTestBuilder } from './test-builder.js?v=20261230_v726';
+import { renderResults } from './class.js?v=20261230_v726';
+import { renderClassTestSessions } from './tests-access.js?v=20261230_v726';
+import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261230_v726';
+import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261230_v726';
+import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261230_v726';
+import { renderModules } from './modules.js?v=20261230_v726';
+import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261230_v726';
+import { renderExamRules } from './exam-rules.js?v=20261230_v726';
+import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v726';
+import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261230_v726';
+import { renderCurriculum } from './curriculum-management.js?v=20261230_v726';
+import { renderClassesHub } from './classes-hub.js?v=20261230_v726';
+import { renderDashboard } from './admin-deck.js?v=20261230_v726';
+import { openStudentFullEdit } from './student-management.js?v=20261230_v726';
+import { renderStudentsRegistration } from './student-registration.js?v=20261230_v726';
+import { renderAcademicGradebook } from './academic-gradebook.js?v=20261230_v726';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -479,6 +591,7 @@ if (typeof window !== 'undefined') {
       Classes: 'Curriculum & Classes', classes: 'Classes', class_instances: 'Class Instances', levels: 'Levels', topics: 'Topics', questions: 'Question Bank', vocab_vault: 'Vocabulary Vault', modules: 'Modules (Core Engines)', 'import-questions': 'Import Questions', 'export-questions': 'Export Questions',
       tests: 'Test Analytics', 'test-access': 'Test Access', assignments: 'Assignments & Rosters', results: 'Test Results', recalibrator: 'Test Engine Recalibration', question_types: 'Validation Dictionary',
       audit: 'Activity & Audit Logs', settings: 'Site Settings & Cost Guard', recycle: 'Recycle Bin', health: 'Data Health & Connectivity',
+      'drive-sheets': 'Drive & Sheets',
       'class-panel': 'Class Panel'
     };
 
@@ -491,7 +604,7 @@ if (typeof window !== 'undefined') {
       Classes: 'CLASS', classes: 'CLASS', class_instances: 'CLASS', levels: 'CLASS', topics: 'CLASS', questions: 'CLASS', question_types: 'CLASS', 'import-questions': 'CLASS', 'export-questions': 'CLASS',
       tests: 'CLASS', 'test-access': 'CLASS', assignments: 'CLASS', results: 'CLASS', import_ai_tests: 'CLASS',
       'class-panel': 'CLASS', 'class-hub': 'CLASS',
-      audit: 'DATA', settings: 'DATA', recycle: 'DATA', health: 'DATA', recalibrator: 'DATA', modules: 'DATA', vocab_vault: 'DATA'
+      audit: 'DATA', settings: 'DATA', recycle: 'DATA', health: 'DATA', recalibrator: 'DATA', modules: 'DATA', vocab_vault: 'DATA', 'drive-sheets': 'DATA'
     };
 
     // Section alias map to guarantee 100% backward compatibility & resilient routing
@@ -792,11 +905,15 @@ if (typeof window !== 'undefined') {
       if (e.key === 'Enter') document.getElementById('admin-login-btn')?.click();
     });
 
-    document.getElementById('admin-logout-btn')?.addEventListener('click', () => {
+    document.getElementById('admin-logout-btn')?.addEventListener('click', async () => {
       if (window.isProfileDirty) {
-        if (!confirm('You have unsaved changes. Are you sure you want to logout?')) {
-          return;
-        }
+        const ok = await showAdminConfirm({
+          title: 'UNSAVED CHANGES',
+          message: 'You have unsaved changes. Are you sure you want to logout?',
+          confirmText: 'LOGOUT',
+          danger: true
+        });
+        if (!ok) return;
       }
       clearAdminSession();
       document.body.classList.remove('role-tutor');
@@ -927,7 +1044,7 @@ if (typeof window !== 'undefined') {
       if (tenant === 'TOP' && CEC_ONLY_SECTIONS.has(sec)) return false;
       return Boolean(
         sectionTitles[sec]
-        || ['students', 'class-hub', 'settings', 'vocab_vault', 'classes-hub', 'classes',
+        || ['students', 'class-hub', 'settings', 'vocab_vault', 'drive-sheets', 'classes-hub', 'classes',
             'institutions', 'modules', 'organization', 'board', 'curriculum',
             'dashboard', 'alumni', 'english-area',
             'student-registration', 'tests'].includes(sec)
@@ -1124,9 +1241,9 @@ if (typeof window !== 'undefined') {
                 return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:${isActive ? '#6b21a8' : 'var(--tier-surface,#f2f2f2)'};color:${isActive ? '#ffffff' : '#141414'};font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
-            <div style="height:50px;padding:0 10px;background:var(--tier-inset,#eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLOSE</button>
-              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--tier-card,#ffffff);color:#141414;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.14);">CLEAR</button>
+            <div style="height:60px;padding:0 10px;background:var(--tier-inset,#eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <button type="button" id="anp-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLOSE</button>
+              <button type="button" id="anp-clear" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--tier-card,#ffffff);color:#141414;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.14);">CLEAR</button>
             </div>
           </div>
         `;
@@ -2638,7 +2755,7 @@ if (typeof window !== 'undefined') {
 
         // Fetch dynamic test system settings for this class (target repetitions & pass threshold)
         const classTestSettings = (typeof fetchClassTestSettings === 'function')
-          ? await fetchClassTestSettings(classId || cid).catch(() => ({ taskRepetitions: 3, taskMinScore: 60, examMinScore: 60 }))
+          ? await fetchClassTestSettings(classId).catch(() => ({ taskRepetitions: 3, taskMinScore: 60, examMinScore: 60 }))
           : { taskRepetitions: 3, taskMinScore: 60, examMinScore: 60 };
         const targetReps = Math.max(1, Number(classTestSettings?.taskRepetitions) || 3);
         // Per-component repetition target (Words or Phrases individually — dynamic from class settings)
@@ -3367,7 +3484,7 @@ if (typeof window !== 'undefined') {
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
             const speechReevalBtnHtml = isStorytellingClass
-              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: var(--quad-c); transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
+              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border: 1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); color: var(--quad-c); transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
               : '';
 
             const rightHtml = `
@@ -3398,7 +3515,7 @@ if (typeof window !== 'undefined') {
                 ${isEditOn ? '<span class="badge" style="background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.18); color:var(--quad-c); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); font-size: 12px; font-weight:var(--fw-strong);">EDIT MODE</span>' : ''}
               </div>
             `;
-            const safeClsId = escapeHtml(classId || cid || '');
+            const safeClsId = escapeHtml(classId || '');
             const safeClsName = escapeHtml(className || currentClass?.name || '').replace(/'/g, "\\'");
             const editToggleBtn = `<button type="button" class="btn btn-sm" id="btn-class-tests-toggle-edit" onclick="window.toggleClassTestsEditMode()" style="${editBtnStyle}" title="Toggle Master Edit Mode (Inline Table Editing &amp; Delete)">${editBtnLabel}</button>`;
             const testBuilderBtn = `<button type="button" class="btn btn-secondary btn-sm" id="btn-class-hub-test-builder" onclick="window.handleOpenClassTestBuilder('${safeClsId}', '${safeClsName}')" style="${neutralGhostStyle}" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">${getSvgIcon('plus', 14)} Test Builder</button>`;
@@ -4408,7 +4525,7 @@ if (typeof window !== 'undefined') {
                     return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:10px; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'}; padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="published" ${isPub ? 'selected' : ''} style="color:#eeeeee; background:var(--hdr-dark);">Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''} style="color:var(--grade-c); background:var(--hdr-dark);">Draft</option>
-                      <option value="delete" style="color:var(--grade-e, #ff0000); background:var(--hdr-dark); font-weight:var(--fw-strong);">Delete</option>
+                      <option value="delete" style="color:var(--grade-e, #ef4444); background:var(--hdr-dark); font-weight:var(--fw-strong);">Delete</option>
                     </select>`;
                   }
                   const displayStatus = st.charAt(0).toUpperCase() + st.slice(1);
@@ -4440,7 +4557,7 @@ if (typeof window !== 'undefined') {
           document.getElementById('btn-sync-class-tests')?.addEventListener('click', async () => {
             const btn = document.getElementById('btn-sync-class-tests');
             if (!btn) return;
-            const targetClassId = classId || cid;
+            const targetClassId = classId;
             if (!targetClassId) {
               if (window.showToast) window.showToast('Class ID not found.', 'error');
               return;
@@ -4452,7 +4569,7 @@ if (typeof window !== 'undefined') {
               btn.disabled = true;
               if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261125_v688');
+              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261230_v726');
               if (window._classHubCache) delete window._classHubCache[targetClassId];
               clearAdminCache();
               clearApiCache();
@@ -4484,7 +4601,7 @@ if (typeof window !== 'undefined') {
           // Open Storytelling System Wizard
           document.getElementById('btn-open-storytelling-system')?.addEventListener('click', async () => {
             try {
-              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20261216_v1');
+              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20261230_v726');
               await openStorytellingSystemModal({
                 classId,
                 className: currentClass?.name || 'Storytelling Class',
@@ -4502,7 +4619,7 @@ if (typeof window !== 'undefined') {
           // Open Generator & Curriculum Settings Wizard
           document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
             try {
-              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261106_v140');
+              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261230_v726');
               await openAutoGenerateModal({
                 explicitClassId: classId,
                 onComplete: () => {
@@ -5194,7 +5311,7 @@ if (typeof window !== 'undefined') {
                   clearAdminCache('attempts');
                   clearAdminCache('tests');
                 }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
+                const curClassId = (window._selectedClassId || window._currentClassHubContext?.classId);
                 if (window._classHubCache && curClassId) {
                   delete window._classHubCache[curClassId];
                 }
@@ -5267,7 +5384,7 @@ if (typeof window !== 'undefined') {
                   clearAdminCache('attempts');
                   clearAdminCache('tests');
                 }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
+                const curClassId = (window._selectedClassId || window._currentClassHubContext?.classId);
                 if (window._classHubCache && curClassId) {
                   delete window._classHubCache[curClassId];
                 }
@@ -6060,7 +6177,7 @@ if (typeof window !== 'undefined') {
                       }
                       const isPeerTaskReached = batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id);
                       if (isPeerTaskReached) {
-                        return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): Not submitted yet (Class-Peer Baseline 0) · Click to open Theme ${tc}, double-click to edit">0</span>`;
+                        return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): Not submitted yet (Class-Peer Baseline 0) · Click to open Theme ${tc}, double-click to edit">0</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="Click to open Theme ${tc}, double-click to edit">—</span>`;
                     }
@@ -6094,7 +6211,7 @@ if (typeof window !== 'undefined') {
                         const att = row.asmScores?.[task.id];
                         if (!att || (att.score == null && att.percentage == null)) {
                           if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                            return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                            return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                           }
                           return `<span style="color:#64748b; font-size:12px;">—</span>`;
                         }
@@ -6108,14 +6225,14 @@ if (typeof window !== 'undefined') {
                           ?? (cr.key === 'pronunciation' ? (rubricObj.fluency_pronunciation ?? rubricObj.fluency) : null);
                         if (rubricVal == null) {
                           if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                            return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not evaluated yet (Class-Peer Baseline 0)">0</span>`;
+                            return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not evaluated yet (Class-Peer Baseline 0)">0</span>`;
                           }
                           return `<span style="color:#64748b; font-size:12px;">—</span>`;
                         }
                         const pct = Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal));
                         const pts = Math.round(pct / 4);
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#cccccc';
-                        return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
+                        return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
                       }
                     });
                   });
@@ -6154,7 +6271,7 @@ if (typeof window !== 'undefined') {
                         return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}</span>`;
                       }
                       if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                        return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} Points: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                        return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} Points: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px;">—</span>`;
                     }
@@ -6175,7 +6292,7 @@ if (typeof window !== 'undefined') {
                       const att = row.asmScores?.[task.id];
                       if (!att || (att.score == null && att.percentage == null)) {
                         if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                          return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px;" title="${topCode} Grade: Not submitted yet (Class-Peer Baseline E)">E</span>`;
+                          return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px;" title="${topCode} Grade: Not submitted yet (Class-Peer Baseline E)">E</span>`;
                         }
                         return `<span style="color:#64748b; font-size:12px;">—</span>`;
                       }
@@ -6289,8 +6406,8 @@ if (typeof window !== 'undefined') {
                       render: (val, row) => renderSplitTopicCell(row, 'phrases')
                     });
                   } else if (isVocab && isLevel2Vocab) {
-                    // Non-split Vocab (e.g., Evnikom / TOP): 7 columns per topic showing attempt grades (★, A, B, C, D, E),
-                    // sorted from HIGHEST grade at the rightmost column (col 7) descending toward the left.
+                    // Non-split Vocab (e.g., Evnikom / TOP): N columns per topic showing attempt grades (★, A, B, C, D, E),
+                    // sorted from HIGHEST grade at the leftmost column (col 1) descending toward the right.
                     const cleanTopLabel = (topName || '').replace(/^[A-Z0-9]+(?:\s*-\s*[A-Z0-9]+)*\s*[:\-]\s*/i, '').trim() || topCode;
                     const primaryTask = matchingTasks.find(a => !(a.payload?.category === 'phrases' || /PHRASE/i.test(a.shell_code || a.title || ''))) || matchingTasks[0];
                     const taskId = primaryTask?.id || '';
@@ -6305,7 +6422,7 @@ if (typeof window !== 'undefined') {
                         className: `col-asm col-task col-theme-topic-grd-slot col-theme-topic-${tc.toLowerCase()}${isEndCol ? ' col-theme-topic-att-end super-hdr-divider' : ''}`,
                         width: '32px',
                         minWidth: '28px',
-                        headerTitle: `${cleanTopLabel} (${topCode}) — Rep #${colNum} (Highest Grade at Rightmost Col ${compTargetReps})`,
+                        headerTitle: `${cleanTopLabel} (${topCode}) — Rep #${colNum} (Highest Grade at Leftmost Col 1)`,
                         title: `${cleanTopLabel} #${colNum}`,
                         label: String(colNum),
                         shortLabel: String(colNum),
@@ -6334,14 +6451,14 @@ if (typeof window !== 'undefined') {
                           const entry = trimmed[slot];
 
                           if (!entry) {
-                            return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');" title="${escapeHtml(cleanTopLabel)} (${escapeHtml(topCode)}): No attempt">—</span>`;
+                            return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');" title="${escapeHtml(cleanTopLabel)} (${escapeHtml(topCode)}): No attempt">—</span>`;
                           }
 
                           const pct = entry.pct;
                           const gradeSym = String(entry.att?.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: taskPass }) : 'C')).trim().toUpperCase();
                           const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: taskPass }) : '#cccccc';
                           const isStar = gradeSym === '★' || gradeSym === 'S';
-                          return `<span style="color:${gradeColor}; font-size:${isStar ? '14px' : '12px'}; font-weight:var(--fw-strong); line-height:1; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');" title="${escapeHtml(cleanTopLabel)} (${escapeHtml(topCode)}): ${pct}% (Grade ${gradeSym})${entry.isWaived ? ' · Approved/Waived' : ''} — Click to inspect">${isStar ? '★' : gradeSym}</span>`;
+                          return `<span style="color:${gradeColor}; font-size:${isStar ? '14px' : '12px'}; font-weight:var(--fw-strong); line-height:1; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');" title="${escapeHtml(cleanTopLabel)} (${escapeHtml(topCode)}): ${pct}% (Grade ${gradeSym})${entry.isWaived ? ' · Approved/Waived' : ''} — Click to inspect">${isStar ? '★' : gradeSym}</span>`;
                         }
                       });
                     }
@@ -6537,7 +6654,7 @@ if (typeof window !== 'undefined') {
                                    style="width:100%;height:100%;background:transparent;border:none;outline:none;color:${inputColor};font-weight:var(--fw-strong);font-size:12px;text-align:center;border-radius:0;padding:0;">`;
                   }
 
-                  const clickAttrs = `onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', '${comp}', '${taskId}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"`;
+                  const clickAttrs = `onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', '${comp}', '${taskId}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"`;
 
                   if (att) {
                     const tPass = Number(task?.minimum_required_score) || 70;
@@ -6661,7 +6778,7 @@ if (typeof window !== 'undefined') {
 
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
+                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Attempt #${rep}: ${rawScore}/${totalQ} (${pct}% Grade ${gradeSym}) - Click to inspect all attempts, double-click to edit">
                               <span style="font-size:${isStar ? '14px' : '12px'}; font-weight:var(--fw-strong); color:${rateColor}; line-height:1;">
@@ -6676,7 +6793,7 @@ if (typeof window !== 'undefined') {
                           const rateColor = 'var(--grade-c)';
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
+                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Repetition #${rep}: Passed (Waived/Approved - 70% Grade C) - Double-click to edit">
                               <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; line-height:1;">
@@ -6694,7 +6811,7 @@ if (typeof window !== 'undefined') {
                         if (isPeerWordsReached) {
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
+                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0% Grade E) - Double-click to edit">
                               <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e); line-height:1;">E</span>
@@ -6704,7 +6821,7 @@ if (typeof window !== 'undefined') {
 
                         return `
                           <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                               onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
+                               onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                title="Topic ${topCode} Words Attempt #${rep}: Not attempted yet - Double-click to edit">
                             <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>
@@ -6779,7 +6896,7 @@ if (typeof window !== 'undefined') {
 
                             return `
                               <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
+                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Attempt #${rep}: ${rawScore}/${totalQ} (${pct}% Grade ${gradeSym}) - Click to inspect all attempts, double-click to edit">
                                 <span style="font-size:${isStar ? '14px' : '12px'}; font-weight:var(--fw-strong); color:${rateColor}; line-height:1;">
@@ -6794,7 +6911,7 @@ if (typeof window !== 'undefined') {
                             const rateColor = 'var(--grade-c)';
                             return `
                               <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
+                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Repetition #${rep}: Passed (Waived/Approved - 70% Grade C) - Double-click to edit">
                                 <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; line-height:1;">
@@ -6812,7 +6929,7 @@ if (typeof window !== 'undefined') {
                           if (isPeerPhrasesReached) {
                             return `
                               <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
+                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0% Grade E) - Double-click to edit">
                                 <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e); line-height:1;">E</span>
@@ -6822,7 +6939,7 @@ if (typeof window !== 'undefined') {
 
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
+                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(String(row.displayName || '').replace(/'/g, "\\'"))}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Phrases Attempt #${rep}: Not attempted yet - Double-click to edit">
                               <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>
@@ -6908,7 +7025,7 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ef4444); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
@@ -7080,10 +7197,13 @@ if (typeof window !== 'undefined') {
                         </span>
                       `;
                     }
+                    const isTaskCompleted = Boolean(row[`theme_${tc}_task_completed`]);
+                    const earnedTasks = row[`theme_${tc}_task_progress`] || 0;
+                    const maxTasks = row[`theme_${tc}_task_max`] || 0;
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ef4444); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
@@ -7440,7 +7560,7 @@ if (typeof window !== 'undefined') {
                       const att = row.asmScores?.[examObj.id];
                       if (!att || (att.score == null && att.percentage == null)) {
                         if (row[`theme_${tc}_baseline_zero`] || batchReachedTaskIdsMap.get(row._batchKey)?.has(examObj.id)) {
-                          return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                          return `<span style="color:var(--grade-e, #ef4444); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                         }
                         return `<span style="color:#64748b; font-size:12px;">—</span>`;
                       }
@@ -8421,7 +8541,7 @@ if (typeof window !== 'undefined') {
         }
 
         window._currentClassHubContext = {
-          classId: classId || cid,
+          classId,
           classTests,
           studentsGridData,
           allAttempts,
@@ -8536,7 +8656,7 @@ if (typeof window !== 'undefined') {
               </div>
             `;
           } catch (err) {
-            bodyEl.innerHTML = `<div style="padding:20px;color:var(--grade-e,#ff0000);font-size:14px;">Failed to load attempts: ${escapeHtml(err?.message || String(err))}</div>`;
+            bodyEl.innerHTML = `<div style="padding:20px;color:var(--grade-e,#ef4444);font-size:14px;">Failed to load attempts: ${escapeHtml(err?.message || String(err))}</div>`;
           }
         };
 
@@ -8596,7 +8716,7 @@ if (typeof window !== 'undefined') {
             const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
             const compQ = Number(holistic.completed_questions ?? entries.filter(e => String(e.answer || '').trim().length > 0).length);
             const totQ = Math.max(1, Number(holistic.total_questions ?? entries.length ?? 1));
-            if (mode !== 'dialogue' && compQ < totQ) {
+            if (!isDialogueAtt && compQ < totQ) {
               pct = Math.round(pct * (compQ / totQ));
             }
             const scorePt = pct;
@@ -8732,7 +8852,7 @@ if (typeof window !== 'undefined') {
             const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
             const compQ = Number(holistic.completed_questions ?? entries.filter(e => String(e.answer || '').trim().length > 0).length);
             const totQ = Math.max(1, Number(holistic.total_questions ?? entries.length ?? 1));
-            if (mode !== 'dialogue' && compQ < totQ) {
+            if (!isDialogueAtt && compQ < totQ) {
               pct = Math.round(pct * (compQ / totQ));
             }
             const scorePt = pct;
@@ -8776,10 +8896,10 @@ if (typeof window !== 'undefined') {
 
           // Quadrant color mapping
           const quadColors = {
-            'A': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.A) || 'var(--quad-a, #ef4444)',
-            'B': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.B) || 'var(--quad-b, #facc15)',
-            'C': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.C) || 'var(--quad-c, #22c55e)',
-            'D': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.D) || 'var(--quad-d, #a855f7)'
+            'A': (window.TOPSCORE_QUAD_COLORS && window.TOPSCORE_QUAD_COLORS.A) || 'var(--quad-a, #ef4444)',
+            'B': (window.TOPSCORE_QUAD_COLORS && window.TOPSCORE_QUAD_COLORS.B) || 'var(--quad-b, #facc15)',
+            'C': (window.TOPSCORE_QUAD_COLORS && window.TOPSCORE_QUAD_COLORS.C) || 'var(--quad-c, #22c55e)',
+            'D': (window.TOPSCORE_QUAD_COLORS && window.TOPSCORE_QUAD_COLORS.D) || 'var(--quad-d, #a855f7)'
           };
           const themeColor = quadColors[tc] || 'var(--quad-c)';
 
@@ -9010,7 +9130,7 @@ if (typeof window !== 'undefined') {
                         `;
                       }).join('') : `
                         <tr>
-                          <td colspan="7" style="padding:40px 20px; text-align:center; color:#64748b; font-style:italic;">
+                          <td colspan="7" style="padding:40px 20px; text-align:center; color:#64748b;">
                             No submitted attempts recorded yet for ${escapeHtml(studentName)} on this topic component.
                           </td>
                         </tr>
@@ -9020,9 +9140,9 @@ if (typeof window !== 'undefined') {
                 </div>
               </div>
 
-              <!-- Standardized 50px CTA Area (Centered Single Button Clay SSOT) -->
-              <div class="modal-footer cta-area" style="height:50px !important; min-height:50px !important; max-height:50px !important; border-top:none !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #111111) !important; flex-shrink:0 !important; margin:0 !important; padding:0 10px !important; gap:10px !important;">
-                <button type="button" id="btn-close-topic-attempts-modal" style="height:30px; padding:0 20px; border-radius:10px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:var(--grade-e); border:none; color:#ffffff; cursor:pointer; transition:transform 0.16s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;">
+              <!-- Standardized 60px CTA Area (Centered Single Button Clay SSOT) -->
+              <div class="modal-footer cta-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; border-top:none !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #111111) !important; flex-shrink:0 !important; margin:0 !important; padding:0 10px !important; gap:10px !important;">
+                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; line-height:40px; padding:0 20px; border-radius:10px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:var(--grade-e); border:none; color:#ffffff; cursor:pointer; transition:transform 0.16s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;">
                   CLOSE
                 </button>
               </div>
@@ -9194,7 +9314,7 @@ if (typeof window !== 'undefined') {
         document.getElementById('btn-sync-class-tests')?.addEventListener('click', async () => {
           const btn = document.getElementById('btn-sync-class-tests');
           if (!btn) return;
-          const targetClassId = classId || cid;
+          const targetClassId = classId;
           if (!targetClassId) return;
 
           try {
@@ -9203,7 +9323,7 @@ if (typeof window !== 'undefined') {
             btn.disabled = true;
             if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261125_v688');
+            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261230_v726');
             if (window._classHubCache) delete window._classHubCache[targetClassId];
             clearAdminCache();
             clearApiCache();
@@ -9234,7 +9354,7 @@ if (typeof window !== 'undefined') {
 
         document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
           try {
-            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261106_v140');
+            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261230_v726');
             await openAutoGenerateModal({
               explicitClassId: classId,
               onComplete: () => {
@@ -9484,6 +9604,7 @@ if (typeof window !== 'undefined') {
           case 'topics':
           case 'question_types':
           case 'vocab_vault':             await renderVocabularyVault(area); break;
+          case 'drive-sheets':            await renderDriveSheets(area); break;
           case 'modules':                 await renderModules(area); break;
           case 'alumni':
             window._isAlumniMainPanel = true;
@@ -9582,7 +9703,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261230_v463');
+      const sm = await import('./student-management.js?v=20261230_v726');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

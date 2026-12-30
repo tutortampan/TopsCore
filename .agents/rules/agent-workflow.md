@@ -13,7 +13,7 @@
 
 ### 1.1 Strict Git Commit & Push Gate ("No commit until I say so!")
 - **Autonomous Commit & Push Prohibited (STRICT)**: The AI coding agent MUST NEVER autonomously execute `git commit` or `git push` commands under any circumstance. All modifications remain strictly uncommitted in the working tree for explicit user review ("no commit until I say so!") per [`AGENTS.md` §0.1](file:///AGENTS.md#01-command--execution-constraints).
-- **SW Precache CSS `?v=` Sync**: Whenever bumping `BUILD_DATE` in `sw.js` and `SW_VERSION` in `js/pwa.js`, also update every `?v=` CSS query string inside `sw.js` so `npm.cmd run test:fast` (`check_zero_egress.mjs`) passes on the first run.
+- **Unified Version Bump & ES Module Singleton Invariant**: Never manually edit `?v=` on an isolated `import`, `<link rel="modulepreload">`, `<script>`, or `sw.js` entry (divergent `?v=` strings split ES module singletons such as `api.js`, `supabase.js`, and `grading.js`). Always bump and sync via `npm.cmd run bump -- --unify-all` (preview with `--dry-run`) and verify with `npm.cmd run check:versions:strict`.
 
 ### 1.2 Pragmatic Task Management (`tasks.md`)
 - **Complex Multi-Step Tasks**: For complex features involving multiple files or phases, track progress in `tasks.md` in the workspace root.
@@ -59,7 +59,7 @@
   ```powershell
   npm run test:fast
   ```
-  *(Executes in-process AST syntax check on 50 JS files + CSS compilation in **< 1.5 seconds**, avoiding slow process spawning and headless browsers).*
+  *(Executes in-process AST syntax check on active JS files + CSS compilation in **< 1.5 seconds**, avoiding slow process spawning and headless browsers).*
 - **Smart Git-Aware Verification**: Use `npm test` (`node scripts/test_smart.mjs`) to automatically run targeted domain test suites based on modified files.
 - **Full Regression Pool**: Run `npm run test:full` (`scripts/run_all_tests_parallel.mjs`) only once at the conclusion of a major phase or when touching core architecture files (`js/grading.js`, `js/api.js`, `package.json`).
 - **Zero Backgrounding Guarantee**: Never run heavyweight monolithic sequential tests during interactive micro-turns.
@@ -96,10 +96,12 @@
 - **`docs/CURRENT_STATE.md`**: Update authoritative state after completing major features (capped at $\le 120$ lines). Do not log micro-steps or individual commits.
 - **`docs/SESSION_LOG.md`**: Deprecated / optional.
 - **`tasks.md`**: Dedicated active task board for the ongoing task.
+- **`AGENTS.md` Byte Cap (`< 24,000` bytes)**: Antigravity truncates standalone rule files over `24,000` bytes. After editing `AGENTS.md`, verify its byte size (`(Get-Item AGENTS.md).Length`). Extract lengthy domain specs into `trigger: model_decision` spokes under `.agents/rules/` instead of appending.
 
 ## 10. Hub & Spoke SSOT Architecture & Zero Duplication
 - **Single Source of Truth (SSOT)**: Every architectural concept has exactly ONE designated home:
   - Official Colors & Grade Scale: [`AGENTS.md` Section 2.10](file:///AGENTS.md#210-grade).
+  - Detailed Business Rules (§2.3–§2.19): [`.agents/rules/business-rules-ssot.md`](file:///.agents/rules/business-rules-ssot.md) (do NOT re-inline into `AGENTS.md`).
   - UI Layouts, 100vh lock, 10px Gap, 40px Sub Panel, Dynamic Tables & 3-Level Typography: [`.agents/rules/ui-invariants.md`](file:///.agents/rules/ui-invariants.md).
   - Agent Workflow & Execution Protocols: [`.agents/rules/agent-workflow.md`](file:///.agents/rules/agent-workflow.md).
   - Master Navigation & Rule Quick Index: [`.antigravityrules`](file:///.antigravityrules) at root.
@@ -109,11 +111,12 @@
 ## 11. Code Quality & File Guardrails
 - **No Backup Suffixes**: DILARANG membuat file dengan suffix `_2.*`, `_3.*`, `_new.*`, atau file cadangan lainnya. Semua perubahan wajib dilakukan dengan *in-place editing*.
 - **Module Variable Hoisting**: Selalu hoist variabel modul penting (seperti `_currentSection`, modal references) di baris teratas modul.
-- **JavaScript Syntax Validation**: Setiap selesai mengedit file JavaScript, jalankan `npm run test:syntax` (in-process AST engine 0.14 detik untuk 50 file) atau `node --check <file>` untuk memastikan tidak ada syntax error.
+- **JavaScript Syntax Validation**: Setiap selesai mengedit file JavaScript, jalankan `npm.cmd run test:syntax` (in-process AST engine untuk seluruh file JS aktif) atau `node --check <file>` untuk memastikan tidak ada syntax error.
+- **Safe Duplicate Removal**: Since `edit_file` replaces every matching occurrence, include unique surrounding context when removing a duplicate declaration/block and verify `git diff <file>` immediately afterward.
 
 ## 12. Supabase Quota & Extreme Egress Minimization Protocol (SSOT)
 - **Extreme Minimization Priority**: Setiap perancangan fitur dan perubahan alur kerja WAJIB mengutamakan peminimalisiran penggunaan kuota Supabase (Egress, Database Requests/Operations, Storage) semaksimal dan seekstrem mungkin pada ambang batas teknis yang memungkinkan.
-- **Strict Polling Guard**: Dilarang melakukan polling interval terhadap kolom besar (seperti `payload`, `snapshots`, atau array besar). Polling real-time/live WAJIB hanya men-select kolom skalar minimal (`id`, `status`, `expires_at`, `score`).
+- **Strict Zero-Polling Default (`AGENTS.md` §0.1.1)**: DILARANG memasang `setInterval` mid-exam heartbeat polling (`test.js`), idle Realtime WebSocket, maupun `focus`/`visibilitychange` auto-refetch massal (`tutor.js`). Apabila sebuah admin monitor manual benar-benar membutuhkan refresh eksplisit, WAJIB hanya men-select kolom skalar minimal (`id`, `status`, `expires_at`, `score`) tanpa kolom `payload`/`snapshots`.
 - **Client-Side Buffer First**: Gunakan `localStorage`/`sessionStorage` sebagai buffer utama jawaban dan interaksi siswa; sinkronisasi ke Supabase dilakukan secara batch atau final submit, bukan request per-ketikan.
 - **Lean Live Monitor**: Hilangkan fitur live monitoring yang membebani database (seperti polling berkala tabel jawaban/snapshots detail). Jika fitur live view terlalu berat, fiturnya disederhanakan murni menjadi status attempt skalar (Online / In Progress / Finished).
 

@@ -2,9 +2,9 @@
 // Mobile-First Phase 1: CEC & TOP Speaking — Interview Project
 // Zero-Egress: text/JSON only in student_projects; audio evaluated transiently in memory.
 
-import { getStudentSession } from './session.js';
-import { getSupabase } from './supabase.js';
-import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js';
+import { getStudentSession } from './session.js?v=20261230_v726';
+import { getSupabase } from './supabase.js?v=20261230_v726';
+import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js?v=20261230_v726';
 import {
   MONTHS,
   EDU_LEVELS as CV_EDU_LEVELS,
@@ -17,13 +17,39 @@ import {
   computeAgeFromDob,
   getEducationRulesForAge,
   validateExperiencePeriods
-} from './cv-catalogs.js';
+} from './cv-catalogs.js?v=20261230_v726';
 
 const _params = new URLSearchParams(window.location.search);
+let _storedStep = '';
+let _storedSingle = '';
+try {
+  _storedStep = sessionStorage.getItem('topscore_project_step') || '';
+  _storedSingle = sessionStorage.getItem('topscore_project_single') || '';
+} catch (_) {}
 const PROJECT_CODE = _params.get('project') || '3SPK-P1-INTERVIEW';
-const PARAM_STEP = _params.get('step') || '';
-const VALID_STEPS = new Set(['passion_5w1h', 'cv_maker', 'cover_letter', 'interview_prep']);
-const SINGLE_TASK_MODE = _params.get('single') === '1' || VALID_STEPS.has(PARAM_STEP);
+const PARAM_STEP = _params.get('step') || _storedStep || '';
+const PROJECT_STEP_ORDER = ['passion_5w1h', 'cv_maker', 'cover_letter', 'interview_prep'];
+const VALID_STEPS = new Set(PROJECT_STEP_ORDER);
+const SINGLE_TASK_MODE = _params.get('single') === '1' || _storedSingle === '1' || VALID_STEPS.has(PARAM_STEP) || true;
+
+function isProjectStepDone(rec) {
+  if (!rec) return false;
+  const st = String(rec.status || '').toUpperCase();
+  return st === 'SUBMITTED' || st === 'APPROVED' || (rec.ai_score != null && Number(rec.ai_score) >= 60);
+}
+
+function getFirstIncompleteStepIndex() {
+  for (let i = 0; i < PROJECT_STEP_ORDER.length; i++) {
+    if (!isProjectStepDone(stepCache.get(PROJECT_STEP_ORDER[i]))) return i;
+  }
+  return PROJECT_STEP_ORDER.length;
+}
+
+function isProjectStepUnlocked(stepKey) {
+  const idx = PROJECT_STEP_ORDER.indexOf(stepKey);
+  if (idx <= 0) return true;
+  return idx <= getFirstIncompleteStepIndex();
+}
 const STEP_TITLES = {
   passion_5w1h: 'Task 1 — Passion & Ambition',
   cv_maker: 'Task 2 — CV Maker',
@@ -117,7 +143,7 @@ function resolveInst() {
 }
 
 function gateRedirectUrl() { return resolveInst() === 'TOP' ? 'top-gate.html' : 'cec-gate.html'; }
-function lobbyUrl() { return `lobby.html?inst=${resolveInst()}`; }
+function lobbyUrl() { return `lobby.html?inst=${resolveInst()}&open_class=speaking`; }
 function countWords(text) { return String(text || '').trim().split(/\s+/).filter(Boolean).length; }
 function getInitials(name) {
   const p = String(name || 'S').trim().split(/\s+/).filter(Boolean);
@@ -170,7 +196,12 @@ function syncTabDots() {
     dot.setAttribute('data-status', rec?.status || 'EMPTY');
   });
   document.querySelectorAll('.project-tab').forEach(btn => {
-    btn.classList.toggle('is-active', btn.getAttribute('data-step') === activeStep);
+    const stepKey = btn.getAttribute('data-step');
+    const unlocked = isProjectStepUnlocked(stepKey);
+    btn.classList.toggle('is-active', stepKey === activeStep);
+    btn.classList.toggle('is-locked', !unlocked);
+    btn.disabled = !unlocked;
+    btn.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
   });
 }
 
@@ -612,70 +643,97 @@ function renderCoverLetterTab(stage) {
   `;
 }
 
+const MIN_MONOLOGUE_SECONDS = 30;
+let _monoRecordStartMs = 0;
+let _monoTimerInterval = null;
+let _monoReRecordMode = false;
+
+function formatMonoTimer(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function clearMonoTimer() {
+  if (_monoTimerInterval) {
+    clearInterval(_monoTimerInterval);
+    _monoTimerInterval = null;
+  }
+}
+
+function isInterviewQuestionDone(ans) {
+  if (!ans) return false;
+  return ans.score !== undefined || ans.recorded === true || Number(ans.durationSec || 0) >= MIN_MONOLOGUE_SECONDS;
+}
+
 function renderInterviewTab(stage) {
-  const rec = getStepRecord('interview_prep');
   const answers = getInterviewData();
-  const cv = getCvData();
-  const passionText = String(getStepRecord('passion_5w1h').content_json?.text || '');
-  const q = INTERVIEW_QUESTIONS[interviewIndex];
-  const ans = answers[interviewIndex] || {};
-  const isRec = _recordingIndex === interviewIndex;
+  const firstUnansweredIdx = INTERVIEW_QUESTIONS.findIndex((_, i) => !isInterviewQuestionDone(answers[i]));
+  const allDone = firstUnansweredIdx === -1;
+  const maxUnlockedIdx = allDone ? INTERVIEW_QUESTIONS.length - 1 : firstUnansweredIdx;
+  if (!_monoReRecordMode && isInterviewQuestionDone(answers[interviewIndex]) && !allDone) {
+    interviewIndex = firstUnansweredIdx;
+  }
+  const activeIdx = (!allDone || _monoReRecordMode) ? Math.min(interviewIndex, maxUnlockedIdx) : -1;
+  const isRec = _recordingIndex !== null && _recordingIndex === activeIdx;
+  const elapsedSec = isRec ? Math.floor((Date.now() - _monoRecordStartMs) / 1000) : 0;
+  const remainingSec = Math.max(0, MIN_MONOLOGUE_SECONDS - elapsedSec);
+
+  const lockSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c, #b58900)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+  const rowsHtml = INTERVIEW_QUESTIONS.map((qText, i) => {
+    const ans = answers[i];
+    const hasAns = isInterviewQuestionDone(ans);
+    const isSelected = i === activeIdx;
+    const isLocked = !hasAns && i > maxUnlockedIdx;
+    let statusHtml = lockSvg;
+    let stateCls = 'is-locked';
+    if (hasAns && !isSelected) {
+      stateCls = 'is-done';
+      statusHtml = '<span class="mono-status-check" title="Answered">&#10004;</span>';
+    } else if (isSelected) {
+      stateCls = 'is-selected';
+      statusHtml = isRec
+        ? '<span class="mono-rec-dot" title="Recording"></span>'
+        : '<span class="mono-rec-dot is-ready" title="Active Question"></span>';
+    }
+    return `
+      <tr class="mono-q-row ${stateCls}" data-action="int-jump" data-idx="${i}" data-locked="${isLocked ? '1' : '0'}">
+        <td class="mono-col-no">${i + 1}</td>
+        <td class="mono-col-q">${escapeHtml(qText)}</td>
+        <td class="mono-col-status">${statusHtml}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const bottomPanelHtml = (allDone && !_monoReRecordMode)
+    ? `<button type="button" class="mono-submit-btn" data-action="int-submit">&#10004; Submit Interview</button>`
+    : (isRec
+        ? `<button type="button" id="mono-rec-action-btn" class="mono-rec-btn is-recording ${remainingSec > 0 ? 'is-min-locked' : 'is-ready-stop'}" data-action="int-record" data-idx="${activeIdx}">
+             <span class="mono-rec-dot"></span>
+             <span id="mono-rec-timer-label">${formatMonoTimer(elapsedSec)} / 00:${MIN_MONOLOGUE_SECONDS} ${remainingSec > 0 ? `(min ${remainingSec}s)` : '— Tap to Stop'}</span>
+           </button>`
+        : `<button type="button" id="mono-rec-action-btn" class="mono-rec-btn" data-action="int-record" data-idx="${activeIdx}">
+             <span>&#9679; Record Answer Q${activeIdx + 1} (min ${MIN_MONOLOGUE_SECONDS}s)</span>
+           </button>`);
 
   stage.innerHTML = `
-    <div class="project-card">
-      <div class="project-card-head">
-        <h2 class="project-card-title">INTERVIEW — Q${interviewIndex + 1}/10</h2>
-        <span class="project-status-badge" data-status="${escapeHtml(rec.status)}">${escapeHtml(rec.status)}</span>
+    <div class="mono-interview-shell">
+      <div class="mono-questions-list notranslate" translate="no">
+        <table class="mono-q-table">
+          <thead>
+            <tr>
+              <th class="mono-col-no">NO</th>
+              <th class="mono-col-q">QUESTIONS</th>
+              <th class="mono-col-status">STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
       </div>
-      <div class="project-card-body">
-        <div class="int-dots">
-          ${INTERVIEW_QUESTIONS.map((_, i) => {
-            const done = answers[i]?.score !== undefined;
-            return `<button type="button" class="int-dot-btn ${i === interviewIndex ? 'is-current' : (done ? 'is-done' : '')}" data-action="int-jump" data-idx="${i}">${i + 1}</button>`;
-          }).join('')}
-        </div>
-
-        <div class="int-focus-card">
-          <div class="project-meta-row"><span>MONOLOGUE QUESTION ${interviewIndex + 1}</span><span>${ans.score !== undefined ? `<strong style="color:${Number(ans.score) >= 60 ? 'var(--grade-a)' : 'var(--grade-e)'};">Score: ${escapeHtml(ans.score)}</strong>` : 'Not scored'}</span></div>
-          <p class="int-focus-q">${escapeHtml(q)}</p>
-          <button type="button" class="project-btn project-btn-lg project-btn-record ${isRec ? 'is-recording' : ''}" data-action="int-record" data-idx="${interviewIndex}">
-            ${isRec ? '■ Stop & Analyze Audio' : '● Record Spoken Answer'}
-          </button>
-          <textarea class="project-textarea int-answer-textarea" rows="4" data-int-idx="${interviewIndex}" placeholder="Or type your answer draft here...">${escapeHtml(ans.text || '')}</textarea>
-          <div class="project-btn-group int-eval-btns">
-            <button type="button" class="project-btn project-btn-secondary" data-action="int-save" data-idx="${interviewIndex}">Save Draft</button>
-            <button type="button" class="project-btn project-btn-accent" data-action="int-eval-text" data-idx="${interviewIndex}">Analyze Text</button>
-          </div>
-          ${ans.score !== undefined ? `
-            <div class="project-feedback-box">
-              ${ans.consistency_note ? `<span><strong>Alignment:</strong> ${escapeHtml(ans.consistency_note)}</span>` : ''}
-              ${ans.summary ? `<span>${escapeHtml(ans.summary)}</span>` : ''}
-            </div>
-          ` : ''}
-        </div>
-
-        <div class="project-actions">
-          <button type="button" class="project-btn project-btn-secondary" data-action="int-prev" ${interviewIndex === 0 ? 'disabled' : ''}>&larr; Prev Q</button>
-          <button type="button" class="project-btn project-btn-primary" data-action="int-next" ${interviewIndex === 9 ? 'disabled' : ''}>Next Q &rarr;</button>
-        </div>
-
-        <details class="project-details">
-          <summary>My Documents Reference (Passion &amp; CV)</summary>
-          <div class="project-details-body">
-            <strong>Target Role:</strong> ${escapeHtml(cv.personal.targetRole || '-')}<br>
-            <strong>Skills:</strong> ${escapeHtml(cv.skills || '-')}<br>
-            <strong>Passion:</strong> ${escapeHtml(passionText.slice(0, 260) || '-')}
-          </div>
-        </details>
-
-        <details class="project-details">
-          <summary>Optional Occupation Vocabulary Reference</summary>
-          <div class="project-details-body">
-            <div class="project-vocab-grid">
-              ${OCCUPATION_VOCAB_REF.map(([en, id]) => `<div class="project-vocab-item"><strong>${escapeHtml(en)}</strong> — ${escapeHtml(id)}</div>`).join('')}
-            </div>
-          </div>
-        </details>
+      <div class="mono-control-panel">
+        ${bottomPanelHtml}
       </div>
     </div>
   `;
@@ -733,6 +791,12 @@ async function invokeProjectAi(body) {
 
 async function toggleInterviewRecording(idx) {
   if (_mediaRecorder && _mediaRecorder.state === 'recording') {
+    const elapsedSec = Math.floor((Date.now() - _monoRecordStartMs) / 1000);
+    if (elapsedSec < MIN_MONOLOGUE_SECONDS) {
+      showToast(`Please speak at least ${MIN_MONOLOGUE_SECONDS} seconds (${MIN_MONOLOGUE_SECONDS - elapsedSec}s remaining).`, 'error');
+      return;
+    }
+    clearMonoTimer();
     _mediaRecorder.stop();
     return;
   }
@@ -746,6 +810,7 @@ async function toggleInterviewRecording(idx) {
     const mimeType = candidates.find(t => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
     _audioChunks = [];
     _recordingIndex = idx;
+    _monoRecordStartMs = Date.now();
     try {
       _mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 });
     } catch (_) {
@@ -753,17 +818,33 @@ async function toggleInterviewRecording(idx) {
     }
     _mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _audioChunks.push(ev.data); };
     _mediaRecorder.onstop = async () => {
+      clearMonoTimer();
       stream.getTracks().forEach(t => t.stop());
+      const durationSec = Math.floor((Date.now() - _monoRecordStartMs) / 1000);
       const blob = new Blob(_audioChunks, { type: _mediaRecorder?.mimeType || mimeType || 'audio/webm' });
       _recordingIndex = null;
       _mediaRecorder = null;
+      _monoReRecordMode = false;
       renderActiveTab();
-      await analyzeInterviewAnswer(idx, { blob });
+      await analyzeInterviewAnswer(idx, { blob, durationSec });
     };
     _mediaRecorder.start();
     renderActiveTab();
-    showToast('Recording started. Tap Stop & Analyze when done.');
+    clearMonoTimer();
+    _monoTimerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - _monoRecordStartMs) / 1000);
+      const rem = Math.max(0, MIN_MONOLOGUE_SECONDS - elapsed);
+      const lbl = document.getElementById('mono-rec-timer-label');
+      const btn = document.getElementById('mono-rec-action-btn');
+      if (lbl) lbl.textContent = `${formatMonoTimer(elapsed)} / 00:${MIN_MONOLOGUE_SECONDS} ${rem > 0 ? `(min ${rem}s)` : '— Tap to Stop'}`;
+      if (btn) {
+        btn.classList.toggle('is-min-locked', rem > 0);
+        btn.classList.toggle('is-ready-stop', rem === 0);
+      }
+    }, 500);
+    showToast(`Recording started. Speak at least ${MIN_MONOLOGUE_SECONDS} seconds.`);
   } catch (err) {
+    clearMonoTimer();
     _recordingIndex = null;
     showToast(err?.message || 'Microphone access denied.', 'error');
   }
@@ -785,10 +866,10 @@ async function analyzeInterviewAnswer(idx, opts = {}) {
     audioMime = (opts.blob.type || 'audio/webm').split(';')[0].trim();
   }
   if (!textVal && !audioBase64) {
-    showToast('Please type or record an answer first.', 'error');
+    showToast('Please record an answer first.', 'error');
     return;
   }
-  showToast('Analyzing interview answer...');
+  showToast(`Saving & analyzing Q${idx + 1}...`);
   try {
     const res = await invokeProjectAi({
       mode: 'project_interview_prep',
@@ -804,13 +885,17 @@ async function analyzeInterviewAnswer(idx, opts = {}) {
     const scoreVal = res.score ?? res.data?.final_score ?? res.data?.score ?? 0;
     answers[idx] = {
       text: textVal,
+      recorded: true,
+      durationSec: Number(opts.durationSec || MIN_MONOLOGUE_SECONDS),
       score: scoreVal,
       consistency_note: res.consistency_note || '',
       summary: res.data?.feedback?.summary || (typeof res.data?.feedback === 'string' ? res.data.feedback : '')
     };
-    await persistStep('interview_prep', { answers }, { status: 'SUBMITTED', submitted: true, ai_score: scoreVal });
+    const nextUnanswered = INTERVIEW_QUESTIONS.findIndex((_, i) => !isInterviewQuestionDone(answers[i]));
+    await persistStep('interview_prep', { answers }, { status: nextUnanswered === -1 ? 'SUBMITTED' : 'DRAFT', ai_score: scoreVal });
+    if (nextUnanswered !== -1) interviewIndex = nextUnanswered;
     renderActiveTab();
-    showToast('Interview feedback ready!', 'success');
+    showToast(nextUnanswered === -1 ? 'All 10 questions completed! Tap Submit.' : `Q${idx + 1} saved! Moving to Q${nextUnanswered + 1}.`, 'success');
   } catch (err) {
     showToast(err?.message || 'Analysis failed. Draft is safe.', 'error');
   }
@@ -818,15 +903,83 @@ async function analyzeInterviewAnswer(idx, opts = {}) {
 
 // ─── Event Delegation ───────────────────────────────────────────────────────
 
+function openProjectExitConfirm(onConfirm) {
+  let modal = document.getElementById('project-exit-confirm-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'project-exit-confirm-modal';
+    modal.className = 'project-confirm-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'project-exit-confirm-title');
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="project-confirm-card">
+        <div class="project-confirm-head">
+          <h3 id="project-exit-confirm-title" class="project-confirm-title">BACK TO CLASS</h3>
+          <span class="project-confirm-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"></path><polyline points="8 17 3 12 8 7"></polyline><line x1="3" y1="12" x2="15" y2="12"></line></svg>
+          </span>
+        </div>
+        <div class="project-confirm-body">
+          <p class="project-confirm-desc">Are you sure you want to leave this project and return to your class? Your saved draft is safe.</p>
+        </div>
+        <div class="project-confirm-footer">
+          <button type="button" class="project-confirm-btn project-confirm-btn-cancel" id="project-exit-btn-cancel">CANCEL</button>
+          <button type="button" class="project-confirm-btn project-confirm-btn-action" id="project-exit-btn-confirm">BACK TO CLASS</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  const cancelBtn = modal.querySelector('#project-exit-btn-cancel');
+  const confirmBtn = modal.querySelector('#project-exit-btn-confirm');
+
+  const cleanup = () => {
+    modal.hidden = true;
+    cancelBtn?.removeEventListener('click', onCancel);
+    confirmBtn?.removeEventListener('click', onAction);
+    modal.removeEventListener('click', onBackdrop);
+  };
+  const onCancel = () => cleanup();
+  const onAction = () => {
+    cleanup();
+    onConfirm?.();
+  };
+  const onBackdrop = (e) => {
+    if (e.target === modal) cleanup();
+  };
+
+  cancelBtn?.addEventListener('click', onCancel, { once: true });
+  confirmBtn?.addEventListener('click', onAction, { once: true });
+  modal.addEventListener('click', onBackdrop, { once: true });
+  modal.hidden = false;
+}
+
 function bindEvents() {
   document.getElementById('btn-project-back')?.addEventListener('click', () => {
-    window.location.href = lobbyUrl();
+    openProjectExitConfirm(() => {
+      try {
+        sessionStorage.setItem('topscore_return_to_classroom', '1');
+        sessionStorage.setItem('topscore_return_open_class', 'speaking');
+        sessionStorage.removeItem('topscore_project_step');
+        sessionStorage.removeItem('topscore_project_single');
+      } catch (_) {}
+      window.location.href = lobbyUrl();
+    });
   });
 
   document.getElementById('project-tabs')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.project-tab');
     if (!btn) return;
-    activeStep = btn.getAttribute('data-step') || 'passion_5w1h';
+    const nextStep = btn.getAttribute('data-step') || 'passion_5w1h';
+    if (!isProjectStepUnlocked(nextStep)) {
+      const reqIdx = getFirstIncompleteStepIndex();
+      showToast(`Complete Task ${reqIdx + 1} first.`, 'error');
+      return;
+    }
+    activeStep = nextStep;
     cvPreviewMode = false;
     clPreviewMode = false;
     renderActiveTab();
@@ -1068,8 +1221,17 @@ function bindEvents() {
         await persistStep('cover_letter', cl, { status: 'SUBMITTED', ai_score: fb.score, ai_feedback: fb });
         window.location.href = resultPageUrl('cover_letter');
       } else if (action === 'int-jump') {
+        if (btn.dataset.locked === '1' || _recordingIndex !== null) return;
+        _monoReRecordMode = true;
         interviewIndex = idx;
         renderActiveTab();
+      } else if (action === 'int-submit') {
+        const answers = getInterviewData();
+        const scores = INTERVIEW_QUESTIONS.map((_, i) => Number(answers[i]?.score || 0));
+        const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        btn.disabled = true;
+        await persistStep('interview_prep', { answers }, { status: 'SUBMITTED', submitted: true, ai_score: avgScore });
+        window.location.href = resultPageUrl('interview_prep');
       } else if (action === 'int-prev') {
         interviewIndex = Math.max(0, interviewIndex - 1);
         renderActiveTab();
@@ -1096,13 +1258,18 @@ function bindEvents() {
   });
 }
 
-// ─── Zero-Egress Anti-Cheat Test Suite (Web Audio API, Mobile & Mic Safe) ────
-
+// ─── Zero-Egress Anti-Cheat Suite (Synced with test.html — Web Audio API, Mobile & Mic Safe) ────
+const MAX_AC_STRIKES = 10;
+const AC_COUNTDOWN_SECONDS = 10;
 let _acViolations = 0;
 let _acLastTrigger = 0;
 let _acBlurTimer = null;
+let _acCountdownTimer = null;
+let _acCountdownRemaining = AC_COUNTDOWN_SECONDS;
 let _acOverlayOpen = false;
 let _acAudioCtx = null;
+let _acBaselineW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+let _acBaselineH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
 function playAntiCheatBeep() {
   try {
@@ -1126,6 +1293,36 @@ function playAntiCheatBeep() {
   } catch (_) {}
 }
 
+function clearAntiCheatCountdown() {
+  if (_acCountdownTimer) {
+    clearInterval(_acCountdownTimer);
+    _acCountdownTimer = null;
+  }
+}
+
+function dismissProjectCheatAlert() {
+  clearAntiCheatCountdown();
+  _acOverlayOpen = false;
+  const el = document.getElementById('project-anticheat-overlay');
+  if (el) el.hidden = true;
+  const stage = document.getElementById('project-stage');
+  if (stage) stage.classList.remove('is-ac-blurred');
+}
+
+function autoSubmitOnCheatLimit() {
+  clearAntiCheatCountdown();
+  showToast('Warning limit or countdown exceeded. Saving & submitting...', 'error', 5000);
+  const submitBtn = document.querySelector('#project-stage button[data-action="submit"], #btn-passion-submit, #btn-cl-submit, #btn-cv-submit');
+  setTimeout(() => {
+    dismissProjectCheatAlert();
+    if (submitBtn && !submitBtn.disabled) {
+      submitBtn.click();
+    } else if (typeof persistStep === 'function') {
+      persistStep(activeStep, 'draft', true);
+    }
+  }, 1200);
+}
+
 function ensureAntiCheatOverlay() {
   let el = document.getElementById('project-anticheat-overlay');
   if (el) return el;
@@ -1136,22 +1333,23 @@ function ensureAntiCheatOverlay() {
   el.innerHTML = `
     <div class="project-ac-card" role="alertdialog" aria-modal="true" aria-labelledby="project-ac-title">
       <div class="project-ac-head">
-        <h2 id="project-ac-title" class="project-ac-title">ANTI-CHEAT WARNING</h2>
+        <h2 id="project-ac-title" class="project-ac-title">WARNING!</h2>
       </div>
       <div class="project-ac-body">
-        <p id="project-ac-reason" class="project-ac-reason">Tab switching or copying is not allowed during this task.</p>
-        <div class="project-ac-count">Violations recorded: <strong id="project-ac-count">1</strong></div>
-        <button type="button" id="project-ac-dismiss" class="project-btn project-btn-danger project-btn-lg">I UNDERSTAND</button>
+        <div id="project-ac-strikes" class="project-ac-strikes">STRIKE 1 / ${MAX_AC_STRIKES}</div>
+        <div class="project-ac-dial">
+          <span id="project-ac-timer" class="project-ac-timer">${AC_COUNTDOWN_SECONDS}</span>
+        </div>
+        <div class="project-ac-label">SECONDS TO AUTO-SUBMIT</div>
       </div>
+      <div class="project-ac-footer">
+        <button type="button" id="project-ac-dismiss" class="project-ac-btn-return">RETURN TO TASK</button>
+      </div>
+      <div id="project-ac-reason" class="sr-only" aria-hidden="true" style="display:none;"></div>
     </div>
   `;
   document.body.appendChild(el);
-  el.querySelector('#project-ac-dismiss')?.addEventListener('click', () => {
-    _acOverlayOpen = false;
-    el.hidden = true;
-    const stage = document.getElementById('project-stage');
-    if (stage) stage.classList.remove('is-ac-blurred');
-  });
+  el.querySelector('#project-ac-dismiss')?.addEventListener('click', dismissProjectCheatAlert);
   return el;
 }
 
@@ -1168,11 +1366,60 @@ function triggerProjectCheatAlert(reason) {
   const stage = document.getElementById('project-stage');
   if (stage) stage.classList.add('is-ac-blurred');
   const overlay = ensureAntiCheatOverlay();
+  const strikesEl = overlay.querySelector('#project-ac-strikes');
+  const timerEl = overlay.querySelector('#project-ac-timer');
   const reasonEl = overlay.querySelector('#project-ac-reason');
-  const countEl = overlay.querySelector('#project-ac-count');
-  if (reasonEl) reasonEl.textContent = `${reason}. Please stay on this screen and type your own answer.`;
-  if (countEl) countEl.textContent = String(_acViolations);
+  const dismissBtn = overlay.querySelector('#project-ac-dismiss');
+  if (reasonEl) reasonEl.textContent = reason;
+
+  if (_acViolations > MAX_AC_STRIKES) {
+    if (strikesEl) strikesEl.textContent = `LIMIT EXCEEDED (${MAX_AC_STRIKES} / ${MAX_AC_STRIKES})`;
+    if (timerEl) timerEl.textContent = '0';
+    if (dismissBtn) dismissBtn.style.display = 'none';
+    overlay.hidden = false;
+    autoSubmitOnCheatLimit();
+    return;
+  }
+
+  const isFinalWarning = _acViolations === MAX_AC_STRIKES;
+  if (strikesEl) {
+    strikesEl.textContent = isFinalWarning
+      ? `FINAL WARNING (${_acViolations} / ${MAX_AC_STRIKES})`
+      : `STRIKE ${_acViolations} / ${MAX_AC_STRIKES}`;
+  }
+  if (dismissBtn) dismissBtn.style.display = '';
+  _acCountdownRemaining = AC_COUNTDOWN_SECONDS;
+  if (timerEl) timerEl.textContent = String(_acCountdownRemaining);
   overlay.hidden = false;
+
+  clearAntiCheatCountdown();
+  _acCountdownTimer = setInterval(() => {
+    _acCountdownRemaining -= 1;
+    if (timerEl) timerEl.textContent = String(Math.max(0, _acCountdownRemaining));
+    if (_acCountdownRemaining <= 0) {
+      autoSubmitOnCheatLimit();
+    }
+  }, 1000);
+}
+
+function checkProjectScreenCovered() {
+  if (_recordingIndex !== null) return;
+  const ae = document.activeElement;
+  // Ignore virtual keyboard shrinkage when typing in inputs/textareas on mobile
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+  const curW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (_acBaselineW > 50 && _acBaselineH > 50 && curW > 0 && curH > 0) {
+    const baseArea = _acBaselineW * _acBaselineH;
+    const curArea = curW * curH;
+    const areaRed = (baseArea - curArea) / baseArea;
+    const sameOrient = (_acBaselineH >= _acBaselineW) === (curH >= curW);
+    const hRed = (_acBaselineH - curH) / _acBaselineH;
+    const wRed = (_acBaselineW - curW) / _acBaselineW;
+    if ((sameOrient && (hRed >= 0.25 || wRed >= 0.25)) || areaRed >= 0.25) {
+      triggerProjectCheatAlert('Split-screen or screen resize detected');
+    }
+  }
 }
 
 function isProtectedWritingTarget(el) {
@@ -1233,6 +1480,11 @@ function initProjectAntiCheat() {
       _acBlurTimer = null;
     }
   });
+
+  window.addEventListener('resize', checkProjectScreenCovered);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', checkProjectScreenCovered);
+  }
 }
 
 async function init() {
@@ -1250,6 +1502,11 @@ async function init() {
   bindEvents();
   initProjectAntiCheat();
   await loadAllSteps();
+  if (!isProjectStepUnlocked(activeStep)) {
+    const unlockedIdx = Math.min(getFirstIncompleteStepIndex(), PROJECT_STEP_ORDER.length - 1);
+    activeStep = PROJECT_STEP_ORDER[unlockedIdx];
+    showToast(`Complete Task ${unlockedIdx + 1} first.`, 'error');
+  }
   renderActiveTab();
 }
 

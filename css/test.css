@@ -300,7 +300,6 @@
     }
     .speech-transcript-placeholder {
       color: #b8c2d4;
-      font-style: italic;
       font-size: 16px;
     }
 
@@ -549,7 +548,7 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      text-shadow:none!important;
+      text-shadow: none !important;
       -webkit-user-select: none !important;
       user-select: none !important;
       -webkit-touch-callout: none !important;
@@ -621,7 +620,7 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      text-shadow:none!important;
+      text-shadow: none !important;
     }
 
     .metadata-grid,
@@ -680,7 +679,7 @@
 
     #speech-answer-container > div[id^="speech-transcript"] {
       color: var(--clr-text-1) !important;
-      text-shadow:none!important;
+      text-shadow: none !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1004,7 +1003,6 @@
     .written-input::placeholder {
       color: #64748b !important;
       text-align: center !important;
-      font-style: italic;
       font-weight: var(--fw-body);
     }
 
@@ -1199,7 +1197,7 @@ body.test-page .test-top-header {
 }
 .test-page .test-timer.timer-green .timer-display {
   color: var(--grade-a) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .test-page .test-timer.timer-yellow,
@@ -1211,7 +1209,7 @@ body.test-page .test-top-header {
 .test-page .test-timer.timer-yellow .timer-display,
 .test-page .test-timer.warning .timer-display {
   color: var(--grade-c) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .test-page .test-timer.timer-red,
@@ -1224,7 +1222,7 @@ body.test-page .test-top-header {
 .test-page .test-timer.timer-red .timer-display,
 .test-page .test-timer.critical .timer-display {
   color: var(--grade-e) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 @keyframes timerPulse {
@@ -1716,7 +1714,7 @@ body.test-page #fixed-bottom-area {
   line-height: 40px !important;
   padding: 0 10px !important;
   border-radius: 10px !important;
-  background: var(--grade-e, #ff0000) !important;
+  background: var(--grade-e, #ef4444) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   color: #cccccc !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
@@ -1857,7 +1855,7 @@ body.test-page #fixed-bottom-area {
   font-weight: var(--fw-title) !important;
   color: #cccccc !important;
   line-height: 1 !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .cheat-timer-count {
@@ -2016,7 +2014,7 @@ body.test-page #fixed-bottom-area {
   color: #090D16 !important;
   margin: 0 !important;
   line-height: 1 !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .hazard-ready-heading {
@@ -2028,7 +2026,7 @@ body.test-page #fixed-bottom-area {
   color: #090D16 !important;
   margin: 0 !important;
   line-height: 1 !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* SIGN Area (Positioned specifically UNDER Title Area, No Divider, 50% Window Width Square) */
@@ -2172,13 +2170,13 @@ body.test-page #fixed-bottom-area {
   transition: width 0.3s ease !important;
 }
 
-/* 3. CTA Area / Modal Footer (40px Panel + 1.5px Perimeter Divider per Invariant 1.5.2 & 1.5.4) */
+/* 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) */
 .hazard-modal-footer.modal-footer {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   box-sizing: border-box !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: none !important;
   padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -2486,7 +2484,7 @@ body.test-page #fixed-bottom-area {
   font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .topscore-locked-banner .banner-author,
@@ -2652,7 +2650,7 @@ div:has(> a[href*="netlify.com"]) {
 }
 
 .grace-period-banner.grace-emergency {
-  border-color: var(--grade-e, #FF0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22) !important;
 }
 
@@ -2685,7 +2683,7 @@ div:has(> a[href*="netlify.com"]) {
 
 .grace-period-banner.grace-emergency .grace-pulse-ring {
   background: rgba(255, 0, 0, 0.15) !important;
-  border-color: var(--grade-e, #FF0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
 }
 
 .grace-period-banner.grace-submitting .grace-pulse-ring {
@@ -2739,8 +2737,8 @@ div:has(> a[href*="netlify.com"]) {
 
 .grace-period-banner.grace-emergency .grace-banner-timer {
   background: rgba(255, 0, 0, 0.16) !important;
-  border-color: var(--grade-e, #FF0000) !important;
-  color: var(--grade-e, #FF0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
+  color: var(--grade-e, #ef4444) !important;
 }
 
 .grace-period-banner.grace-submitting .grace-banner-timer {
@@ -3119,13 +3117,13 @@ body.test-page .test-submit-btn {
   border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 body.test-page .voice-mic-btn {
   border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 html[data-institution="TOP"][data-theme="light"] body.test-page .voice-mic-btn {
   background: var(--dark-anchor) !important;
@@ -3330,14 +3328,23 @@ html[data-theme="light"] body.test-page .component-selector-modal-box,
 html[data-theme="light"] body.test-page .hazard-modal-card,
 html[data-theme="light"] body.test-page .cheat-box,
 html[data-theme="light"] body.test-page .submit-analysis-card {
-  background: var(--tier-card, #ffffff) !important;
+  background: var(--hdr-dark) !important;
   background-image: none !important;
   border: none !important;
   border-radius: 10px !important;
-  box-shadow:
-    0 8px 18px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* Crisp light text on dark header panels (matches project.html SSOT) */
+html[data-theme="light"] body.test-page .test-panel-title,
+html[data-theme="light"] body.test-page .test-panel-sync,
+html[data-theme="light"] body.test-page .test-timer,
+html[data-theme="light"] body.test-page .test-main-title,
+html[data-theme="light"] body.test-page .timer-display {
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.test-page .test-title-sub {
+  color: #cbd5e1 !important;
 }
 
 /* Student Avatar Panel — zero white corner bleed */
@@ -3562,9 +3569,9 @@ html[data-theme="light"] body.test-page .glass-panel-body {
   box-sizing: border-box !important;
 }
 html[data-theme="light"] body.test-page .glass-panel-footer {
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   padding: 0 10px !important;
   background: var(--hdr-dark, #111111) !important;
   border-radius: 0 0 10px 10px !important;
@@ -3578,9 +3585,9 @@ html[data-theme="light"] body.test-page .glass-panel-footer.is-single {
   justify-content: center !important;
 }
 html[data-theme="light"] body.test-page .glass-panel-footer .btn {
-  height: 30px !important;
-  min-height: 30px !important;
-  max-height: 30px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: var(--fw-title, 800) !important;
@@ -3738,9 +3745,9 @@ html[data-theme="light"] body.test-page #cheat-overlay .cheat-countdown-label {
   opacity: 1 !important;
 }
 html[data-theme="light"] body.test-page #cheat-overlay .hazard-modal-footer {
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   padding: 0 10px !important;
   background: var(--hdr-dark, #111111) !important;
   border: none !important;
@@ -3748,11 +3755,12 @@ html[data-theme="light"] body.test-page #cheat-overlay .hazard-modal-footer {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  box-sizing: border-box !important;
 }
 html[data-theme="light"] body.test-page #cheat-overlay .cheat-btn-return {
-  height: 30px !important;
-  min-height: 30px !important;
-  max-height: 30px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: var(--fw-title, 800) !important;

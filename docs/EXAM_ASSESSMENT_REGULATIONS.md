@@ -129,17 +129,17 @@ The grading engine (`js/admin/exam-rules-engine.js`) programmatically computes w
 * **Composite Total:**
   $$\text{NA Total Speaking} = \frac{\text{NA Step 1} + \text{NA Step 2} + \text{NA Step 3}}{3}$$
 
-### 3.4 Official Certificate Predicate Scale (ANGKET SERTIFIKAT)
-Every composite subject score maps to an authoritative institutional predicate:
+### 3.4 Official Certificate Predicate Scale (Dynamic Beverage Palette — `DECISION-094`)
+Every composite subject score maps to an authoritative institutional predicate anchored dynamically via `resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`:
 
-| Numeric Percentage Range (Default `passMin = 60%`) | Official Predicate | Letter Grade | Hex Color Token |
+| Numeric Percentage Range (Default `passMin = 60%`) | Official Predicate | Letter Grade | Canonical CSS Token (`CEC` / `TOP`) |
 | :---: | :---: | :---: | :---: |
-| **100.00%** | **EXCELLENT** (`PERFECT` in Student View) | ★ (Star) | `#a855f7` |
-| **87.00% – 99.99%** | **EXCELLENT** | A | `#00c000` |
-| **74.00% – 86.99%** | **VERY GOOD** | B | `#95ff00` |
-| **60.00% – 73.99%** | **GOOD** *(Passing Standard)* | C | `#ffff00` |
-| **30.00% – 59.99%** | **ENOUGH** | D | `#ff8c00` |
-| **0.00% – 29.99%** | **LESS** | E | `#ff0000` |
+| **100.00%** | **EXCELLENT** (`PERFECT` in Student View) | ★ (Star) | `var(--grade-a)` (Result gimmick: `var(--grade-star)`) |
+| **87.00% – 99.99%** | **EXCELLENT** | A | `var(--grade-a)` — Butterfly Pea / Jade Tea |
+| **74.00% – 86.99%** | **VERY GOOD** | B | `var(--grade-b)` — Mint Tea / Matcha |
+| **60.00% – 73.99%** | **GOOD** *(Passing Standard)* | C | `var(--grade-c)` — Honey (white `#FFFFFF` text) |
+| **30.00% – 59.99%** | **ENOUGH** | D | `var(--grade-d)` — Thai Tea |
+| **0.00% – 29.99%** | **LESS** | E | `var(--grade-e)` — Red Wine |
 
 ---
 
@@ -204,7 +204,9 @@ Graduation evaluation requires **2 Independent Double-Blind Panels**:
 
 ---
 
-## 6. 5-Axis Analytical Speaking Matrix (Score 1–5 per parameter)
+## 6. Legacy 5-Axis Speaking Reference *(Superseded by 4-Pillar SSOT — `DECISION-101`)*
+
+> **Authoritative Speaking Rubric (`DECISION-101`):** Active Speaking & Final Exam evaluations use the **4-Pillar IELTS/Cambridge-aligned rubric** (25% each): **`F&C`** (Fluency & Coherence), **`GRM`** (Grammar), **`VCB`** (Vocabulary / Lexical Resource), and **`PRN`** (Pronunciation). Historical `final_exams` DB fields `examiner_idea` / `tutor_comprehension` map compatibly to `VCB` until migrated. The legacy 5-axis descriptions below are retained strictly for historical reference.
 
 1. **Fluency (Kefasihan):**
    * 1: Belum bisa menyampaikan maksud.

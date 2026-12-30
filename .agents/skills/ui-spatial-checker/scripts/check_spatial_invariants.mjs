@@ -62,13 +62,13 @@ assert.ok(
 );
 console.log('  ✔ In-Panel buttons (Sub Panel & toolbars) strictly locked to 30px height (5px margin clearance)');
 
-// Window, Wizard, Card & Popup 30px Button & 40px Footer Invariant (§1.5.2 & §1.5.4)
+// Window, Wizard, Card & Popup 40px Button & 60px Footer Invariant (§1.5.2 & §1.5.4)
 const modalsCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'admin', 'admin-modals.css'), 'utf-8');
 assert.ok(
   modalsCss.includes('.modal-footer') &&
-  modalsCss.includes('height: 40px !important;') &&
-  modalsCss.includes('height: 30px !important;'),
-  '[Rule 1.5.2/1.5.4] Modal footers must enforce height: 40px !important with 30px Round-Ten buttons'
+  adminCss.includes('height: 60px !important;') &&
+  modalsCss.includes('height: 40px !important;'),
+  '[Rule 1.5.2/1.5.4] Modal footers must enforce height: 60px !important with 40px Round-Ten buttons'
 );
 assert.ok(
   adminCss.includes('.modal-subpanel,') &&
@@ -76,7 +76,7 @@ assert.ok(
   adminCss.includes('height: 40px !important;'),
   '[Rule 1.5] Panels/sub-panels inside Window, Wizard, Card & Popup must enforce height: 40px !important'
 );
-console.log('  ✔ Window, Wizard, Card & Popup footers (40px) and CTA buttons (30px) strictly verified (§1.5.2/§1.5.4)');
+console.log('  ✔ Window, Wizard, Card & Popup footers (60px) and CTA buttons (40px) strictly verified (§1.5.2/§1.5.4)');
 
 // Title Area (40px 1-line / 60px 2-line) & ALL CAPS Typography Invariant (§1.5.1)
 assert.ok(

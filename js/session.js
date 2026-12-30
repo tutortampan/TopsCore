@@ -126,12 +126,29 @@ export function getStudentSession(forcedInst = null) {
       return parsed;
     }
 
-    let raw = sessionStorage.getItem(SESSION_KEY);
+    let raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
     if (!raw) {
-      raw = localStorage.getItem(SESSION_KEY);
-      if (raw) {
-        try { sessionStorage.setItem(SESSION_KEY, raw); } catch (_) {}
+      const refStr = typeof document !== 'undefined' ? String(document.referrer || '').toLowerCase() : '';
+      const refInst = refStr.includes('top-gate') ? 'TOP' : (refStr.includes('cec-gate') ? 'CEC' : '');
+      const lockedInst = String(localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
+      const candidates = [];
+      if (refInst === 'CEC' || refInst === 'TOP') {
+        candidates.push(`${SESSION_KEY}_${refInst}`);
       }
+      if ((lockedInst === 'CEC' || lockedInst === 'TOP') && lockedInst !== refInst) {
+        candidates.push(`${SESSION_KEY}_${lockedInst}`);
+      }
+      candidates.push(`${SESSION_KEY}_CEC`, `${SESSION_KEY}_TOP`);
+      for (const ck of candidates) {
+        const cRaw = sessionStorage.getItem(ck) || localStorage.getItem(ck);
+        if (cRaw) {
+          raw = cRaw;
+          break;
+        }
+      }
+    }
+    if (raw && !sessionStorage.getItem(SESSION_KEY)) {
+      try { sessionStorage.setItem(SESSION_KEY, raw); } catch (_) {}
     }
     const parsed = raw ? JSON.parse(raw) : null;
     if (parsed && !parsed.student_id) return null;
@@ -209,7 +226,9 @@ export function handleRevokedStudentSession(message = 'Your account was logged i
     sessionStorage.setItem('topscore_session_revoked_msg', message);
   } catch (_) {}
   if (typeof window !== 'undefined') {
-    try { alert(message); } catch (_) {}
+    try {
+      if (typeof window.showToast === 'function') window.showToast(message, 'warning');
+    } catch (_) {}
     window.location.replace(target);
   }
 }

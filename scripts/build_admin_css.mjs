@@ -62,6 +62,8 @@ export function buildAdminCss() {
    - admin-views.css    (Curriculum tree, classes hub, test sessions, live monitor, vocab vault)
    - admin-modals.css   (Modals, drawers, student dossiers, wizards, bulk edit, purge modal)
    - admin-editmode.css (Master Edit Mode, safety HUD, inline Excel-style inputs)
+   - admin-theme.css    (Universal theme tokens & Single Hybrid Light overrides)
+   - admin-mobile.css   (Responsive mobile rules for admin console)
    ============================================================ */\n`);
 
   for (const file of MODULE_FILES) {

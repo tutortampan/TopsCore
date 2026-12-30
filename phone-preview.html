@@ -305,6 +305,10 @@
           if (doc.body.getAttribute('data-theme') !== theme) {
             doc.body.setAttribute('data-theme', theme);
           }
+          const htmlInst = doc.documentElement.getAttribute('data-institution');
+          if (htmlInst && doc.body.getAttribute('data-institution') !== htmlInst) {
+            doc.body.setAttribute('data-institution', htmlInst);
+          }
           doc.body.classList.add('theme-light');
           doc.body.classList.remove('theme-dark');
         }
@@ -404,6 +408,17 @@
           }
 
           enforceIframeTheme(doc, entry.theme);
+          // Guard against cross-institution session bleed inside side-by-side preview iframes
+          if ((entry.inst === 'cec' || entry.inst === 'top') && /(?:^|\/)lobby\.html(?:[?#]|$)/i.test(win.location.href)) {
+            const expectedInst = entry.inst.toUpperCase();
+            const docInst = (doc.documentElement.getAttribute('data-institution') || '').toUpperCase();
+            const urlInst = (new URL(win.location.href).searchParams.get('inst') || '').toUpperCase();
+            if ((urlInst && urlInst !== expectedInst) || (docInst && docInst !== expectedInst)) {
+              const targetGate = entry.inst === 'top' ? 'top-gate.html' : 'cec-gate.html';
+              win.location.replace(buildThemedUrl(targetGate, entry.theme));
+              return;
+            }
+          }
           if (entry.observer) entry.observer.disconnect();
           entry.observer = new MutationObserver(function () {
             enforceIframeTheme(doc, entry.theme);
@@ -414,6 +429,7 @@
             const srcKey = stripThemeFromUrl(win.location.href);
             getPartners().forEach(function (partner) {
               try {
+                if (partner.inst && entry.inst && partner.inst !== entry.inst) return;
                 const pWin = partner.iframe.contentWindow;
                 if (!pWin) return;
                 const dstKey = stripThemeFromUrl(pWin.location.href);
@@ -425,7 +441,8 @@
               } catch (_) {}
             });
 
-            // When any frame in an authGroup logs in and reaches lobby.html, pull all sibling gate frames into lobby.html too
+            // When any frame in an authGroup logs in and reaches lobby.html, pull sibling gate frames into lobby.html
+            // ONLY if that sibling actually has a valid session for its institution (prevents infinite gate <-> lobby loop).
             if (authGroup && !authGroup.mirroring && /(?:^|\/)lobby\.html(?:[?#]|$)/i.test(win.location.href)) {
               authGroup.frames.forEach(function (sibling) {
                 if (sibling === entry) return;
@@ -433,8 +450,30 @@
                   const sWin = sibling.iframe.contentWindow;
                   if (!sWin) return;
                   if (isGatePath(sWin.location.href)) {
-                    const dest = sibling.inst
-                      ? 'lobby.html?inst=' + sibling.inst.toUpperCase()
+                    const sibInst = sibling.inst ? sibling.inst.toUpperCase() : '';
+                    let sibRaw = null;
+                    if (sibInst === 'CEC' || sibInst === 'TOP') {
+                      const scopedKey = 'topscore_session_' + sibInst;
+                      sibRaw = sWin.sessionStorage.getItem(scopedKey) || sWin.localStorage.getItem(scopedKey);
+                      if (!sibRaw) {
+                        const gRaw = sWin.sessionStorage.getItem('topscore_session') || sWin.localStorage.getItem('topscore_session');
+                        if (gRaw) {
+                          const gParsed = JSON.parse(gRaw);
+                          if (gParsed && String(gParsed.institution_name || '').trim().toUpperCase() === sibInst) {
+                            sibRaw = gRaw;
+                          }
+                        }
+                      }
+                    } else {
+                      sibRaw = sWin.sessionStorage.getItem('topscore_session') || sWin.localStorage.getItem('topscore_session');
+                    }
+                    let sibSess = null;
+                    try { sibSess = sibRaw ? JSON.parse(sibRaw) : null; } catch (_) {}
+                    const sibSessInst = sibSess ? String(sibSess.institution_name || '').trim().toUpperCase() : '';
+                    const hasValidSibSession = Boolean(sibSess && sibSess.student_id && (!sibInst || !sibSessInst || sibSessInst === sibInst));
+                    if (!hasValidSibSession) return;
+                    const dest = sibInst
+                      ? 'lobby.html?inst=' + sibInst
                       : 'lobby.html';
                     sWin.location.replace(buildThemedUrl(dest, sibling.theme));
                   }
@@ -1145,14 +1184,15 @@
             titleEl.textContent = modeTitle + ' — Failed to load: ' + (err && err.message ? err.message : err);
           }
         })();
-      } else if (GROUPS[groupKey]) {
-        const group = GROUPS[groupKey];
+      } else if (GROUPS[groupKey] || (!params.get('page') && !groupKey)) {
+        const effectiveGroupKey = GROUPS[groupKey] ? groupKey : 'desk-lobby';
+        const group = GROUPS[effectiveGroupKey];
         document.title = group.title;
         titleEl.textContent = group.title;
         sizeEl.textContent = group.items.length + ' × (416 × 840)';
-        navRoom.classList.toggle('active', groupKey === 'room');
-        navDeskLobby.classList.toggle('active', groupKey === 'desk-lobby');
-        navAll.classList.toggle('active', groupKey === 'all');
+        navRoom.classList.toggle('active', effectiveGroupKey === 'room');
+        navDeskLobby.classList.toggle('active', effectiveGroupKey === 'desk-lobby');
+        navAll.classList.toggle('active', effectiveGroupKey === 'all');
         if (navResultCec) navResultCec.classList.toggle('active', false);
         if (navResultTop) navResultTop.classList.toggle('active', false);
         if (navTests) navTests.classList.toggle('active', false);
@@ -1176,7 +1216,7 @@
             { page: 'top-desk.html?autologin=taufan', theme: 'light', inst: 'top', authGroup: 'desk-top', label: 'TOP-Desk' },
             { page: 'cec-desk.html?autologin=taufan', theme: 'light', inst: 'cec', authGroup: 'desk-cec', label: 'CEC-Desk' }
           ];
-        } else if (basePage === 'top-gate.html' || basePage === 'cec-gate.html' || basePage === 'gate.html' || basePage === 'lobby.html') {
+        } else if (basePage === 'top-gate.html' || basePage === 'cec-gate.html' || basePage === 'lobby.html') {
           pairItems = basePage === 'lobby.html'
             ? [
                 { page: 'lobby.html?inst=TOP', theme: 'light', inst: 'top', authGroup: 'student-lobby', label: 'TOP-Lobby' },

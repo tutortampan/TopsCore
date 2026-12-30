@@ -762,7 +762,7 @@ input[type="checkbox"], input[type="radio"] {
   transition: background-color 0.2s ease;
 }
 .col-resizer:hover, .col-resizer.active {
-  background-color: var(--fm-primary);
+  background-color: var(--quad-c, var(--primary-tactical));
 }
 
 
@@ -950,7 +950,7 @@ table td *,
 .tree-grid-row *,
 .matrix-table td,
 .matrix-table td * {
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .table-wrap td .badge:not(.badge-grade-symbol):not(.grade-circle):not(.grid-grade-star):not(.grid-grade-val),
@@ -988,7 +988,7 @@ table td .pill-empty,
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
   font-weight: var(--fw-body) !important;
@@ -1223,7 +1223,7 @@ th.super-hdr-overall {
   vertical-align: middle !important;
   box-sizing: border-box !important;
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-student {
@@ -1248,7 +1248,7 @@ th.super-hdr-theme-a {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-theme-b,
@@ -1261,7 +1261,7 @@ th.super-hdr-theme-b {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-theme-c,
@@ -1274,7 +1274,7 @@ th.super-hdr-theme-c {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-theme-d,
@@ -1287,7 +1287,7 @@ th.super-hdr-theme-d {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-exam,
@@ -1306,7 +1306,7 @@ th.super-hdr-exam {
 .datagrid-table th.super-hdr-exam.super-hdr-theme-a,
 .datagrid-table th.super-hdr-exam-a {
   color: var(--quad-a, #ef4444) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-exam.super-hdr-theme-b,
@@ -1314,7 +1314,7 @@ th.super-hdr-exam {
 .datagrid-table th.super-hdr-exam.super-hdr-theme-b,
 .datagrid-table th.super-hdr-exam-b {
   color: var(--quad-b, #facc15) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-exam.super-hdr-theme-c,
@@ -1322,7 +1322,7 @@ th.super-hdr-exam {
 .datagrid-table th.super-hdr-exam.super-hdr-theme-c,
 .datagrid-table th.super-hdr-exam-c {
   color: var(--quad-c, #22c55e) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-exam.super-hdr-theme-d,
@@ -1330,7 +1330,7 @@ th.super-hdr-exam {
 .datagrid-table th.super-hdr-exam.super-hdr-theme-d,
 .datagrid-table th.super-hdr-exam-d {
   color: var(--quad-d, #a855f7) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 #class-attendance-grid th.super-hdr-action,
@@ -2124,19 +2124,7 @@ th.col-subhdr-status * {
   overflow: hidden;
 }
 
-/* Remedial Row & Value Styling (No special color; color follows score, small R tag inherits color) */
-#class-attendance-grid tbody tr.row-remedial {
-  /* Clean standard row */
-}
-
-#class-attendance-grid tbody tr.row-remedial td.col-sticky-1 {
-  /* No yellow border override */
-}
-
-#class-attendance-grid tbody tr.row-remedial:hover td {
-  /* Standard hover */
-}
-
+/* Remedial Value Styling (No special row color; color follows score, small R tag inherits color) */
 .test-score-remedial {
   background: transparent !important;
   border: none !important;
@@ -2343,7 +2331,7 @@ th.col-subhdr-status * {
 
 .text-gold-champion {
   color: var(--grade-c) !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
   font-weight: var(--fw-title) !important;
 }
 

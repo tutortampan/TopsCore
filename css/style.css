@@ -788,7 +788,7 @@ button:active,
   flex-shrink: 0 !important;
 }
 
-/* 3. Button Golden Rules: CTA (Strictly 30px) & In-Panel (Strictly 30px) */
+/* 3. Button Golden Rules: CTA (Strictly 40px inside 60px CTA Area) & In-Panel (Strictly 30px) */
 .modal-footer .btn,
 .modal-actions .btn,
 .cta-area .btn,
@@ -797,9 +797,9 @@ button:active,
 .component-selector-btn-confirm,
 .profile-modal-footer .btn,
 .change-pin-modal-footer .btn {
-  height: 30px !important;
-  max-height: 30px !important;
-  line-height: 30px !important;
+  height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -958,19 +958,19 @@ select.form-control {
   flex-shrink: 0;
   box-sizing: border-box;
   border: 3px solid var(--clr-border);
-  border-top-color: var(--primary-tactical, #eeeeee);
+  border-top-color: var(--grade-a);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
 
 [data-institution="TOP"][data-theme="light"] .spinner {
-  border-color: rgba(181, 137, 0, 0.18);
-  border-top-color: #b58900;
+  border-color: rgba(21, 128, 61, 0.18);
+  border-top-color: var(--grade-a, #15803d);
 }
 
 [data-institution="CEC"][data-theme="light"] .spinner {
-  border-color: rgba(20, 20, 20, 0.15);
-  border-top-color: #b58900;
+  border-color: rgba(3, 105, 161, 0.18);
+  border-top-color: var(--grade-a, #0369a1);
 }
 
 @keyframes spin {
@@ -1013,7 +1013,7 @@ select.form-control {
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
   border: 3px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2) !important;
-  border-top-color: var(--primary-tactical, #eeeeee) !important;
+  border-top-color: var(--grade-a) !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
   margin-bottom: 10px !important;
@@ -1021,14 +1021,14 @@ select.form-control {
 }
 
 [data-institution="TOP"][data-theme="light"] .topscore-loading-center .spinner {
-  border: 3px solid rgba(181, 137, 0, 0.18) !important;
-  border-top-color: #b58900 !important;
+  border: 3px solid rgba(21, 128, 61, 0.18) !important;
+  border-top-color: var(--grade-a, #15803d) !important;
   box-shadow: none !important;
 }
 
 [data-institution="CEC"][data-theme="light"] .topscore-loading-center .spinner {
-  border: 3px solid rgba(20, 20, 20, 0.15) !important;
-  border-top-color: #b58900 !important;
+  border: 3px solid rgba(3, 105, 161, 0.18) !important;
+  border-top-color: var(--grade-a, #0369a1) !important;
   box-shadow: none !important;
 }
 
@@ -1511,7 +1511,7 @@ tbody tr:last-child td {
 .text-grade-A {
   color: var(--grade-a) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* B: Grade B (Editorial / Fruit SSOT) */
@@ -1525,7 +1525,7 @@ tbody tr:last-child td {
 .text-grade-B {
   color: var(--grade-b) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* C: Grade C (Editorial / Fruit SSOT) */
@@ -1539,7 +1539,7 @@ tbody tr:last-child td {
 .text-grade-C {
   color: var(--grade-c) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* D: Grade D (30-59%) - Dark Orange #f47c2d */
@@ -1553,10 +1553,10 @@ tbody tr:last-child td {
 .text-grade-D {
   color: var(--grade-d) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
-/* E: Grade E (0-29%) - Pure Red #FF0000 */
+/* E: Grade E (0-29%) - Pure Red var(--grade-e) */
 .grade-E {
   background: rgba(var(--grade-e-rgb), 0.16) !important;
   color: var(--grade-e) !important;
@@ -1567,7 +1567,7 @@ tbody tr:last-child td {
 .text-grade-E {
   color: var(--grade-e) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* R: Grade R (Remedial - matches Grade C SSOT) */
@@ -1581,10 +1581,10 @@ tbody tr:last-child td {
 .text-grade-R {
   color: var(--grade-c) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
-/* F: Grade F (Forgiven) - Pure Red identical to Grade E #FF0000 */
+/* F: Grade F (Forgiven) - Pure Red identical to Grade E var(--grade-e) */
 .grade-F {
   background: rgba(var(--grade-e-rgb), 0.16) !important;
   color: var(--grade-e) !important;
@@ -1595,7 +1595,7 @@ tbody tr:last-child td {
 .text-grade-F {
   color: var(--grade-e) !important;
   filter: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 /* Score text colors - Glow ONLY on Grade S / Star */
@@ -1688,7 +1688,7 @@ table td .grade-circle.grade-circle-s,
 .live-monitor-table td .grade-circle.grade-circle-s,
 .datagrid-table td *,
 .datagrid-table td .grade-circle {
-  text-shadow:none!important;
+  text-shadow: none !important;
   box-shadow: none !important;
   filter: none !important;
 }
@@ -2195,7 +2195,7 @@ body.dashboard-page {
   font-weight: var(--fw-strong) !important;
   color: #eeeeee !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .topscore-locked-banner .banner-sep,
@@ -2420,7 +2420,7 @@ table td *,
 .table-wrap td *,
 .datagrid-table td,
 .datagrid-table td * {
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 table td .badge:not(.badge-grade-symbol):not(.grade-circle):not(.grid-grade-star):not(.grid-grade-val),
@@ -2440,7 +2440,7 @@ table td .pill-empty,
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
   font-weight: var(--fw-strong) !important;
@@ -2454,6 +2454,7 @@ table td .pill-empty,
 
 /* CEC Hybrid Light Mode: 4-Layer Contrast Scale (#eeeeee -> #FFFFFF -> var(--tier-inset) | Anchor #111111 | Accent Grade C Honey) */
 html[data-institution="CEC"][data-theme="light"],
+html[data-institution="CEC"][data-theme="light"] body[data-theme="light"],
 body[data-institution="CEC"][data-theme="light"] {
   --bg-canvas: var(--tier-canvas);
   --bg-surface: #ffffff;
@@ -2720,7 +2721,7 @@ body.tutor-desk-page .tutor-modal-footer button,
 body.tutor-desk-page .component-selector-modal-footer button {
   border-radius: 10px !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .person-bento-head {
@@ -3046,10 +3047,7 @@ html[data-theme="light"] .submit-analysis-card {
   border: none !important;
   border-radius: 10px !important;
   overflow: hidden !important;
-  box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30) !important;
 }
 html[data-theme="light"] .modal-header,
 html[data-theme="light"] .profile-modal-header,
@@ -3097,9 +3095,9 @@ html[data-theme="light"] .tutor-modal-footer,
 html[data-theme="light"] .tutor-meeting-picker-footer,
 html[data-theme="light"] .conv-modal-footer,
 html[data-theme="light"] .setup-modal-footer {
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   padding: 0 10px !important;
   gap: 10px !important;
   border: none !important;
@@ -3138,9 +3136,10 @@ html[data-theme="light"] .tutor-modal-footer .btn,
 html[data-theme="light"] .tutor-meeting-picker-btn,
 html[data-theme="light"] .setup-modal-footer .btn,
 html[data-theme="light"] .setup-modal-footer .setup-btn-confirm {
-  height: 30px !important;
-  min-height: 30px !important;
-  max-height: 30px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
   border: none !important;
   border-radius: 10px !important;
   box-shadow:

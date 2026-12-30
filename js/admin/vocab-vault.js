@@ -34,11 +34,11 @@ import {
   updateVaultThemeLevelCascade,
   toTitleCase,
   formatVaultTerm
-} from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading } from '../app.js?v=20261106_v160';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getGradeColorByScore } from '../grading.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getGradeColorByScore } from '../grading.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 // ─── Helpers ───────────────────────────────────────────────
 
@@ -492,7 +492,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
     _syncVaultGridBottomBar(filtered, _allWords, mode);
 
     if (!filtered.length) {
-      const emptyColspan = (typeof isEditModeActive === 'function' ? isEditModeActive() : false) ? 7 : 6;
+      const emptyColspan = (typeof window.isEditModeActive === 'function' ? window.isEditModeActive() : false) ? 7 : 6;
       tbody.innerHTML = `
         <tr>
           <td colspan="${emptyColspan}" style="text-align: center; padding: 30px; color: #64748b; font-size: 12px;">
@@ -579,7 +579,13 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
     tbody.querySelectorAll('[data-del-vault]').forEach(btn => {
       btn.onclick = async () => {
         const id = btn.getAttribute('data-del-vault');
-        if (!confirm('Soft-delete this item from Vault?')) return;
+        const ok = await window.showAdminConfirm({
+          title: 'DELETE VAULT ITEM',
+          message: 'Soft-delete this item from Vault?',
+          confirmText: 'DELETE',
+          danger: true
+        });
+        if (!ok) return;
         try {
           await deleteVaultWord(id);
           showToast('Word deleted from Vault.', 'success');
@@ -695,8 +701,21 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
           payload.word_type = cleanVal;
           word.word_type = cleanVal;
           if (viewSpan) {
+            const wtColorMap = {
+              noun: '#60a5fa',
+              verb: '#a855f7',
+              adjective: 'var(--quad-c)',
+              adverb: '#93c5fd',
+              vocab: '#a5b4fc',
+              vocabulary: '#a5b4fc',
+              idiom: '#60a5fa',
+              proverb: '#a855f7',
+              expression: 'var(--quad-c)',
+              phrase: '#93c5fd',
+              'phrasal verb': '#93c5fd'
+            };
             viewSpan.textContent = cleanVal;
-            viewSpan.style.color = getWordTypeColor(cleanVal);
+            viewSpan.style.color = wtColorMap[cleanVal.toLowerCase()] || 'var(--quad-c)';
           }
         } else if (field === 'theme' || field === 'topic') {
           const cleanVal = toTitleCase(newVal);
@@ -961,8 +980,8 @@ function openImportModal(existingWords, topics, onSuccess, mode = 'single_words'
 
         // Case 3: Code is still missing or pure numeric -> Check curriculum dictionary or synthesize
         if (!rawCode || /^[0-9]+$/.test(rawCode)) {
-          if (TOPIC_CODE_MAP[rawTopic]) {
-            rawCode = TOPIC_CODE_MAP[rawTopic];
+          if (window.TOPIC_CODE_MAP && window.TOPIC_CODE_MAP[rawTopic]) {
+            rawCode = window.TOPIC_CODE_MAP[rawTopic];
             if (!rawThemeCode) rawThemeCode = rawCode[0];
           } else if (rawThemeCode && /^[A-Za-z]$/.test(rawThemeCode)) {
             rawCode = `${rawThemeCode.toUpperCase()}${rawCode || '1'}`;
@@ -2520,7 +2539,13 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
         const itemCount = e.currentTarget.getAttribute('data-item-count') || '';
 
         const itemStr = itemCount ? ` (${itemCount} items)` : '';
-        if (!confirm(`Are you sure you want to delete Topic "${topic}"${itemStr} at Level ${lvl} and all its vocabulary items from Vault?\n\nThis cannot be undone.`)) return;
+        const ok = await window.showAdminConfirm({
+          title: 'DELETE TOPIC',
+          message: `Are you sure you want to delete Topic "${topic}"${itemStr} at Level ${lvl} and all its vocabulary items from Vault?\n\nThis cannot be undone.`,
+          confirmText: 'DELETE',
+          danger: true
+        });
+        if (!ok) return;
 
         try {
           showLoading('Deleting topic...');
@@ -2549,7 +2574,13 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
 
         const countMsg = topicCount ? `This will permanently delete ${topicCount} topic(s)${wordCount ? ` and ${wordCount} vocabulary item(s)` : ''} under this theme from Vault.` : 'This will permanently delete all topics and vocabulary items under this theme from Vault.';
 
-        if (!confirm(`DANGER: Delete ENTIRE Theme "${thName}" (${thCode}) at Level ${lvl}?\n\n${countMsg}\n\nThis action cannot be undone. Continue?`)) return;
+        const ok = await window.showAdminConfirm({
+          title: 'DELETE ENTIRE THEME',
+          message: `DANGER: Delete ENTIRE Theme "${thName}" (${thCode}) at Level ${lvl}?\n\n${countMsg}\n\nThis action cannot be undone. Continue?`,
+          confirmText: 'DELETE THEME',
+          danger: true
+        });
+        if (!ok) return;
 
         try {
           showLoading('Deleting theme...');
@@ -2646,7 +2677,13 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             const existingOtherThemeRow = tbody.querySelector(`tr[data-level="${lvl}"][data-theme-code="${cleanNewCode}"]`);
             if (existingOtherThemeRow) {
               const otherThemeName = existingOtherThemeRow.querySelector('[data-action="edit-theme-name"]')?.value || cleanNewCode;
-              if (!confirm(`Theme Code "${cleanNewCode}" is already used by "${otherThemeName}" at Level ${lvl}.\nMerging will combine these topics under one theme. Continue?`)) {
+              const ok = await window.showAdminConfirm({
+                title: 'MERGE THEME CODE',
+                message: `Theme Code "${cleanNewCode}" is already used by "${otherThemeName}" at Level ${lvl}.\nMerging will combine these topics under one theme. Continue?`,
+                confirmText: 'MERGE',
+                danger: true
+              });
+              if (!ok) {
                 input.value = oldCode;
                 return;
               }
@@ -2921,9 +2958,9 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
           `).join('')}
         </div>
       </div>
-      <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <button class="btn btn-modal-close-left close-modal-btn" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
-        <button class="btn" id="btn-save-theme-assignments" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">Save Assignments</button>
+      <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <button class="btn btn-modal-close-left close-modal-btn" style="height:40px;line-height:40px;padding:0 20px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
+        <button class="btn" id="btn-save-theme-assignments" style="height:40px;line-height:40px;padding:0 20px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">Save Assignments</button>
       </div>
     </div>
   `;
@@ -3383,15 +3420,15 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <!-- Task Status (Single Responsibility: Status Only) -->
               <td style="text-align: center; padding: 8px 8px; border-right: 1px solid rgba(255,255,255,0.08); white-space: nowrap; width: 95px;">
                 ${taskReady
-                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
-                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
+                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Ready</span>`
+                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Missing</span>`}
               </td>
 
               <!-- Exam Status (Single Responsibility: Status Only) -->
               <td style="text-align: center; padding: 8px 8px; white-space: nowrap; width: 95px;">
                 ${examReady
-                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
-                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
+                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Ready</span>`
+                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Missing</span>`}
               </td>
             </tr>
           `;
@@ -3510,7 +3547,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
   // Test Settings Trigger
   const triggerSettings = async () => {
     try {
-      const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261106_v140');
+      const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261230_v726');
       const targetClass = getLevelClass(activeLevel === 'ALL' ? 1 : Number(activeLevel));
       await openTestSystemSettingsModal({
         classId: targetClass?.id || null,
@@ -3543,7 +3580,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const targetClass = activeLevel === 'ALL' ? null : getLevelClass(Number(activeLevel));
 
     try {
-      const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261106_v140');
+      const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261230_v726');
       await openAutoGenerateModal({
         availableLevels: importedLevels,
         preSelectedLevels: activeLevel === 'ALL' ? importedLevels : [Number(activeLevel)],
@@ -3875,7 +3912,13 @@ function openDuplicateCheckerModal(allWords, onResolved) {
   const keepAllBtn = modal.querySelector('#dup-modal-keep-all');
   if (keepAllBtn) {
     keepAllBtn.addEventListener('click', async () => {
-      if (!confirm('This will keep the first entry of EVERY duplicate group and delete the rest. Proceed?')) return;
+      const ok = await window.showAdminConfirm({
+        title: 'KEEP FIRST (ALL GROUPS)',
+        message: 'This will keep the first entry of EVERY duplicate group and delete the rest. Proceed?',
+        confirmText: 'PROCEED',
+        danger: true
+      });
+      if (!ok) return;
       keepAllBtn.disabled = true;
       keepAllBtn.innerHTML = '...';
       try {
@@ -3906,7 +3949,13 @@ function openDuplicateCheckerModal(allWords, onResolved) {
   const mergeAllBtn = modal.querySelector('#dup-modal-merge-all');
   if (mergeAllBtn) {
     mergeAllBtn.addEventListener('click', async () => {
-      if (!confirm('This will merge all English and Indonesian synonyms for EVERY duplicate group into the first entry and delete the rest. Proceed?')) return;
+      const ok = await window.showAdminConfirm({
+        title: 'MERGE ALL DUPLICATES',
+        message: 'This will merge all English and Indonesian synonyms for EVERY duplicate group into the first entry and delete the rest. Proceed?',
+        confirmText: 'MERGE ALL',
+        danger: true
+      });
+      if (!ok) return;
       mergeAllBtn.disabled = true;
       mergeAllBtn.innerHTML = '...';
       try {
@@ -4099,7 +4148,13 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
       showToast('Source and Target topic cannot be the same.', 'warning');
       return;
     }
-    if (!confirm(`Are you sure you want to merge all words from "${src}" into "${tgt}"?`)) return;
+    const ok = await window.showAdminConfirm({
+      title: 'MERGE TOPICS',
+      message: `Are you sure you want to merge all words from "${src}" into "${tgt}"?`,
+      confirmText: 'MERGE',
+      danger: true
+    });
+    if (!ok) return;
 
     btnExecManual.disabled = true;
     btnExecManual.innerHTML = 'Merging...';
@@ -4152,7 +4207,13 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
   const mergeAllBtn = modal.querySelector('#dup-topic-merge-all');
   if (mergeAllBtn) {
     mergeAllBtn.addEventListener('click', async () => {
-      if (!confirm('Merge all similar topics into the first proposed name?')) return;
+      const ok = await window.showAdminConfirm({
+        title: 'MERGE SIMILAR TOPICS',
+        message: 'Merge all similar topics into the first proposed name?',
+        confirmText: 'MERGE ALL',
+        danger: true
+      });
+      if (!ok) return;
       mergeAllBtn.disabled = true;
       mergeAllBtn.innerHTML = '...';
       try {

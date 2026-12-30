@@ -85,9 +85,12 @@ const standaloneSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 
   </g>
 </svg>`;
 
-const TUTOR_REF_IMAGE_PATH = 'C:/Users/Top/.gemini/antigravity/brain/845d1817-2735-4fe4-8261-3115c455d5e6/.user_uploaded/media_1795935922610_1342baac.jpg';
+const TUTOR_REF_IMAGE_PATH = process.env.TUTOR_REF_IMAGE_PATH || process.argv[2] || '';
 
 const tutorHtmlTemplate = (size, badgeSize) => {
+  if (!TUTOR_REF_IMAGE_PATH || !fs.existsSync(TUTOR_REF_IMAGE_PATH)) {
+    throw new Error('Missing tutor reference image. Set TUTOR_REF_IMAGE_PATH env var or pass path as CLI arg.');
+  }
   const isMaskable = badgeSize < size * 0.65;
   const imgDataUri = 'data:image/jpeg;base64,' + fs.readFileSync(TUTOR_REF_IMAGE_PATH).toString('base64');
   const scale = isMaskable ? 0.72 : 0.94;

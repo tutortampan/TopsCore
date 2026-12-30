@@ -104,7 +104,7 @@ export function getSvgIcon(name, size = 14, extraClass = '') {
     .replace('class="tc-icon"', `class="tc-icon ${extraClass}"`.trim());
 }
 
-import { getClassSvgIcon } from './grading.js';
+import { getClassSvgIcon } from './grading.js?v=20261230_v726';
 export { getClassSvgIcon };
 
 // Global browser scope attachment for non-module scripts or template strings

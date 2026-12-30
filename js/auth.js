@@ -3,11 +3,11 @@
  * Extracted from index.html
  */
 
-import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261127_v689';
-    import { getSupabase } from './supabase.js?v=20261106_v160';
-    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
-    import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261106_v160';
+import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261230_v726';
+    import { getSupabase } from './supabase.js?v=20261230_v726';
+    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261230_v726';
+    import { setStudentSession, getStudentSession } from './session.js?v=20261230_v726';
+    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261230_v726';
 
     // ── Redirect if already logged in (scoped by forced institution when present) ──
     const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))
@@ -61,6 +61,13 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC Lobby' : 'TOP Lobby';
       applyInstitutionTheme(LOCKED_INSTITUTION, 'light', 'student');
     }
+    try {
+      const revokedMsg = sessionStorage.getItem('topscore_session_revoked_msg');
+      if (revokedMsg) {
+        sessionStorage.removeItem('topscore_session_revoked_msg');
+        setTimeout(() => showToast(revokedMsg, 'warning'), 0);
+      }
+    } catch (_) {}
 
     function getSavedLogin() {
       try {
@@ -229,7 +236,6 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
                       adrEl.textContent = [fullAdr, postal].filter(Boolean).join(' ') || '—';
                     }
                     syncGateAvatarBox();
-                    syncGateAvatarBox();
                   }).catch(() => {});
               }).catch(() => {});
             }
@@ -365,7 +371,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         }
       } catch (e) {
         if (container) {
-          container.innerHTML = `<div class="opts-empty" style="color:var(--clr-danger);">Failed to load institutions: ${e.message}</div>`;
+          container.innerHTML = `<div class="opts-empty" style="color:var(--clr-danger);">Failed to load institutions: ${escHtml(e.message)}</div>`;
         } else {
           showToast(`Failed to load institutions: ${e.message}`, 'error');
         }
@@ -378,7 +384,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       const container = document.getElementById('list-program');
       container.innerHTML = `<div class="opts-spinner"><div class="spinner"></div></div>`;
       try {
-        const programs = await fetchPrograms(state.institutionId);
+        const programs = await fetchPrograms(state.institutionId, false, true);
         renderOptions('list-program', 'search-program', programs, (c) => {
           state.programId = c.id; state.programName = c.name;
           collapseSection('sec-program', c.name, 'step-num-2');
@@ -396,7 +402,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           }, 100);
         }
       } catch (e) {
-        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #FF0000);">Failed to load programs.</div>`;
+        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #ef4444);">Failed to load programs.</div>`;
       }
     }
 
@@ -431,7 +437,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           }, 100);
         }
       } catch (e) {
-        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #FF0000);">Failed to load batches.</div>`;
+        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #ef4444);">Failed to load batches.</div>`;
       }
     }
 
@@ -461,7 +467,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           if (match) { state.studentId = match.id; state.studentName = match.name; }
         }
       } catch (e) {
-        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #FF0000);">Failed to load students.</div>`;
+        container.innerHTML = `<div class="opts-empty" style="color:var(--grade-e, #ef4444);">Failed to load students.</div>`;
       }
     }
 

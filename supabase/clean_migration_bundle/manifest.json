@@ -1,58 +1,78 @@
 {
-  "exported_at": "2026-11-18T22:28:34.266Z",
+  "exported_at": "2026-12-30T06:47:31.315Z",
   "source_url": "https://oclajpyumehpojepcczg.supabase.co",
   "tables": {
     "institutions": {
-      "count": 3,
-      "size_kb": 1.1
-    },
-    "programs": {
-      "count": 5,
-      "size_kb": 1.7
-    },
-    "levels": {
-      "count": 4,
+      "count": 2,
       "size_kb": 0.8
     },
+    "programs": {
+      "count": 4,
+      "size_kb": 1.3
+    },
+    "levels": {
+      "count": 5,
+      "size_kb": 1
+    },
     "batches": {
-      "count": 10,
-      "size_kb": 4.2
+      "count": 11,
+      "size_kb": 4.6
     },
     "classes": {
-      "count": 17,
-      "size_kb": 8.5
+      "count": 18,
+      "size_kb": 8.9
     },
     "class_levels": {
-      "count": 13,
-      "size_kb": 1.5
+      "count": 8,
+      "size_kb": 0.9
     },
     "students": {
-      "count": 114,
-      "size_kb": 660.1
+      "count": 406,
+      "size_kb": 476.7
     },
     "tests": {
-      "count": 68,
-      "size_kb": 133.9
+      "count": 118,
+      "size_kb": 512.2
     },
     "vocabulary_vault": {
-      "count": 2141,
-      "size_kb": 1239.9
+      "count": 3480,
+      "size_kb": 1909
     },
     "site_settings": {
-      "count": 5,
-      "size_kb": 0.5
+      "count": 78,
+      "size_kb": 77
     },
     "theme_program_assignments": {
-      "count": 10,
-      "size_kb": 2.9
+      "count": 20,
+      "size_kb": 5.7
+    },
+    "tutor_profiles": {
+      "count": 7,
+      "size_kb": 4
+    },
+    "student_academic_assessments": {
+      "count": 5539,
+      "size_kb": 3335.8
+    },
+    "student_final_examinations": {
+      "count": 71,
+      "size_kb": 96.2
+    },
+    "class_sessions": {
+      "count": 503,
+      "size_kb": 276.8
+    },
+    "session_attendance": {
+      "count": 9225,
+      "size_kb": 3538.4
     },
     "attempts": {
-      "count": 845,
-      "size_kb": 687
+      "count": 1495,
+      "size_kb": 1975.6
     },
     "audit_logs": {
-      "count": 72,
-      "size_kb": 37.9
+      "count": 302,
+      "size_kb": 167.6
     }
   },
   "discarded_stats": {

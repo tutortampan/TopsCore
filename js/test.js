@@ -1,19 +1,19 @@
-import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160';
+import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261230_v726';
 /**
  * TopsCore — Test Engine Module
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
-    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
-    import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v359';
-    import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
-    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
-import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
-import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds } from './grading.js?v=20261106_v160';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261230_v726';
+    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261230_v726';
+    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261230_v726';
+    import { startCountdown, isExpired } from './timer.js?v=20261230_v726';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261230_v726';
+    import { syncToSheets } from './sheets-sync.js?v=20261230_v726';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261230_v726';
+    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261230_v726';
+import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261230_v726';
 
     // Arm wake lock gestures on first interaction
     bindWakeLockGestures();
@@ -31,7 +31,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
     applyInstitutionTheme(session.institution_name);
 
     // Single-Session Lock Check (auto-logout if student logged in on another device)
-    import('./api.js?v=20261203_v713').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20261230_v726').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -811,7 +811,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (audioCtx && audioCtx.state === 'suspended') {
               audioCtx.resume();
             }
-            if (!sirenOsc) {
+            if (_activeOscNodes.length === 0) {
               if (cheatStrikes <= 3) startCalmTone();
               else startPoliceSiren();
             }
@@ -844,7 +844,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (audioCtx && audioCtx.state === 'suspended') {
               audioCtx.resume();
             }
-            if (!sirenOsc) {
+            if (_activeOscNodes.length === 0) {
               if (cheatStrikes <= 3) startCalmTone();
               else startPoliceSiren();
             }
@@ -3370,9 +3370,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               const isPendingTx = Boolean(window._monologuePendingTranscriptions?.has(qItem.id));
               const isRawPlaceholder = /^\[Audio Recorded[^\]]*\]$/i.test(rawAnsStr);
               if (isPendingTx) {
-                statusHtml = `<span style="color:var(--clr-accent, #0369a1); font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+                statusHtml = `<span style="color:var(--clr-accent, #0369a1); display:inline-flex; align-items:center;" title="Transcribing audio...">${getSvgIcon('clock', 14)}</span>`;
               } else if (isRawPlaceholder) {
-                statusHtml = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Audio pending transcription — tap to re-record">⚠</span>`;
+                statusHtml = `<span style="color:var(--grade-c); display:inline-flex; align-items:center;" title="Audio pending transcription — tap to re-record">${getSvgIcon('alert-triangle', 14)}</span>`;
               } else {
                 statusHtml = `<span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
               }
@@ -3539,7 +3539,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             allAnswerRows = [...allAnswerRows, ...window._bonusRoundRows];
             window.allAnswerRows = allAnswerRows;
             answerRows = [...answerRows, ...window._bonusRoundRows];
-            if (typeof renderQuestionMap === 'function') renderQuestionMap();
+            if (typeof window.renderQuestionMap === 'function') window.renderQuestionMap();
             renderQuestion(firstBonusIdx);
           };
         } else if (isLast) {
@@ -3925,7 +3925,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         btn.setAttribute('tabindex', '0');
         btn.style.cssText = `min-height:40px; height:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, var(--quad-c))' : '1px solid var(--clr-border)'}; background:${isSelected ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'var(--clr-surface-2)'}; color:var(--clr-text-1); cursor:pointer; font-size:14px; font-weight:var(--fw-strong); box-sizing:border-box; transition:all 0.15s ease; -webkit-tap-highlight-color:transparent; flex-shrink:0;`;
 
-        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, var(--quad-c))' : 'var(--clr-surface)'}; color:${isSelected ? '#141414' : 'var(--clr-text-2)'}; border-radius:10px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:var(--fw-strong);">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
+        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, var(--quad-c))' : 'var(--clr-surface)'}; color:${isSelected ? '#ffffff' : 'var(--clr-text-2)'}; border-radius:10px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:var(--fw-strong);">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${escapeHtml(optText)}</div>`;
 
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
@@ -3945,7 +3945,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           btn.style.boxShadow = 'none';
           btn.style.color = 'var(--clr-text-1)';
           const activeLetter = btn.querySelector('.mc-letter');
-          if (activeLetter) { activeLetter.style.background = 'var(--primary-tactical, var(--quad-c))'; activeLetter.style.color = '#000000'; }
+          if (activeLetter) { activeLetter.style.background = 'var(--primary-tactical, var(--quad-c))'; activeLetter.style.color = '#ffffff'; }
 
           answeredMap[row.id] = optText;
           updateActiveChipOnly(row.id, optText);
@@ -4023,7 +4023,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
         btn.style.cssText = `min-height:40px; height:clamp(40px, 5.5vh, 50px); display:flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, var(--quad-c))' : '1px solid var(--clr-border)'}; background:${isSelected ? 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16)' : 'var(--clr-surface-2)'}; color:var(--clr-text-1); font-weight:var(--fw-strong); font-size:14px; cursor:pointer; text-align:center; box-sizing:border-box; transition:all 0.15s ease; flex-shrink:0;`;
-        btn.innerHTML = `<div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25;">${optText}</div>`;
+        btn.innerHTML = `<div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25;">${escapeHtml(optText)}</div>`;
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
             o.classList.remove('selected');
@@ -4646,7 +4646,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             window._isSpeechRecognitionEngaged = false;
             currentActiveSpeechSession = null;
             setDescMicListening(false);
-            micStatus.innerHTML = `<span style="color:var(--grade-e, #ff0000);">${escapeHtml(typeof err === 'string' ? err : 'Mic Error — Tap to Retry')}</span>`;
+            micStatus.innerHTML = `<span style="color:var(--grade-e, #ef4444);">${escapeHtml(typeof err === 'string' ? err : 'Mic Error — Tap to Retry')}</span>`;
             if (typeof err === 'string' && err) showToast(err, 'warning');
           }
         });
@@ -4689,7 +4689,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       transcriptBox.id = `speech-transcript-${row.id}`;
       transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:var(--fw-strong); color:#000000 !important; text-align:center; width:100%; word-break:break-word; min-height:50px; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto;';
       if (savedAnswer) transcriptBox.textContent = savedAnswer;
-      else transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Listening...</span>';
+      else transcriptBox.innerHTML = '<span style="color:#94a3b8;">Listening...</span>';
       area.appendChild(transcriptBox);
       if (savedAnswer) fitAnswerBoxText(transcriptBox, area, [20, 16, 14, 12]);
 
@@ -4759,7 +4759,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               armStrictRemedialQuestionTimer(window._strictRemedialQuestionSeconds);
             }
             setSpeechMicListening(true);
-            transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Listening...</span>';
+            transcriptBox.innerHTML = '<span style="color:#94a3b8;">Listening...</span>';
           },
           onResult(interim) {
             transcriptBox.textContent = interim;
@@ -4876,7 +4876,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         }
         const rb = document.getElementById(`mono-row-status-${targetRow.id}`);
         if (rb && !rb.querySelector('.mono-rec-dot') && /^\[Audio Recorded[^\]]*\]$/i.test((answeredMap[targetRow.id] || '').trim())) {
-          rb.innerHTML = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Transcription retry queued">⚠</span>`;
+          rb.innerHTML = `<span style="color:var(--grade-c); display:inline-flex; align-items:center;" title="Transcription retry queued">${getSvgIcon('alert-triangle', 14)}</span>`;
         }
         return null;
       })();
@@ -4902,7 +4902,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           transcriptBox.style.alignItems = 'center';
           transcriptBox.style.justifyContent = 'center';
           transcriptBox.style.textAlign = 'center';
-          transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Start below and tell this part of your story...</span>';
+          transcriptBox.innerHTML = '<span style="color:#94a3b8; font-size:14px;">Tap Start below and tell this part of your story...</span>';
           tipBox.style.display = 'none';
           tipBox.innerHTML = '';
           return;
@@ -4928,7 +4928,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         fitAnswerBoxText(transcriptBox, area, [16, 14, 12]);
 
         if (qcResult?.tip) {
-          tipBox.innerHTML = `<span style="flex-shrink:0;">⚠️</span><span><strong>Grammar tip:</strong> ${escapeHtml(qcResult.tip)}</span>`;
+          tipBox.innerHTML = `<span style="flex-shrink:0; display:inline-flex; align-items:center;">${getSvgIcon('alert-triangle', 14)}</span><span><strong>Grammar tip:</strong> ${escapeHtml(qcResult.tip)}</span>`;
           tipBox.style.display = 'flex';
         } else {
           tipBox.style.display = 'none';
@@ -5097,11 +5097,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const MONO_MAX_SEC = isDailyTask ? 180 : 0;
 
       const getMonoGradeStage = (pct) => {
-        if (pct >= 80) return '#0369a1'; // Grade A (Blue)
-        if (pct >= 60) return '#0d9488'; // Grade B (Teal)
-        if (pct >= 40) return '#b58900'; // Grade C (Yellow)
-        if (pct >= 20) return '#f47c2d'; // Grade D (Orange)
-        return '#ef4444';                // Grade E (Red)
+        if (pct >= 80) return 'var(--grade-a)'; // Grade A (Institution-Adaptive)
+        if (pct >= 60) return 'var(--grade-b)'; // Grade B (Institution-Adaptive)
+        if (pct >= 40) return 'var(--grade-c)'; // Grade C (Honey)
+        if (pct >= 20) return 'var(--grade-d)'; // Grade D (Thai Tea)
+        return 'var(--grade-e)';                // Grade E (Red Wine)
       };
 
       const formatClock = (sec) => {
@@ -5476,7 +5476,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         allAnswerRows = [...allAnswerRows, ...window._bonusRoundRows];
         window.allAnswerRows = allAnswerRows;
         answerRows = [...answerRows, ...window._bonusRoundRows];
-        if (typeof renderQuestionMap === 'function') renderQuestionMap();
+        if (typeof window.renderQuestionMap === 'function') window.renderQuestionMap();
         renderQuestion(firstBonusIdx);
         return;
       }
@@ -5730,7 +5730,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         document.head.appendChild(link);
       };
       loadCssOnce('css/components/avatars.min.css');
-      loadCssOnce('css/dialogue.min.css?v=20261226_v384');
+      loadCssOnce('css/dialogue.min.css?v=20261230_v726');
 
       document.body.classList.add('conv-embedded-mode');
 
@@ -5809,7 +5809,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         document.body.appendChild(lobbyModal);
       }
 
-      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261226_v381');
+      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261230_v726');
       const dlgApp = new DialogueRoomApp();
       window.dialogueRoomApp = dlgApp;
       window.conversationRoomApp = dlgApp;
@@ -6003,7 +6003,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             const colLabel = `${subjPrefix} ${slotKey}`;
             const isBestScore = result?.is_best_score !== false && attemptData?.is_best_score !== false;
             if (cleanBatch && isBestScore) {
-              import('./sheets-sync.js').then(({ syncToSheets }) => {
+              import('./sheets-sync.js?v=20261230_v726').then(({ syncToSheets }) => {
                 syncToSheets('upsertGrades', {
                   institution: instCode,
                   stepLevel: lvlNum,

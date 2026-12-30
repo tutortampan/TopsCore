@@ -75,11 +75,14 @@ Both credentials are baked into `js/supabase.js` with optional override via `win
 
 | URL Path | Purpose | Key Functionality |
 | :--- | :--- | :--- |
-| `/` or `/index.html` | Student Login | Organization/Program/Batch/Student cascading selectors + PIN login |
-| `/dashboard.html` | Student Portal | Subject cards, unlocked levels, available challenges, progress radar |
-| `/exam.html` | Assessment Runner | Timer engine, STT speech-to-text, multiple choice, written tolerance |
-| `/result.html` | Performance Summary | Scoring breakdown, Damerau-Levenshtein match reviews, grade badges |
-| `/admin.html` | ABCD Admin Console | Academy, Blueprint, Challenges, Desk modules + DataGrid + Exports |
+| `/` or `/index.html` | Landing Router | Routes directly to CEC/TOP separated Student Gates |
+| `/cec-gate.html` · `/top-gate.html` | Student Gates | Program/Batch/Student cascading selectors + PIN login |
+| `/cec-desk.html` · `/top-desk.html` | Tutor Desks | Attendance, grades, exams, and live session launch |
+| `/lobby.html` | Student Lobby | Classroom switcher, standings, tests, attendance, evaluation |
+| `/test.html` | Test Runner | Timer engine, STT speech-to-text, recognition, written tolerance, monologue/dialogue |
+| `/project.html` | Project Workspace | Reusable shell for Interview, Tour Guide, and Culture Projects (+ A4 CV PDF) |
+| `/result.html` | Result Page | Unified student-only scoring breakdown and review |
+| `/room.html` | Admin Console | ABCD Workstation (`A` Admin, `B` Batch, `C` Class, `D` Data) + DataGrid + Exports |
 
 ---
 

@@ -8,6 +8,8 @@ description: >-
 
 Use this skill whenever testing **any** TopsCore class, task, project, or exam (`Vocabulary`, `Storytelling`, `Basic English`, `Speaking`, `Grammar`, etc.). **Never rush** — verify every screen slowly, accurately, and completely.
 
+> **Execution Standard — "Leave no stone unturned":** Jalankan setiap pengujian end-to-end, pengecekan varian layar/akun, audit DOM/visual, dan verifikasi lintas-layer secara **teliti, presisi, hati-hati, cepat, cermat, tepat, dan akurat** — periksa setiap transisi, state interaktif, overflow, gambar, teks, serta baris database sampai nol error dan nol pelanggaran tersisa.
+
 ## 1. Non-Negotiable Rules
 1. **Zero Session Mocking:** Always open `cec-gate.html` or `top-gate.html` and log in interactively using real credentials (Program → Batch search/select → Student select → real `#pin-keypad` taps). **Never** inject `topscore_session` into `localStorage`/`sessionStorage`.
 2. **Zero API/Edge Mocking:** Exercise the **live** Supabase database and Edge Functions. Only mock failure states if explicitly requested to protect live data.

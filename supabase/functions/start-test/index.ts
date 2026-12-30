@@ -890,7 +890,7 @@ Deno.serve(async (req) => {
         if (levelRec && levelRec.level_number != null) levelNum = Number(levelRec.level_number);
       }
 
-      let query = supabase.from("vocabulary_vault").select("*").is("deleted_at", null).eq("target_level", levelNum).range(0, 4999);
+      let query = supabase.from("vocabulary_vault").select("id, item_code, english, indonesian, word_type, topic, topic_code, theme, theme_code, category, target_level").is("deleted_at", null).eq("target_level", levelNum).range(0, 4999);
 
       const isThemeTest = (test.category === 'EXAM' || test.category === 'TEST' || String(test.test_type).toLowerCase() === 'exam' || test.test_subtype === 'VOCAB_EXAM' || test.test_subtype === 'PHRASE_EXAM' || test.test_subtype === 'VOCAB_TEST' || test.test_subtype === 'PHRASE_TEST' || (test.shell_code && (test.shell_code.includes('-EXAM') || test.shell_code.includes('-TEST')))) && !topicCode;
 
@@ -1247,7 +1247,7 @@ Deno.serve(async (req) => {
 
   } catch (err: any) {
     console.error("start-test error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Internal server error." }), {
+    return new Response(JSON.stringify({ error: "Internal server error." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }

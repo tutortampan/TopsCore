@@ -1041,11 +1041,11 @@ html[data-institution="TOP"] .conv-modal-header {
   color: #cccccc !important;
 }
 
-/* 3. CTA Area / Modal Footer (Strict 40px Panel + Invariant 1.5.2 & 1.5.4) */
+/* 3. CTA Area / Modal Footer (Strict 60px Panel + Invariant 1.5.2 & 1.5.4) */
 .conv-modal-footer {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;
@@ -1053,7 +1053,7 @@ html[data-institution="TOP"] .conv-modal-header {
   gap: 10px !important;
   padding: 0 10px !important;
   background: var(--hdr-dark) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -2809,7 +2809,7 @@ html[data-theme="light"] /* Hide duplicate active-topic box & Target Vocab bar o
   border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 .conv-room-layout .conv-btn-primary,
 .conv-room-layout .conv-btn-submit-modern,

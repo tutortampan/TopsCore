@@ -14,10 +14,10 @@ import {
   createTopic,
   adminFetchAll,
   reorderTest
-} from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js';
+} from '../api.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261230_v726';
 
 export async function openTestBuilder(testId = null, initialClassId = null, initialOptions = {}) {
   const isEdit = !!testId;
@@ -263,7 +263,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
         </div>
       </div>
-      <div class="modal-footer" style="height:50px;min-height:50px;max-height:50px;padding:0 10px;gap:10px;border-top:none;background:var(--admin-bg-card, #111111);display:flex;justify-content:center;align-items:center;box-sizing:border-box;">
+      <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:0 10px;gap:10px;border-top:none;background:var(--admin-bg-card, #111111);display:flex;justify-content:center;align-items:center;box-sizing:border-box;">
         <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="close-test-builder">Close</button>
       </div>
     </div>
@@ -408,7 +408,8 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
           ? await window.fetchClassTestSettings(subSel.value)
           : null;
         if (classRules) {
-          const isExam = (typeSel?.value || '').toLowerCase() === 'exam';
+          const checkedType = builderDiv.querySelector('input[name="wiz-type"]:checked');
+          const isExam = (checkedType?.value || '').toLowerCase() === 'exam';
           passInp.value = isExam ? (classRules.examMinScore || 60) : (classRules.taskMinScore || 60);
         }
       } catch (_) {}

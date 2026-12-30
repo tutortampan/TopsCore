@@ -72,7 +72,7 @@ assert(analyticsJs.includes('export async function renderClassVocabularyAnalytic
 assert(analyticsJs.includes('diagnoseErrorReason'), 'class-analytics.js must contain diagnoseErrorReason function');
 assert(analyticsJs.includes('levenshteinDistance'), 'class-analytics.js must contain levenshteinDistance');
 assert(analyticsJs.includes('openVocabErrorDetailModal'), 'class-analytics.js must contain openVocabErrorDetailModal');
-assert(analyticsJs.includes('btn-analytics-pill'), 'class-analytics.js must contain urgency triage pills');
-console.log('  ✓ class-analytics.js verified: Item-level analytics, Damerau-Levenshtein typo diagnosis, triage pills, and student mistake modal');
+assert(analyticsJs.includes('renderThemeExamAnalyticsBoard'), 'class-analytics.js must contain 4-column theme exam analytics board');
+console.log('  ✓ class-analytics.js verified: Item-level analytics, Damerau-Levenshtein typo diagnosis, 4-column matrix, and student mistake modal');
 
 console.log('\n🎉 ALL STREAMLINING & ANALYTICS OVERHAUL TESTS PASSED (100%)!');

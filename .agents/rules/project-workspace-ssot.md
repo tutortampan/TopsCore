@@ -13,10 +13,11 @@ description: Architecture, naming, zero-egress anti-cheat, CV Maker, and true-A4
    - Display clean project names in UI: **`Interview Project`**, **`Tour Guide Project`**, **`Culture Project`**.
    - Never label them `"Project 1"`, `"Project 2"`, or `"Project 3"` in student/admin UI (internal `project_code` keys stay unchanged in DB).
 
-3. **Zero-Egress Anti-Cheat Suite (`js/project.js`)**:
-   - Block `paste`, `copy`, and `cut` on writing fields (`#passion-text`, `#cover-letter-text`, `[data-int-idx]`, `summary`, `achievements`).
-   - Use **Web Audio API** only for warning beeps (`0` Supabase egress).
-   - Guard `blur` against false alarms during active mic recording (`_recordingIndex !== null`) and native mobile `<select>` / file pickers, with `600ms` coalescing and `2000ms` cooldown.
+3. **Zero-Egress Anti-Cheat Suite (`js/project.js` — Parity with `test.html`)**:
+   - Mirror `test.html`'s Option B flashing-red modal (`WARNING!`, `MAX_AC_STRIKES = 10`, `STRIKE X / 10`, `10s` countdown dial, `SECONDS TO AUTO-SUBMIT`, `RETURN TO TASK`, auto-save/submit on timeout or limit exceeded).
+   - Footer CTA is **`60px`** tall (`#111111`) with a **`40px`** button (`css/project.css` & `css/test.css`).
+   - Block `paste`, `copy`, and `cut` on writing fields (`#passion-text`, `#cover-letter-text`, `[data-int-idx]`, `summary`, `achievements`) and detect split-screen/resize ≥ 25% (ignoring soft keyboards on focused inputs).
+   - Use **Web Audio API** only for warning beeps (`0` Supabase egress). Guard `blur` against false alarms during active mic recording (`_recordingIndex !== null`) and native mobile `<select>` / file pickers (`600ms` coalescing, `2000ms` cooldown).
 
 4. **CV Maker & Result Standards**:
    - Auto-use `session.photo_url` with `referrerpolicy="no-referrer"` (never `crossorigin="anonymous"` on display `<img>`, no photo upload input).
@@ -27,5 +28,32 @@ description: Architecture, naming, zero-egress anti-cheat, CV Maker, and true-A4
    - `References` before `About Me / Objective`; `About Me` supports pulling/synthesizing summary from Task 1 (`Passion & Ambition`) + CV.
    - Never show inline AI review cards or `"with AI"` button labels; route full review to `result.html`.
 
-5. **True-A4 PDF Export (`js/project-cv-pdf.js`)**:
-   - Always render an isolated offscreen **`794×1120px` (96 DPI)** clone at origin `(0,0)` with `.is-a4-export` before invoking `html2pdf` so mobile viewports never shrink or offset the PDF, and verify `page_count === 1` visually.
+5. **True-A4 PDF Export Standards (`js/project-cv-pdf.js` — English Only)**:
+   - **Modern CV Export Format (`SIWENTIKA` Reference — 1-page A4)**:
+     - Always render an isolated offscreen **`794×1120px` (96 DPI)** clone at origin `(0,0)` with `.is-a4-export` before invoking `html2pdf` so mobile viewports never shrink or offset the PDF, and verify `page_count === 1` visually.
+     - **38/62 Split Layout**: Left charcoal sidebar (`#2c2c2c`) with sweeping **bottom-left curved photo** → **`CONTACT`** (`Phone`, `Email`, `Address`) → thin white divider → **`EDUCATION`** (bold Institution, degree/program, years) → thin white divider → **`SKILLS`** (bullet list) (+ optional `TRAINING`).
+     - **Right White Main Column**: Oversized bold uppercase **`NAME`** + regular target role subtitle, continuous thin vertical timeline rail with solid **diamond markers (`◆`)** beside **`ABOUT ME`** and **`EXPERIENCE`** (entry order: `Role | Duration` → bold `Company` → bullets; plus optional `ACHIEVEMENTS`), and bottom **`REFERENCES`** in a **2-column grid** (`Name` bold, role/company, `Phone:`, `Email:`).
+   - **English Cover Letter Export Format (`Step 3` Anatomy — Clean 1-Column A4)**:
+     - Single-column clean white A4 layout (no sidebar, no table label boxes).
+     - Strict section order: **`Headings`** (Name bold, Address, Phone, Email) → **`Date`** → **`Recipients`** (Name bold, Title, Company, Location) → **`Salutation`** (`Dear ...`) → **`Opening`** → **`Promoting Yourself`** (1–2 paragraphs) → **`Call to Action`** → **`Sincerely,`** + signature space + Name bold.
+   - **Scope Guard**: Do **NOT** use the Vocabulary Vault PDF layout for CVs or Cover Letters, and do **NOT** use legacy Indonesian *Daftar Riwayat Hidup* or *Surat Lamaran Kerja* formats.
+
+6. **Sequential Task Unlock & Lobby Entry (`js/dashboard.js` + `js/project.js`)**:
+   - Keep Speaking Project classes (`CAMP-3SPEAK`) in `window._activeClasses` via `isSpeakingProjectClass(cls)` so selecting Speaking never falls back to Vocabulary.
+   - Enforce strict sequential order (`TASK 1 → 2 → 3 → 4 → EXAM`) in **both** Lobby cards and `project.html` tabs; a step counts as done when `status` is `SUBMITTED`/`APPROVED` or `ai_score >= 60`.
+   - Bottom `#up-next-container` bar MUST display and launch **only the current active next task** (`?step=<active>&single=1`).
+   - Default `<nav id="project-tabs">` to `style="display:none;"` in `project.html` so multi-tab chrome never flashes before JS boots.
+   - In Lobby async renders, deduplicate the in-flight `student_projects` promise and remove existing `#project-entry-banner` plus `.topscore-loading-center` / `.empty-state` **after `await`** before prepending. Scope `#completed-Tests-container` circular `30px` play-button CSS to `button:not([data-project-step])`.
+   - Style the 5 cards with Hybrid Light Claymorphism (`border: none`, `4px` left accent border), `flex: 1 1 0; min-height: 60px; max-height: 200px; gap: 10px;` inside an `overflow-y: hidden` container (no scrolling).
+
+7. **Hierarchical Back Navigation & Clean-URL State Safety**:
+   - Back buttons (`← CLASS` on `project.html`, `Back to Class` on `result.html`) MUST return to the **parent classroom (`TESTS` tab)**, never dumping the student to the front Lobby (`Schedule Home`).
+   - Always pair URL query params (`?step=...`, `?open_class=...`) with `sessionStorage` fallbacks (`topscore_project_step`, `topscore_project_single`, `topscore_return_to_classroom`, `topscore_return_open_class`, `topscore_return_class_id`) because static servers (`serve`) strip query strings on `.html` → clean-URL `301` redirects.
+   - In `dashboard.js` dock initialization, guard `showScheduleHome(true)` against pending classroom-return flags (`window._pendingOpenClassroomId` / `sessionStorage.topscore_return_to_classroom`), and clear return flags only after `window.showLobbyScheduleHome(false)` runs.
+   - **Mandatory Exit Confirmation (`#project-exit-confirm-modal`)**: Clicking **`← CLASS`** (`#btn-project-back`) while working on a project MUST open the SSOT confirmation modal (`40px` dark header **`BACK TO CLASS`**, white clay body assuring saved draft is safe, `60px` dark footer with `40px` red **`CANCEL`** left & green **`BACK TO CLASS`** right) via `openProjectExitConfirm()` in `js/project.js` — never navigate directly back to Lobby on a single tap.
+
+8. **Interview Prep (`Task 4`) — Storytelling Monologue Parity**:
+   - Do **NOT** use a single-question card with `1..10` dot buttons, draft `<textarea>`, `Save Draft`, or `Analyze Text`.
+   - Render all `10` questions simultaneously in a **`NO | QUESTIONS | STATUS`** table matching `js/test.js` (`40px` dark header, `NO` `40px` | `QUESTIONS` flex | `STATUS` `60px`).
+   - Enforce sequential unlock: active row (`var(--grade-a)` outline + pulsing red dot), answered rows (soft tint + `✔`, clickable to re-record), future locked rows (muted + padlock SVG, `cursor: not-allowed`).
+   - Use a standalone bottom **`60px`** recording control panel (`50px` button) enforcing **`MIN_MONOLOGUE_SECONDS = 30`** with a live timer (`00:00 / 00:30`), blocking stops before `30s`, evaluating audio transiently in memory (`0` Supabase binary blobs), auto-advancing to the next unanswered question, and showing **`✔ Submit Interview`** (`var(--grade-a)`) once all `10` questions are complete.

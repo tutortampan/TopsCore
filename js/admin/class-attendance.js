@@ -8,11 +8,12 @@
  * - Sel allows manual quick toggle: PRESENT (P) -> EXCUSED (E) -> SICK (S) -> ABSENT (A) -> CLEAR.
  */
 
-import { getSupabase } from '../supabase.js';
-import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261202_v703';
-import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
-import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
-import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261230_v726';
+import { showToast, escapeHtml } from '../app.js?v=20261230_v726';
+import { renderSmartStudentName, cleanStudentName, toShortLevel, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261230_v726';
+import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 export function normalizeAttendanceUiStatus(rawStatus) {
   const s = String(rawStatus || '').trim().toUpperCase();
@@ -126,10 +127,20 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
     });
 
+    // Helper for cohort step rank (shared by default-present group detection and row sorting)
+    const getSortStepRank = (st) => {
+      let n = Number(st?.studentLevelNum || st?.level_number || 0);
+      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
+      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
+      return n > 0 ? n : 99;
+    };
+
     // 2. Fetch session attendance for existing sessions (scoped to active students + paginated past 1000 rows)
     const sessionIds = (sessions || []).map(s => s.id);
     const activeStudentIds = (activeBatchStudents || []).map(s => s?.id).filter(Boolean);
+    const studentById = new Map((activeBatchStudents || []).map(s => [s.id, s]));
     const attMap = new Map(); // key: `${student_id}::${session_number}`
+    const recordedMeetingGroups = new Map(); // key: session_number -> Set<`${batch_id}::${stepRank}`>
     if (sessionIds.length > 0 && activeStudentIds.length > 0) {
       const sessIdToNum = new Map((sessions || []).map(s => [s.id, Number(s.session_number)]));
       const PAGE_SIZE = 1000;
@@ -145,6 +156,13 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           const sNum = sessIdToNum.get(a.session_id);
           if (sNum) {
             attMap.set(`${a.student_id}::${sNum}`, a);
+            const normSt = normalizeAttendanceUiStatus(a.status);
+            if (normSt) {
+              const stu = studentById.get(a.student_id);
+              const grpKey = `${stu?.batch_id || ''}::${getSortStepRank(stu)}`;
+              if (!recordedMeetingGroups.has(sNum)) recordedMeetingGroups.set(sNum, new Set());
+              recordedMeetingGroups.get(sNum).add(grpKey);
+            }
           }
         });
         if (attList.length < PAGE_SIZE) break;
@@ -154,7 +172,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     // 3. Build Two-Tier Sticky Header (Row 1: Super-Headers, Row 2: Sub-Headers)
     let superHeadersHtml = `
       <tr class="datagrid-super-header-row">
-        <th colspan="${identityColSpan}" class="super-hdr super-hdr-identity super-hdr-students-data col-sticky-group-hdr">
+        <th colspan="${identityColSpan}" class="super-hdr super-hdr-identity super-hdr-students-data col-sticky-group-hdr" style="position:sticky !important; top:0 !important; left:auto !important; border-right:2px solid #525252 !important;">
           STUDENTS DATA
         </th>
     `;
@@ -178,11 +196,12 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       </tr>
     `;
 
+    const stickyThReset = 'position:sticky !important; top:30px !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; box-sizing:border-box !important;';
     let subHeadersHtml = `<tr class="datagrid-sub-header-row">
-      <th rowspan="2" class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
-      <th rowspan="2" class="att-col-btc col-sticky" title="Cohort Batch" style="color:#ffffff;">BTC</th>
-      <th rowspan="2" class="att-col-nis col-sticky" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-lvl col-sticky" style="${stickyThReset}" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" style="${stickyThReset} color:#ffffff;" title="Cohort Batch">BTC</th>
+      <th rowspan="2" class="att-col-nis col-sticky" style="${stickyThReset}" title="Student Registration Number (NIS)">NIS</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="${stickyThReset} text-align:center; color:#ffffff; border-right:2px solid #525252 !important;" title="Student Full Name">STUDENT NAME</th>
     `;
     let subSubHeadersHtml = `<tr class="datagrid-sub-sub-header-row">`;
     const scheduleDayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].slice(0, Math.max(1, cfg.weekDays));
@@ -208,40 +227,34 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';
       subHeadersHtml += `
-        <th class="col-meeting-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
+        <th class="col-meeting-th" style="padding:0 1px !important;${isCurMeeting ? ' background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
           <span class="hdr-meeting-num"${isCurMeeting ? ' style="color:var(--quad-c);"' : ''}>M${m}</span>
         </th>
       `;
       subSubHeadersHtml += `
-        <th class="col-meeting-day-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); box-shadow:inset 0 -2px 0 var(--quad-c);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
-          <span class="hdr-timestamp" id="hdr-time-m-${m}" style="${dayColorStyle}">${dayLabel}</span>
+        <th class="col-meeting-day-th" style="padding:0 1px !important;${isCurMeeting ? ' background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.16); box-shadow:inset 0 -2px 0 var(--quad-c);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
+          <span class="hdr-timestamp" id="hdr-time-m-${m}" style="${dayColorStyle} margin-top:0 !important;">${dayLabel}</span>
         </th>
       `;
       if (isWeekEnd) {
         const weekNum = Math.ceil(m / cfg.weekDays);
         subHeadersHtml += `
-          <th rowspan="2" class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="width:${totW}; min-width:${totW}; padding:0 4px; color:#ffffff;" title="Week ${weekNum} Total Attendance">TOT</th>
+          <th rowspan="2" class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px !important; color:#ffffff;" title="Week ${weekNum} Total Attendance">TOT</th>
         `;
       }
     }
 
     subHeadersHtml += `
-      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Present">P</th>
-      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-c); background:var(--hdr-dark, #111111);" title="Excused">E</th>
-      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-d); background:var(--hdr-dark, #111111);" title="Sick">S</th>
-      <th rowspan="2" style="width:34px; min-width:32px; text-align:center; font-weight:400; color:var(--grade-e); background:var(--hdr-dark, #111111);" title="Absent">A</th>
-      <th rowspan="2" style="width:56px; min-width:52px; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="padding:0 2px !important; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Present">P</th>
+      <th rowspan="2" style="padding:0 2px !important; text-align:center; font-weight:400; color:var(--grade-c); background:var(--hdr-dark, #111111);" title="Excused">E</th>
+      <th rowspan="2" style="padding:0 2px !important; text-align:center; font-weight:400; color:var(--grade-d); background:var(--hdr-dark, #111111);" title="Sick">S</th>
+      <th rowspan="2" style="padding:0 2px !important; text-align:center; font-weight:400; color:var(--grade-e); background:var(--hdr-dark, #111111);" title="Absent">A</th>
+      <th rowspan="2" style="padding:0 2px !important; text-align:center; font-weight:400; color:#ffffff; background:var(--hdr-dark, #111111);" title="Attendance Rate">RATE</th>
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
     // 4. Build Table Rows (Primary sort: STEP 1st -> 2nd -> 3rd, then BATCH, then NAME)
     let rowsHtml = '';
-    const getSortStepRank = (st) => {
-      let n = Number(st?.studentLevelNum || st?.level_number || 0);
-      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
-      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
-      return n > 0 ? n : 99;
-    };
     const getSortBatch = (st) => String(st?.batchName || (batchMap && batchMap[st?.batch_id]?.name) || (allBatches && allBatches.find(x => x.id === st?.batch_id)?.name) || '');
     const sortedStudents = (activeBatchStudents || []).slice().sort((a, b) => {
       const sd = getSortStepRank(a) - getSortStepRank(b);
@@ -300,7 +313,10 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       for (let m = 1; m <= cfg.totalMeetings; m++) {
         const isWeekEnd = (m % cfg.weekDays === 0) || (m === cfg.totalMeetings);
         const att = attMap.get(`${st.id}::${m}`);
-        const status = normalizeAttendanceUiStatus(att ? att.status : '');
+        const explicitStatus = normalizeAttendanceUiStatus(att ? att.status : '');
+        const stuGroupKey = `${st.batch_id || ''}::${getSortStepRank(st)}`;
+        const isDefaultPresent = !explicitStatus && Boolean(recordedMeetingGroups.get(m)?.has(stuGroupKey));
+        const status = explicitStatus || (isDefaultPresent ? 'PRESENT' : '');
         weekDaysInCurrent++;
 
         let badgeClass = 'badge-empty';
@@ -329,14 +345,15 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         }
 
         cellsHtml += `
-          <td style="text-align:center; padding:2px;">
+          <td style="text-align:center; padding:1px !important;">
             <span class="att-cell-badge ${badgeClass}"
+                  style="width:100% !important; max-width:26px !important;"
                   data-student-id="${st.id}"
                   data-student-name="${escapeHtml(st.displayName || st.name)}"
                   data-batch-id="${st.batch_id || ''}"
                   data-session-num="${m}"
                   data-status="${status}"
-                  title="Click to change: M${m} - ${status || 'Unrecorded'}">
+                  title="Click to change: M${m} - ${status ? (isDefaultPresent ? 'PRESENT (Default)' : status) : 'Unrecorded'}">
               ${badgeChar}
             </span>
           </td>
@@ -362,12 +379,13 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const ratePct = totalRecorded > 0 ? Math.round((presentCount / totalRecorded) * 100) : 0;
       const rateColor = totalRecorded === 0 ? 'var(--clr-text-3)' : getGradeColorByScore(ratePct);
 
+      const stickyTdReset = 'position:static !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; box-sizing:border-box !important;';
       rowsHtml += `
         <tr data-student-id="${st.id}">
-          <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:400; color:${/^1/i.test(lvlDisplay) ? 'var(--grade-e)' : /^2/i.test(lvlDisplay) ? 'var(--grade-c)' : /^3/i.test(lvlDisplay) ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)'} !important; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
-          <td class="att-col-btc col-sticky" style="text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-nis col-sticky" style="text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
-          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+          <td class="att-col-lvl col-sticky" style="${stickyTdReset} text-align:center; font-weight:400; color:${/^1/i.test(lvlDisplay) ? 'var(--grade-e)' : /^2/i.test(lvlDisplay) ? 'var(--grade-c)' : /^3/i.test(lvlDisplay) ? 'var(--grade-a)' : 'var(--bev-purple, #6b21a8)'} !important; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
+          <td class="att-col-btc col-sticky" style="${stickyTdReset} text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
+          <td class="att-col-nis col-sticky" style="${stickyTdReset} text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
+          <td class="att-col-name col-sticky super-hdr-divider" style="${stickyTdReset} text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 8px !important; border-right:2px solid #525252 !important; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${cellsHtml}
@@ -391,10 +409,10 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     }
 
     const attAvailW = Math.max(900, (container.clientWidth || window.innerWidth || 1280) - 2);
-    const attStepW = 40, attBtcW = 40, attNisW = 58, attRateW = 54, attRecapW = 30, attTotW = 36;
+    const attStepW = 40, attBtcW = 40, attNisW = 58, attRateW = 50, attRecapW = 28, attTotW = 34;
     const attFixedOther = attStepW + attBtcW + attNisW + (cfg.weekCount * attTotW) + (4 * attRecapW) + attRateW;
-    const attNameW = Math.max(150, Math.min(220, Math.round(attAvailW * 0.16)));
-    const attDayW = Math.max(22, Math.floor((attAvailW - attFixedOther - attNameW) / Math.max(1, cfg.totalMeetings)));
+    const attNameW = Math.max(150, Math.min(205, Math.round(attAvailW * 0.16)));
+    const attDayW = Math.max(24, Math.floor((attAvailW - attFixedOther - attNameW) / Math.max(1, cfg.totalMeetings)));
     const attUsedW = attFixedOther + attNameW + (attDayW * cfg.totalMeetings);
     const attFinalNameW = attNameW + Math.max(0, attAvailW - attUsedW);
     let attColsHtml = `<col style="width:${attStepW}px;"><col style="width:${attBtcW}px;"><col style="width:${attNisW}px;"><col style="width:${attFinalNameW}px;">`;
@@ -610,7 +628,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           }
 
           notifySsotSync('attendance', { class_id: classId, batch_id: resolvedBatchId, session_number: sessionNum });
-          import('../sheets-sync.js').then(({ syncToSheets }) => {
+          import('../sheets-sync.js?v=20261230_v726').then(({ syncToSheets }) => {
             const cName = currentClass?.name || className || '';
             const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const bObj = (resolvedBatchId && batchMap?.[resolvedBatchId]) || (allBatches || []).find(b => b.id === resolvedBatchId);
@@ -780,12 +798,30 @@ export async function renderBatchAttendance(container, context = {}) {
       }
     }
 
+    const getWeeklyStepRank = (st) => {
+      let n = Number(st?.studentLevelNum || st?.level_number || 0);
+      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
+      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
+      return n > 0 ? n : 99;
+    };
+    const batchStudentById = new Map((students || []).map(s => [s.id, s]));
+
     // Map by: `${student_id}::${class_id}::${session_number}` -> status
+    // Track recorded meeting cohorts so unrecorded peers default to PRESENT
     const attMap = new Map();
+    const recordedClassMeetingSteps = new Map(); // `${class_id}::${session_number}` -> Set<stepRank>
     attList.forEach(a => {
       const s = sessMap.get(a.session_id);
       if (s && s.session_number) {
-        attMap.set(`${a.student_id}::${s.class_id}::${Number(s.session_number)}`, a.status);
+        const sNum = Number(s.session_number);
+        attMap.set(`${a.student_id}::${s.class_id}::${sNum}`, a.status);
+        const normSt = normalizeAttendanceUiStatus(a.status);
+        if (normSt) {
+          const stu = batchStudentById.get(a.student_id);
+          const cmKey = `${s.class_id}::${sNum}`;
+          if (!recordedClassMeetingSteps.has(cmKey)) recordedClassMeetingSteps.set(cmKey, new Set());
+          recordedClassMeetingSteps.get(cmKey).add(getWeeklyStepRank(stu));
+        }
       }
     });
 
@@ -812,12 +848,6 @@ export async function renderBatchAttendance(container, context = {}) {
     const stepOrd = activeStepNum === 1 ? '1ST' : activeStepNum === 2 ? '2ND' : '3RD';
 
     // Sort students first (Primary sort: STEP 1st -> 2nd -> 3rd, then BATCH, then NAME)
-    const getWeeklyStepRank = (st) => {
-      let n = Number(st?.studentLevelNum || st?.level_number || 0);
-      if (!n && levelMap && st?.level_id) n = Number(levelMap[st.level_id]?.level_number || 0);
-      if (!n && st?.level_label) { const m = String(st.level_label).match(/(\d+)/); if (m) n = Number(m[1]); }
-      return n > 0 ? n : 99;
-    };
     const getWeeklyBatch = (st) => String(st?.batchName || (batchMap && batchMap[st?.batch_id]?.name) || '');
     const sortedStudents = (students || []).slice().sort((a, b) => {
       const sd = getWeeklyStepRank(a) - getWeeklyStepRank(b);
@@ -911,10 +941,10 @@ export async function renderBatchAttendance(container, context = {}) {
     `;
 
     let weekHeadersHtml = `<tr class="datagrid-sub-header-row" style="height:30px;">
-      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
-      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
-      <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-lvl col-sticky" style="position:sticky !important; top:30px !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" style="position:sticky !important; top:30px !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
+      <th rowspan="2" class="att-col-nis col-sticky" style="position:sticky !important; top:30px !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; background:var(--admin-header-bg, #111111) !important; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="position:sticky !important; top:30px !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; background:var(--admin-header-bg, #111111) !important; text-align:center; color:#ffffff !important; border-right:2px solid #525252 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= maxWeeks; w++) {
@@ -1005,7 +1035,10 @@ export async function renderBatchAttendance(container, context = {}) {
           let classAbsent = 0;
 
           for (let m = startM; m <= endM; m++) {
-            const status = attMap.get(`${st.id}::${c.id}::${m}`);
+            const explicitRaw = attMap.get(`${st.id}::${c.id}::${m}`);
+            const explicitStatus = normalizeAttendanceUiStatus(explicitRaw);
+            const isDefaultPresent = !explicitStatus && Boolean(recordedClassMeetingSteps.get(`${c.id}::${m}`)?.has(getWeeklyStepRank(st)));
+            const status = explicitStatus || (isDefaultPresent ? 'PRESENT' : '');
             if (status) {
               classRecorded++;
               if (status === 'PRESENT' || status.startsWith('PRESENT')) classPresent++;
@@ -1062,10 +1095,10 @@ export async function renderBatchAttendance(container, context = {}) {
 
       rowsHtml += `
         <tr data-student-id="${st.id}">
-          <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:400; color:${lvlClr} !important; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
-          <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
-          <td class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+          <td class="att-col-lvl col-sticky" style="position:static !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; text-align:center; font-weight:400; color:${lvlClr} !important; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
+          <td class="att-col-btc col-sticky" style="position:static !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
+          <td class="att-col-nis col-sticky" style="position:static !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
+          <td class="att-col-name col-sticky super-hdr-divider col-name" style="position:static !important; left:auto !important; width:auto !important; min-width:0 !important; max-width:none !important; text-align:left; font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding:0 8px !important; border-right:2px solid #525252 !important; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${weeklyCellsHtml}
@@ -1156,21 +1189,9 @@ export async function renderBatchAttendance(container, context = {}) {
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">●</span> Partial</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-e); font-weight:var(--fw-strong);">●</span> Missed</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><strong style="color:var(--quad-c);">TOTAL</strong> = Weekly Accumulation</span>
-          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14);border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45);color:var(--quad-c);cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
-            Sync Attendances
-          </button>
         </div>
       `;
       window.setBottomInfobar(leftHtml, rightHtml, '');
-      setTimeout(() => {
-        const syncBtn = document.getElementById('batch-att-sheets-sync-btn');
-        if (syncBtn) {
-          syncBtn.onclick = (ev) => {
-            ev.stopPropagation();
-            openAttendanceSheetsSyncModal(container, context, classesForBatch, students);
-          };
-        }
-      }, 0);
     }
 
   } catch(err) {
@@ -1195,37 +1216,43 @@ function normalizeAttKey(str) {
     .replace(/[^a-z0-9]/g, '');
 }
 
-export async function openAttendanceSheetsSyncModal(container, context, classesForBatch, students) {
+export async function openAttendanceSheetsSyncModal(container, context, classesForBatch, students, options = {}) {
   const STORAGE_KEY = `topscore_attendance_sheet_url_${context?.batchId || 'default'}_${context?.levelNumber ?? 0}`;
-  const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
+  const savedUrl = options?.defaultSheetUrl || localStorage.getItem(STORAGE_KEY) || '';
   const existing = document.getElementById('att-sheets-sync-modal');
   if (existing) existing.remove();
 
   const modal = document.createElement('div');
   modal.id = 'att-sheets-sync-modal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:12000;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
-    <div style="width:100%;max-width:520px;background:#ffffff;border:none;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);color:#141414;">
-      <div style="height:40px;padding:0 10px;background:var(--hdr-dark, #111111);color:#ffffff;display:flex;align-items:center;justify-content:center;">
-        <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);color:#ffffff;text-transform:uppercase;letter-spacing:0.04em;">Sync Attendances from Google Sheets</h3>
+    <div role="dialog" aria-modal="true" aria-label="Sync Attendances" style="width:100%;max-width:520px;background:var(--admin-surface-card);border:none;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.35);color:var(--admin-text-main);">
+      <div style="height:40px;padding:0 20px;background:var(--hdr-dark);color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+        <h3 style="margin:0;font-size:16px;font-weight:var(--fw-title);color:#FFFFFF;text-transform:uppercase;letter-spacing:0.04em;text-align:left;">SYNC ATTENDANCES</h3>
+        ${getSvgIcon('calendar-check', 16)}
       </div>
-      <div style="padding:10px;">
-      <p style="margin:0 0 10px 0;font-size:12px;color:#475569;line-height:1.5;">
-        Paste the Google Sheets link containing <strong style="color:#0f172a;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#0369a1;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
-        Unchecked (<code style="color:#15803d;font-weight:700;">False</code>) = Present, Checked (<code style="color:#b91c1c;font-weight:700;">True</code> / <code style="color:#b91c1c;">❌</code>) = Absent.
-      </p>
-      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
-      <div id="att-sync-status" style="font-size:12px;color:#475569;min-height:20px;"></div>
+      <div style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <p style="margin:0;font-size:12px;color:var(--admin-text-muted);line-height:1.5;">
+          Paste the Google Sheets link containing <strong style="color:var(--admin-text-main);">JURNAL PEMBELAJARAN</strong> for <strong style="color:var(--quad-c);">${escapeHtml(context?.batchName || 'this batch')}</strong>.
+          Unchecked (<strong style="color:var(--grade-a);">False</strong>) = Present, Checked (<strong style="color:var(--grade-e);">True</strong>) = Absent.
+        </p>
+        <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:10px;border:none;background:var(--admin-surface-subtle);color:var(--admin-text-main);font-size:12px;box-sizing:border-box;outline:none;box-shadow:inset 0 2px 4px rgba(15,23,42,0.08);" />
+        <div id="att-sync-status" style="font-size:12px;color:var(--admin-text-muted);min-height:20px;"></div>
       </div>
-      <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <button type="button" id="att-sync-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-        <button type="button" id="att-sync-run" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
+      <div style="height:60px;padding:0 10px;background:var(--admin-surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+        <button type="button" id="att-sync-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e);color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+        <button type="button" id="att-sync-run" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a);color:#FFFFFF;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SYNC ATTENDANCES</button>
       </div>
     </div>
   `;
   document.body.appendChild(modal);
 
-  const closeModal = () => modal.remove();
+  const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
+  const closeModal = () => {
+    document.removeEventListener('keydown', onKey);
+    modal.remove();
+  };
+  document.addEventListener('keydown', onKey);
   modal.querySelector('#att-sync-cancel').onclick = closeModal;
   modal.onclick = (e) => { if (e.target === modal) closeModal(); };
 
@@ -1244,7 +1271,7 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
     statusEl.innerHTML = `<span style="color:var(--quad-c);">Fetching attendance rows from Google Sheets...</span>`;
 
     try {
-      const { syncToSheets } = await import('../sheets-sync.js');
+      const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
       const res = await syncToSheets('getAttendance', {
         spreadsheetId,
         batch: context?.batchName || '',
@@ -1365,7 +1392,9 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
       notifySsotSync('attendance', { batch_id: context.batchId, source: 'sheets-sync' });
       showToast(`Synced ${upsertRows.length} attendance records from Google Sheets${skippedCount ? ` (${skippedCount} skipped)` : ''}.`, 'success');
       closeModal();
-      if (typeof window._rerenderBatchAttendanceFast === 'function') {
+      if (typeof options?.onSynced === 'function') {
+        await options.onSynced();
+      } else if (typeof window._rerenderBatchAttendanceFast === 'function') {
         await window._rerenderBatchAttendanceFast();
       } else {
         await renderBatchAttendance(container, context);

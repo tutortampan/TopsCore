@@ -1,6 +1,6 @@
 // TOPSCORE LMS — Admin Initialization & Fast-Boot Controller
 // Centralizes sidebar hydration, record drawer controls, auth gate, and service worker registration
-import { DataGrid } from './datagrid.js?v=20261227_v722';
+import { DataGrid } from './datagrid.js?v=20261230_v726';
 if (typeof window !== 'undefined') {
   window.DataGrid = DataGrid;
 }
@@ -307,23 +307,25 @@ export function initSidebarCache() {
     // 2. Classes Hydration
     const rawClass = localStorage.getItem('topscore_cached_sidebar_classes');
     if (rawClass) {
-      const list = JSON.parse(rawClass);
-      if (Array.isArray(list) && list.length > 0) {
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
-        const selId = localStorage.getItem('topscore_selected_class_id') || list[0].id;
-        const isClassActive = curHash === 'class-hub' || curHash === 'classes';
-        let h = '<div class="sidebar-class-group" style="display:flex; flex-direction:column; gap:2px;">';
-        list.forEach(cls => {
-          const isActive = (selId === cls.id && isClassActive) ? 'active' : '';
-          const classIconSvg = (typeof getClassSvgIcon === 'function')
-            ? getClassSvgIcon(cls.name, 14, 'currentColor')
-            : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sidebar-svg-icon"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
-          h += `<div class="admin-nav-item sidebar-class-item ${isActive}" data-class-id="${cls.id}" data-class-name="${(cls.name || '').replace(/"/g, '&quot;')}"><span class="nav-icon">${classIconSvg}</span><span>${cls.name || ''}</span></div>`;
-        });
-        h += '</div>';
-        const el = document.getElementById('sidebar-classes-list');
-        if (el) el.innerHTML = h;
-      }
+      try {
+        const list = JSON.parse(rawClass);
+        if (Array.isArray(list) && list.length > 0) {
+          list.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
+          const selId = localStorage.getItem('topscore_selected_class_id') || list[0].id;
+          const isClassActive = curHash === 'class-hub' || curHash === 'classes';
+          let h = '<div class="sidebar-class-group" style="display:flex; flex-direction:column; gap:2px;">';
+          list.forEach(cls => {
+            const isActive = (selId === cls.id && isClassActive) ? 'active' : '';
+            const classIconSvg = (typeof window.getClassSvgIcon === 'function')
+              ? window.getClassSvgIcon(cls.name, 14, 'currentColor')
+              : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sidebar-svg-icon"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
+            h += `<div class="admin-nav-item sidebar-class-item ${isActive}" data-class-id="${cls.id}" data-class-name="${(cls.name || '').replace(/"/g, '&quot;')}"><span class="nav-icon">${classIconSvg}</span><span>${cls.name || ''}</span></div>`;
+          });
+          h += '</div>';
+          const el = document.getElementById('sidebar-classes-list');
+          if (el) el.innerHTML = h;
+        }
+      } catch (_) {}
     }
     // Authoritatively sort all sidebar domains & start observer
     sortAllSidebarDomains();

@@ -80,11 +80,11 @@ assert(getAchievementStatus('E') === 'LESS', "getAchievementStatus('E') returns 
 console.log('\n[2] Checking Core Documentation & Execution Contracts:');
 
 const agentsMd = fs.readFileSync('AGENTS.md', 'utf-8');
-assert(agentsMd.includes('#00c000ff'), "AGENTS.md has Pure Green #00c000ff for Star");
-assert(agentsMd.includes('**Good (Passing Standard)**') && agentsMd.includes('`#FFFF00`'), "AGENTS.md codifies Yellow #FFFF00 for C Good (Passing Standard)");
+assert(agentsMd.includes('Dynamic 5-Color Pass-Anchored SSOT') && agentsMd.includes('#22C55E') && agentsMd.includes('#0369A1'), "AGENTS.md defines Beverage Palette Grade A / Star tokens (DECISION-094)");
+assert(agentsMd.includes('**Good (Passing Standard)**') && (agentsMd.includes('`#FACC15`') || agentsMd.includes('`#B58900`')), "AGENTS.md codifies Honey Grade C for Good (Passing Standard)");
 
 const antigravityRules = fs.readFileSync('.antigravityrules', 'utf-8');
-assert(antigravityRules.includes('SINGLE SOURCE OF TRUTH COLORING'), ".antigravityrules enforces Rule 11 (Single Source of Truth Coloring)");
+assert(antigravityRules.includes('UNIVERSAL DESIGN SYSTEM & TYPOGRAPHY GOVERNANCE') || antigravityRules.includes('SINGLE SOURCE OF TRUTH COLORING'), ".antigravityrules enforces centralized color governance");
 
 // 3. Check CSS & JS Client files for Star tier color tokens
 console.log('\n[3] Checking CSS & JS Client Files for Grading Consistency:');
@@ -100,8 +100,8 @@ assert(adminCss.includes('var(--grade-star)'), "css/admin.css references var(--g
 assert(adminCss.includes('var(--grade-a)'), "css/admin.css references var(--grade-a)");
 
 const resultJs = fs.readFileSync('js/result.js', 'utf-8');
-assert(resultJs.includes('TOPSCORE_COLORS.CORRECT'), "js/result.js uses TOPSCORE_COLORS.CORRECT");
-assert(resultJs.includes('TOPSCORE_COLORS.PARTIAL'), "js/result.js uses TOPSCORE_COLORS.PARTIAL");
+assert(resultJs.includes('TOPSCORE_COLORS.CORRECT') || resultJs.includes("cssVar('--grade-a', TOPSCORE_COLORS.A)"), "js/result.js binds correct grade color via --grade-a / TOPSCORE_COLORS");
+assert(resultJs.includes('TOPSCORE_COLORS.PARTIAL') || resultJs.includes("cssVar('--grade-c', TOPSCORE_COLORS.C)"), "js/result.js binds partial grade color via --grade-c / TOPSCORE_COLORS");
 assert(resultJs.includes('getGradeColorByScore(pct,'), "js/result.js sets dynamic points color via getGradeColorByScore");
 
 console.log('\n======================================================');

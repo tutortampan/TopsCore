@@ -61,7 +61,7 @@ table td .grade-circle.grade-circle-s,
 .live-monitor-table td .grade-circle.grade-circle-s,
 .datagrid-table td *,
 .datagrid-table td .grade-circle {
-  text-shadow:none!important;
+  text-shadow: none !important;
   box-shadow: none !important;
   filter: none !important;
 }
@@ -178,7 +178,7 @@ table td .grade-circle.grade-circle-s,
   line-height: 1.2 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   color: #ffffff !important;
   margin: 0 !important;
 }
@@ -252,8 +252,8 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-class, .title-area.accent-lime, .modal-header.accent-lime {
-  --theme-hex: #70e000 !important;
-  --theme-rgb: 112, 224, 0 !important;
+  --theme-hex: #6ce615 !important;
+  --theme-rgb: 108, 230, 21 !important;
   --theme-text: #0f172a !important;
   border-left-color: var(--grade-b, #6ce615) !important;
   background: var(--admin-header-bg, var(--dark-anchor)) !important;
@@ -352,15 +352,15 @@ table td .grade-circle.grade-circle-s,
 .modal-footer,
 .modal-footer-bordered,
 .bulk-edit-footer {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   padding: 0 10px !important;
   box-sizing: border-box !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: none !important;
   background: rgba(15, 23, 42, 0.95) !important;
   margin-top: 0 !important;
 }
@@ -370,8 +370,8 @@ table td .grade-circle.grade-circle-s,
 .btn-modal-close-left,
 .modal-footer .btn-modal-close-left,
 .modal-footer .btn-secondary.btn-modal-close-left {
-  height: 30px !important;
-  line-height: 30px !important;
+  height: 40px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -407,8 +407,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-primary,
 .modal-footer .btn-primary,
 .bulk-edit-save-btn {
-  height: 30px !important;
-  line-height: 30px !important;
+  height: 40px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -448,8 +448,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-danger,
 .modal-footer .btn-danger,
 #delete-confirm-btn {
-  height: 30px !important;
-  line-height: 30px !important;
+  height: 40px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -464,8 +464,8 @@ table td .grade-circle.grade-circle-s,
   gap: 8px !important;
   transform: none !important;
   background: transparent !important;
-  color: var(--grade-e, #ff0000) !important;
-  border: 1.5px solid var(--grade-e, #ff0000) !important;
+  color: var(--grade-e, #ef4444) !important;
+  border: 1.5px solid var(--grade-e, #ef4444) !important;
   box-shadow: none !important;
   margin-left: auto !important;
   transition: all 0.15s ease !important;
@@ -477,17 +477,17 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-danger:active,
 #delete-confirm-btn:hover,
 #delete-confirm-btn:active {
-  background: var(--grade-e, #ff0000) !important;
+  background: var(--grade-e, #ef4444) !important;
   color: #cccccc !important;
-  border-color: var(--grade-e, #ff0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
 /* Warning Button: Ghost-to-Solid Yellow */
 .btn-cta-warning,
 .modal-footer .btn-warning {
-  height: 30px !important;
-  line-height: 30px !important;
+  height: 40px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;

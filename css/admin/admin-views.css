@@ -183,7 +183,7 @@
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .section-tab-title {
@@ -193,7 +193,7 @@
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 /* Sticky Header Wrapper for Non-Tabbed or Single-Workflow Pages */
@@ -1662,7 +1662,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .box-wireframe-locked {
   background: rgba(var(--grade-e-rgb, 255, 0, 0), 0.05) !important;
   border: 1px solid rgba(var(--grade-e-rgb, 255, 0, 0), 0.3) !important;
-  color: var(--grade-e, #ff0000) !important;
+  color: var(--grade-e, #ef4444) !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
@@ -1697,8 +1697,8 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-wireframe-close:hover,
 .btn-wireframe-close:active {
   background: rgba(var(--grade-e-rgb, 255, 0, 0), 0.18) !important;
-  border-color: var(--grade-e, #ff0000) !important;
-  color: var(--grade-e, #ff0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
+  color: var(--grade-e, #ef4444) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -1843,7 +1843,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .live-table-row.row-alarm-highlight {
@@ -2205,13 +2205,44 @@ body.role-tutor .col-manual-input {
   font-size: 12px !important;
 }
 
+/* Fixed-layout zero-horizontal-scroll matrices let <colgroup> own exact widths without sticky overhang */
+#class-meetings-attendance-table .att-col-lvl,
+#class-meetings-attendance-table .att-col-btc,
+#class-meetings-attendance-table .att-col-nis,
+#class-meetings-attendance-table .att-col-name,
+#batch-weekly-attendance-table .att-col-lvl,
+#batch-weekly-attendance-table .att-col-btc,
+#batch-weekly-attendance-table .att-col-nis,
+#batch-weekly-attendance-table .att-col-name {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  left: auto !important;
+}
+
+#class-meetings-attendance-table tbody td.col-sticky,
+#batch-weekly-attendance-table tbody td.col-sticky {
+  position: static !important;
+}
+
+#class-meetings-attendance-table th.col-meeting-th,
+#class-meetings-attendance-table th.col-meeting-day-th {
+  padding-left: 1px !important;
+  padding-right: 1px !important;
+}
+
+#class-meetings-attendance-table .att-col-name,
+#batch-weekly-attendance-table .att-col-name {
+  border-right: 2px solid #525252 !important;
+}
+
 .hdr-timestamp {
   display: block !important;
   font-size: 12px !important;
   line-height: 1.1 !important;
   color: #cbd5e1 !important;
   font-weight: var(--fw-strong) !important;
-  margin-top: 2px !important;
+  margin-top: 0 !important;
 }
 
 /* Status Badges in Cells (Color SSOT Compliant) */

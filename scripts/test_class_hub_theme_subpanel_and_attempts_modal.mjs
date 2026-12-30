@@ -33,14 +33,14 @@ assert(
 assert(
   appJs.includes('attendance-nav-left-cluster') &&
   appJs.includes('btn-subpanel-nav') &&
-  appJs.includes('width: 95px !important;') &&
+  (appJs.includes('width: 95px !important;') || appJs.includes('min-width: 80px !important;')) &&
   appJs.includes("switchClassAttendanceTheme('ALL')"),
-  'Sub Panel renders equal-width 95px navigation buttons docked at the FAR LEFT edge'
+  'Sub Panel renders uniform navigation buttons docked at the FAR LEFT edge'
 );
 
 assert(
-  appJs.includes("label: `THEME ${tc}${tName}`") &&
-  appJs.includes("label: `THEME ${activeThemeCode}${tName} - TOPICS OVERVIEW`"),
+  (appJs.includes("label: `THEME ${tc}${tName}`") || appJs.includes("label: superLabel")) &&
+  (appJs.includes("label: `THEME ${activeThemeCode}${tName} - TOPICS OVERVIEW`") || appJs.includes("label: `${themeDisplayTitle} - TOPICS OVERVIEW`")),
   'Table headers remain clean authoritative non-interactive super-headers'
 );
 

@@ -1,8 +1,9 @@
-import { adminFetchAll } from '../api.js?v=20261125_v688';
-import { escHtml, showToast, calcAge } from '../app.js?v=20261106_v160';
-import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261106_v160';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
+import { adminFetchAll } from '../api.js?v=20261230_v726';
+import { escHtml, showToast, calcAge } from '../app.js?v=20261230_v726';
+import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 // ═══════════════════════════════════════════════════════════════
 // TOPSCORE ADMIN — EXECUTIVE MASTER DASHBOARD
@@ -10,16 +11,16 @@ import { notifySsotSync } from '../data-ssot.js?v=20261228_v1';
 // Main Canvas: 50-50 Vertical Split (15 Classes | Faculty ID Badges)
 // ═══════════════════════════════════════════════════════════════
 const C = {
-  STAR:    'var(--grade-star, #22c55e)',   // ★ Excellent 100% (Green in Admin Workstation)
-  A:       'var(--grade-a, #22c55e)',   // A Very Good 90–99%
-  B:       'var(--grade-b)',   // B Very Good 80–89%
-  C:       'var(--grade-c, #facc15)',   // C Enough 60–79%
-  D:       'var(--grade-d, #f47c2d)',   // D Less 30–59%
-  E:       'var(--grade-e, #ef4444)',   // E Fail 0–29%
+  STAR:    'var(--grade-star, #22c55e)',   // ★ Excellent 100%
+  A:       'var(--grade-a, #22c55e)',      // A Excellent 87–99%
+  B:       'var(--grade-b)',               // B Very Good 74–86%
+  C:       'var(--grade-c, #facc15)',      // C Good 60–73% (Passing)
+  D:       'var(--grade-d, #f47c2d)',      // D Enough 30–59%
+  E:       'var(--grade-e, #ef4444)',      // E Less 0–29%
   TACT:    'var(--quad-c)',   // Tactical Cyan (primary)
   PINK:    '#ef4444',   // Quad A — Admin (Female Tutor Pink Accent)
   ORANGE:  'var(--grade-d, #f47c2d)',   // Quad B — Batch
-  LIME:    'var(--grade-b, #70e000)',   // Quad C — Class
+  LIME:    'var(--grade-b, #6ce615)',   // Quad C — Class
   MUTED:   '#94a3b8',
   TEXT_DK: '#0f172a',
 };
@@ -1165,9 +1166,9 @@ window._openEditTutorModal = (tutorId) => {
             </div>
           </div>
           </div>
-          <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
+          <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE TUTOR</button>
           </div>
         </form>
       </div>
@@ -1305,9 +1306,9 @@ window._openAddTutorModal = () => {
               </div>
             </div>
           </div>
-          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
+          <div style="height:60px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD TUTOR</button>
           </div>
         </form>
       </div>
@@ -1391,9 +1392,9 @@ window._openEditRoomModal = (roomCode) => {
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
             <input type="text" id="room-edit-type" value="${escHtml(room.type || 'Classroom')}" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
+          <div style="height:60px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">SAVE ROOM</button>
           </div>
         </form>
       </div>
@@ -1470,9 +1471,9 @@ window._openAddRoomModal = () => {
             <label style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--admin-text-muted, #94a3b8);margin-bottom:4px;">ROOM TYPE / USAGE</label>
             <input type="text" id="room-add-type" placeholder="e.g. Classroom" value="Classroom" required style="width:100%;height:40px;background:var(--admin-bg-card, #111111);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:var(--admin-text-main, #f8fafc);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
-            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:30px;padding:0 10px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-            <button type="submit" style="height:30px;padding:0 10px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
+          <div style="height:60px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+            <button type="button" onclick="document.getElementById('${modalId}').remove()" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-e, #b91c2e);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+            <button type="submit" style="height:40px;line-height:40px;padding:0 20px;background:var(--grade-a, #15803d);border:none;color:#ffffff;border-radius:10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">ADD ROOM</button>
           </div>
         </form>
       </div>
@@ -2004,7 +2005,7 @@ export async function renderDashboard(container) {
             </span>
           ` : `
             <span style="color:var(--grade-e);background:rgba(185,28,46,0.14);border:1px solid rgba(185,28,46,0.35);padding:1px 7px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
-              ⚠ ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
+              ${getSvgIcon('alert-triangle', 12)} ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
             </span>
           `}
         </div>
@@ -2023,7 +2024,7 @@ export async function renderDashboard(container) {
             </span>
           ` : `
             <span style="color:var(--grade-e);background:rgba(185,28,46,0.14);border:1px solid rgba(185,28,46,0.35);padding:1px 7px;border-radius:10px;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="${escHtml(conflictSummaryTitle)}" onclick="window._toggleDashboardEditMode()">
-              ⚠ ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
+              ${getSvgIcon('alert-triangle', 12)} ${audit.totalConflicts} Schedule Alert${audit.totalConflicts > 1 ? 's' : ''}
             </span>
           `}
         </div>
@@ -2039,7 +2040,7 @@ export async function renderDashboard(container) {
 
       const rightToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:var(--quad-c);border:none;color:#ffffff;' : 'background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:10px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
+          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:var(--quad-c);border:none;color:#ffffff;' : 'background:var(--dark-chrome, #222222);border:none;color:#cbd5e1;'}font-weight:var(--fw-strong);font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Done Editing</span>' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit Mode</span>'}</button>
         </div>
       `;
 
@@ -2205,7 +2206,7 @@ export async function renderDashboard(container) {
                         ${isEditOn ? `
                           ${renderQuarterHourTimeSelect(sched.start || '07:30', `window._onDashboardScheduleChange('${escHtml(item.code)}', 'start', this.value)`, '', hasTimeClash)}
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.start || '—')}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.start || '—')}</span>
                         `}
                       </td>
 
@@ -2214,7 +2215,7 @@ export async function renderDashboard(container) {
                         ${isEditOn ? `
                           ${renderQuarterHourTimeSelect(sched.end || '09:00', `window._onDashboardScheduleChange('${escHtml(item.code)}', 'end', this.value)`, '', hasTimeClash)}
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="⚠ Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.end || '—')}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-body);color:${hasTimeClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};" ${hasTimeClash ? `title="Time Conflict: ${escHtml(timeClashDetails)}"` : ''}>${escHtml(sched.end || '—')}</span>
                         `}
                       </td>
 
@@ -2237,19 +2238,19 @@ export async function renderDashboard(container) {
                       <!-- 8. ROOM (Room Name Display, Dropdown with Capacity in Edit Mode) -->
                       <td style="text-align:left;font-weight:var(--fw-body);font-size:12px;color:var(--admin-text-main, #f8fafc);white-space:nowrap;">
                         ${isEditOn ? `
-                          <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'room', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:${hasRoomClash ? '1px solid var(--grade-e) !important' : hasCapIssue ? '1px solid var(--grade-c) !important' : 'none'};outline:none;color:${hasRoomClash ? 'var(--grade-e)' : hasCapIssue ? 'var(--grade-c)' : 'var(--admin-text-main, #f8fafc)'};box-sizing:border-box;text-align:left;cursor:pointer;" title="${hasRoomClash ? `⚠ Room Clash: ${schedRoomName} double-booked at this time!` : hasCapIssue ? `⚠ Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)` : 'Select Room'}">
+                          <select onchange="window._onDashboardScheduleChange('${escHtml(item.code)}', 'room', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-body);background:transparent;border:${hasRoomClash ? '1px solid var(--grade-e) !important' : hasCapIssue ? '1px solid var(--grade-c) !important' : 'none'};outline:none;color:${hasRoomClash ? 'var(--grade-e)' : hasCapIssue ? 'var(--grade-c)' : 'var(--admin-text-main, #f8fafc)'};box-sizing:border-box;text-align:left;cursor:pointer;" title="${hasRoomClash ? `Room Clash: ${schedRoomName} double-booked at this time!` : hasCapIssue ? `Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)` : 'Select Room'}">
                             <option value="—" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
                             ${activeRooms.map(r => `<option value="${escHtml(r.code)}" ${schedRoomCode === r.code ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${escHtml(r.name || r.code)} (${r.capacity || '—'})</option>`).join('')}
                           </select>
                         ` : `
                           ${hasRoomClash ? `
-                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-e);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Room Clash: ${escHtml(schedRoomName)} (${escHtml(schedRoomCode)}) is also booked by ${escHtml(rowAudit.roomClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
-                              <span>⚠</span>
+                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-e);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="Room Clash: ${escHtml(schedRoomName)} (${escHtml(schedRoomCode)}) is also booked by ${escHtml(rowAudit.roomClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
+                              <span>${getSvgIcon('alert-triangle', 12)}</span>
                               <span>${escHtml(schedRoomName)}</span>
                             </span>
                           ` : hasCapIssue ? `
-                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-c, #facc15);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Overcapacity: ${item.studentCount} students exceed ${escHtml(schedRoomName)} capacity (${rowAudit.capacityIssue.capacity} max by +${rowAudit.capacityIssue.diff})" onclick="window._toggleDashboardEditMode()">
-                              <span>⚠</span>
+                            <span style="font-size:12px;font-weight:var(--fw-strong);color:var(--grade-c, #facc15);display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="Overcapacity: ${item.studentCount} students exceed ${escHtml(schedRoomName)} capacity (${rowAudit.capacityIssue.capacity} max by +${rowAudit.capacityIssue.diff})" onclick="window._toggleDashboardEditMode()">
+                              <span>${getSvgIcon('alert-triangle', 12)}</span>
                               <span>${escHtml(schedRoomName)}</span>
                             </span>
                           ` : `
@@ -2261,14 +2262,14 @@ export async function renderDashboard(container) {
                       <!-- 9. TUTOR (Tanpa Titik/Dot, Dropdown with Conflict Detection in Edit Mode) -->
                       <td style="text-align:left;white-space:nowrap;">
                         ${isEditOn ? `
-                          <select class="dashboard-tutor-select" onchange="window._onDashboardTutorChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:${hasTutorClash ? '1px solid var(--grade-e) !important' : 'none'};outline:none;color:${hasTutorClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};cursor:pointer;box-sizing:border-box;" title="${hasTutorClash ? `⚠ Tutor Clash: ${assignedTutor ? assignedTutor.nickname : 'Tutor'} double-booked at this time!` : 'Select Tutor'}">
+                          <select class="dashboard-tutor-select" onchange="window._onDashboardTutorChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:${hasTutorClash ? '1px solid var(--grade-e) !important' : 'none'};outline:none;color:${hasTutorClash ? 'var(--grade-e)' : 'var(--admin-text-main, #f8fafc)'};cursor:pointer;box-sizing:border-box;" title="${hasTutorClash ? `Tutor Clash: ${assignedTutor ? assignedTutor.nickname : 'Tutor'} double-booked at this time!` : 'Select Tutor'}">
                             <option value="" style="background:var(--hdr-dark);color:#f8fafc;">— None —</option>
                             ${activeTutors.map(t => `<option value="${t.id}" ${assignedTutorId === t.id ? 'selected' : ''} style="background:var(--hdr-dark);color:#f8fafc;">${t.nickname}</option>`).join('')}
                           </select>
                         ` : `
                           ${hasTutorClash ? `
-                            <span style="color:var(--grade-e);font-weight:var(--fw-strong);font-size:12px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="⚠ Tutor Clash: ${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')} is also teaching ${escHtml(rowAudit.tutorClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
-                              <span>⚠</span>
+                            <span style="color:var(--grade-e);font-weight:var(--fw-strong);font-size:12px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;" title="Tutor Clash: ${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')} is also teaching ${escHtml(rowAudit.tutorClashes.map(c => c.otherCode + ' [' + c.otherTime + ']').join(', '))}" onclick="window._toggleDashboardEditMode()">
+                              <span>${getSvgIcon('alert-triangle', 12)}</span>
                               <span>${escHtml(assignedTutor ? assignedTutor.nickname : 'Tutor')}</span>
                             </span>
                           ` : assignedTutor ? `
@@ -2282,9 +2283,9 @@ export async function renderDashboard(container) {
                       <!-- 10. STD (Highlight if Overcapacity) -->
                       <td style="text-align:center;font-weight:${hasCapIssue ? 'var(--fw-strong)' : 'var(--fw-body)'};font-size:12px;color:${hasCapIssue ? 'var(--grade-c, #facc15)' : 'var(--admin-text-main, #f8fafc)'};font-variant-numeric:tabular-nums;white-space:nowrap;">
                         ${hasCapIssue ? `
-                          <span style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;" title="⚠ Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)" onclick="window._toggleDashboardEditMode()">
+                          <span style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;" title="Overcapacity: ${item.studentCount} students exceed room capacity (${rowAudit.capacityIssue.capacity} max)" onclick="window._toggleDashboardEditMode()">
                             <span>${item.studentCount}</span>
-                            <span style="font-size:12px;">⚠</span>
+                            <span style="display:inline-flex;align-items:center;">${getSvgIcon('alert-triangle', 12)}</span>
                           </span>
                         ` : `
                           ${item.studentCount}

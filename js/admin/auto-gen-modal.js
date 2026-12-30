@@ -16,10 +16,10 @@ import {
   adminFetchAll,
   escapeHtml,
   showToast
-} from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261027c';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { isVocabularyClass } from '../grading.js?v=20261106_v160';
+} from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { isVocabularyClass } from '../grading.js?v=20261230_v726';
 
 // Canonical list of Vocabulary Classes in TopsCore
 const KNOWN_VOCAB_CLASSES = [
@@ -1283,8 +1283,8 @@ export async function openVocabularySystemModal(options = {}) {
               </div>
 
               <!-- Toggle Collapse/Expand -->
-              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:10px; background:var(--hdr-dark); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer;">
-                ${isPreviewVisible ? '▾ Hide Preview' : '▸ Show Preview'}
+              <button type="button" id="wiz-btn-toggle-matrix" style="border:1px solid rgba(255,255,255,0.28); border-radius:10px; background:var(--hdr-dark); color:#cccccc; font-size:12px; font-weight:var(--fw-strong); height:30px; padding:0 10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                ${isPreviewVisible ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg><span>Hide Preview</span>' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg><span>Show Preview</span>'}
               </button>
             </div>
           </div>
@@ -1938,7 +1938,9 @@ export async function openVocabularySystemModal(options = {}) {
           isPreviewVisible = !isPreviewVisible;
           const wrap = overlay.querySelector('#modal-matrix-table-wrap');
           if (wrap) wrap.style.display = isPreviewVisible ? 'block' : 'none';
-          btnToggleMatrix.textContent = isPreviewVisible ? '▾ Hide Preview' : '▸ Show Preview';
+          btnToggleMatrix.innerHTML = isPreviewVisible
+            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg><span>Hide Preview</span>'
+            : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg><span>Show Preview</span>';
         };
       }
 

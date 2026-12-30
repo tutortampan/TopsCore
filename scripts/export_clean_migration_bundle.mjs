@@ -72,6 +72,11 @@ async function run() {
     { name: 'vocabulary_vault', filter: null },
     { name: 'site_settings', filter: null },
     { name: 'theme_program_assignments', filter: null },
+    { name: 'tutor_profiles', filter: null },
+    { name: 'student_academic_assessments', filter: null },
+    { name: 'student_final_examinations', filter: null },
+    { name: 'class_sessions', filter: null },
+    { name: 'session_attendance', filter: null },
     // 2. Attempts: ONLY best score attempts!
     {
       name: 'attempts',

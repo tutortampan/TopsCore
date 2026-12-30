@@ -10,9 +10,9 @@
  *   AUDIT: RECORDED BY
  */
 
-import { getSupabase } from '../supabase.js';
-import { escapeHtml, showToast } from '../app.js?v=20261106_v160';
-import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames } from '../api.js?v=20261125_v688';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { escapeHtml, showToast } from '../app.js?v=20261230_v726';
+import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames } from '../api.js?v=20261230_v726';
 import {
   FINE_RATE_PER_WORD,
   MAX_ENGLISH_AREA_WEEKS,
@@ -20,8 +20,8 @@ import {
   upsertEnglishAreaRow,
   computeRowTotals,
   subscribeEnglishAreaSync
-} from '../english-area-store.js?v=20261205_v8';
-import { isActiveEnrolledStudent, resolveStudentStepNumber, formatStepLabel, notifySsotSync } from '../data-ssot.js?v=20261228_v1';
+} from '../english-area-store.js?v=20261230_v726';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, formatStepLabel, notifySsotSync } from '../data-ssot.js?v=20261230_v726';
 
 const TOTAL_WEEKS = MAX_ENGLISH_AREA_WEEKS || 12;
 const DAY_DEFS = [
@@ -470,9 +470,9 @@ function openViolationEditorModal(stu, week, day, onSaved) {
           Fine: <strong style="color:#141414;">${formatRpCompact(count * FINE_RATE_PER_WORD)}</strong> (Rp 2,000 / word)
         </div>
       </div>
-      <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-        <button type="button" id="ea-save-btn" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
+      <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <button type="button" id="ea-cancel-btn" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+        <button type="button" id="ea-save-btn" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>
   `;
@@ -562,9 +562,9 @@ function openPaymentSettlementModal(stu, onSaved) {
           </div>
         </div>
       </div>
-      <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
-        <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
+      <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <button type="button" id="ea-pay-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CANCEL</button>
+        <button type="button" id="ea-pay-confirm" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>
   `;

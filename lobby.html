@@ -45,8 +45,29 @@
           if (raw && !sessionStorage.getItem(scopedKey)) {
             try { sessionStorage.setItem(scopedKey, raw); } catch (_) {}
           }
+          if (raw) {
+            try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
+          }
         } else {
           raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+          if (!raw) {
+            var refStr = String(document.referrer || '').toLowerCase();
+            var refInst = refStr.indexOf('top-gate') !== -1 ? 'TOP' : (refStr.indexOf('cec-gate') !== -1 ? 'CEC' : '');
+            var lockedFallback = String(localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
+            var fallbackKeys = [];
+            if (refInst === 'CEC' || refInst === 'TOP') {
+              fallbackKeys.push('topscore_session_' + refInst);
+            }
+            if ((lockedFallback === 'CEC' || lockedFallback === 'TOP') && lockedFallback !== refInst) {
+              fallbackKeys.push('topscore_session_' + lockedFallback);
+            }
+            fallbackKeys.push('topscore_session_CEC', 'topscore_session_TOP');
+            for (var fi = 0; fi < fallbackKeys.length; fi++) {
+              var fk = fallbackKeys[fi];
+              var fRaw = sessionStorage.getItem(fk) || localStorage.getItem(fk);
+              if (fRaw) { raw = fRaw; break; }
+            }
+          }
           if (raw && !sessionStorage.getItem('topscore_session')) {
             try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
           }
@@ -85,18 +106,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261228_v440" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261228_v440" />
-  <link rel="stylesheet" href="css/components/avatars.min.css?v=20261228_v440" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261230_v726" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261230_v726" />
+  <link rel="stylesheet" href="css/components/avatars.min.css?v=20261230_v726" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261228_v412" />
-  <link rel="modulepreload" href="./js/api.js?v=20261228_v725" />
-  <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
-  <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
-  <link rel="modulepreload" href="./js/svg-icons.js?v=20261114_v485" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20261230_v726" />
+  <link rel="modulepreload" href="./js/api.js?v=20261230_v726" />
+  <link rel="modulepreload" href="./js/app.js?v=20261230_v726" />
+  <link rel="modulepreload" href="./js/session.js?v=20261230_v726" />
+  <link rel="modulepreload" href="./js/svg-icons.js?v=20261230_v726" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch test room while student browses dashboard) -->
   <link rel="prefetch" href="test.html" />
-  <link rel="prefetch" href="css/test.min.css?v=20261228_v440" />
+  <link rel="prefetch" href="css/test.min.css?v=20261230_v726" />
   <link rel="prefetch" href="js/test.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -205,6 +226,9 @@
               <p>Loading Classrooms...</p>
             </div>
           </div>
+          <button type="button" id="btn-lobby-enter-classroom" class="btn-lobby-enter-classroom" disabled>
+            ENTER CLASSROOM
+          </button>
         </div>
 
         <!-- 1B. CLASSROOM DETAIL VIEW (Opened when tapping a class row — Table docks flush to ceiling!) -->
@@ -238,7 +262,7 @@
             <div class="completed-table-wrap" id="completed-Tests-container">
               <div class="topscore-loading-center">
                 <div class="spinner"></div>
-                <p>Loading Completed Tests...</p>
+                <p>Loading Tests...</p>
               </div>
             </div>
           </div>
@@ -673,7 +697,6 @@
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-profile-modal-footer">CLOSE</button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-save-profile-modal-footer">SAVE</button>
         </div>
-        </div>
       </div>
     </div>
 
@@ -898,10 +921,10 @@
 
 
 
-  <script type="module" src="./js/svg-icons.js?v=20261222_v2"></script>
-  <script type="module" src="./js/dashboard.js?v=20261228_v412"></script>
+  <script type="module" src="./js/svg-icons.js?v=20261230_v726"></script>
+  <script type="module" src="./js/dashboard.js?v=20261230_v726"></script>
   <!-- PWA Service Worker & Install Handler -->
-  <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
+  <script type="module" src="./js/pwa.js?v=20261230_v726"></script>
 
 
   <div id="bottom-app-banner" class="topscore-locked-banner">

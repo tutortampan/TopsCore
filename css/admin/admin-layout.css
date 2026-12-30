@@ -264,8 +264,6 @@ textarea {
   user-select: none;
   transition: opacity 0.15s ease;
 }
-.nav-domain-header:hover {
-}
 
 .nav-domain-header .domain-icon {
   width: 30px !important;
@@ -356,7 +354,7 @@ textarea {
 
 .admin-nav-item span:not(.nav-icon) {
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   white-space: nowrap !important;
 }
 
@@ -429,8 +427,8 @@ textarea {
 
 .btn-sidebar-exit:hover {
   background: rgba(255, 0, 0, 0.15) !important;
-  border-color: var(--grade-e, #FF0000) !important;
-  color: var(--grade-e, #FF0000) !important;
+  border-color: var(--grade-e, #ef4444) !important;
+  color: var(--grade-e, #ef4444) !important;
 }
 
 .btn-sidebar-exit .sidebar-exit-svg {
@@ -682,7 +680,7 @@ textarea {
   color: var(--fm-text-primary, #cccccc) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   line-height: 1.2 !important;
   text-transform: uppercase !important;
 }
@@ -837,7 +835,7 @@ textarea {
   opacity: 1;
   background: rgba(255, 0, 0, 0.16) !important;
   color: #cccccc !important;
-  border-bottom: 3px solid var(--grade-e, #ff0000) !important;
+  border-bottom: 3px solid var(--grade-e, #ef4444) !important;
 }
 .topbar-tab-card.desk-topbar-lvl.lvl-2 {
   background: rgba(234, 179, 8, 0.06) !important;
@@ -980,7 +978,7 @@ textarea {
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .topbar-tab-val,
@@ -1789,7 +1787,7 @@ textarea.form-control {
   animation: toast-banner-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   border-left: 3px solid rgba(255, 255, 255, 0.2) !important;
   white-space: nowrap !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
@@ -1799,7 +1797,7 @@ textarea.form-control {
 }
 
 .toast.success, .toast-success { border-left-color: var(--grade-a, #22c55e) !important; }
-.toast.error, .toast-error     { border-left-color: var(--grade-e, #ff0000) !important; }
+.toast.error, .toast-error     { border-left-color: var(--grade-e, #ef4444) !important; }
 .toast.warning, .toast-warning { border-left-color: var(--grade-c, #facc15) !important; }
 .toast.info, .toast-info       { border-left-color: var(--primary-tactical) !important; }
 
@@ -2081,7 +2079,7 @@ div#class-tests-grid,
   font-weight: var(--fw-strong) !important;
   color: var(--quad-c) !important;
   letter-spacing: 0.04em !important;
-  text-shadow:none!important;
+  text-shadow: none !important;
 }
 
 .topscore-locked-banner .banner-author,

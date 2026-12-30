@@ -1,32 +1,5 @@
 [
   {
-    "id": "fb2fd69a-ee84-491e-b3e7-7e2a58378445",
-    "theme_code": "C",
-    "target_level": 3,
-    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
-    "is_active": true,
-    "created_at": "2026-11-08T17:26:53.441007+00:00",
-    "updated_at": "2026-11-08T17:26:53.441007+00:00"
-  },
-  {
-    "id": "89753647-dd72-44fb-83cb-5ae59e2a084a",
-    "theme_code": "D",
-    "target_level": 3,
-    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
-    "is_active": true,
-    "created_at": "2026-11-08T17:26:53.441007+00:00",
-    "updated_at": "2026-11-08T17:26:53.441007+00:00"
-  },
-  {
-    "id": "c01b1ace-ad86-45c5-9fa7-04eed0623596",
-    "theme_code": "B",
-    "target_level": 3,
-    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
-    "is_active": true,
-    "created_at": "2026-11-08T17:26:53.441007+00:00",
-    "updated_at": "2026-11-08T17:26:53.441007+00:00"
-  },
-  {
     "id": "b2abe6db-9b41-4ee8-b9e8-1aaa991c04ae",
     "theme_code": "D",
     "target_level": 2,
@@ -63,30 +36,147 @@
     "updated_at": "2026-11-08T17:26:53.441007+00:00"
   },
   {
-    "id": "94178038-c0e4-4c3e-ae36-3ff6862695b3",
+    "id": "1608e4fd-2ec8-4e3a-abf6-cd33b749505c",
     "theme_code": "A",
     "target_level": 3,
     "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
     "is_active": true,
-    "created_at": "2026-11-08T17:26:53.441007+00:00",
-    "updated_at": "2026-11-08T17:26:53.441007+00:00"
+    "created_at": "2026-11-18T03:58:10.412886+00:00",
+    "updated_at": "2026-11-23T22:21:54.663+00:00"
   },
   {
-    "id": "e00e018b-9031-4010-bd41-2de7fcbc98f0",
-    "theme_code": "A",
-    "target_level": 1,
-    "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
+    "id": "c7412dba-917c-4771-89af-987b67c5b159",
+    "theme_code": "B",
+    "target_level": 3,
+    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
     "is_active": true,
-    "created_at": "2026-11-08T17:26:53.441007+00:00",
-    "updated_at": "2026-11-09T05:33:53.197+00:00"
+    "created_at": "2026-11-23T22:21:55.454985+00:00",
+    "updated_at": "2026-11-23T22:21:54.663+00:00"
+  },
+  {
+    "id": "9049baf5-d005-4720-8c12-e4eebb6d8aea",
+    "theme_code": "C",
+    "target_level": 3,
+    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
+    "is_active": true,
+    "created_at": "2026-11-23T22:21:55.454985+00:00",
+    "updated_at": "2026-11-23T22:21:54.663+00:00"
+  },
+  {
+    "id": "6c416649-5846-45bd-9667-c8cdfc601138",
+    "theme_code": "D",
+    "target_level": 3,
+    "program_id": "11deb53c-434a-44b0-83ca-1cc9b239cab3",
+    "is_active": true,
+    "created_at": "2026-11-23T22:21:55.454985+00:00",
+    "updated_at": "2026-11-23T22:21:54.664+00:00"
   },
   {
     "id": "7b548519-483e-4156-8d8f-e4f1038abc97",
-    "theme_code": "G",
-    "target_level": 1,
+    "theme_code": "EVNK-A",
+    "target_level": 0,
     "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
     "is_active": true,
     "created_at": "2026-11-09T07:00:02.164746+00:00",
-    "updated_at": "2026-11-09T07:00:01.732+00:00"
+    "updated_at": "2026-11-27T05:21:46.444+00:00"
+  },
+  {
+    "id": "3171c15e-2461-478f-81a9-c7b50590601c",
+    "theme_code": "SHRT-A",
+    "target_level": 0,
+    "program_id": "20d64d86-6e8b-4677-a3c9-e497fa5d9177",
+    "is_active": true,
+    "created_at": "2026-11-26T06:13:55.893717+00:00",
+    "updated_at": "2026-11-27T08:15:05.755+00:00"
+  },
+  {
+    "id": "5c1a48e6-a255-46a6-9038-3934c1880df2",
+    "theme_code": "TPTC-A",
+    "target_level": 0,
+    "program_id": "d80f47ef-0683-4137-8430-f6cae33e98cc",
+    "is_active": true,
+    "created_at": "2026-11-24T03:36:04.819896+00:00",
+    "updated_at": "2026-11-27T08:28:31.29+00:00"
+  },
+  {
+    "id": "8cfc7b40-b3c4-4880-b17a-f5ae149fde88",
+    "theme_code": "TPTC-B",
+    "target_level": 0,
+    "program_id": "d80f47ef-0683-4137-8430-f6cae33e98cc",
+    "is_active": true,
+    "created_at": "2026-12-02T04:03:34.575981+00:00",
+    "updated_at": "2026-12-02T04:03:34.575981+00:00"
+  },
+  {
+    "id": "33991e91-e49f-4b4d-bf8a-a6449dd922e0",
+    "theme_code": "TPTC-C",
+    "target_level": 0,
+    "program_id": "d80f47ef-0683-4137-8430-f6cae33e98cc",
+    "is_active": true,
+    "created_at": "2026-12-02T04:03:34.575981+00:00",
+    "updated_at": "2026-12-02T04:03:34.575981+00:00"
+  },
+  {
+    "id": "a7fdc5cd-fa25-419c-bace-e4b494585e81",
+    "theme_code": "TPTC-D",
+    "target_level": 0,
+    "program_id": "d80f47ef-0683-4137-8430-f6cae33e98cc",
+    "is_active": true,
+    "created_at": "2026-12-02T04:03:34.575981+00:00",
+    "updated_at": "2026-12-02T04:03:34.575981+00:00"
+  },
+  {
+    "id": "1d589ebd-16b2-4e39-812a-76d8d12b2130",
+    "theme_code": "EVNK-B",
+    "target_level": 0,
+    "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
+    "is_active": true,
+    "created_at": "2026-12-29T07:40:11.718+00:00",
+    "updated_at": "2026-12-29T07:40:11.718+00:00"
+  },
+  {
+    "id": "ecf303f8-966c-4293-8c2d-5526c2cb0718",
+    "theme_code": "EVNK-C",
+    "target_level": 0,
+    "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
+    "is_active": true,
+    "created_at": "2026-12-29T07:40:11.718+00:00",
+    "updated_at": "2026-12-29T07:40:11.718+00:00"
+  },
+  {
+    "id": "c4a484c9-3948-4e0b-b232-a36f886f3ded",
+    "theme_code": "EVNK-D",
+    "target_level": 0,
+    "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
+    "is_active": true,
+    "created_at": "2026-12-29T07:40:11.718+00:00",
+    "updated_at": "2026-12-29T07:40:11.718+00:00"
+  },
+  {
+    "id": "e03b0d4c-f4ff-44db-a47c-a8a11dcc6b42",
+    "theme_code": "EVNK-E",
+    "target_level": 0,
+    "program_id": "cfeda206-a7a9-4979-a90c-ce7fd436fcd0",
+    "is_active": true,
+    "created_at": "2026-12-29T07:40:11.718+00:00",
+    "updated_at": "2026-12-29T07:40:11.718+00:00"
+  },
+  {
+    "id": "270f141d-f3a5-4ac3-8b5e-95146e2ca85b",
+    "theme_code": "SHRT-B",
+    "target_level": 0,
+    "program_id": "20d64d86-6e8b-4677-a3c9-e497fa5d9177",
+    "is_active": false,
+    "created_at": "2026-11-26T06:13:55.893717+00:00",
+    "updated_at": "2026-12-29T20:51:02.81273+00:00"
+  },
+  {
+    "id": "eee37343-8aac-4246-b214-c60543a71ccc",
+    "theme_code": "SHRT-C",
+    "target_level": 0,
+    "program_id": "20d64d86-6e8b-4677-a3c9-e497fa5d9177",
+    "is_active": false,
+    "created_at": "2026-11-26T06:13:55.893717+00:00",
+    "updated_at": "2026-12-29T20:51:02.81273+00:00"
   }
 ]

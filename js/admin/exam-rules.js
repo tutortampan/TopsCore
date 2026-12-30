@@ -5,14 +5,14 @@
  * Route: admin.html#exam-rules or admin.html#exam-rules
  */
 
-import { showToast, escHtml, downloadBlob } from '../app.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { adminFetchAll, fetchAllStudentAttempts } from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { resolveDynamicTier } from '../grading.js?v=20261202_v703';
+import { showToast, escHtml, downloadBlob } from '../app.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { adminFetchAll, fetchAllStudentAttempts } from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { resolveDynamicTier } from '../grading.js?v=20261230_v726';
 import {
   EXAM_RULES_SCHEMA
-} from './exam-rules-engine.js';
+} from './exam-rules-engine.js?v=20261230_v726';
 
 // Active UI State
 let _activePhaseTab = 'MASTER_QUOTAS'; // 'MASTER_QUOTAS' | 'FORMULAS' | 'EVALUATIONS_RUBRICS' | 'SIMULATOR'
@@ -631,7 +631,7 @@ function getPredicateStyle(pct, passThreshold = 60) {
     grade: grd,
     predicate: tier.predicate,
     color: tier.color,
-    status: tier.isPassing ? 'PASS' : 'FAIL',
+    status: tier.isPassing ? 'PASS' : 'RETAKE',
     statusColor: tier.isPassing ? 'var(--grade-a)' : 'var(--grade-e)'
   };
 }
@@ -840,7 +840,7 @@ function renderEvaluationsRubricsViewHtml() {
   const axes = EXAM_RULES_SCHEMA.RUBRICS.SPEAKING_5_AXIS;
 
   const bandColorMap = [
-    'var(--grade-e, #ff0000)',
+    'var(--grade-e, #ef4444)',
     'var(--grade-d, #f47c2d)',
     'var(--grade-c, #facc15)',
     'var(--grade-b, #6ce615)',

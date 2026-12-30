@@ -1,6 +1,6 @@
 // TOPS CORE — Test System Settings Modal (Phase 306 -> Unified Vocabulary & Storytelling System Proxy)
-import { openAutoGenerateModal } from './auto-gen-modal.js?v=20261125_v681';
-import { openStorytellingSystemModal } from './storytelling-system-modal.js?v=20261216_v1';
+import { openAutoGenerateModal } from './auto-gen-modal.js?v=20261230_v726';
+import { openStorytellingSystemModal } from './storytelling-system-modal.js?v=20261230_v726';
 
 export async function openTestSystemSettingsModal(options = {}) {
   const {

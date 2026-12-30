@@ -16,12 +16,12 @@ import {
   testSupabaseConnection,
   previewRecalibrateTest,
   applyRecalibrateTest
-} from '../api.js?v=20261125_v688';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
-import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20261115_v528';
-import { DataGrid } from './datagrid.js?v=20261227_v722';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+} from '../api.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
+import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20261230_v726';
+import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 // escapeHtml / escHtml imported canonically
 
@@ -783,9 +783,9 @@ export async function renderDataHealth(container) {
             <div>&bull; <b>Audit Trail:</b> An audit log entry will be permanently recorded.</div>
           </div>
         </div>
-        <div style="height:50px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <button class="btn btn-modal-close-left" id="btn-recal-cancel" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
-          <button class="btn" id="btn-recal-confirm-run" style="height:30px;padding:0 10px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
+        <div style="height:60px;padding:0 10px;background:var(--tier-inset, #eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button class="btn btn-modal-close-left" id="btn-recal-cancel" style="height:40px;line-height:40px;padding:0 20px;border:none;border-radius:10px;background:var(--grade-e, #b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">CANCEL</button>
+          <button class="btn" id="btn-recal-confirm-run" style="height:40px;line-height:40px;padding:0 20px;border:none;border-radius:10px;background:var(--grade-a, #15803d);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
         </div>
       </div>
     </div>
@@ -1678,7 +1678,6 @@ export async function renderSettings(area) {
 
     try {
       await Promise.all([
-        saveInterfaceSystem(true),
         saveCostGuard(true),
         saveAntiCheat(true),
         saveVault(true),
@@ -1715,8 +1714,19 @@ export async function renderSettings(area) {
   // Danger Zone: Master Reset Vocabulary Vault
   // ---------------------------------------------------------
   document.getElementById('btn-danger-reset-vault')?.addEventListener('click', async () => {
-    if (!confirm('DANGER: This will permanently delete ALL words and phrases from the Vocabulary Vault. Are you sure you want to proceed?')) return;
-    const confirmText = prompt('Type RESET in capital letters to confirm permanent deletion:');
+    const ok1 = await window.showAdminConfirm({
+      title: 'RESET VOCABULARY VAULT',
+      message: 'DANGER: This will permanently delete ALL words and phrases from the Vocabulary Vault. Are you sure you want to proceed?',
+      confirmText: 'CONTINUE',
+      danger: true
+    });
+    if (!ok1) return;
+    const confirmText = await window.showAdminPrompt({
+      title: 'CONFIRM PERMANENT RESET',
+      message: 'Type RESET in capital letters to confirm permanent deletion:',
+      placeholder: 'RESET',
+      confirmText: 'DELETE ALL'
+    });
     if (confirmText?.trim() !== 'RESET') {
       showToast('Master reset cancelled.', 'info');
       return;

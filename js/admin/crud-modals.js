@@ -14,12 +14,12 @@ import {
   fetchBatchScheduleMap,
   getBatchScheduleConfig,
   saveBatchScheduleConfig
-} from '../api.js?v=20261125_v688';
-import { cleanStudentName } from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
-import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js';
+} from '../api.js?v=20261230_v726';
+import { cleanStudentName } from '../api.js?v=20261230_v726';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261230_v726';
 
 function formatLevelOption(l) {
   if (l && l.name) return l.name;
@@ -975,12 +975,14 @@ function _initCrudModals() {
         if (targetTable === 'classes') {
           let lvlNum = 1;
           if (payloadToSave.level_id) {
-            const lvlObj = (tableDataCache.levels || []).find(l => l.id === payloadToSave.level_id);
+            const cachedLevels = await adminFetchAll('levels').catch(() => []);
+            const lvlObj = (cachedLevels || []).find(l => l.id === payloadToSave.level_id);
             if (lvlObj?.level_number) lvlNum = lvlObj.level_number;
           }
           if (!payloadToSave.code || !payloadToSave.code.trim()) {
             const raw = (payloadToSave.name || '').toUpperCase();
-            const progObj = payloadToSave.program_id ? (tableDataCache.programs || []).find(p => p.id === payloadToSave.program_id) : null;
+            const cachedPrograms = payloadToSave.program_id ? await adminFetchAll('programs').catch(() => []) : [];
+            const progObj = payloadToSave.program_id ? (cachedPrograms || []).find(p => p.id === payloadToSave.program_id) : null;
             let progAbbr = 'CMP';
             if (raw.includes('CAMP') || (progObj && (progObj.name || '').toUpperCase().includes('CAMP'))) {
               progAbbr = 'CMP';
@@ -1009,6 +1011,7 @@ function _initCrudModals() {
           }
         }
 
+        let inserted = null;
         if (_editId) {
           try {
             await adminUpdate(targetTable, _editId, payloadToSave);
@@ -1073,7 +1076,6 @@ function _initCrudModals() {
               return;
             }
           }
-          let inserted = null;
           try {
             if (targetTable === 'students' && payloadToSave.is_active !== undefined) {
               payloadToSave.program_status = payloadToSave.is_active ? 'ACTIVE' : 'INACTIVE';
@@ -1120,7 +1122,7 @@ function _initCrudModals() {
           showToast('Record added.', 'success');
         }
         if (targetTable === 'batches') {
-          const savedBatchId = _editId || (typeof inserted !== 'undefined' ? inserted?.id : null);
+          const savedBatchId = _editId || inserted?.id || null;
           if (savedBatchId) {
             const dw = document.getElementById('field-duration_weeks')?.value;
             const mpw = document.getElementById('field-meetings_per_week')?.value;
@@ -1154,9 +1156,15 @@ function _initCrudModals() {
 
     // Modal close handlers
     ['close-crud-modal','crud-cancel-btn'].forEach(id => {
-      document.getElementById(id)?.addEventListener('click', () => {
+      document.getElementById(id)?.addEventListener('click', async () => {
         if (window.isProfileDirty) {
-          if (!confirm('You have unsaved changes. Are you sure you want to close?')) return;
+          const ok = await window.showAdminConfirm({
+            title: 'UNSAVED CHANGES',
+            message: 'You have unsaved changes. Are you sure you want to close?',
+            confirmText: 'DISCARD',
+            danger: true
+          });
+          if (!ok) return;
         }
         window.isProfileDirty = false;
         _editRecord = null;
@@ -1202,7 +1210,13 @@ function _initDuplicateModals() {
       showToast('No duplicate student groups to merge.', 'info');
       return;
     }
-    if (!confirm(`Are you sure you want to quick-merge ALL ${dupStudentGroups.length} visible groups into their respective primary profiles?`)) return;
+    const ok = await window.showAdminConfirm({
+      title: 'QUICK-MERGE DUPLICATES',
+      message: `Are you sure you want to quick-merge ALL ${dupStudentGroups.length} visible groups into their respective primary profiles?`,
+      confirmText: 'MERGE ALL',
+      danger: true
+    });
+    if (!ok) return;
 
     showLoading('Batch merging duplicate students...');
     try {
@@ -1255,7 +1269,13 @@ function _initDuplicateModals() {
       showToast('Please select a specific Test from the filter above to perform Batch Auto-Resolve.', 'warning');
       return;
     }
-    if (!confirm('Are you sure you want to batch resolve ALL duplicate questions for this Test? This is irreversible.')) return;
+    const ok = await window.showAdminConfirm({
+      title: 'BATCH RESOLVE QUESTIONS',
+      message: 'Are you sure you want to batch resolve ALL duplicate questions for this Test? This is irreversible.',
+      confirmText: 'RESOLVE ALL',
+      danger: true
+    });
+    if (!ok) return;
 
     showLoading('Batch resolving duplicate questions...');
     try {
@@ -1468,7 +1488,13 @@ async function loadDuplicateStudents(scope = 'all') {
         btn.addEventListener('click', async (e) => {
           const primaryId = e.currentTarget.dataset.primary;
           const secondaryId = e.currentTarget.dataset.secondary;
-          if (!confirm('Merge this student into the primary profile? All Test attempts and progress will be transferred, and this duplicate profile will be soft-deleted. This cannot be undone.')) return;
+          const ok = await window.showAdminConfirm({
+            title: 'MERGE STUDENT PROFILE',
+            message: 'Merge this student into the primary profile? All Test attempts and progress will be transferred, and this duplicate profile will be soft-deleted. This cannot be undone.',
+            confirmText: 'MERGE',
+            danger: true
+          });
+          if (!ok) return;
 
           e.currentTarget.disabled = true;
           e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:10px;"></div>';
@@ -1597,7 +1623,13 @@ async function loadDuplicateQuestions() {
           const group = data.sameTestDuplicates.find(g => g.recommendedPrimaryId === primaryId);
           if (!group) return;
 
-          if (!confirm('Resolve this duplicate question group? All student answers tied to the duplicates will be repointed to the primary question, and the duplicates will be removed. Finally, questions will be re-sequenced.')) return;
+          const ok = await window.showAdminConfirm({
+            title: 'RESOLVE DUPLICATE GROUP',
+            message: 'Resolve this duplicate question group? All student answers tied to the duplicates will be repointed to the primary question, and the duplicates will be removed. Finally, questions will be re-sequenced.',
+            confirmText: 'RESOLVE',
+            danger: true
+          });
+          if (!ok) return;
 
           e.currentTarget.disabled = true;
           e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:10px;"></div>';
@@ -1879,9 +1911,12 @@ function _initBulkEditModal() {
       const ordVal = chkOrd ? document.getElementById('bulk-select-order')?.value : null;
 
       const count = _bulkEditSelectedIds.length;
-      if (!confirm(`Are you sure you want to apply bulk changes to ${count} selected tests?`)) {
-        return;
-      }
+      const ok = await window.showAdminConfirm({
+        title: 'BULK UPDATE TESTS',
+        message: `Are you sure you want to apply bulk changes to ${count} selected tests?`,
+        confirmText: 'APPLY CHANGES'
+      });
+      if (!ok) return;
 
       saveBtn.disabled = true;
       const origText = saveBtn.innerHTML;

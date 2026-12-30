@@ -14,6 +14,7 @@
 
 import http from 'http';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { chromium } from 'playwright';
 import assert from 'assert';
@@ -33,7 +34,7 @@ global.document = {
 
 const PORT = 5592;
 const WORKSPACE_DIR = process.cwd();
-const ARTIFACT_DIR = process.env.ARTIFACT_DIR || path.resolve('C:/Users/Top/.gemini/antigravity/brain/7bc007b3-e82e-4248-9dc8-279c1604f828');
+const ARTIFACT_DIR = process.env.ARTIFACT_DIR || path.join(os.tmpdir(), 'topscore-reg-hierarchy');
 if (!fs.existsSync(ARTIFACT_DIR)) {
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
 }
@@ -54,7 +55,7 @@ function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       let reqPath = decodeURI(req.url.split('?')[0]);
-      if (reqPath === '/') reqPath = '/admin.html';
+      if (reqPath === '/') reqPath = '/room.html';
       const filePath = path.join(WORKSPACE_DIR, reqPath);
 
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
@@ -181,7 +182,7 @@ async function runTestSuite() {
       }
     }
 
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
     await context.addInitScript(() => {
       sessionStorage.setItem('topscore_admin_session', JSON.stringify({
         admin_id: 'admin-master',
@@ -197,7 +198,7 @@ async function runTestSuite() {
     page.on('console', msg => console.log('  [Browser Log]', msg.type(), msg.text()));
     page.on('pageerror', err => console.log('  [Page Exception]', err.message));
 
-    await page.goto(`http://127.0.0.1:${PORT}/admin.html#student-registration`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`http://127.0.0.1:${PORT}/room.html#student-registration`, { waitUntil: 'domcontentloaded' });
     
     // Switch to individual tab explicitly if not already active
     await page.waitForTimeout(1000);

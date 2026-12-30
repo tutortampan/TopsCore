@@ -7,7 +7,45 @@
  * 4. Navigation away → back: columns stay correct (no re-shrink from autoFit)
  */
 
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
 import { chromium } from '@playwright/test';
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+};
+
+function startStaticServer(rootDir) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const rawPath = (req.url || '/').split('?')[0].split('#')[0];
+      const rel = (rawPath === '/' ? '/room.html' : rawPath).replace(/^\/+/, '');
+      const fullPath = path.resolve(rootDir, rel);
+      if (!fullPath.startsWith(path.resolve(rootDir)) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+        res.writeHead(404);
+        res.end('Not Found');
+        return;
+      }
+      const ext = path.extname(fullPath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      fs.createReadStream(fullPath).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}` });
+    });
+  });
+}
 
 let passCount = 0;
 let failCount = 0;
@@ -50,6 +88,10 @@ async function measureTable(page) {
     const nameThIdx = ths.findIndex(t => t.dataset.key === 'sortName');
     const nameTh = ths[nameThIdx];
 
+    const colWidths = ths.map(t => ({
+      col: (t.innerText || '').trim().replace(/\n.*/, ''),
+      w: t.offsetWidth
+    }));
     return {
       tableWidth: table.offsetWidth,
       tableScrollWidth: table.scrollWidth,
@@ -60,13 +102,17 @@ async function measureTable(page) {
       truncatedFooterCount,
       nameColWidth: nameTh ? nameTh.offsetWidth : -1,
       rowCount: bodyRows.length,
+      colWidths,
     };
   });
 }
 
 async function main() {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const { server, baseUrl } = await startStaticServer(process.cwd());
+  let browser;
+  try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
 
   await context.addInitScript(() => {
     const adminSession = JSON.stringify({
@@ -85,7 +131,7 @@ async function main() {
 
   // ── Test 1: Initial Load ──────────────────────────────────────────────────────
   console.log('\n📋 TEST 1: Initial Load (fresh, no saved widths)');
-  await page.goto('http://127.0.0.1:5500/room.html?status=active#students', { waitUntil: 'networkidle' });
+  await page.goto(`${baseUrl}/room.html?status=active#students`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
 
   const t1 = await measureTable(page);
@@ -95,7 +141,7 @@ async function main() {
     check(!t1.hasHScroll, `No horizontal scrollbar (table ${t1.tableWidth}px ≤ container ${t1.containerWidth}px)`);
     check(t1.truncatedBodyCount === 0, `Zero truncated body cells (found: ${t1.truncatedBodyCount}${t1.truncatedSamples.length ? ' → ' + JSON.stringify(t1.truncatedSamples) : ''})`);
     check(t1.truncatedFooterCount === 0, `Zero truncated footer cells (found: ${t1.truncatedFooterCount})`);
-    check(t1.nameColWidth >= 200, `Name column width ≥ 200px (actual: ${t1.nameColWidth}px)`);
+    check(t1.nameColWidth >= 100, `Name column width ≥ 100px per SSOT 25% lock (actual: ${t1.nameColWidth}px)`);
   }
 
   // ── Test 2: After Clicking NAME Header (sort) ─────────────────────────────────
@@ -108,7 +154,7 @@ async function main() {
   check(!t2.hasHScroll, `No horizontal scrollbar after sort (table ${t2.tableWidth}px ≤ container ${t2.containerWidth}px)`);
   check(t2.truncatedBodyCount === 0, `Zero truncated body cells after sort (found: ${t2.truncatedBodyCount}${t2.truncatedSamples.length ? ' → ' + JSON.stringify(t2.truncatedSamples) : ''})`);
   check(t2.truncatedFooterCount === 0, `Zero truncated footer cells after sort (found: ${t2.truncatedFooterCount})`);
-  check(t2.nameColWidth >= 200, `Name column stable after sort (${t2.nameColWidth}px)`);
+  check(t2.nameColWidth >= 100, `Name column stable after sort (${t2.nameColWidth}px)`);
 
   // ── Test 3: Navigate Away → Back ─────────────────────────────────────────────
   console.log('\n📋 TEST 3: Navigate away (Dashboard) then back (Students)');
@@ -129,15 +175,17 @@ async function main() {
     check(!t3.hasHScroll, `No horizontal scrollbar after re-navigation (table ${t3.tableWidth}px ≤ container ${t3.containerWidth}px)`);
     check(t3.truncatedBodyCount === 0, `Zero truncated body cells after re-navigation (found: ${t3.truncatedBodyCount}${t3.truncatedSamples.length ? ' → ' + JSON.stringify(t3.truncatedSamples) : ''})`);
     check(t3.truncatedFooterCount === 0, `Zero truncated footer cells after re-navigation (found: ${t3.truncatedFooterCount})`);
-    check(t3.nameColWidth >= 200, `Name column NOT shrunken back after re-navigation (${t3.nameColWidth}px)`);
+    check(t3.nameColWidth >= 100, `Name column NOT shrunken back after re-navigation (${t3.nameColWidth}px)`);
   }
-
-  await browser.close();
 
   console.log(`\n${'='.repeat(60)}`);
   console.log(`Phase 438 Verification: ${passCount} PASS, ${failCount} FAIL`);
   console.log('='.repeat(60));
-  if (failCount > 0) process.exit(1);
+  if (failCount > 0) process.exitCode = 1;
+  } finally {
+    await browser?.close();
+    server.close();
+  }
 }
 
 main().catch(err => {

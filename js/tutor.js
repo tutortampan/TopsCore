@@ -11,18 +11,18 @@
    - English Area Ledger (CEC Only, Supabase, Rate: Rp 2.000 / Word)
  */
 
-import { getSupabase } from './supabase.js';
-import { calcAge, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
-import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261106_v160';
-import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js';
-import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
-import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js';
-import { getSvgIcon } from './svg-icons.js?v=20261124_01';
-import { initPWA } from './pwa.js?v=20261222_v368';
-import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
-import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
-import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js';
-import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261228_v1';
+import { getSupabase } from './supabase.js?v=20261230_v726';
+import { calcAge, applyInstitutionTheme, toggleInstitutionTheme, escapeHtml } from './app.js?v=20261230_v726';
+import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261230_v726';
+import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js?v=20261230_v726';
+import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261230_v726';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js?v=20261230_v726';
+import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+import { initPWA } from './pwa.js?v=20261230_v726';
+import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js?v=20261230_v726';
+import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261230_v726';
+import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js?v=20261230_v726';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261230_v726';
 
 // Configuration & Constants
 const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
@@ -1269,9 +1269,9 @@ function openTutorConfirmModal({ title, message, confirmLabel = 'CONFIRM', onCon
     <div style="width:100%;max-width:340px;border-radius:10px;overflow:hidden;border:none;background:#ffffff;box-shadow:0 16px 32px rgba(0,0,0,0.35);">
       <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;background:${hdrBg};color:#ffffff;font-size:16px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:none;box-sizing:border-box;">${escapeHtml(title)}</div>
       <div style="padding:20px;font-size:14px;color:#141414;line-height:1.4;background:#ffffff;text-align:center;">${escapeHtml(message)}</div>
-      <div style="height:50px;min-height:50px;max-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:none;">
-        <button type="button" id="tcam-close" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
-        <button type="button" id="tcam-confirm" style="height:30px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
+      <div style="height:60px;min-height:60px;max-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:none;">
+        <button type="button" id="tcam-close" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
+        <button type="button" id="tcam-confirm" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -2404,7 +2404,7 @@ async function loadMasterData(force = false) {
           }
         }
       });
-      if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
+      if (typeof window.updateTutorProfileCard === 'function') window.updateTutorProfileCard();
     }
 
     if (_currentTenant === 'CEC') {
@@ -4340,7 +4340,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
               <span class="rubric-predicate-badge" style="color:${ind.color};">${ind.predicate} (${ind.score * 20}%)</span>
               <span style="font-size: 12px; color:#94a3b8; font-weight:var(--fw-strong);">Grade ${ind.grade}</span>
             </div>
-            <div class="rubric-desc-text">${escHtml(ind.text)}</div>
+            <div class="rubric-desc-text">${escapeHtml(ind.text)}</div>
           </div>
         </div>
       `;
@@ -4356,7 +4356,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
             <div class="rubric-score-num" style="font-size: 16px; width:30px; height:30px; color:${ind.color};">${ind.score}</div>
             <div class="rubric-score-info">
               <span class="rubric-predicate-badge" style="color:${ind.color}; font-size: 12px;">${ind.predicate}</span>
-              <div class="rubric-desc-text" style="font-size: 12px;">${escHtml(ind.text)}</div>
+              <div class="rubric-desc-text" style="font-size: 12px;">${escapeHtml(ind.text)}</div>
             </div>
           </div>
         `;
@@ -5460,7 +5460,7 @@ function renderFinesTable() {
           <button type="button" class="btn-step-plus" data-id="${s.id}" title="Add English Area fine">+</button>
         </div>
       </td>
-      <td class="td-fines-amount" style="color:${debt > 0 ? 'var(--grade-e, #ff0000)' : '#94a3b8'};">
+      <td class="td-fines-amount" style="color:${debt > 0 ? 'var(--grade-e, #ef4444)' : '#94a3b8'};">
         ${formatCompactAmount(debt)}
       </td>
       <td class="td-fines-paid">
@@ -5801,7 +5801,7 @@ function openTutorNicknamePicker(studentId) {
   modal.style.zIndex = '9999';
   modal.innerHTML = `
     <div class="tutor-modal-dialog" style="padding:0;gap:0;overflow:hidden;">
-      <div class="title-area" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+      <div class="title-area" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:none;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
         <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#cccccc;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cccccc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
@@ -5812,8 +5812,8 @@ function openTutorNicknamePicker(studentId) {
           : `<div style="opacity:0.7;">No selectable name parts available.</div>`
         }
       </div>
-      <div class="tutor-modal-footer" style="height:50px;min-height:50px;max-height:50px;flex-shrink:0;padding:0 10px;gap:10px;border-top:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
-        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:30px;padding:0 20px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;">CLOSE</button>
+      <div class="tutor-modal-footer" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:0 10px;gap:10px;border-top:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
+        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;line-height:40px;padding:0 20px;font-size:12px;font-weight:var(--fw-strong);border-radius:10px;">CLOSE</button>
       </div>
     </div>
   `;
@@ -6200,7 +6200,7 @@ async function openStudentProfileDossier(studentId) {
           if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#15803d') : (isCec ? 'var(--quad-c)' : 'var(--grade-a, #22c55e)') };
           if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0d9488' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
           if (avg >= 60) return { g: 'C', p: 'GOOD', c: isLight ? '#b58900' : 'var(--grade-c, #facc15)' };
-          if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#f47c2d' : 'var(--grade-d, #f47c2d)' };
+          if (avg >= 30) return { g: 'D', p: 'ENOUGH', c: isLight ? '#f47c2d' : 'var(--grade-d, #f47c2d)' };
           return { g: 'E', p: 'LESS', c: isLight ? '#b91c2e' : 'var(--grade-e, #ef4444)' };
         };
 
@@ -6214,7 +6214,7 @@ async function openStudentProfileDossier(studentId) {
           if (sp) storedTutorPhotos = JSON.parse(sp) || {};
         } catch (_) {}
         const resolveTutorPhoto = (classCode, clsName) => {
-          let t = typeof getTutorForClassCode === 'function' ? getTutorForClassCode(classCode) : null;
+          let t = typeof window.getTutorForClassCode === 'function' ? window.getTutorForClassCode(classCode) : null;
           if (!t && clsName) {
             const cLow = String(clsName).toLowerCase();
             const list = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
@@ -6474,7 +6474,7 @@ if (typeof document !== 'undefined') {
         if (!window._deskCrossDeviceSyncHandle || window._deskCrossDeviceSyncClassId !== cls.id) {
           window._deskCrossDeviceSyncHandle?.close?.();
           window._deskCrossDeviceSyncClassId = cls.id;
-          Promise.all([getSupabase(), import('./waiting-pool-desk.js')]).then(([sb, mod]) => {
+          Promise.all([getSupabase(), import('./waiting-pool-desk.js?v=20261230_v726')]).then(([sb, mod]) => {
             if (!sb || !mod?.connectExamSessionBroadcast || window._deskCrossDeviceSyncClassId !== cls.id) return;
             window._deskCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
               sb,
@@ -6566,7 +6566,6 @@ if (typeof document !== 'undefined') {
         });
 
     const studentList = Array.isArray(_students) ? _students : [];
-    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const colCount = Math.max(1, cardItems.length);
     const swipeTabsHtml = colCount > 1
       ? `<div class="desk-exam-swipe-bar" id="desk-exam-swipe-bar">${cardItems.map(({ idx }) => `<button type="button" class="desk-exam-swipe-pill${idx === 0 ? ' is-active' : ''}" data-slide-idx="${idx}">EX ${idx + 1}</button>`).join('')}</div>`
@@ -6695,7 +6694,7 @@ if (typeof document !== 'undefined') {
 
       const rosterRowsHtml = rosterRowModels.map(({ st, statusText, statusColor }) => `
           <tr>
-            <td class="desk-roster-name">${escHtml(st.name)}</td>
+            <td class="desk-roster-name">${escapeHtml(st.name)}</td>
             <td class="desk-roster-status" style="color:${statusColor};">${statusText}</td>
           </tr>`).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;padding:10px;">No students in batch</td></tr>`;
 
@@ -6705,12 +6704,12 @@ if (typeof document !== 'undefined') {
           <div class="theme-test-card-frame desk-exam-card ${slotTheme.cls}" style="--exam-slot-accent:${slotTheme.accent};" data-test-id="${match?.id || ''}">
             <div style="display:flex; flex-direction:column; flex:0 0 auto;">
               <div class="title-area title-area-board">
-                <h3 class="title-text" title="${escHtml(rawTitle)}">${headerTitle} - ${escHtml(cardMainTitle.toUpperCase())}</h3>
+                <h3 class="title-text" title="${escapeHtml(rawTitle)}">${headerTitle} - ${escapeHtml(cardMainTitle.toUpperCase())}</h3>
                 <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
               </div>
               <div class="desk-exam-body">
                 <div class="desk-exam-top-row">
-                  <span class="desk-exam-subtitle">${escHtml(cleanTheme || rawTitle)}</span>
+                  <span class="desk-exam-subtitle">${escapeHtml(cleanTheme || rawTitle)}</span>
                   <span class="desk-exam-status">${statusRight}</span>
                 </div>
                 <div class="desk-exam-meta-box">
@@ -6774,15 +6773,15 @@ if (typeof document !== 'undefined') {
       }
       const sb = await getSupabase();
       if (!sb) return;
-      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js');
+      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js?v=20261230_v726');
       let poolMembers = [];
       const renderPool = () => {
         if (countEl) countEl.textContent = `WAITING ROOM (${poolMembers.length}/${totalStudents})`;
         if (gridElW) {
           gridElW.innerHTML = poolMembers.map(m => {
-            const nick = escHtml(String(m.name || 'Student').replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').split(/\s+/)[0]);
+            const nick = escapeHtml(String(m.name || 'Student').replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').split(/\s+/)[0]);
             const init = nick.charAt(0).toUpperCase() || 'S';
-            const av = m.photo_url ? `<img src="${escHtml(m.photo_url)}" alt="${nick}">` : init;
+            const av = m.photo_url ? `<img src="${escapeHtml(m.photo_url)}" alt="${nick}">` : init;
             return `<div class="desk-waiting-person"><div class="desk-waiting-avatar">${av}</div><div class="desk-waiting-name">${nick}</div></div>`;
           }).join('') || '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:10px;">Waiting for students to join...</div>';
         }
@@ -6947,7 +6946,7 @@ if (typeof document !== 'undefined') {
       modal.innerHTML = `
         <div class="desk-wiz-modal-box">
           <div class="desk-wiz-header">
-            <h2 id="desk-wiz-title" class="desk-wiz-title">${escHtml(headerTitle)}</h2>
+            <h2 id="desk-wiz-title" class="desk-wiz-title">${escapeHtml(headerTitle)}</h2>
             <span class="desk-wiz-title-icon">${boltIcon}</span>
           </div>
           <div class="desk-wiz-body">
@@ -7029,9 +7028,9 @@ if (typeof document !== 'undefined') {
           const isChecked = selectable && selectedSet.has(r.st.id);
           if (!selectable) selectedSet.delete(r.st.id);
           return `
-            <tr class="desk-wiz-row${isChecked ? ' is-selected' : ''}${!selectable ? ' is-disabled' : ''}" data-sid="${escHtml(r.st.id)}">
-              <td class="desk-wiz-cell-sel"><input type="checkbox" class="desk-wiz-cb" value="${escHtml(r.st.id)}" ${isChecked ? 'checked' : ''} ${!selectable ? 'disabled' : ''} aria-label="Select ${escHtml(r.st.name || 'student')}" /></td>
-              <td class="desk-wiz-cell-name">${escHtml(r.st.name || '')}</td>
+            <tr class="desk-wiz-row${isChecked ? ' is-selected' : ''}${!selectable ? ' is-disabled' : ''}" data-sid="${escapeHtml(r.st.id)}">
+              <td class="desk-wiz-cell-sel"><input type="checkbox" class="desk-wiz-cb" value="${escapeHtml(r.st.id)}" ${isChecked ? 'checked' : ''} ${!selectable ? 'disabled' : ''} aria-label="Select ${escapeHtml(r.st.name || 'student')}" /></td>
+              <td class="desk-wiz-cell-name">${escapeHtml(r.st.name || '')}</td>
               <td class="desk-wiz-cell-status ${r.stClass}">${r.stLabel}</td>
             </tr>`;
         }).join('');
@@ -7086,8 +7085,8 @@ if (typeof document !== 'undefined') {
         if (!selectedIds.length) return;
         const dur = Math.max(5, Number(modal.querySelector('#desk-wiz-duration')?.value || durDefault));
         const selectedExamMode = modal.querySelector('#desk-wiz-exam-mode')?.value || (isStorytellingCls ? 'dialogue' : null);
-        const batchId = (typeof _selectedBatchId !== 'undefined' && _selectedBatchId)
-          ? _selectedBatchId
+        const batchId = window._selectedBatchId
+          ? window._selectedBatchId
           : (Array.isArray(_students) && _students[0]?.batch_id) || null;
         try {
           await openTestSession({
@@ -7790,7 +7789,7 @@ if (typeof document !== 'undefined') {
         recBtn.innerHTML = '⏹<br>STOP';
         _feTimerId = setInterval(() => {
           if (document.visibilityState === 'visible') {
-            if (!_wakeLock) acquireWakeLock();
+            if (!_feWakeLock) acquireWakeLock();
             if (_feMediaRecorder?.state === 'paused') {
               try { _feMediaRecorder.resume(); } catch (_) {}
             }
@@ -7974,9 +7973,7 @@ if (typeof document !== 'undefined') {
     const assignedTutor = (typeof getAssignedTutorForClass === 'function')
       ? getAssignedTutorForClass(_selectedClass.code || _selectedClass.name)
       : null;
-    const activeTutor = assignedTutor || ((typeof _selectedTutor !== 'undefined' && _selectedTutor)
-      ? _selectedTutor
-      : (typeof _tutorProfile !== 'undefined' ? _tutorProfile : null));
+    const activeTutor = assignedTutor || (window._selectedTutor || window._tutorProfile || null);
     const tutLabel = activeTutor?.nickname || activeTutor?.full_name || 'Tutor';
     if (tutNameEl) tutNameEl.textContent = tutLabel;
     const photoSrc = activeTutor?.photo_url || '';

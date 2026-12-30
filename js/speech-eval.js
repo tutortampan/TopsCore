@@ -1,8 +1,8 @@
 // TopsCore LMS — 4-Pillar Speech Evaluation Engine
 // Evaluates synchronized dialogue transcript/audio and persists to Supabase attempts.
 
-import { getSupabase, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js';
-import { resolveDynamicTier, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js';
+import { getSupabase, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261230_v726';
+import { resolveDynamicTier, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js?v=20261230_v726';
 
 export function evaluateSpeechLocally(payload) {
   const { studentId, chatLog = [], targetVocab = [] } = payload;

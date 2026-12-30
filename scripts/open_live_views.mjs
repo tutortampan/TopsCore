@@ -1,10 +1,9 @@
 /**
  * open_live_views.mjs
  * Opens all TopsCore portals on local Live Server (localhost:5500):
- *   1. room.html (Desktop Admin / Tutor's Room)
- *   2. phone-preview.html?group=room (Mobile Tutor's Room: TOP & CEC Light + Dark)
- *   3. phone-preview.html?group=desk (Mobile Tutor Desk: TOP & CEC Light + Dark)
- *   4. phone-preview.html?group=lobby (Mobile Student Lobby: TOP & CEC Light + Dark)
+ *   1. room.html?inst=CEC&autologin=1 (Desktop Admin / Tutor's Room — CEC)
+ *   2. room.html?inst=TOP&autologin=1 (Desktop Admin / Tutor's Room — TOP)
+ *   3. phone-preview.html?group=desk-lobby (Mobile Desk + Lobby: TOP & CEC)
  */
 
 import { spawn, exec } from 'node:child_process';
@@ -13,10 +12,9 @@ import net from 'node:net';
 const PORT = 5500;
 const BASE_URL = `http://localhost:${PORT}`;
 const TARGET_PAGES = [
-  'room.html',
-  'phone-preview.html?group=room',
-  'phone-preview.html?group=desk',
-  'phone-preview.html?group=lobby'
+  'room.html?inst=CEC&autologin=1',
+  'room.html?inst=TOP&autologin=1',
+  'phone-preview.html?group=desk-lobby'
 ];
 
 function isPortOpen(port) {

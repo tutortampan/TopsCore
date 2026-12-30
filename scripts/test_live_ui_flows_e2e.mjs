@@ -69,7 +69,7 @@ async function runSuite() {
     });
 
     const adminPage = await adminContext.newPage();
-    await adminPage.goto(`${baseUrl}/admin.html#class-hub?class_id=ab33498a-90e6-44b7-83f4-5765f964543e&tab=tests`);
+    await adminPage.goto(`${baseUrl}/room.html#class-hub?class_id=ab33498a-90e6-44b7-83f4-5765f964543e&tab=tests`);
     await adminPage.waitForTimeout(1500);
 
     // Scenario 1: Admin Blueprint Wizard Live Recalculation
@@ -163,7 +163,7 @@ async function runSuite() {
     // Scenario 3: Admin Class Tests Table Dynamic Durations & Spatial Invariants
     console.log('\n[Scenario 3] Admin Class Tests Data Grid & Spatial Invariants...');
     const gridPage = await adminContext.newPage();
-    await gridPage.goto(`${baseUrl}/admin.html#class-hub?class_id=ab33498a-90e6-44b7-83f4-5765f964543e&tab=tests`);
+    await gridPage.goto(`${baseUrl}/room.html#class-hub?class_id=ab33498a-90e6-44b7-83f4-5765f964543e&tab=tests`);
     await gridPage.waitForTimeout(1500);
 
     await gridPage.evaluate(() => {

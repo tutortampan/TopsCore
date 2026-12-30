@@ -1,19 +1,22 @@
 // TopsCore LMS — Phase 2 Non-Blocking Google Sheets Sync Bridge
 // Event-driven only (Zero-Egress compliant: no polling, no Realtime, no auto-refetch).
 
-import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supabase.js?v=20261106_v160';
+import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supabase.js?v=20261230_v726';
 
 const GRADES_CACHE_TTL_MS = 120 * 1000; // 2-minute in-memory cache for getGrades (auto-cleared on any write via clearGradesCache)
 const _gradesMemCache = new Map();
 const _gradesInFlight = new Map();
+let _gradesCacheEpoch = 0;
 const _gradesSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_grades_sync') : null;
 if (_gradesSyncChannel) {
   _gradesSyncChannel.onmessage = () => {
+    _gradesCacheEpoch++;
     _gradesMemCache.clear();
   };
 }
 
 export function clearGradesCache(broadcast = false) {
+  _gradesCacheEpoch++;
   _gradesMemCache.clear();
   if (broadcast && _gradesSyncChannel) {
     try { _gradesSyncChannel.postMessage({ type: 'INVALIDATE', ts: Date.now() }); } catch (_) {}
@@ -167,8 +170,7 @@ function _buildGradesCacheKey(payload = {}) {
 export async function syncToSheets(action, payload = {}, options = {}) {
   if (!action) return null;
   const isReadAction = action === 'getGrades';
-  const isAttendancePull = action === 'getAttendance';
-  if (action === 'upsertGrades' || action === 'deleteGrade' || action === 'archiveAlumni' || action === 'pushCampSheetValues') {
+  if (action === 'upsertGrades' || action === 'deleteGrade' || action === 'archiveAlumni') {
     clearGradesCache(true);
   }
 
@@ -189,6 +191,7 @@ export async function syncToSheets(action, payload = {}, options = {}) {
   }
 
   const runFetch = async () => {
+    const startEpoch = _gradesCacheEpoch;
     const timeoutMs = Number(options?.timeoutMs) || (isReadAction ? 10000 : 15000);
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -222,7 +225,7 @@ export async function syncToSheets(action, payload = {}, options = {}) {
       if (!data) {
         return { ok: false, error: 'Invalid JSON response from sync-sheets', networkError: true };
       }
-      if (isReadAction && cacheKey && data && Array.isArray(data.rows)) {
+      if (isReadAction && cacheKey && data && Array.isArray(data.rows) && startEpoch === _gradesCacheEpoch) {
         _gradesMemCache.set(cacheKey, { ts: Date.now(), data });
       }
       return data;
