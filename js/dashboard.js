@@ -3357,10 +3357,22 @@ subscribeSsotSync((evt) => {
       { key: 'interview_prep', badge: 'TASK 4', title: 'Interview Preparation', sub: '10 monologue questions' }
     ];
 
+    const PILLAR_PASS_MIN = 15; // 15 / 25 = 60% (Grade C)
     function isSpeakingProjectStepDone(rec) {
       if (!rec) return false;
       const st = String(rec.status || '').toUpperCase();
-      return st === 'SUBMITTED' || st === 'APPROVED' || (rec.ai_score != null && Number(rec.ai_score) >= 60);
+      if (st === 'APPROVED') return true;
+      const score = rec.ai_score != null ? Number(rec.ai_score) : null;
+      if (score == null || score < 60) return false;
+      const fb = rec.ai_feedback || null;
+      if (fb && (fb.vocabulary_score != null || fb.grammar_score != null || fb.task_response_score != null || fb.coherence_score != null)) {
+        const minP = PILLAR_PASS_MIN;
+        if (Number(fb.vocabulary_score ?? 0) < minP) return false;
+        if (Number(fb.grammar_score ?? 0) < minP) return false;
+        if (Number(fb.task_response_score ?? 0) < minP) return false;
+        if (Number(fb.coherence_score ?? 0) < minP) return false;
+      }
+      return st === 'SUBMITTED' || score >= 60;
     }
 
     async function fetchSpeakingProjectProgress(force = false) {
@@ -3377,7 +3389,7 @@ subscribeSsotSync((evt) => {
           const sb = await getSupabase();
           const { data } = await sb
             .from('student_projects')
-            .select('step_key, status, ai_score')
+            .select('step_key, status, ai_score, ai_feedback')
             .eq('student_id', session.student_id)
             .eq('project_code', '3SPK-P1-INTERVIEW');
           (data || []).forEach(row => {

@@ -679,20 +679,23 @@ Return strict JSON matching the schema.`;
         }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
 
-      const STAGE_PASS_MIN = 15;
+      const STAGE_PASS_MIN = 15; // 15 / 25 = 60% (Grade C minimum per pillar)
       const PASSION_SCHEMA = {
         type: 'OBJECT',
         properties: {
           vocabulary_score: { type: 'INTEGER' },
+          vocabulary_errors: { type: 'ARRAY', items: { type: 'STRING' } },
           vocabulary_feedback: { type: 'STRING' },
           grammar_score: { type: 'INTEGER' },
+          grammar_errors: { type: 'ARRAY', items: { type: 'STRING' } },
           grammar_feedback: { type: 'STRING' },
-          coherence_score: { type: 'INTEGER' },
-          coherence_feedback: { type: 'STRING' },
           task_response_score: { type: 'INTEGER' },
           task_response_feedback: { type: 'STRING' },
+          coherence_score: { type: 'INTEGER' },
+          coherence_errors: { type: 'ARRAY', items: { type: 'STRING' } },
+          coherence_feedback: { type: 'STRING' },
           score: { type: 'INTEGER' },
-          failed_stage: { type: 'STRING', enum: ['NONE', 'VOCABULARY', 'GRAMMAR', 'COHERENCE', 'TASK_RESPONSE'] },
+          failed_stage: { type: 'STRING', enum: ['NONE', 'VOCABULARY', 'GRAMMAR', 'TASK_RESPONSE', 'COHERENCE'] },
           retry_reason: { type: 'STRING' },
           tone_feedback: { type: 'STRING' },
           what_present: { type: 'BOOLEAN' },
@@ -716,69 +719,72 @@ Return strict JSON matching the schema.`;
           summary: { type: 'STRING' },
         },
         required: [
-          'vocabulary_score', 'grammar_score', 'coherence_score', 'task_response_score', 'score',
-          'failed_stage', 'retry_reason',
+          'vocabulary_score', 'vocabulary_errors',
+          'grammar_score', 'grammar_errors',
+          'task_response_score',
+          'coherence_score', 'coherence_errors',
+          'score', 'failed_stage', 'retry_reason',
           'what_present', 'why_present', 'where_present', 'who_present', 'when_present', 'how_present',
           'summary',
         ],
       };
 
-      const prompt = `You are a STRICT certified IELTS / CEFR international writing examiner evaluating a student's "Passion & Ambition" essay for real-world professional readiness.
+      const prompt = `You are a ZERO-TOLERANCE certified IELTS / CEFR international writing examiner evaluating a student's "Passion & Ambition" essay for real-world professional readiness.
 
 Student text:
 """
 ${text.slice(0, 6000)}
 """
 
-EVALUATE IN THIS STRICT SEQUENTIAL ORDER (1 -> 2 -> 3 -> 4). Stop flagging failed_stage at the FIRST stage that fails!
+EVALUATE IN THIS STRICT SEQUENTIAL ORDER (1 -> 2 -> 3 -> 4). A student is NOT allowed to submit until ALL 4 stages are 100% CLEAN and VALID. Stop failed_stage at the FIRST stage with ANY error!
 
-STAGE 1 — VOCABULARY (vocabulary_score, 1–25) [CHECK FIRST]:
-- Inspect every single word for spelling errors, typos, unintelligible/gibberish words, informal slang, or SMS/chat abbreviations ("u", "r", "ur", "gonna", "wanna", "btw", "cos", "cuz", "idk", "tbh", "pls", "thx", "im", "dont", "cant", "wont", "etc.").
-- Reward precise career vocabulary, accurate collocations, and professional register.
-- If ANY misspelled words, slang, abbreviations, or gibberish remain, or vocabulary_score < ${STAGE_PASS_MIN}: set failed_stage = "VOCABULARY" and list the exact words to fix in retry_reason.
+STAGE 1 — VOCABULARY (vocabulary_score, 1–25) [CHECK FIRST — ZERO TOLERANCE]:
+- Inspect every single word for spelling errors, typos, unintelligible/gibberish words, informal slang, or SMS/chat abbreviations ("u", "r", "ur", "gonna", "wanna", "btw", "cos", "cuz", "idk", "tbh", "pls", "thx", "im", "dont", "cant", "wont", etc.).
+- Put EVERY single misspelled/typo/slang/abbreviated/wrong word into \`vocabulary_errors\` as "wrong_word -> correct_word".
+- If there is even 1 error in \`vocabulary_errors\`, or vocabulary_score < ${STAGE_PASS_MIN}: set failed_stage = "VOCABULARY" and list every word to fix in retry_reason.
+- Only return \`vocabulary_errors: []\` when spelling, word choice, and formal register are 100% clean.
 
-STAGE 2 — GRAMMAR (grammar_score, 1–25) [CHECK SECOND, after Vocabulary]:
-- FUTURE/AMBITION TENSES: Sentences stating future goals/plans MUST properly use future/intention forms ("will", "be going to", "would like to", "plan to", "aim to", "hope to"). Deduct sharply if bare present tense or missing future modals are used for future ambitions.
+STAGE 2 — GRAMMAR (grammar_score, 1–25) [CHECK SECOND — ZERO TOLERANCE]:
+- FUTURE/AMBITION TENSES: Sentences stating future goals/plans MUST properly use future/intention forms ("will", "be going to", "would like to", "plan to", "aim to", "hope to"). Flag ANY bare present tense or missing future modal for future ambitions.
 - NARRATIVE/PAST TENSES: Past experiences/inspiration must use accurate, consistent past tense.
-- Deduct for every subject-verb agreement error, missing/wrong article (a/an/the), wrong preposition, lowercase "i", missing sentence capitalization, or missing/incorrect punctuation.
-- If failed_stage is still "NONE" and grammar_score < ${STAGE_PASS_MIN}: set failed_stage = "GRAMMAR" and quote the exact grammar errors to fix in retry_reason.
+- Check subject-verb agreement, missing/wrong articles (a/an/the), wrong prepositions, lowercase "i", missing sentence capitalization, and missing/incorrect punctuation.
+- Put EVERY single grammar error into \`grammar_errors\` as "incorrect phrase -> corrected phrase (short reason)".
+- If failed_stage is still "NONE" and (there is even 1 error in \`grammar_errors\` OR grammar_score < ${STAGE_PASS_MIN}): set failed_stage = "GRAMMAR" and quote the exact grammar errors in retry_reason.
+- Only return \`grammar_errors: []\` when grammar is 100% correct.
 
-STAGE 3 — COHERENCE & COHESION (coherence_score, 1–25) [CHECK THIRD, after Grammar]:
-- Check logical progression (background -> present -> future plan), clear paragraphing, and accurate cohesive linking devices ("therefore", "furthermore", "in addition", "consequently", "for example").
-- Penalize run-on sentences, abrupt jumps, or disjointed structure.
-- If failed_stage is still "NONE" and coherence_score < ${STAGE_PASS_MIN}: set failed_stage = "COHERENCE" and explain what structural/linking issues to fix in retry_reason.
-
-STAGE 4 — TASK RESPONSE (task_response_score, 1–25) [CHECK LAST, after Coherence & Cohesion]:
-- Verify ALL 6 mandatory 5W1H dimensions appear clearly and specifically:
+STAGE 3 — TASK RESPONSE / 5W1H (task_response_score, 1–25) [CHECK THIRD]:
+- Verify ALL 6 mandatory 5W1H dimensions appear clearly, specifically, and professionally:
   * WHAT: Target job / career ambition and industry/role.
   * WHY: Personal passion, reason, or motivation for choosing that job.
   * WHERE: Where the student intends to work (city, country, abroad, workplace type).
   * WHO: Person, mentor, family member, or figure who inspired them.
   * WHEN: Clear timeline or plan for when they will prepare or start pursuing this goal.
   * HOW: Concrete actionable steps to achieve it, including current strengths and skill gaps to improve.
-- Penalize vague, repetitive, or filler-padded sentences heavily. Missing/weak elements lose 3–4 points each.
-- If failed_stage is still "NONE" and (task_response_score < ${STAGE_PASS_MIN} or any 5W1H element is missing): set failed_stage = "TASK_RESPONSE" and specify which 5W1H details to add or deepen in retry_reason.
+- If failed_stage is still "NONE" and (any 5W1H element is missing/unclear OR task_response_score < ${STAGE_PASS_MIN}): set failed_stage = "TASK_RESPONSE" and specify which 5W1H details to add or sharpen in retry_reason.
+
+STAGE 4 — COHERENCE & COHESION (coherence_score, 1–25) [CHECK FOURTH]:
+- Check logical progression (background -> present -> future plan), clear paragraphing, and accurate cohesive linking devices ("therefore", "furthermore", "in addition", "consequently", "for example").
+- Put ANY structural, run-on, abrupt jump, or missing transition issue into \`coherence_errors\`.
+- If failed_stage is still "NONE" and (there is even 1 item in \`coherence_errors\` OR coherence_score < ${STAGE_PASS_MIN}): set failed_stage = "COHERENCE" and explain what to fix in retry_reason.
+- Only return \`coherence_errors: []\` when coherence and cohesion are 100% clear and well-structured.
 
 Scoring Rules:
-- Be STRICT and objective like a real professional examiner preparing students for job applications and international exams. Do NOT inflate scores.
-- Grade band calibration per 25-point pillar:
-  * 22–25: Professional/C1+ (virtually error-free, strong register & tense control).
-  * 18–21: Good/B2 (minor occasional slips, clear professional tone).
-  * 14–17: Developing/B1 (noticeable errors; scores below ${STAGE_PASS_MIN} require retry).
-  * 9–13: Weak/A2 (frequent errors, missing modals/future tense, repetitive vocab, weak 5W1H).
-  * 1–8: Inadequate/A1 (severe errors, unintelligible words, informal slang, very weak content).
-- Compute score = vocabulary_score + grammar_score + coherence_score + task_response_score (strictly 4–100).
-- If all 4 stages pass, set failed_stage = "NONE" and retry_reason = "".
-- Provide concise, specific, actionable feedback in vocabulary_feedback, grammar_feedback, coherence_feedback, task_response_feedback, tone_feedback, and a 1–2 sentence professional summary in summary (quoting actual errors where found).
+- Be STRICT and objective. Do NOT inflate scores.
+- Compute score = vocabulary_score + grammar_score + task_response_score + coherence_score (strictly 4–100).
+- Only set failed_stage = "NONE" and retry_reason = "" when ALL 4 stages are 100% clean (0 vocab errors, 0 grammar errors, all 6 5W1H clear, 0 coherence errors, all scores >= ${STAGE_PASS_MIN}).
 - Never invent content that is not present in the student's text.
 - Return strict JSON matching the schema.`;
 
-      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.15, ['score'], PASSION_SCHEMA);
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.1, ['score'], PASSION_SCHEMA);
       const clamp25 = (v: unknown) => Math.max(1, Math.min(25, Math.round(Number(v) || 1)));
       const vocabulary_score = clamp25(ai.vocabulary_score);
       const grammar_score = clamp25(ai.grammar_score);
-      const coherence_score = clamp25(ai.coherence_score);
       const task_response_score = clamp25(ai.task_response_score);
+      const coherence_score = clamp25(ai.coherence_score);
+      const toStrArr = (v: unknown) => Array.isArray(v) ? v.map((x) => String(x || '').trim()).filter(Boolean) : [];
+      const vocabulary_errors = toStrArr(ai.vocabulary_errors);
+      const grammar_errors = toStrArr(ai.grammar_errors);
+      const coherence_errors = toStrArr(ai.coherence_errors);
       const detected_5w1h = {
         what: { present: Boolean(ai.what_present), excerpt: String(ai.what_excerpt || ''), feedback: String(ai.what_feedback || '') },
         why: { present: Boolean(ai.why_present), excerpt: String(ai.why_excerpt || ''), feedback: String(ai.why_feedback || '') },
@@ -789,46 +795,56 @@ Scoring Rules:
       };
       const missing5w1h = Object.entries(detected_5w1h).filter(([, v]) => !v.present).map(([k]) => k.toUpperCase());
 
-      // Deterministic server-side sequential gate enforcement: VOCABULARY -> GRAMMAR -> COHERENCE -> TASK_RESPONSE
+      // Deterministic ZERO-TOLERANCE sequential gate: VOCABULARY -> GRAMMAR -> 5W1H (TASK_RESPONSE) -> COHERENCE
       let failed_stage = 'NONE';
       let retry_reason = String(ai.retry_reason || '').trim();
       const rawFailed = String(ai.failed_stage || 'NONE').toUpperCase();
-      if (vocabulary_score < STAGE_PASS_MIN || rawFailed === 'VOCABULARY') {
+      if (vocabulary_errors.length > 0 || vocabulary_score < STAGE_PASS_MIN || rawFailed === 'VOCABULARY') {
         failed_stage = 'VOCABULARY';
-        if (!retry_reason) retry_reason = String(ai.vocabulary_feedback || 'Fix spelling, typos, slang, or abbreviations before continuing.');
-      } else if (grammar_score < STAGE_PASS_MIN || rawFailed === 'GRAMMAR') {
+        if (!retry_reason) retry_reason = vocabulary_errors.length > 0
+          ? `Fix misspelled/slang word(s): ${vocabulary_errors.join('; ')}`
+          : String(ai.vocabulary_feedback || 'Fix all spelling, typos, slang, or abbreviations before submitting.');
+      } else if (grammar_errors.length > 0 || grammar_score < STAGE_PASS_MIN || rawFailed === 'GRAMMAR') {
         failed_stage = 'GRAMMAR';
-        if (!retry_reason) retry_reason = String(ai.grammar_feedback || 'Fix grammar, tense (including future modals like "will"), capitalization, or punctuation.');
-      } else if (coherence_score < STAGE_PASS_MIN || rawFailed === 'COHERENCE') {
-        failed_stage = 'COHERENCE';
-        if (!retry_reason) retry_reason = String(ai.coherence_feedback || 'Improve logical flow, paragraphing, and linking words.');
-      } else if (task_response_score < STAGE_PASS_MIN || missing5w1h.length > 0 || rawFailed === 'TASK_RESPONSE') {
+        if (!retry_reason) retry_reason = grammar_errors.length > 0
+          ? `Fix grammar error(s): ${grammar_errors.join('; ')}`
+          : String(ai.grammar_feedback || 'Fix all grammar, tense (including future modals like "will"), capitalization, and punctuation errors.');
+      } else if (missing5w1h.length > 0 || task_response_score < STAGE_PASS_MIN || rawFailed === 'TASK_RESPONSE') {
         failed_stage = 'TASK_RESPONSE';
         if (!retry_reason) retry_reason = missing5w1h.length > 0
           ? `Add clear, specific details for missing 5W1H element(s): ${missing5w1h.join(', ')}.`
-          : String(ai.task_response_feedback || 'Deepen your 5W1H details so your essay is specific and professional.');
+          : String(ai.task_response_feedback || 'Make all 6 5W1H details clear, specific, and professional.');
+      } else if (coherence_errors.length > 0 || coherence_score < STAGE_PASS_MIN || rawFailed === 'COHERENCE') {
+        failed_stage = 'COHERENCE';
+        if (!retry_reason) retry_reason = coherence_errors.length > 0
+          ? `Fix flow/cohesion issue(s): ${coherence_errors.join('; ')}`
+          : String(ai.coherence_feedback || 'Improve logical flow, paragraphing, and linking words.');
       } else {
         retry_reason = '';
       }
 
-      const score = Math.max(4, Math.min(100, vocabulary_score + grammar_score + coherence_score + task_response_score));
+      const score = Math.max(4, Math.min(100, vocabulary_score + grammar_score + task_response_score + coherence_score));
       const { grade, predicate } = scoreToGrade(score, 60, 100);
       return new Response(JSON.stringify({
         success: true,
         score,
         grade,
         predicate,
-        stage_order: ['VOCABULARY', 'GRAMMAR', 'COHERENCE', 'TASK_RESPONSE'],
+        can_submit: failed_stage === 'NONE',
+        stage_order: ['VOCABULARY', 'GRAMMAR', 'TASK_RESPONSE', 'COHERENCE'],
         failed_stage,
         retry_reason,
         vocabulary_score,
+        vocabulary_errors,
         vocabulary_feedback: String(ai.vocabulary_feedback || ''),
         grammar_score,
+        grammar_errors,
         grammar_feedback: String(ai.grammar_feedback || ''),
-        coherence_score,
-        coherence_feedback: String(ai.coherence_feedback || ''),
         task_response_score,
         task_response_feedback: String(ai.task_response_feedback || ''),
+        coherence_score,
+        coherence_errors,
+        coherence_feedback: String(ai.coherence_feedback || ''),
         tone_feedback: String(ai.tone_feedback || ''),
         detected_5w1h,
         summary: String(ai.summary || ''),

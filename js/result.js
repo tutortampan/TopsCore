@@ -2827,8 +2827,8 @@ setTimeout(purgeExternalBadges, 2000);
         const total25Sum = Math.min(100, voc25 + grm25 + coh25 + taskResp25);
         rows.push({ lbl: 'VOCABULARY', val: `${voc25} / 25`, color: metricColorFor(voc25 * 4) });
         rows.push({ lbl: 'GRAMMAR', val: `${grm25} / 25`, color: metricColorFor(grm25 * 4) });
+        rows.push({ lbl: 'TASK RESPONSE (5W1H)', val: `${taskResp25} / 25`, color: metricColorFor(taskResp25 * 4) });
         rows.push({ lbl: 'COHERENCE & COHESION', val: `${coh25} / 25`, color: metricColorFor(coh25 * 4) });
-        rows.push({ lbl: 'TASK RESPONSE', val: `${taskResp25} / 25`, color: metricColorFor(taskResp25 * 4) });
         rows.push({ lbl: 'TOTAL POINTS', val: `${total25Sum} / 100`, color: metricColorFor(total25Sum) });
       } else {
         rows.push({ lbl: 'TOTAL POINTS', val: `${score} / 100`, color: gradeColor });
@@ -2845,8 +2845,8 @@ setTimeout(purgeExternalBadges, 2000);
         if (submittedText) lines.push(`<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><strong>Your Submission:</strong><div style="margin-top:4px;white-space:pre-wrap;">${esc(submittedText)}</div></div>`);
         if (fb?.vocabulary_feedback) lines.push(`<div><strong>1. Vocabulary:</strong> ${esc(fb.vocabulary_feedback)}</div>`);
         if (fb?.grammar_feedback) lines.push(`<div><strong>2. Grammar:</strong> ${esc(fb.grammar_feedback)}</div>`);
-        if (fb?.coherence_feedback) lines.push(`<div><strong>3. Coherence &amp; Cohesion:</strong> ${esc(fb.coherence_feedback)}</div>`);
-        if (fb?.task_response_feedback) lines.push(`<div><strong>4. Task Response:</strong> ${esc(fb.task_response_feedback)}</div>`);
+        if (fb?.task_response_feedback) lines.push(`<div><strong>3. Task Response (5W1H):</strong> ${esc(fb.task_response_feedback)}</div>`);
+        if (fb?.coherence_feedback) lines.push(`<div><strong>4. Coherence &amp; Cohesion:</strong> ${esc(fb.coherence_feedback)}</div>`);
         if (fb?.tone_feedback) lines.push(`<div><strong>Tone:</strong> ${esc(fb.tone_feedback)}</div>`);
         if (detected) {
           fiveWKeys.forEach(k => {

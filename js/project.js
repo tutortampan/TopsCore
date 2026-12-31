@@ -394,11 +394,14 @@ function getCoverLetterFullText() {
     .join('\n\n');
 }
 
-function showPassionStageAlert(stageTitle, reasonText) {
+function showPassionStageAlert(stageTitle, reasonText, errorItems = []) {
   const box = document.getElementById('passion-stage-alert');
   if (!box) return;
+  const listHtml = Array.isArray(errorItems) && errorItems.length
+    ? `<ul style="margin:4px 0 0 16px;padding:0;font-size:12px;color:#141414;line-height:1.4;">${errorItems.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>`
+    : '';
   box.style.display = 'flex';
-  box.innerHTML = `<strong style="color:var(--grade-e,#b91c2e);font-size:12px;">${escapeHtml(stageTitle)}</strong><div style="font-size:12px;color:#141414;line-height:1.4;">${escapeHtml(reasonText)}</div>`;
+  box.innerHTML = `<strong style="color:var(--grade-e,#b91c2e);font-size:12px;">${escapeHtml(stageTitle)}</strong><div style="font-size:12px;color:#141414;line-height:1.4;">${escapeHtml(reasonText)}</div>${listHtml}`;
 }
 
 function hidePassionStageAlert() {
@@ -1157,19 +1160,32 @@ function bindEvents() {
           return;
         }
         btn.disabled = true;
-        showToast('Checking 1. Vocabulary → 2. Grammar → 3. Coherence → 4. Task Response...');
+        showToast('Checking 100%: 1. Vocabulary → 2. Grammar → 3. 5W1H → 4. Coherence...');
         const fb = await invokeProjectAi({ mode: 'project_passion_5w1h', text });
         const stageLabels = {
-          VOCABULARY: 'Stage 1 of 4 Failed — Vocabulary',
-          GRAMMAR: 'Stage 2 of 4 Failed — Grammar',
-          COHERENCE: 'Stage 3 of 4 Failed — Coherence & Cohesion',
-          TASK_RESPONSE: 'Stage 4 of 4 Failed — Task Response'
+          VOCABULARY: 'Stage 1 of 4 Failed — Vocabulary (Must Be 100% Error-Free)',
+          GRAMMAR: 'Stage 2 of 4 Failed — Grammar (Must Be 100% Error-Free)',
+          TASK_RESPONSE: 'Stage 3 of 4 Failed — 5W1H / Task Response (All 6 Required)',
+          COHERENCE: 'Stage 4 of 4 Failed — Coherence & Cohesion'
+        };
+        const errorListByStage = {
+          VOCABULARY: Array.isArray(fb?.vocabulary_errors) ? fb.vocabulary_errors : [],
+          GRAMMAR: Array.isArray(fb?.grammar_errors) ? fb.grammar_errors : [],
+          TASK_RESPONSE: [],
+          COHERENCE: Array.isArray(fb?.coherence_errors) ? fb.coherence_errors : []
         };
         const failedStage = String(fb?.failed_stage || 'NONE').toUpperCase();
-        if (failedStage !== 'NONE') {
-          const reason = String(fb?.retry_reason || fb?.summary || 'Please revise your writing and submit again.');
-          showPassionStageAlert(stageLabels[failedStage] || `Stage Failed — ${failedStage}`, reason);
-          showToast(`${stageLabels[failedStage] || failedStage}: ${reason}`, 'error', 6500);
+        const blocked = fb?.can_submit === false || failedStage !== 'NONE'
+          || errorListByStage.VOCABULARY.length > 0
+          || errorListByStage.GRAMMAR.length > 0
+          || errorListByStage.COHERENCE.length > 0;
+        if (blocked) {
+          const activeFail = failedStage !== 'NONE'
+            ? failedStage
+            : (errorListByStage.VOCABULARY.length ? 'VOCABULARY' : (errorListByStage.GRAMMAR.length ? 'GRAMMAR' : 'COHERENCE'));
+          const reason = String(fb?.retry_reason || fb?.summary || 'Please fix all errors and try submitting again.');
+          showPassionStageAlert(stageLabels[activeFail] || `Stage Failed — ${activeFail}`, reason, errorListByStage[activeFail]);
+          showToast(`${stageLabels[activeFail] || activeFail}: Please revise and retry.`, 'error', 6500);
           btn.disabled = false;
           return;
         }
