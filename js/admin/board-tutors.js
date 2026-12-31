@@ -6,11 +6,11 @@
  * Google Drive (Tutor Photos), tutor_profiles, and deck_faculty_registry.
  */
 
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { showToast, calcAge } from '../app.js?v=20261230_v726';
-import { clearAdminCache } from '../api.js?v=20261230_v726';
-import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { showToast, calcAge } from '../app.js?v=20261231_v734';
+import { clearAdminCache } from '../api.js?v=20261231_v734';
+import { notifySsotSync } from '../data-ssot.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
 import {
   uploadTutorAvatar,
   generateAvatarDataUri,
@@ -18,7 +18,7 @@ import {
   mountPhotoCropper,
   getAvatarObjectPosition,
   hydrateAvatarFaceFocus
-} from '../utils/avatar-engine.js?v=20261230_v726';
+} from '../utils/avatar-engine.js?v=20261231_v734';
 import {
   INDONESIA_REGIONS,
   NTB_DISTRICTS_AND_VILLAGES,
@@ -28,11 +28,11 @@ import {
   formatVillageName,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261230_v726';
+} from '../indonesia-regions.js?v=20261231_v734';
 import {
   searchEducationInstitutions,
   searchMajors
-} from '../indonesia-education.js?v=20261230_v726';
+} from '../indonesia-education.js?v=20261231_v734';
 
 const TUTOR_EDUCATION_DEFAULTS = {
   'taufan hadi ahmad': {

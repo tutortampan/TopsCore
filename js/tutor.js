@@ -11,18 +11,18 @@
    - English Area Ledger (CEC Only, Supabase, Rate: Rp 2.000 / Word)
  */
 
-import { getSupabase } from './supabase.js?v=20261230_v726';
-import { calcAge, applyInstitutionTheme, toggleInstitutionTheme, escapeHtml } from './app.js?v=20261230_v726';
-import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261230_v726';
-import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js?v=20261230_v726';
-import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261230_v726';
-import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js?v=20261230_v726';
-import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
-import { initPWA } from './pwa.js?v=20261230_v726';
-import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js?v=20261230_v726';
-import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261230_v726';
-import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js?v=20261230_v726';
-import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261230_v726';
+import { getSupabase } from './supabase.js?v=20261231_v734';
+import { calcAge, applyInstitutionTheme, toggleInstitutionTheme, escapeHtml } from './app.js?v=20261231_v734';
+import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261231_v734';
+import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js?v=20261231_v734';
+import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261231_v734';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js?v=20261231_v734';
+import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
+import { initPWA } from './pwa.js?v=20261231_v734';
+import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js?v=20261231_v734';
+import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261231_v734';
+import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js?v=20261231_v734';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261231_v734';
 
 // Configuration & Constants
 const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
@@ -1103,9 +1103,16 @@ function initTutorLoginGate() {
       const resolvedPhoto = chosen.avatar_url || chosen.photo_url || storedPhotos[chosen.id] || '';
       avatarEl.setAttribute('referrerpolicy', 'no-referrer');
       avatarEl.src = resolvedPhoto || 'icons/tutor-icon-192.png';
-      avatarEl.style.objectPosition = resolvedPhoto ? getAvatarObjectPosition(resolvedPhoto, '50% 0%') : '50% 0%';
+      avatarEl.style.objectFit = resolvedPhoto ? 'cover' : 'contain';
+      avatarEl.style.backgroundColor = resolvedPhoto ? '' : '#000000';
+      avatarEl.style.objectPosition = resolvedPhoto ? getAvatarObjectPosition(resolvedPhoto, '50% 0%') : '50% 50%';
       if (resolvedPhoto) hydrateAvatarFaceFocus(avatarEl);
-      avatarEl.onerror = () => { avatarEl.src = 'icons/tutor-icon-192.png'; };
+      avatarEl.onerror = () => {
+        avatarEl.src = 'icons/tutor-icon-192.png';
+        avatarEl.style.objectFit = 'contain';
+        avatarEl.style.backgroundColor = '#000000';
+        avatarEl.style.objectPosition = '50% 50%';
+      };
     }
     if (nameEl) nameEl.textContent = formatTutorTitleName(chosen.full_name, chosen.gender);
     if (nickEl) nickEl.textContent = chosen.nickname || '';
@@ -6474,7 +6481,7 @@ if (typeof document !== 'undefined') {
         if (!window._deskCrossDeviceSyncHandle || window._deskCrossDeviceSyncClassId !== cls.id) {
           window._deskCrossDeviceSyncHandle?.close?.();
           window._deskCrossDeviceSyncClassId = cls.id;
-          Promise.all([getSupabase(), import('./waiting-pool-desk.js?v=20261230_v726')]).then(([sb, mod]) => {
+          Promise.all([getSupabase(), import('./waiting-pool-desk.js?v=20261231_v734')]).then(([sb, mod]) => {
             if (!sb || !mod?.connectExamSessionBroadcast || window._deskCrossDeviceSyncClassId !== cls.id) return;
             window._deskCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
               sb,
@@ -6773,7 +6780,7 @@ if (typeof document !== 'undefined') {
       }
       const sb = await getSupabase();
       if (!sb) return;
-      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js?v=20261230_v726');
+      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js?v=20261231_v734');
       let poolMembers = [];
       const renderPool = () => {
         if (countEl) countEl.textContent = `WAITING ROOM (${poolMembers.length}/${totalStudents})`;

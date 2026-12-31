@@ -8,9 +8,9 @@ import {
   clearAdminCache,
   escapeHtml,
   showToast
-} from '../api.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
 
 function inferStoryLevel(className = '') {
   const s = String(className || '').toLowerCase();

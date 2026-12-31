@@ -14,12 +14,12 @@ import {
   fetchBatchScheduleMap,
   getBatchScheduleConfig,
   saveBatchScheduleConfig
-} from '../api.js?v=20261230_v726';
-import { cleanStudentName } from '../api.js?v=20261230_v726';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { cleanStudentName } from '../api.js?v=20261231_v734';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261231_v734';
 
 function formatLevelOption(l) {
   if (l && l.name) return l.name;
@@ -1923,7 +1923,7 @@ function _initBulkEditModal() {
       saveBtn.innerHTML = `<span>⏳ Saving...</span>`;
 
       try {
-        const sb = getSupabase();
+        const sb = await getSupabase();
         if (!sb) throw new Error('Database client is not available.');
 
         // Build atomic bulk update payload

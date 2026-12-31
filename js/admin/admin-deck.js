@@ -1,9 +1,9 @@
-import { adminFetchAll } from '../api.js?v=20261230_v726';
-import { escHtml, showToast, calcAge } from '../app.js?v=20261230_v726';
-import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { adminFetchAll } from '../api.js?v=20261231_v734';
+import { escHtml, showToast, calcAge } from '../app.js?v=20261231_v734';
+import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { notifySsotSync } from '../data-ssot.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
 
 // ═══════════════════════════════════════════════════════════════
 // TOPSCORE ADMIN — EXECUTIVE MASTER DASHBOARD

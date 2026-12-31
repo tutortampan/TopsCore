@@ -1,12 +1,12 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
-import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261230_v726';
-import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261230_v726';
-import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261230_v726';
-import { escapeHtml, escHtml, showToast } from './app.js?v=20261230_v726';
-import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261230_v726';
-import { syncToSheets } from './sheets-sync.js?v=20261230_v726';
-import { notifySsotSync } from './data-ssot.js?v=20261230_v726';
+import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261231_v734';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261231_v734';
+import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261231_v734';
+import { escapeHtml, escHtml, showToast } from './app.js?v=20261231_v734';
+import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261231_v734';
+import { syncToSheets } from './sheets-sync.js?v=20261231_v734';
+import { notifySsotSync } from './data-ssot.js?v=20261231_v734';
 
 export function getGrade(pct, options) {
   return calculateGrade(pct, options);

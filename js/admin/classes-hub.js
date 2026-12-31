@@ -1,12 +1,12 @@
 import {
   adminFetchAll,
   toShortLevel
-} from '../api.js?v=20261230_v726';
-import { showToast, escapeHtml } from '../app.js?v=20261230_v726';
-import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261230_v726';
-import { openTestBuilder } from './test-builder.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { showToast, escapeHtml } from '../app.js?v=20261231_v734';
+import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261231_v734';
+import { openTestBuilder } from './test-builder.js?v=20261231_v734';
 
 export async function renderClassesHub(area) {
   if (!area.querySelector('.classes-hub-container') && !area.querySelector('.curriculum-hub-container')) {
@@ -240,7 +240,7 @@ export async function renderClassesHub(area) {
     // Open Full Class Test Settings & Blueprint Rules Modal directly from Classes Hub
     window.openClassTestSettingsFromHub = async (classId, className) => {
       try {
-        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261230_v726');
+        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261231_v734');
         await openTestSystemSettingsModal({
           classId,
           className,

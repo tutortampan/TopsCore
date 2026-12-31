@@ -24,8 +24,8 @@ import {
   loadAndApplyGlobalColorSystem,
   applyGlobalInterfaceSystem,
   loadAndApplyGlobalInterfaceSystem
-} from './grading.js?v=20261230_v726';
-import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
+} from './grading.js?v=20261231_v734';
+import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
 
 export {
   TOPSCORE_COLORS,

@@ -467,7 +467,8 @@ function evaluateStudentAnswer(
   studentAnswer: string,
   validAnswers: string[],
   isSpeech: boolean = false,
-  isDescription: boolean = false
+  isDescription: boolean = false,
+  isSelection: boolean = false
 ): { result: string; score: number; is_correct: boolean; similarity_score: number } {
   if (isDescription) {
     let targetDemo: string | null = null;
@@ -496,6 +497,10 @@ function evaluateStudentAnswer(
 
     if (normStudent === normValid || (compactStudent && compactStudent === compactValid)) {
       return { result: "correct", score: 1.0, is_correct: true, similarity_score: 1.0 };
+    }
+
+    if (isSelection) {
+      continue;
     }
 
     if (isSpeech && isAcousticHomophoneMatch(normStudent, normValid)) {
@@ -664,8 +669,13 @@ Deno.serve(async (req) => {
       const isDescription = row.question_snapshot?.answer_type === "description" ||
                             row.question_type_snapshot === "description" ||
                             row.answer_type === "description";
+      const isSelection = row.question_snapshot?.answer_type === "selection" ||
+                          row.question_type_snapshot === "selection" ||
+                          row.answer_type === "selection" ||
+                          (Array.isArray(row.question_snapshot?.options_snapshot) && row.question_snapshot.options_snapshot.length > 0) ||
+                          (Array.isArray(row.question_snapshot?.options) && row.question_snapshot.options.length > 0);
 
-      const evalResult = evaluateStudentAnswer(studentAns, validAnswers, isSpeech, isDescription);
+      const evalResult = evaluateStudentAnswer(studentAns, validAnswers, isSpeech, isDescription, isSelection);
 
       // Only accumulate score for rows that are part of this submission
       if (isInSubmit) {

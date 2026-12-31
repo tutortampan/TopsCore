@@ -1,4 +1,4 @@
-import { DataGrid } from './datagrid.js?v=20261231_v727';
+import { DataGrid } from './datagrid.js?v=20261231_v734';
 import {
   escapeHtml,
   escHtml,
@@ -14,9 +14,9 @@ import {
   isWeeklyExam,
   computeMilestoneExamMastery,
   applyInstitutionTheme
-} from '../app.js?v=20261230_v726';
-import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites, getClassSvgIcon, getCertificatePredicateColor, formatTestDisplay } from '../grading.js?v=20261230_v726';
-import { getCertificatePredicate } from './exam-rules-engine.js?v=20261230_v726';
+} from '../app.js?v=20261231_v734';
+import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites, getClassSvgIcon, getCertificatePredicateColor, formatTestDisplay } from '../grading.js?v=20261231_v734';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20261231_v734';
 import {
   fetchClassTestSettings,
   updateTestPassingScore,
@@ -28,10 +28,10 @@ import {
   calculateAutoDurationMinutes,
   getLastAdminSyncTs,
   setLastAdminSyncTs
-} from '../api.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { renderEnglishArea } from './english-area.js?v=20261230_v726';
-import { renderDriveSheets } from './drive-sheets.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { renderEnglishArea } from './english-area.js?v=20261231_v734';
+import { renderDriveSheets } from './drive-sheets.js?v=20261231_v734';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -539,27 +539,27 @@ import {
   autoSyncClassTestsForLevel,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from '../api.js?v=20261230_v726';
-import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261231_v727';
-import { openTestBuilder } from './test-builder.js?v=20261230_v726';
-import { renderResults } from './class.js?v=20261231_v727';
-import { renderClassTestSessions } from './tests-access.js?v=20261230_v726';
-import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261230_v726';
-import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261230_v726';
-import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261230_v726';
-import { renderModules } from './modules.js?v=20261230_v726';
-import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261231_v727';
-import { renderExamRules } from './exam-rules.js?v=20261230_v726';
-import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v726';
-import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261230_v726';
-import { renderCurriculum } from './curriculum-management.js?v=20261230_v726';
-import { renderClassesHub } from './classes-hub.js?v=20261230_v726';
-import { renderDashboard } from './admin-deck.js?v=20261230_v726';
-import { openStudentFullEdit } from './student-management.js?v=20261231_v727';
-import { renderStudentsRegistration } from './student-registration.js?v=20261230_v726';
-import { renderAcademicGradebook } from './academic-gradebook.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261231_v734';
+import { openTestBuilder } from './test-builder.js?v=20261231_v734';
+import { renderResults } from './class.js?v=20261231_v734';
+import { renderClassTestSessions } from './tests-access.js?v=20261231_v734';
+import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261231_v734';
+import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261231_v734';
+import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261231_v734';
+import { renderModules } from './modules.js?v=20261231_v734';
+import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261231_v734';
+import { renderExamRules } from './exam-rules.js?v=20261231_v734';
+import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261231_v734';
+import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261231_v734';
+import { renderCurriculum } from './curriculum-management.js?v=20261231_v734';
+import { renderClassesHub } from './classes-hub.js?v=20261231_v734';
+import { renderDashboard } from './admin-deck.js?v=20261231_v734';
+import { openStudentFullEdit } from './student-management.js?v=20261231_v734';
+import { renderStudentsRegistration } from './student-registration.js?v=20261231_v734';
+import { renderAcademicGradebook } from './academic-gradebook.js?v=20261231_v734';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -4569,7 +4569,7 @@ if (typeof window !== 'undefined') {
               btn.disabled = true;
               if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261230_v726');
+              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261231_v734');
               if (window._classHubCache) delete window._classHubCache[targetClassId];
               clearAdminCache();
               clearApiCache();
@@ -4601,7 +4601,7 @@ if (typeof window !== 'undefined') {
           // Open Storytelling System Wizard
           document.getElementById('btn-open-storytelling-system')?.addEventListener('click', async () => {
             try {
-              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20261230_v726');
+              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20261231_v734');
               await openStorytellingSystemModal({
                 classId,
                 className: currentClass?.name || 'Storytelling Class',
@@ -4619,7 +4619,7 @@ if (typeof window !== 'undefined') {
           // Open Generator & Curriculum Settings Wizard
           document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
             try {
-              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261230_v726');
+              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261231_v734');
               await openAutoGenerateModal({
                 explicitClassId: classId,
                 onComplete: () => {
@@ -9323,7 +9323,7 @@ if (typeof window !== 'undefined') {
             btn.disabled = true;
             if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261230_v726');
+            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261231_v734');
             if (window._classHubCache) delete window._classHubCache[targetClassId];
             clearAdminCache();
             clearApiCache();
@@ -9354,7 +9354,7 @@ if (typeof window !== 'undefined') {
 
         document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
           try {
-            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261230_v726');
+            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261231_v734');
             await openAutoGenerateModal({
               explicitClassId: classId,
               onComplete: () => {
@@ -9703,7 +9703,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261231_v727');
+      const sm = await import('./student-management.js?v=20261231_v734');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

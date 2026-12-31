@@ -33,13 +33,13 @@ import {
   getServerTimeWita,
   resetStudentTestAlarms,
   clearAdminCache
-} from '../api.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261230_v726';
-import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261230_v726';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261231_v734';
+import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261231_v734';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js?v=20261231_v734';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ef4444)', bgRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.35)' },
@@ -978,7 +978,7 @@ export async function renderClassTestSessions(container, context = {}) {
     if (cid && (!window._roomCrossDeviceSyncHandle || window._roomCrossDeviceSyncClassId !== cid)) {
       window._roomCrossDeviceSyncHandle?.close?.();
       window._roomCrossDeviceSyncClassId = cid;
-      Promise.all([getSupabase(), import('../waiting-pool-desk.js?v=20261230_v726')]).then(([sb, mod]) => {
+      Promise.all([getSupabase(), import('../waiting-pool-desk.js?v=20261231_v734')]).then(([sb, mod]) => {
         if (!sb || !mod?.connectExamSessionBroadcast || window._roomCrossDeviceSyncClassId !== cid) return;
         window._roomCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
           sb,
@@ -3748,7 +3748,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     if (isBasicModal && !basicEx1SheetMap && batchStudents.length > 0) {
       basicEx1SheetMap = {};
       try {
-        const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
+        const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
         const bObj = (context.allBatches || []).find(b => b.id === curBatchId);
         const s0 = batchStudents[0];
         const bName = String(bObj?.name || s0?.batch_name || '').replace(/^Batch\s+/i, '').trim();

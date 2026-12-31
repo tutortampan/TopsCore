@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261230_v726';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261231_v734';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -23,13 +23,13 @@ import {
   renderSmartStudentName,
   formatAcademicTier,
   isCampContext
-} from './api.js?v=20261230_v726';
-import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261230_v726';
-import { getStudentSession, getAdminSession } from './session.js?v=20261230_v726';
-import { showToast, getGrade, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261230_v726';
-import { getSupabase } from './supabase.js?v=20261230_v726';
-import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
-import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261230_v726';
+} from './api.js?v=20261231_v734';
+import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261231_v734';
+import { getStudentSession, getAdminSession } from './session.js?v=20261231_v734';
+import { showToast, getGrade, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
+import { getSupabase } from './supabase.js?v=20261231_v734';
+import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
+import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261231_v734';
 
 const urlParams = new URLSearchParams(window.location.search);
 const isAdminParam = urlParams.get('admin') === '1' || urlParams.get('is_admin') === 'true' || urlParams.get('from') === 'admin' || urlParams.get('mode') === 'tutor';
@@ -537,7 +537,7 @@ setTimeout(purgeExternalBadges, 2000);
           ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
           : (a.question_snapshot || {});
         return a.question_type_snapshot === 'Description' || snap.answer_type === 'description' || snap.module === 'description';
-      }) || Boolean(effectiveAsmData?.title && (effectiveAsmData.title.includes('Tell Me What You See') || effectiveAsmData.title.includes('Basic English')));
+      }) || Boolean(effectiveAsmData?.title && effectiveAsmData.title.includes('Tell Me What You See'));
 
       // Calculate category counts
       const totalCount = answers.length;

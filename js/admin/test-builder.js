@@ -14,10 +14,10 @@ import {
   createTopic,
   adminFetchAll,
   reorderTest
-} from '../api.js?v=20261230_v726';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261231_v734';
 
 export async function openTestBuilder(testId = null, initialClassId = null, initialOptions = {}) {
   const isEdit = !!testId;

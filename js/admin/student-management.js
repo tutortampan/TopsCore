@@ -1,4 +1,4 @@
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261230_v726';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261231_v734';
 import {
   adminFetchAll,
   cleanStudentName,
@@ -16,15 +16,15 @@ import {
   adminApplyForgiven,
   getBatchScheduleConfig,
   ensureXlsxLoaded
-} from '../api.js?v=20261230_v726';
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { getGrade, showToast, showLoading, hideLoading, escapeHtml, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261230_v726';
-import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor, isVocabularyClass } from '../grading.js?v=20261230_v726';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261230_v726';
-import { DataGrid } from './datagrid.js?v=20261231_v727';
-import { exportStudentDossier } from './dossier_export.js?v=20261230_v726';
-import { isTutorRole } from '../session.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+} from '../api.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { getGrade, showToast, showLoading, hideLoading, escapeHtml, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261231_v734';
+import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor, isVocabularyClass } from '../grading.js?v=20261231_v734';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261231_v734';
+import { DataGrid } from './datagrid.js?v=20261231_v734';
+import { exportStudentDossier } from './dossier_export.js?v=20261231_v734';
+import { isTutorRole } from '../session.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
 import {
   INDONESIA_REGIONS,
   PROVINCE_DISPLAY_MAP,
@@ -35,10 +35,10 @@ import {
   getDefaultDistrictAndVillage,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261230_v726';
-import { getCertificatePredicate } from './exam-rules-engine.js?v=20261230_v726';
-import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v726';
-import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261230_v726';
+} from '../indonesia-regions.js?v=20261231_v734';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20261231_v734';
+import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261231_v734';
+import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261231_v734';
 
 if (typeof window !== 'undefined') {
   window.exportStudentDossier = exportStudentDossier;

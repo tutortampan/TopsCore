@@ -27,8 +27,8 @@ import {
   getRemedialCooldownStatus,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from './api.js?v=20261230_v726';
-import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261230_v726';
+} from './api.js?v=20261231_v734';
+import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261231_v734';
 
 subscribeSsotSync((evt) => {
   const scope = evt?.scope || 'all';
@@ -44,10 +44,10 @@ subscribeSsotSync((evt) => {
     }
   }
 });
-    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261230_v726';
-    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261230_v726';
-    import { testMicrophoneCapability } from './speech.js?v=20261230_v726';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261230_v726';
+    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261231_v734';
+    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261231_v734';
+    import { testMicrophoneCapability } from './speech.js?v=20261231_v734';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261231_v734';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -79,11 +79,11 @@ subscribeSsotSync((evt) => {
       resolveProgramVocabDefaults,
       resolveEffectivePrerequisites,
       getGradeTheme
-    } from './grading.js?v=20261230_v726';
-    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage } from './indonesia-regions.js?v=20261230_v726';
-    import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
-    import { getSupabase } from './supabase.js?v=20261230_v726';
-    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261230_v726';
+    } from './grading.js?v=20261231_v734';
+    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage } from './indonesia-regions.js?v=20261231_v734';
+    import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
+    import { getSupabase } from './supabase.js?v=20261231_v734';
+    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261231_v734';
 
     /**
      * Option 1B (TOP Light Mode): Maps dark-mode neon grade hexes to bright,
@@ -205,7 +205,7 @@ subscribeSsotSync((evt) => {
     }
 
     // Single-Session Lock Check (non-blocking on initial paint, redirects if another device logged in)
-    import('./api.js?v=20261230_v726').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20261231_v734').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -1828,7 +1828,7 @@ subscribeSsotSync((evt) => {
         localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
         refreshPhotoRetakeUI();
         try {
-          const { setStudentSession } = await import('./session.js?v=20261230_v726');
+          const { setStudentSession } = await import('./session.js?v=20261231_v734');
           setStudentSession(session);
         } catch (_) {}
         uploadSucceeded = true;
@@ -4330,7 +4330,7 @@ subscribeSsotSync((evt) => {
         let manualGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js?v=20261230_v726');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20261231_v734');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
@@ -4636,7 +4636,7 @@ subscribeSsotSync((evt) => {
         let studentGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js?v=20261230_v726');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20261231_v734');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);

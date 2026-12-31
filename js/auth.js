@@ -3,11 +3,11 @@
  * Extracted from index.html
  */
 
-import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261230_v726';
-    import { getSupabase } from './supabase.js?v=20261230_v726';
-    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261230_v726';
-    import { setStudentSession, getStudentSession } from './session.js?v=20261230_v726';
-    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261230_v726';
+import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261231_v734';
+    import { getSupabase } from './supabase.js?v=20261231_v734';
+    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261231_v734';
+    import { setStudentSession, getStudentSession } from './session.js?v=20261231_v734';
+    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261231_v734';
 
     // ── Redirect if already logged in (scoped by forced institution when present) ──
     const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))
@@ -148,7 +148,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           if (id === 'sec-student' && document.querySelector('.login-page.gate-fixed-layout')) {
             const formattedInitName = toPersonTitleCase(label);
             const progMeta = [state.programName, state.batchName].filter(Boolean).join(' ');
-            const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
+            const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 52'><rect width='40' height='52' fill='%231e293b'/><circle cx='20' cy='20' r='8' fill='%2364748b'/><path d='M6 44c2-8 8-12 14-12s12 4 14 12' fill='%2364748b'/></svg>";
             const isTopInst = String(document.documentElement.getAttribute('data-institution') || window.__FORCED_INSTITUTION || state.institutionName || '').trim().toUpperCase() === 'TOP';
             const instLogoSrc = isTopInst ? 'icons/top-logo.svg' : 'icons/cec-logo.svg';
             const instLogoAlt = isTopInst ? 'TOP' : 'CEC';

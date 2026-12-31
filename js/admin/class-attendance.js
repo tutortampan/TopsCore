@@ -8,12 +8,12 @@
  * - Sel allows manual quick toggle: PRESENT (P) -> EXCUSED (E) -> SICK (S) -> ABSENT (A) -> CLEAR.
  */
 
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261230_v726';
-import { showToast, escapeHtml } from '../app.js?v=20261230_v726';
-import { renderSmartStudentName, cleanStudentName, toShortLevel, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261230_v726';
-import { notifySsotSync } from '../data-ssot.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261231_v734';
+import { showToast, escapeHtml } from '../app.js?v=20261231_v734';
+import { renderSmartStudentName, cleanStudentName, toShortLevel, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261231_v734';
+import { notifySsotSync } from '../data-ssot.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
 
 export function normalizeAttendanceUiStatus(rawStatus) {
   const s = String(rawStatus || '').trim().toUpperCase();
@@ -628,7 +628,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           }
 
           notifySsotSync('attendance', { class_id: classId, batch_id: resolvedBatchId, session_number: sessionNum });
-          import('../sheets-sync.js?v=20261230_v726').then(({ syncToSheets }) => {
+          import('../sheets-sync.js?v=20261231_v734').then(({ syncToSheets }) => {
             const cName = currentClass?.name || className || '';
             const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const bObj = (resolvedBatchId && batchMap?.[resolvedBatchId]) || (allBatches || []).find(b => b.id === resolvedBatchId);
@@ -1271,7 +1271,7 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
     statusEl.innerHTML = `<span style="color:var(--quad-c);">Fetching attendance rows from Google Sheets...</span>`;
 
     try {
-      const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
+      const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
       const res = await syncToSheets('getAttendance', {
         spreadsheetId,
         batch: context?.batchName || '',

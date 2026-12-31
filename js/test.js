@@ -1,20 +1,20 @@
-import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261230_v726';
+import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261231_v734';
 /**
  * TopsCore — Test Engine Module
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261230_v726';
-    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261230_v726';
-    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261230_v726';
-    import { startCountdown, isExpired } from './timer.js?v=20261230_v726';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261230_v726';
-    import { syncToSheets } from './sheets-sync.js?v=20261230_v726';
-    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261230_v726';
-    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261230_v726';
-import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
-import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261230_v726';
-import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v726';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261231_v734';
+    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261231_v734';
+    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
+    import { startCountdown, isExpired } from './timer.js?v=20261231_v734';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261231_v734';
+    import { syncToSheets } from './sheets-sync.js?v=20261231_v734';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261231_v734';
+    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261231_v734';
+import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
+import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261231_v734';
+import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v734';
 
     // Arm wake lock immediately and re-acquire on first interaction/focus
     bindWakeLockGestures();
@@ -33,7 +33,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
     applyInstitutionTheme(session.institution_name);
 
     // Single-Session Lock Check (auto-logout if student logged in on another device)
-    import('./api.js?v=20261230_v726').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20261231_v734').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -1292,7 +1292,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
             }
           });
           if (livePersistPromises.length > 0) {
-            Promise.all(livePersistPromises).catch(() => {});
+            await Promise.allSettled(livePersistPromises);
           }
         }
 
@@ -3502,6 +3502,15 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
             cancelMcAutoAdvance();
             abortActiveSpeechSession();
             saveCurrentAnswer();
+            const activeMap = window.answeredMap || answeredMap;
+            const coreRows = allAnswerRows.filter(r => getRowPhaseKey(r) === 'core');
+            const totalCore = coreRows.length;
+            const unansweredCore = coreRows.filter(r => !hasAnswer(activeMap[r.id])).length;
+            if (unansweredCore > 0) {
+              showToast(`Please answer all ${totalCore} questions before Bonus Round (${unansweredCore} remaining).`, 'warning');
+              jumpToNextUnanswered();
+              return;
+            }
             clearPerQuestionTimer();
             window._bonusRoundUnlocked = true;
             const firstBonusIdx = allAnswerRows.length;
@@ -3642,7 +3651,20 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
               if (nextCoreIdx !== -1) { renderQuestion(nextCoreIdx); return; }
             }
             if (activePhase === 'warmup' || activePhase === 'core') {
-              const nextBonusIdx = answerRows.findIndex(r => getRowPhaseKey(r) === 'bonus');
+              let nextBonusIdx = answerRows.findIndex(r => getRowPhaseKey(r) === 'bonus');
+              if (nextBonusIdx === -1 && !window._bonusRoundUnlocked && Array.isArray(window._bonusRoundRows) && window._bonusRoundRows.length > 0) {
+                cancelMcAutoAdvance();
+                abortActiveSpeechSession();
+                saveCurrentAnswer();
+                window._bonusRoundUnlocked = true;
+                nextBonusIdx = allAnswerRows.length;
+                allAnswerRows = [...allAnswerRows, ...window._bonusRoundRows];
+                window.allAnswerRows = allAnswerRows;
+                answerRows = [...answerRows, ...window._bonusRoundRows];
+                if (typeof window.renderQuestionMap === 'function') window.renderQuestionMap();
+                renderQuestion(nextBonusIdx);
+                return;
+              }
               if (nextBonusIdx !== -1) {
                 cancelMcAutoAdvance();
                 abortActiveSpeechSession();
@@ -4252,7 +4274,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
       const idleState = document.createElement('div');
       idleState.style.cssText = 'display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; height:100%; cursor:pointer;';
       idleState.innerHTML = `
-        <div style="width:42px; height:40px; border-radius:50%; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); display:flex; align-items:center; justify-content:center; color:var(--quad-c);">
+        <div style="width:40px; height:40px; border-radius:50%; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); display:flex; align-items:center; justify-content:center; color:var(--quad-c);">
           ${getSvgIcon('camera', 22)}
         </div>
         <div style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; text-align:center;">
@@ -4266,7 +4288,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
       liveControls.style.cssText = 'position:absolute; bottom:8px; left:0; width:100%; display:none; align-items:center; justify-content:center; gap:8px; z-index:10;';
       const snapBtn = document.createElement('button');
       snapBtn.type = 'button';
-      snapBtn.style.cssText = 'padding:6px 10px; border-radius:10px; border:1px solid var(--grade-a); background:linear-gradient(135deg, var(--grade-a) 0%, #009900 100%); color:#0f172a; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+      snapBtn.style.cssText = 'padding:6px 10px; border-radius:10px; border:1px solid var(--grade-a); background:var(--grade-a); color:#ffffff; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.4);';
       snapBtn.innerHTML = `${getSvgIcon('check-circle', 14)} Snap Frame`;
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -5428,8 +5450,9 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
       abortActiveSpeechSession();
       saveCurrentAnswer();
       const activeMap = window.answeredMap || answeredMap;
-      const answered = allAnswerRows.filter(r => hasAnswer(activeMap[r.id])).length;
-      const total = allAnswerRows.length;
+      const requiredRows = allAnswerRows.filter(r => !(window._warmupTimerExpired && getRowPhaseKey(r) === 'warmup'));
+      const answered = requiredRows.filter(r => hasAnswer(activeMap[r.id])).length;
+      const total = requiredRows.length;
       const unanswered = total - answered;
 
       if (unanswered > 0) {
@@ -5500,6 +5523,19 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
           globalNum = countBefore + targetLocalIdx + 1;
         }
         showToast(`Jumped to Question ${globalNum}`, 'info');
+      } else if (isPhased) {
+        // Current phase has no unanswered items; jump to any unanswered core (or non-expired warmup) row
+        const nextCrossPhaseRow = allAnswerRows.find(r =>
+          !(window._warmupTimerExpired && getRowPhaseKey(r) === 'warmup') &&
+          !hasAnswer(activeMap[r.id])
+        );
+        if (nextCrossPhaseRow) {
+          const crossIdx = answerRows.findIndex(r => r.id === nextCrossPhaseRow.id);
+          if (crossIdx !== -1) {
+            renderQuestion(crossIdx);
+            showToast(`Jumped to Question ${crossIdx + 1}`, 'info');
+          }
+        }
       } else if (testsections && testsections.length > 1) {
         // 3. Current section is completely answered! Look across allAnswerRows for other sections
         const nextUnansweredRow = allAnswerRows.find(r => !hasAnswer(activeMap[r.id]));
@@ -5793,7 +5829,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
         document.body.appendChild(lobbyModal);
       }
 
-      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261230_v726');
+      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261231_v734');
       const dlgApp = new DialogueRoomApp();
       window.dialogueRoomApp = dlgApp;
       window.conversationRoomApp = dlgApp;
@@ -5987,7 +6023,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v
             const colLabel = `${subjPrefix} ${slotKey}`;
             const isBestScore = result?.is_best_score !== false && attemptData?.is_best_score !== false;
             if (cleanBatch && isBestScore) {
-              import('./sheets-sync.js?v=20261230_v726').then(({ syncToSheets }) => {
+              import('./sheets-sync.js?v=20261231_v734').then(({ syncToSheets }) => {
                 syncToSheets('upsertGrades', {
                   institution: instCode,
                   stepLevel: lvlNum,

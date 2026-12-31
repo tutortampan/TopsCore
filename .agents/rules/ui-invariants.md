@@ -183,7 +183,7 @@ Seluruh halaman sistem TopsCore LMS (Student Realm, Tutor Desk, & Admin Workstat
    - **Admin Desktop Realm (100vh Workstation)**: Banner menempel di dasar layar monitor (`width: 100vw; bottom: 0; left: 0; position: fixed !important;`). Konsol kerja `#admin-console` dan `.admin-sidebar` memotong tepat **`40px`** (`height: calc(100vh - 40px) !important; max-height: calc(100vh - 40px) !important; bottom: 40px;`).
 4. **Internal Spacing & Clearance**:
    - Pada halaman scrollable, body mengalokasikan `padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)) !important;`.
-   - Pada halaman zero-scroll (`result.html`, `test.html`, `dialogue.html`), kontainer memotong tepat `40px` (`calc(100dvh - 40px)`).
+   - Pada halaman zero-scroll (`result.html`, `test.html`, `storytelling_test.html`), kontainer memotong tepat `40px` (`calc(100dvh - 40px)`).
    - Tombol ikon di dalam banner bawah (Logout / Exit) berukuran tepat `40px × 40px` (`top: 0`) pada HP dan `30px` (margin `5px` atas/bawah) pada Admin Desktop.
 5. **Uniform Brand Typography & Locked Bottom Banner Colors (SSOT)**:
    - **Background & Text/Logo**: Background **Super-Dark Solid `#000000`** dan teks/logo `topscore` menggunakan putih anti-silau **`#EEEEEE`** secara permanen di **kedua institusi (TOP & CEC)**, dengan border atas `1px solid rgba(255, 255, 255, 0.14)`.

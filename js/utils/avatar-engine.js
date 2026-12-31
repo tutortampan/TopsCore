@@ -166,7 +166,7 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'student');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
   const upRes = await syncToSheets('uploadPhoto', {
     institution: meta.institution || 'CEC',
     program: meta.program || '',
@@ -194,7 +194,7 @@ export async function uploadTutorAvatar(file, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'tutor');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js?v=20261230_v726');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
   const upRes = await syncToSheets('uploadPhoto', {
     isTutor: true,
     institution: meta.institution || 'CEC',

@@ -3,11 +3,11 @@
 // Authoritative Item-Level Missed Vocabulary Analytics
 // ============================================================
 
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { escapeHtml } from '../api.js?v=20261230_v726';
-import { getInvertedGradeColor } from '../grading.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { buildClassThemesData, loadThemeExamAnalyticsData, renderThemeExamAnalyticsBoard } from './tests-access.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { escapeHtml } from '../api.js?v=20261231_v734';
+import { getInvertedGradeColor } from '../grading.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { buildClassThemesData, loadThemeExamAnalyticsData, renderThemeExamAnalyticsBoard } from './tests-access.js?v=20261231_v734';
 
 /**
  * Calculates Damerau-Levenshtein distance between two strings

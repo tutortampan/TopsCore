@@ -163,7 +163,7 @@ if (!vercelJson.includes("'wasm-unsafe-eval'") || !vercelJson.includes('https://
   console.log('  ✔ Production Parity (vercel.json): CSP allows wasm-unsafe-eval & storage.googleapis.com');
 }
 
-const prodHtmls = ['gate.html', 'top-gate.html', 'cec-gate.html', 'lobby.html', 'desk.html', 'top-desk.html', 'cec-desk.html', 'test.html', 'result.html', 'dialogue.html', 'room.html'];
+const prodHtmls = ['gate.html', 'top-gate.html', 'cec-gate.html', 'lobby.html', 'desk.html', 'top-desk.html', 'cec-desk.html', 'test.html', 'result.html', 'storytelling_test.html', 'room.html'];
 const adBannerHits = prodHtmls.filter(f => read(f).includes('bottom-ad-banner'));
 if (adBannerHits.length > 0) {
   failed++;

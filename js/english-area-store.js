@@ -5,7 +5,7 @@
  * and explicit `select('key, value')` queries for minimal egress & sub-200ms latency.
  */
 
-import { getSupabase } from './supabase.js?v=20261230_v726';
+import { getSupabase } from './supabase.js?v=20261231_v734';
 
 export const FINE_RATE_PER_WORD = 2000;
 export const MAX_ENGLISH_AREA_WEEKS = 12;

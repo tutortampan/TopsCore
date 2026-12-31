@@ -1,6 +1,6 @@
 // TOPS CORE — Authoritative Centralized Grading & Vocabulary Engine
 // Phases 9, 10, 11, 15, 16
-import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js?v=20261230_v726';
+import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js?v=20261231_v734';
 export { evaluateMonologueAnswer, evaluateMonologueAttempt };
 
 /**
@@ -2955,7 +2955,7 @@ export {
   calculateMainExaminerScore,
   calculateSpeakingTutorScore,
   generateStudentCertificateTranscript
-} from './admin/exam-rules-engine.js?v=20261230_v726';
+} from './admin/exam-rules-engine.js?v=20261231_v734';
 
 /**
  * Component-specific Certificate Predicate SSOT (per CEC LEMBAR NILAI EXAM):

@@ -20,17 +20,17 @@
  *   - 100% English UI & Round-Ten element heights/spacing.
  */
 
-import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { escapeHtml, showToast } from '../app.js?v=20261230_v726';
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { syncToSheets } from '../sheets-sync.js?v=20261230_v726';
+import { getSupabase } from '../supabase.js?v=20261231_v734';
+import { escapeHtml, showToast } from '../app.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { syncToSheets } from '../sheets-sync.js?v=20261231_v734';
 import {
   extractGoogleSheetId,
   loadCampBatchSheetLinks,
   saveCampBatchSheetLink,
   openCampSheetTranslatorModal
-} from './camp-sheet-translator.js?v=20261230_v726';
-import { openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261230_v726';
+} from './camp-sheet-translator.js?v=20261231_v734';
+import { openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261231_v734';
 
 const OPERATIONAL_REGISTRY_KEY = 'drive_operational_registry';
 const DRIVE_ROOT_FOLDER_NAME = 'TopsCore Database';

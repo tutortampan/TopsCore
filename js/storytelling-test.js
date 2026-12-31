@@ -3,16 +3,16 @@
 // Handles ONLY two Storytelling modes: Monologue & Dialogue (via js/dialogue-room.js).
 // Zero-Egress Anti-Cheat powered by shared SSOT: js/anti-cheat.js.
 
-import { startTest, submitTest, resolveActiveTestSession } from './api.js?v=20261230_v726';
-import { requireStudentSession } from './session.js?v=20261230_v726';
-import { showToast, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261230_v726';
-import { startCountdown } from './timer.js?v=20261230_v726';
-import { createCompressedAudioRecorder } from './speech.js?v=20261230_v726';
-import { getSupabase } from './supabase.js?v=20261230_v726';
-import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20261230_v726';
-import { formatTestDisplay } from './grading.js?v=20261230_v726';
-import { createAntiCheatController } from './anti-cheat.js?v=20261230_v726';
-import { createSubmitAnalysisOverlay } from './submit-overlay.js?v=20261230_v726';
+import { startTest, submitTest, resolveActiveTestSession } from './api.js?v=20261231_v734';
+import { requireStudentSession } from './session.js?v=20261231_v734';
+import { showToast, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
+import { startCountdown } from './timer.js?v=20261231_v734';
+import { createCompressedAudioRecorder } from './speech.js?v=20261231_v734';
+import { getSupabase } from './supabase.js?v=20261231_v734';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20261231_v734';
+import { formatTestDisplay } from './grading.js?v=20261231_v734';
+import { createAntiCheatController } from './anti-cheat.js?v=20261231_v734';
+import { createSubmitAnalysisOverlay } from './submit-overlay.js?v=20261231_v734';
 
 const params = new URLSearchParams(window.location.search);
 const testId = params.get('id') || params.get('test_id') || '';
@@ -107,7 +107,7 @@ function initSharedAntiCheat() {
 // ─── MODE 1: DIALOGUE (Uses existing js/dialogue-room.js cleanly) ─────────────────────────────────
 async function bootDialogueMode() {
   loadCssOnce('css/components/avatars.min.css');
-  loadCssOnce('css/dialogue.min.css?v=20261230_v726');
+  loadCssOnce('css/dialogue.min.css?v=20261231_v733');
   document.body.classList.add('conv-embedded-mode');
 
   const fmt = formatTestDisplay(testData);
@@ -175,7 +175,7 @@ async function bootDialogueMode() {
     document.body.appendChild(modal);
   }
 
-  const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261230_v726');
+  const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261231_v734');
   dialogueApp = new DialogueRoomApp();
   window.dialogueRoomApp = dialogueApp;
   window.conversationRoomApp = dialogueApp;
@@ -243,7 +243,7 @@ function renderMonologueUI() {
     <div style="background:#ffffff;color:#111827;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;height:100%;">
       <div style="overflow-y:auto;flex:1;">
         <table style="width:100%;border-collapse:collapse;">
-          <thead style="position:sticky;top:0;background:#111827;color:#ffffff;height:40px;z-index:2;">
+          <thead style="position:sticky;top:0;background:var(--hdr-dark, #111111);color:#ffffff;height:40px;z-index:2;">
             <tr>
               <th style="width:40px;font-size:12px;">NO</th>
               <th style="text-align:left;padding:0 10px;font-size:12px;">QUESTIONS</th>
@@ -272,7 +272,7 @@ function renderMonologueUI() {
     const label = isRecording
       ? `■ STOP (${formatMmSs(recElapsedSec)} / ${formatMmSs(MIN_MONOLOGUE_SECONDS)})`
       : (allDone ? '✔ SUBMIT MONOLOGUE' : `● RECORD Q${activeIdx + 1}`);
-    const bg = isRecording ? 'var(--grade-e)' : (allDone ? 'var(--grade-a)' : '#111827');
+    const bg = isRecording ? 'var(--grade-e)' : (allDone ? 'var(--grade-a)' : 'var(--hdr-dark, #111111)');
     bottomContainer.innerHTML = `
       <div style="display:flex;gap:10px;width:100%;align-items:center;">
         <button id="btn-mono-primary" type="button" style="flex:1;height:50px;border:none;border-radius:10px;background:${bg};color:#ffffff;font-size:14px;font-weight:var(--fw-title);cursor:pointer;">
@@ -445,7 +445,7 @@ async function init() {
         <div class="question-card" style="padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
           <div style="font-size:16px;font-weight:var(--fw-title);color:#111827;">TEST LOCKED</div>
           <p id="story-error-msg" style="margin:0;font-size:14px;color:#475569;line-height:1.4;"></p>
-          <a href="${escapeHtml(withInstQuery('lobby.html'))}" style="display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:10px;background:#111827;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);text-decoration:none;margin-top:10px;">← BACK TO LOBBY</a>
+          <a href="${escapeHtml(withInstQuery('lobby.html'))}" style="display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:10px;background:var(--hdr-dark, #111111);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);text-decoration:none;margin-top:10px;">← BACK TO LOBBY</a>
         </div>
       `;
       const msgEl = main.querySelector('#story-error-msg');

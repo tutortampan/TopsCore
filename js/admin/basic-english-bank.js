@@ -1,5 +1,5 @@
-import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
-import { escapeHtml } from '../app.js?v=20261230_v726';
+import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { escapeHtml } from '../app.js?v=20261231_v734';
 
 /**
  * Canonical 1st Basic English Questions Bank (100 Core + 2 Bonus Round).
@@ -77,7 +77,7 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":17,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["under","beside","between","study"],"answer":"study"},
   {"no":18,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["because","although","and","notebook"],"answer":"notebook"},
   {"no":19,"topic":"Part of Speech","subTopic":"Odd One Out","mode":"MCQ","question":"Which word does NOT belong to the group?","options":["slowly","carefully","clearly","motorbike"],"answer":"motorbike"},
-  {"no":20,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Miss Gelis teaches Basic English clearly,\" what part of speech is \"teaches\"?","options":["Noun","Verb","Adjective","Adverb"],"answer":"Verb"},
+  {"no":20,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Mr. Top teaches Basic English clearly,\" what part of speech is \"teaches\"?","options":["Noun","Verb","Adjective","Adverb"],"answer":"Verb"},
   {"no":21,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Mrs. Candra cooks delicious food in Punia,\" what part of speech is \"delicious\"?","options":["Adjective","Verb","Adverb","Pronoun"],"answer":"Adjective"},
   {"no":22,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"Pak Mahyun locks the gate carefully,\" what part of speech is \"carefully\"?","options":["Noun","Adjective","Adverb","Preposition"],"answer":"Adverb"},
   {"no":23,"topic":"Part of Speech","subTopic":"Identification","mode":"MCQ","question":"In \"{MEMBER_1} sits beside {MEMBER_2},\" what part of speech is \"beside\"?","options":["Preposition","Conjunction","Verb","Noun"],"answer":"Preposition"},
@@ -88,11 +88,11 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":28,"topic":"Nouns","subTopic":"Singular & Plural","mode":"MCQ","question":"Both ___ at CEC have whiteboards and projectors.","options":["class","classes","classs","a class"],"answer":"classes"},
   {"no":29,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"{MEMBER_1} needs ___ water after walking from Punia.","options":["many","a few","some","two"],"answer":"some"},
   {"no":30,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"How ___ rice would you like on your plate, {MEMBER_1}?","options":["many","much","few","several"],"answer":"much"},
-  {"no":31,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Miss Gelis gave us useful ___ about tomorrow's exam.","options":["informations","an information","information","many information"],"answer":"information"},
+  {"no":31,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Mr. Top gave us useful ___ about tomorrow's exam.","options":["informations","an information","information","many information"],"answer":"information"},
   {"no":32,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"How ___ motorbikes are parked in front of CEC?","options":["much","many","little","amount"],"answer":"many"},
   {"no":33,"topic":"Nouns","subTopic":"Uncountable","mode":"MCQ","question":"Pak Mahyun bought new ___ for the CEC garden.","options":["equipments","an equipment","equipment","many equipment"],"answer":"equipment"},
   {"no":34,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"{MEMBER_1} and ___ are going to Epicentrum Mall after class.","options":["me","I","my","mine"],"answer":"I"},
-  {"no":35,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Miss Gelis asked {MEMBER_1} and ___ to clean the whiteboard.","options":["I","me","my","mine"],"answer":"me"},
+  {"no":35,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Mr. Top asked {MEMBER_1} and ___ to clean the whiteboard.","options":["I","me","my","mine"],"answer":"me"},
   {"no":36,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Mrs. Candra is very friendly. Everyone likes ___.","options":["she","her","hers","herself"],"answer":"her"},
   {"no":37,"topic":"Pronouns","subTopic":"Subject & Object","mode":"MCQ","question":"Pak Mahyun greeted the students and gave ___ the keys.","options":["they","their","them","theirs"],"answer":"them"},
   {"no":38,"topic":"Pronouns","subTopic":"Possessive","mode":"MCQ","question":"Is this {MEMBER_1}'s helmet, or is it ___?","options":["you","your","yours","yourself"],"answer":"yours"},
@@ -104,17 +104,17 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":44,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} brought ___ umbrella because it looked cloudy in Mataram.","options":["a","an","the","no article"],"answer":"an"},
   {"no":45,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"There is ___ whiteboard at the front of our classroom.","options":["a","an","the","no article"],"answer":"a"},
   {"no":46,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"We have ___ one-hour break before Speaking class.","options":["a","an","the","no article"],"answer":"a"},
-  {"no":47,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} wants to become ___ English tutor like Miss Gelis.","options":["a","an","the","no article"],"answer":"an"},
+  {"no":47,"topic":"Articles","subTopic":"a / an","mode":"MCQ","question":"{MEMBER_1} wants to become ___ English tutor like Mr. Top.","options":["a","an","the","no article"],"answer":"an"},
   {"no":48,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"___ Islamic Center is a famous landmark in Mataram.","options":["A","An","The","No article"],"answer":"The"},
   {"no":49,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"{MEMBER_1} usually goes to CEC by ___ motorbike.","options":["a","an","the","no article"],"answer":"no article"},
-  {"no":50,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"Please pass me ___ dictionary on Miss Gelis's table.","options":["a","an","the","no article"],"answer":"the"},
+  {"no":50,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"Please pass me ___ dictionary on Mr. Top's table.","options":["a","an","the","no article"],"answer":"the"},
   {"no":51,"topic":"Articles","subTopic":"the / Zero","mode":"MCQ","question":"___ Mount Rinjani is the highest mountain in Lombok.","options":["A","An","The","No article"],"answer":"No article"},
   {"no":52,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"{MEMBER_1} and {MEMBER_2} ___ in the same Basic English batch.","options":["is","am","are","was"],"answer":"are"},
   {"no":53,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"___ Mrs. Candra open her warung on Sundays?","options":["Do","Does","Is","Are"],"answer":"Does"},
   {"no":54,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"Pak Mahyun ___ a big bunch of keys for all the rooms.","options":["have","has","having","are"],"answer":"has"},
   {"no":55,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"I ___ ready for the 100 Questions Exam today.","options":["is","are","am","be"],"answer":"am"},
   {"no":56,"topic":"Verbs","subTopic":"To Be & Aux","mode":"MCQ","question":"We ___ not have class on national holidays.","options":["does","do","is","are"],"answer":"do"},
-  {"no":57,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Miss Gelis ___ to CEC from Mataram every morning.","options":["drive","drives","driving","drove"],"answer":"drives"},
+  {"no":57,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Mr. Top ___ to CEC from Mataram every morning.","options":["drive","drives","driving","drove"],"answer":"drives"},
   {"no":58,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"Every student in this class ___ a personal PIN.","options":["have","has","having","are"],"answer":"has"},
   {"no":59,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"{MEMBER_1} always ___ breakfast at Mrs. Candra's stall.","options":["eat","eats","eating","eaten"],"answer":"eats"},
   {"no":60,"topic":"Verbs","subTopic":"Agreement","mode":"MCQ","question":"The students ___ their vocabulary homework every night.","options":["review","reviews","reviewing","reviewed"],"answer":"review"},
@@ -131,9 +131,9 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":71,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a helmet?","options":["an expensive white racing helmet","a white expensive racing helmet","a racing white expensive helmet","an expensive racing white helmet"],"answer":"an expensive white racing helmet"},
   {"no":72,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Taman Mayura?","options":["a peaceful old Balinese temple","an old peaceful Balinese temple","a Balinese old peaceful temple","a peaceful Balinese old temple"],"answer":"a peaceful old Balinese temple"},
   {"no":73,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a cup of coffee?","options":["a ceramic small white cup","a small white ceramic cup","a white small ceramic cup","a small ceramic white cup"],"answer":"a small white ceramic cup"},
-  {"no":74,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Miss Gelis's scarf?","options":["a lovely long silk scarf","a long lovely silk scarf","a silk lovely long scarf","a lovely silk long scarf"],"answer":"a lovely long silk scarf"},
+  {"no":74,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for Mr. Top's shirt?","options":["a lovely long silk shirt","a long lovely silk shirt","a silk lovely long shirt","a lovely silk long shirt"],"answer":"a lovely long silk shirt"},
   {"no":75,"topic":"Adjective Order","subTopic":"3 Adjectives","mode":"MCQ","question":"Which phrase is correct for a gift box?","options":["a small beautiful paper box","a beautiful small paper box","a paper small beautiful box","a beautiful paper small box"],"answer":"a beautiful small paper box"},
-  {"no":76,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Miss Gelis explains every grammar rule ___ so all students understand.","options":["clear","clearly","clarity","clearer"],"answer":"clearly"},
+  {"no":76,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Mr. Top explains every grammar rule ___ so all students understand.","options":["clear","clearly","clarity","clearer"],"answer":"clearly"},
   {"no":77,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"Please ride your motorbike ___ along Jalan Pendidikan.","options":["careful","carefully","careless","care"],"answer":"carefully"},
   {"no":78,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"{MEMBER_1} answered the live questions very ___.","options":["good","well","best","better"],"answer":"well"},
   {"no":79,"topic":"Adverbs","subTopic":"Manner","mode":"MCQ","question":"The rain fell ___ over Mataram this afternoon.","options":["heavy","heavily","heavier","heaviest"],"answer":"heavily"},
@@ -149,7 +149,7 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
   {"no":89,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"We have a special ceremony ___ August 17th.","options":["in","on","at","since"],"answer":"on"},
   {"no":90,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Maghrib prayer begins ___ sunset in Lombok.","options":["in","on","at","for"],"answer":"at"},
   {"no":91,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"{MEMBER_1} has studied at CEC ___ two weeks.","options":["since","for","at","on"],"answer":"for"},
-  {"no":92,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Miss Gelis has taught in Mataram ___ 2021.","options":["for","since","during","at"],"answer":"since"},
+  {"no":92,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Mr. Top has taught in Mataram ___ 2021.","options":["for","since","during","at"],"answer":"since"},
   {"no":93,"topic":"Prepositions","subTopic":"Time","mode":"MCQ","question":"Please submit your exam ___ 6:00 p.m. at the latest.","options":["until","by","since","in"],"answer":"by"},
   {"no":94,"topic":"Comparison Degree","subTopic":"Comparative","mode":"MCQ","question":"A Honda Vario (Rp 24M) is ___ than a Honda Beat (Rp 18.5M).","options":["expensive","more expensive","most expensive","expensiver"],"answer":"more expensive"},
   {"no":95,"topic":"Comparison Degree","subTopic":"Comparative","mode":"MCQ","question":"Punia is ___ to Mataram Mall than Senggigi Beach is.","options":["close","closer","closest","more close"],"answer":"closer"},
@@ -299,7 +299,7 @@ export async function syncBasicEnglishExamToDb({
     is_dynamic_shell: false
   };
 
-  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20261230_v726');
+  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20261231_v734');
   const recordData = {
     institution_id: institutionId || existing?.institution_id || null,
     program_id: programId || existing?.program_id || null,

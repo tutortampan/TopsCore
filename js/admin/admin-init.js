@@ -1,6 +1,6 @@
 // TOPSCORE LMS — Admin Initialization & Fast-Boot Controller
 // Centralizes sidebar hydration, record drawer controls, auth gate, and service worker registration
-import { DataGrid } from './datagrid.js?v=20261231_v727';
+import { DataGrid } from './datagrid.js?v=20261231_v734';
 if (typeof window !== 'undefined') {
   window.DataGrid = DataGrid;
 }
