@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261231_v729';
+const BUILD_DATE = '20261231_v730';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -47,37 +47,37 @@ const ASSETS_TO_CACHE = [
   './icons/tutor-icon-512.png',
   './icons/tutor-apple-touch-icon.png',
   './icons/tutor-icon.svg',
-  './css/style.min.css?v=20261231_v729',
-  './css/dashboard.min.css?v=20261231_v729',
-  './css/auth.min.css?v=20261231_v729',
-  './css/test.min.css?v=20261231_v729',
-  './css/result.min.css?v=20261231_v729',
-  './css/tutor.min.css?v=20261231_v729',
-  './css/dialogue.min.css?v=20261231_v729',
-  './css/project.min.css?v=20261231_v729',
-  './css/components/avatars.min.css?v=20261231_v729',
-  './js/app.js?v=20261231_v729',
-  './js/api.js?v=20261231_v729',
+  './css/style.min.css?v=20261231_v730',
+  './css/dashboard.min.css?v=20261231_v730',
+  './css/auth.min.css?v=20261231_v730',
+  './css/test.min.css?v=20261231_v730',
+  './css/result.min.css?v=20261231_v730',
+  './css/tutor.min.css?v=20261231_v730',
+  './css/dialogue.min.css?v=20261231_v730',
+  './css/project.min.css?v=20261231_v730',
+  './css/components/avatars.min.css?v=20261231_v730',
+  './js/app.js?v=20261231_v730',
+  './js/api.js?v=20261231_v730',
   './js/api.js',
-  './js/auth.js?v=20261231_v729',
-  './js/dashboard.js?v=20261231_v729',
-  './js/tutor.js?v=20261231_v729',
-  './js/test.js?v=20261231_v729',
-  './js/result.js?v=20261231_v729',
+  './js/auth.js?v=20261231_v730',
+  './js/dashboard.js?v=20261231_v730',
+  './js/tutor.js?v=20261231_v730',
+  './js/test.js?v=20261231_v730',
+  './js/result.js?v=20261231_v730',
   './js/project.js',
   './js/project-cv-pdf.js',
-  './js/session.js?v=20261231_v729',
-  './js/data-ssot.js?v=20261231_v729',
+  './js/session.js?v=20261231_v730',
+  './js/data-ssot.js?v=20261231_v730',
   './js/sheets-sync.js',
-  './js/supabase.js?v=20261231_v729',
+  './js/supabase.js?v=20261231_v730',
   './js/supabase.js',
-  './js/svg-icons.js?v=20261231_v729',
-  './js/indonesia-regions.js?v=20261231_v729',
-  './js/grading.js?v=20261231_v729',
+  './js/svg-icons.js?v=20261231_v730',
+  './js/indonesia-regions.js?v=20261231_v730',
+  './js/grading.js?v=20261231_v730',
   './js/grading.js',
   './js/vendor/supabase.js',
-  './js/wake-lock.js?v=20261231_v729',
-  './js/pwa.js?v=20261231_v729'
+  './js/wake-lock.js?v=20261231_v730',
+  './js/pwa.js?v=20261231_v730'
 ];
 
 self.addEventListener('install', event => {

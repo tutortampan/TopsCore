@@ -1,4 +1,4 @@
-import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { DataGrid } from './datagrid.js?v=20261231_v727';
 import {
   escapeHtml,
   escHtml,
@@ -542,22 +542,22 @@ import {
 } from '../api.js?v=20261230_v726';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261230_v726';
 import { getSupabase } from '../supabase.js?v=20261230_v726';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261230_v726';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261231_v727';
 import { openTestBuilder } from './test-builder.js?v=20261230_v726';
-import { renderResults } from './class.js?v=20261230_v726';
+import { renderResults } from './class.js?v=20261231_v727';
 import { renderClassTestSessions } from './tests-access.js?v=20261230_v726';
 import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261230_v726';
 import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261230_v726';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261230_v726';
 import { renderModules } from './modules.js?v=20261230_v726';
-import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261230_v726';
+import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261231_v727';
 import { renderExamRules } from './exam-rules.js?v=20261230_v726';
 import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261230_v726';
 import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261230_v726';
 import { renderCurriculum } from './curriculum-management.js?v=20261230_v726';
 import { renderClassesHub } from './classes-hub.js?v=20261230_v726';
 import { renderDashboard } from './admin-deck.js?v=20261230_v726';
-import { openStudentFullEdit } from './student-management.js?v=20261230_v726';
+import { openStudentFullEdit } from './student-management.js?v=20261231_v727';
 import { renderStudentsRegistration } from './student-registration.js?v=20261230_v726';
 import { renderAcademicGradebook } from './academic-gradebook.js?v=20261230_v726';
 
@@ -9703,7 +9703,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261230_v726');
+      const sm = await import('./student-management.js?v=20261231_v727');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

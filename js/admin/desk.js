@@ -20,7 +20,7 @@ import {
 import { getSupabase } from '../supabase.js?v=20261230_v726';
 import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261230_v726';
 import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20261230_v726';
-import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { DataGrid } from './datagrid.js?v=20261231_v727';
 import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 // escapeHtml / escHtml imported canonically

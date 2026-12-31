@@ -3482,12 +3482,17 @@ subscribeSsotSync((evt) => {
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
           const step = btn.getAttribute('data-project-step');
+          const isCompletedCard = btn.classList.contains('is-done');
           try {
             sessionStorage.setItem('topscore_project_step', step);
             sessionStorage.setItem('topscore_project_single', '1');
             sessionStorage.setItem('topscore_return_class_id', String(activeClass?.id || window._selectedClassId || ''));
           } catch (_) {}
-          window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
+          if (isCompletedCard) {
+            window.location.href = withInstParam(`result.html?project=3SPK-P1-INTERVIEW&step=${step}`);
+          } else {
+            window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
+          }
         });
       });
       host.prepend(wrap);

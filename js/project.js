@@ -5,6 +5,7 @@
 import { getStudentSession } from './session.js?v=20261230_v726';
 import { getSupabase } from './supabase.js?v=20261230_v726';
 import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js?v=20261230_v726';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261230_v726';
 import {
   MONTHS,
   EDU_LEVELS as CV_EDU_LEVELS,
@@ -144,7 +145,63 @@ function resolveInst() {
 
 function gateRedirectUrl() { return resolveInst() === 'TOP' ? 'top-gate.html' : 'cec-gate.html'; }
 function lobbyUrl() { return `lobby.html?inst=${resolveInst()}&open_class=speaking`; }
+const MIN_PASSION_CHARS = 500;
 function countWords(text) { return String(text || '').trim().split(/\s+/).filter(Boolean).length; }
+function countCharsNoSpace(text) { return String(text || '').replace(/\s+/g, '').length; }
+
+function analyzeWritingValidity(text) {
+  const tokens = String(text || '').trim().split(/\s+/).filter(Boolean);
+  let validChars = 0;
+  let invalidWords = 0;
+  const flaggedTerms = [];
+  const slangAbbrSet = new Set([
+    'u', 'r', 'ur', 'gonna', 'wanna', 'gotta', 'kinda', 'sorta',
+    'btw', 'cos', 'cuz', 'idk', 'tbh', 'pls', 'plz', 'thx', 'tnx',
+    'im', 'dont', 'cant', 'wont', 'didnt', 'doesnt', 'isnt', 'arent',
+    'wasnt', 'werent', 'havent', 'hasnt', 'shouldnt', 'couldnt', 'wouldnt',
+    'yg', 'dgn', 'krn', 'utk', 'bgt', 'gak', 'nggak', 'brb', 'omg', 'lol'
+  ]);
+  const commonClusterExceptions = /\b(through|thought|strength|strengths|school|schools|english|night|nights|month|months|high|light|right|might|fight|brought|taught|caught|world|child|children|friend|friends|psych\w*|christ\w*|match\w*|watch\w*|catch\w*|sketch\w*|switch\w*|stretch\w*|rhythm)\b/i;
+
+  for (const raw of tokens) {
+    const clean = raw.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+    if (!clean) continue;
+    const lower = clean.toLowerCase();
+    const isSingleInvalid = lower.length === 1 && lower !== 'a' && lower !== 'i';
+    const hasNonAlpha = !/^[a-z'-]+$/.test(lower);
+    const hasTripleRepeat = /(.)\1{2,}/.test(lower);
+    const noVowel = lower.length > 1 && !/[aeiouy]/.test(lower);
+    const tooLong = lower.length > 20;
+    const badCluster = lower.length >= 5 && /[^aeiouy'-]{5,}/.test(lower) && !commonClusterExceptions.test(lower);
+    const keyMash = /(asdf|qwer|zxcv|hjkl|yuio|jkl;|fdsa|rewq|vcxz)/.test(lower);
+    const isSlangOrAbbr = slangAbbrSet.has(lower);
+
+    if (isSingleInvalid || hasNonAlpha || hasTripleRepeat || noVowel || tooLong || badCluster || keyMash || isSlangOrAbbr) {
+      invalidWords++;
+      if (flaggedTerms.length < 8 && !flaggedTerms.includes(clean)) flaggedTerms.push(clean);
+    } else {
+      validChars += lower.length;
+    }
+  }
+  return { validChars, invalidWords, flaggedTerms };
+}
+
+function check5W1HPresence(text) {
+  const s = ` ${String(text || '').toLowerCase()} `;
+  const checks = {
+    WHAT: /\b(passion|dream|goal|ambition|career|job|skill|hobby|interest|business|teacher|doctor|engineer|designer|developer|writer|speaker|guide|chef|manager|leader|entrepreneur|artist|want to be|would like to|love doing|enjoy)\b/,
+    WHY: /\b(because|reason|since|so that|in order to|purpose|motivation|motivated|inspire|inspired|meaning|important|passionate|proud|happy|believe|help others|make a difference)\b/,
+    WHERE: /\b(in|at|from|across|school|campus|university|college|office|company|hospital|hotel|restaurant|home|city|village|town|country|indonesia|lombok|bali|jakarta|abroad|world|online|community|place|environment)\b/,
+    WHO: /\b(parents|mother|father|mom|dad|family|brother|sister|friend|friends|teacher|teachers|mentor|coach|boss|colleague|team|people|students|children|kids|customers|clients|guests|society|everyone|someone)\b/,
+    WHEN: /\b(when|since|ago|year|years|month|months|week|day|today|now|currently|future|tomorrow|soon|later|next|after|before|while|always|every|often|childhood|young|teenager|graduate|graduated|graduation|20\d\d)\b/,
+    HOW: /\b(by|through|how|plan|plans|step|steps|start|practice|learn|learning|study|studying|work|working|hard|build|create|develop|improve|join|take|focus|keep|try|prepare|achieve|reach|effort|consistent|daily)\b/
+  };
+  const missing = [];
+  Object.entries(checks).forEach(([key, regex]) => {
+    if (!regex.test(s)) missing.push(key);
+  });
+  return { ok: missing.length === 0, missing };
+}
 function getInitials(name) {
   const p = String(name || 'S').trim().split(/\s+/).filter(Boolean);
   return p.length <= 1 ? (p[0]?.[0] || 'S').toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
@@ -337,6 +394,20 @@ function getCoverLetterFullText() {
     .join('\n\n');
 }
 
+function showPassionStageAlert(stageTitle, reasonText) {
+  const box = document.getElementById('passion-stage-alert');
+  if (!box) return;
+  box.style.display = 'flex';
+  box.innerHTML = `<strong style="color:var(--grade-e,#b91c2e);font-size:12px;">${escapeHtml(stageTitle)}</strong><div style="font-size:12px;color:#141414;line-height:1.4;">${escapeHtml(reasonText)}</div>`;
+}
+
+function hidePassionStageAlert() {
+  const box = document.getElementById('passion-stage-alert');
+  if (!box) return;
+  box.style.display = 'none';
+  box.innerHTML = '';
+}
+
 function renderPassionTab(stage) {
   const rec = getStepRecord('passion_5w1h');
   const text = String(rec.content_json?.text || '');
@@ -344,9 +415,10 @@ function renderPassionTab(stage) {
   stage.innerHTML = `
     <div class="project-card">
       <div class="project-card-body is-canvas">
+        <div id="passion-stage-alert" role="alert" style="display:none;flex-direction:column;gap:4px;margin:10px 10px 0;padding:10px;border-radius:10px;background:#fef2f2;border:1px solid var(--grade-e,#b91c2e);"></div>
         <textarea id="passion-text" class="project-fill-textarea" aria-label="Passion and Ambition writing area">${escapeHtml(text)}</textarea>
         <div class="project-word-footer">
-          <span id="passion-word-count">${countWords(text)} words</span>
+          <span id="passion-word-count" style="color:${analyzeWritingValidity(text).validChars >= MIN_PASSION_CHARS ? 'var(--grade-a)' : 'inherit'};font-weight:var(--fw-strong);">${(() => { const v = analyzeWritingValidity(text); return `${v.validChars} / ${MIN_PASSION_CHARS} valid chars${v.invalidWords > 0 ? ` (${v.invalidWords} ignored)` : ''}`; })()}</span>
           <span>Typing only</span>
         </div>
       </div>
@@ -991,7 +1063,11 @@ function bindEvents() {
   stage.addEventListener('input', (e) => {
     if (e.target.id === 'passion-text') {
       const wc = document.getElementById('passion-word-count');
-      if (wc) wc.textContent = `${countWords(e.target.value)} words`;
+      const v = analyzeWritingValidity(e.target.value);
+      if (wc) {
+        wc.textContent = `${v.validChars} / ${MIN_PASSION_CHARS} valid chars${v.invalidWords > 0 ? ` (${v.invalidWords} ignored)` : ''}`;
+        wc.style.color = v.validChars >= MIN_PASSION_CHARS ? 'var(--grade-a)' : 'inherit';
+      }
     } else if (e.target.id === 'cover-letter-text') {
       const wc = document.getElementById('cl-word-count');
       if (wc) wc.textContent = `${countWords(e.target.value)} words`;
@@ -1057,12 +1133,47 @@ function bindEvents() {
         showToast('Draft saved.', 'success');
       } else if (action === 'submit-passion') {
         const text = document.getElementById('passion-text')?.value.trim() || '';
-        if (countWords(text) < 10) { showToast('Please write at least 10 words before submitting.', 'error'); return; }
+        hidePassionStageAlert();
+        // Stage 1 (local zero-egress): minimum valid characters & zero typos/slang/abbreviations
+        const validity = analyzeWritingValidity(text);
+        if (validity.validChars < MIN_PASSION_CHARS) {
+          const msg = `Please write at least ${MIN_PASSION_CHARS} valid characters (spaces & misspelled/slang words excluded). Currently ${validity.validChars}/${MIN_PASSION_CHARS}${validity.invalidWords > 0 ? ` (${validity.invalidWords} ignored)` : ''}.`;
+          showPassionStageAlert('Stage 1 of 4 — Vocabulary Check', msg);
+          showToast(msg, 'error', 5000);
+          return;
+        }
+        if (validity.invalidWords > 0) {
+          const sample = validity.flaggedTerms.length ? ` Fix: ${validity.flaggedTerms.join(', ')}.` : '';
+          const msg = `Found ${validity.invalidWords} misspelled, gibberish, slang, or abbreviated word(s).${sample} Remove all slang/typos before continuing to Grammar.`;
+          showPassionStageAlert('Stage 1 of 4 Failed — Vocabulary', msg);
+          showToast(msg, 'error', 5500);
+          return;
+        }
+        const w1h = check5W1HPresence(text);
+        if (!w1h.ok) {
+          const msg = `Missing 5W1H elements: ${w1h.missing.join(', ')}. Please include them before submitting.`;
+          showPassionStageAlert('Stage 4 of 4 — Task Response (5W1H)', msg);
+          showToast(msg, 'error', 5000);
+          return;
+        }
         btn.disabled = true;
-        await persistStep('passion_5w1h', { text }, { status: 'SUBMITTED', submitted: true });
-        showToast('Analyzing Passion & Ambition...');
+        showToast('Checking 1. Vocabulary → 2. Grammar → 3. Coherence → 4. Task Response...');
         const fb = await invokeProjectAi({ mode: 'project_passion_5w1h', text });
-        await persistStep('passion_5w1h', { text }, { status: 'SUBMITTED', ai_score: fb.score, ai_feedback: fb });
+        const stageLabels = {
+          VOCABULARY: 'Stage 1 of 4 Failed — Vocabulary',
+          GRAMMAR: 'Stage 2 of 4 Failed — Grammar',
+          COHERENCE: 'Stage 3 of 4 Failed — Coherence & Cohesion',
+          TASK_RESPONSE: 'Stage 4 of 4 Failed — Task Response'
+        };
+        const failedStage = String(fb?.failed_stage || 'NONE').toUpperCase();
+        if (failedStage !== 'NONE') {
+          const reason = String(fb?.retry_reason || fb?.summary || 'Please revise your writing and submit again.');
+          showPassionStageAlert(stageLabels[failedStage] || `Stage Failed — ${failedStage}`, reason);
+          showToast(`${stageLabels[failedStage] || failedStage}: ${reason}`, 'error', 6500);
+          btn.disabled = false;
+          return;
+        }
+        await persistStep('passion_5w1h', { text }, { status: 'SUBMITTED', submitted: true, ai_score: fb.score, ai_feedback: fb });
         window.location.href = resultPageUrl('passion_5w1h');
       } else if (action === 'cv-next') {
         if (cvWizardStep > 1) {
@@ -1454,6 +1565,19 @@ function initProjectAntiCheat() {
     }
   });
 
+  document.addEventListener('contextmenu', (e) => {
+    if (isProtectedWritingTarget(e.target)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('drop', (e) => {
+    if (isProtectedWritingTarget(e.target)) {
+      e.preventDefault();
+      triggerProjectCheatAlert('Drag-and-drop paste blocked');
+    }
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && _recordingIndex === null) {
       triggerProjectCheatAlert('Tab or app switch detected');
@@ -1499,6 +1623,10 @@ async function init() {
     }
     avatarEl.alt = session.student_name || 'Student';
   }
+  bindWakeLockGestures();
+  requestScreenWakeLock().catch(() => {});
+  window.getWakeLockStatus = getWakeLockStatus;
+  window.addEventListener('pagehide', () => releaseScreenWakeLock());
   bindEvents();
   initProjectAntiCheat();
   await loadAllSteps();

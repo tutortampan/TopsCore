@@ -2111,6 +2111,7 @@ body.result-page .btn-next-milestone {
 
 body.result-page .result-action-slot > div,
 body.result-page #smart-next-action-container > div,
+body.result-page #smart-next-action-container > a.btn-smart-next-action,
 body.result-page .result-complete-banner,
 body.result-page .result-waiting-banner {
   width: 100% !important;

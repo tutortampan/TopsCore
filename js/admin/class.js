@@ -5,8 +5,8 @@ import {
   ensureXlsxLoaded
 } from '../api.js?v=20261230_v726';
 import { showToast, getGrade, escapeHtml } from '../app.js?v=20261230_v726';
-import { openStudentProfile } from './student-management.js?v=20261230_v726';
-import { DataGrid } from './datagrid.js?v=20261230_v726';
+import { openStudentProfile } from './student-management.js?v=20261231_v727';
+import { DataGrid } from './datagrid.js?v=20261231_v727';
 import { getSvgIcon } from '../svg-icons.js?v=20261230_v726';
 
 export async function renderResults(area) {

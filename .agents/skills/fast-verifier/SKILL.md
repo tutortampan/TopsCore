@@ -32,6 +32,7 @@ Runs in `< 1.5s` without spawning headless browsers:
    - Always edit `css/admin/*.css` source files (never only `css/admin.css`), then run `npm.cmd run build:css`.
    - For multi-file regex edits/audits, write a `.mjs` scratch script in `<appDataDir>/brain/<conversation-id>/scratch/` instead of inline `node -e` (avoids PowerShell quoting corruption).
    - After any CSS or inline-style regex rewrite, verify whitespace before `!important` (e.g., `10px !important`, never `10px!important`) and balanced CSS braces before running `build:css`.
+   - **CSS `calc()` Minifier Guard**: Keep whitespace around `+`/`-` inside `calc(...)` (never strip `+` in `minifyCss()`); invalid `calc(40px+env(...))` silently collapses `#bottom-app-banner` to `1px`.
 6. **Windows Node, ESM Syntax & Scratch Playwright Traps**:
    - **Node `PATH`**: If `node` is unrecognized in PowerShell, prepend `$env:Path = "C:\Users\USER\AppData\Local\Programs\nodejs;" + $env:Path` (or call `node.exe` directly).
    - **Direct Syntax Runner**: Run `npm.cmd run test:syntax` (or pass `--no-warnings --experimental-vm-modules` when invoking `scripts/check_all_js_syntax.mjs` directly — bare `node` fails with `Cannot use import statement outside a module`).

@@ -1470,7 +1470,8 @@ export function autoSizeTableColumns(tableEl) {
           const view = td.querySelector('.student-cell-view');
           const txt = (view ? view.textContent : td.textContent || '').trim().replace(/\s+/g, ' ');
           if (!txt || txt === '—') continue;
-          const w = Math.ceil(_measureCtx.measureText(txt).width) + cellPad;
+          const btnChrome = td.querySelector('.btn-level-up-cell') ? 42 : 0;
+          const w = Math.ceil(_measureCtx.measureText(txt).width) + btnChrome + cellPad;
           if (w > maxContentW) maxContentW = w;
           if (!isWrapCol && /\d/.test(txt)) {
             if (w > maxTwoLineW) maxTwoLineW = w;

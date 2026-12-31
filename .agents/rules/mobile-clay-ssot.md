@@ -21,7 +21,7 @@
 - **Mandatory Student Exit / Back Confirmation (Zero Accidental Exit)**:
   - Setiap tombol keluar interaktif siswa — **Log Out**, **Exit Class** di Lobby (`#btn-back-to-classrooms` & `#logout-btn` saat `in-classroom-detail` melalui `window.confirmExitClassroom()`), dan **`← CLASS`** di `project.html` — WAJIB menampilkan modal konfirmasi custom SSOT (`40px` dark header + ikon kanan, body putih clay, `60px` dark footer, tombol `40px` merah **`CANCEL`** kiri & hijau aksi kanan; **dilarang** memakai `confirm()` bawaan browser).
   - Navigasi programatis (mis. redirect internal atau `window.showLobbyScheduleHome(false)`) tetap langsung tanpa popup.
-  - Selama ujian aktif `test.html`, **tidak ada** tombol `← CLASS` (hanya `#btn-giveup-flag` untuk submit; tombol `Return to Dashboard` / `CLOSE` khusus layar error/prasyarat).
+  - Selama ujian aktif `test.html`, **tidak ada** tombol `← CLASS` maupun `#btn-giveup-flag` (sudah dihapus; tombol `Return to Dashboard` / `CLOSE` khusus layar error/prasyarat).
 
 ## 4. Bottom Dock 3-Segment E/C/A & Gate Polarity
 - **3-Segment Straight-Cut Capsule**: Outer `border-radius: 10px; overflow: hidden;`, segmen dalam **`border-radius: 0`** dengan garis vertikal tipis `1px`.
@@ -35,5 +35,15 @@
 - **Session / Test Locked**: Dilarang tampilkan kartu locked — langsung `window.location.replace(window._scopedLobbyUrl || withInstQuery('lobby.html'))`.
 - **Anti-Cheat `WARNING!` (Option B)**: Header `40px` flashing merah, teks **`STRIKE X / 10`** (tanpa `{` atau `}`), lingkaran putih clay `140×140px` dengan ring flashing merah `8px` dan countdown `64px`, label `SECONDS TO AUTO-SUBMIT` `#141414`, footer `60px` dengan tombol `40px`.
 - **`PREREQUISITE INCOMPLETE`**: Header `40px` kuning Grade C (`var(--grade-c)`), footer `60px` dengan tombol `40px`.
-- **`ANALYZING YOUR ANSWERS`**: Margin viewport `20px`, header gelap `40px`, spinner CSS putih pada baris aktif.
+- **`ANALYZING YOUR ANSWERS`**: Margin viewport `20px`, header gelap `40px`, spinner CSS putih pada baris aktif (khusus **Vocabulary**: diganti kartu putih **`SUBMITTING`** bergaya game dengan bar `1% → 100%` warna `E → A`, tanpa daftar soal).
 - **Result Unified Score Bar (`result.html`)**: Ketiga elemen (`#result-percentage`, `#result-predicate-text`, `#result-grade-val`) WAJIB seragam **`20px`** (`#result-score-box` `100px` | `#result-motivation-msg` `flex: 1; opacity: 1 !important;` | `#result-grade-box` `70px`, `padding: 0 10px`).
+
+## 6. Test Room, Component Modal, Result & Schedule Locks
+- **White Test Cards & Black Ink (`test.html`)**: Kotak soal (`#question-box-prompt`, `.question-card`, `.speech-question-card`, `#monologue-questions-list`) dan jawaban (`#speech-answer-container`, `#answer-container-written`) WAJIB berlatar **putih (`#ffffff`)** dengan teks **hitam (`#000000`)**.
+- **Progress Bar + Next Placement & `SUBMIT` Pill**: Bar putih (`40px`, tanpa bendera menyerah): **Written** = di atas keyboard; **Spoken** = di atas tombol `Start`/Record; **Selection/MC/Chips** = di atas kotak opsi. Pada soal terakhir, tombol `SUBMIT` berupa pil lebar (`min-width: 80px`, `height: 40px`, `var(--grade-a)`, teks putih).
+- **Selection/MC Dynamic Cards**: Tray `#answer-container-mc` transparan (`padding: 0`, `gap: 10px`); setiap `.mc-option` berwarna putih (`#ffffff`), teks hitam (`#000000`), badge huruf hitam teks putih, tinggi dinamis `flex: 1 1 0; min-height: 40px; max-height: 200px;`.
+- **Written `<textarea>` Centering**: Jangan gunakan `height: 100%` + `display: flex` pada `<textarea>`; gunakan `height: auto; max-height: 100%; display: block;` di dalam parent flex agar `Type here...` tepat di tengah.
+- **iPhone Virtual Keyboard**: Tinggi `220px`, tombol `40px`, `gap: 10px` antar baris, `gap: 6px` antar tombol, `border-radius: 6px`, tombol huruf putih di atas `#d1d5db`, tombol spesial `#aeb5bf`, tombol Enter `var(--grade-a)`.
+- **Component Selector Modal (`#component-selector-modal`)**: Header gelap **`60px`** rata tengah (judul 2 baris putih), footer gelap **`60px`** dengan tombol **`40px`**, kotak `1–7` persegi presisi **`30×30px`** (`gap: 10px`) berwarna sesuai **grade yang diperoleh** (tanpa spektrum pelangi pada pip aktif); aksen chrome seragam `var(--grade-a)`.
+- **Result Dynamic Layout (`result.html`)**: Pertahankan kartu bersih asli (tanpa overlay `clip-path` split-color); `#result-metrics-composite-card` dan tiap `.metric-stacked-row` dinamis (`flex: 1 1 0%; min-height: 10px; max-height: 200px;`) dengan jarak ketat `10px` dari bawah (`BACK TO CLASS` → `NEXT TASK` → Score/Predicate).
+- **Lobby Schedule Selection**: Tidak dipilih = putih; saat dipilih = seluruh kartu mengisi warna persis chip skornya (`--card-grade-bg`, termasuk abu-abu untuk pending `-`).

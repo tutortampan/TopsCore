@@ -1138,9 +1138,41 @@
               return;
             }
 
+            function detectResultFormat(t, totalQ) {
+              const ansType = String(t.answer_type || '').toLowerCase();
+              const testType = String(t.test_type || '').toLowerCase();
+              const testSub = String(t.test_subtype || '').toLowerCase();
+              const clsName = String((t.classes && t.classes.name) || '').toLowerCase();
+              const title = String(t.title || '');
+              const qCount = Number(totalQ || 0);
+
+              const isDialogue = ansType === 'dialogue' || testSub === 'dialogue' || testSub === 'p2p_conversation' || testType === 'dialogue' || testType === 'conversation';
+              const isMonologue = !isDialogue && (
+                ansType === 'monologue' || testSub === 'monologue' || testType === 'monologue'
+                || (clsName.includes('storytelling') && !/tell\s*me\s*what\s*you\s*see/i.test(title))
+              );
+              if (isDialogue || isMonologue) {
+                return { key: 'rubric_4pillar', label: '4-Pillar Rubric', order: 2 };
+              }
+              const isTellMe = ansType === 'description' || ansType === 'image_description' || /tell\s*me\s*what\s*you\s*see/i.test(title);
+              if (isTellMe) {
+                return { key: 'tell_me_description', label: 'Exact/Partial (Desc)', order: 1 };
+              }
+              const is100Q = qCount >= 100 || /100\s*questions|200q|unified/i.test(title);
+              if (is100Q) {
+                return { key: 'exam_100q', label: 'Exam (Total Q)', order: 3 };
+              }
+              const isTyping = /typing|recall|write|spell|fill|spoken/i.test(ansType);
+              const isRecognition = /mcq|recognition|multiple_choice|choice/.test(ansType);
+              if (isRecognition && !isTyping) {
+                return { key: 'vocab_recognition', label: 'MCQ / Recognition', order: 4 };
+              }
+              return { key: 'vocab_typing', label: 'Task (Partial)', order: 5 };
+            }
+
             const items = [];
             const allTestsRes = await sb.from('tests')
-              .select('id, title, test_type, class_id, classes(name, institution_id, institutions(name))')
+              .select('id, title, test_type, test_subtype, answer_type, class_id, classes(name, institution_id, institutions(name))')
               .is('deleted_at', null)
               .limit(400);
             const bucketMap = new Map();
@@ -1149,20 +1181,22 @@
               const inst = detectInst(t);
               if (inst !== targetInst) return;
               const clsName = (t.classes && t.classes.name) || '';
-              const key = clsName + '|' + String(t.test_type || '').toLowerCase();
+              const fmtHint = detectResultFormat(t, 0);
+              const isExamType = /exam|final/i.test(String(t.test_type || '') + ' ' + String(t.test_subtype || '') + ' ' + String(t.title || ''));
+              const key = fmtHint.key + '|' + (isExamType ? 'exam' : 'task');
               if (!bucketMap.has(key)) {
-                bucketMap.set(key, { clsName: clsName, testType: t.test_type || '', inst: inst, testIds: [] });
+                bucketMap.set(key, { clsName: clsName, formatKey: fmtHint.key, formatLabel: fmtHint.label, order: fmtHint.order, inst: inst, testIds: [] });
               }
               bucketMap.get(key).testIds.push(t.id);
             });
 
             const buckets = Array.from(bucketMap.values()).sort(function (a, b) {
-              return a.clsName.localeCompare(b.clsName) || String(a.testType).localeCompare(String(b.testType));
+              return a.order - b.order || a.clsName.localeCompare(b.clsName);
             });
 
             const bucketResults = await Promise.all(buckets.map(async function (b) {
               const res = await sb.from('attempts')
-                .select('id, test_id, status, tests(id, title, test_type, class_id, classes(name))')
+                .select('id, test_id, status, total_questions, tests(id, title, test_type, test_subtype, answer_type, class_id, classes(name))')
                 .in('test_id', b.testIds)
                 .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
                 .order('submitted_at', { ascending: false })
@@ -1170,17 +1204,52 @@
               return (res.data && res.data[0]) ? { row: res.data[0], bucket: b } : null;
             }));
 
+            const seenFormatKeys = new Set();
             bucketResults.forEach(function (entry) {
               if (!entry || items.length >= 16) return;
               const row = entry.row;
               const t = row.tests || {};
+              const finalFmt = detectResultFormat(t, row.total_questions);
+              if (seenFormatKeys.has(finalFmt.key)) return;
+              seenFormatKeys.add(finalFmt.key);
               const shortTitle = (t.title || entry.bucket.clsName || t.test_type || 'Result').slice(0, 26);
               items.push({
+                order: finalFmt.order,
                 page: 'result.html?attempt_id=' + encodeURIComponent(row.id) + '&admin=1&inst=' + instLabel,
                 theme: 'light',
                 inst: entry.bucket.inst,
-                label: instLabel + ' RESULT · ' + shortTitle
+                label: instLabel + ' · ' + finalFmt.label + ' — ' + shortTitle
               });
+            });
+
+            // Include Speaking Interview Project result format (distinct 5W1H / Grammar / Vocab / Coherence layout)
+            if (targetInst === 'cec') {
+              try {
+                const projRes = await sb.from('student_projects')
+                  .select('student_id, project_code, step_key, status, ai_score')
+                  .in('status', ['SUBMITTED', 'GRADED', 'EVALUATED'])
+                  .not('ai_score', 'is', null)
+                  .order('updated_at', { ascending: false })
+                  .limit(1);
+                const proj = projRes.data && projRes.data[0];
+                if (proj && !seenFormatKeys.has('speaking_project')) {
+                  seenFormatKeys.add('speaking_project');
+                  items.push({
+                    order: 6,
+                    page: 'result.html?project=' + encodeURIComponent(proj.project_code)
+                      + '&step=' + encodeURIComponent(proj.step_key)
+                      + '&student_id=' + encodeURIComponent(proj.student_id)
+                      + '&admin=1&inst=' + instLabel,
+                    theme: 'light',
+                    inst: targetInst,
+                    label: instLabel + ' · Speaking Project — ' + proj.step_key
+                  });
+                }
+              } catch (_) {}
+            }
+
+            items.sort(function (a, b) {
+              return (a.order || 99) - (b.order || 99);
             });
 
             if (!items.length) {
