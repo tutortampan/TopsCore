@@ -46,7 +46,7 @@ description: Vocabulary Vault curation, structure, homophone/STT safety, cross-l
 - **Table & Color Layout**:
   - Header fill `#173f5f` (white bold text), borders `1px solid #94a3b8`, even-row zebra `#f8fafc`, text `#0f172a` / `#1e293b`, alphabetical sort per category, sentence-cased display (uppercase first character only — never mutate Supabase rows).
   - Standard 20/20/10 topic (e.g., `EVNK`): side-by-side `1. NOUNS` | `2. VERBS` (`gap: 9px;`, cols `9% / 38% / 53%`) + full-width split `3. ADJECTIVES` (`1–5 | 6–10`, cols `4.5% / 19% / 26.5%` × 2).
-  - CEC 15/15/10/10 topic: side-by-side `1. VERBS` | `2. NOUNS` + full-width split `3. ADJECTIVES` + idioms/proverbs (`5 | 5`) or TOEFL connectors (`10`).
+  - CEC 15/15/10/10 topic: side-by-side `1. VERBS (1–15)` | `2. NOUNS (1–15)` + full-width split `3. ADJECTIVES (1–5 | 6–10)` + side-by-side `4. IDIOMS (1–5)` | `5. PROVERBS (1–5)` (or full-width split `10` TOEFL connectors for Theme D). Never stack equal odd-count categories (`15+15` or `5+5`) as separate full-width paired tables that leave empty right-hand cells.
   - Single-category 50-item sheet (e.g., `Time Name`): full-width split table (`1–25 | 26–50`).
   - Vertical spacing: `.content-standard` `gap: 15px;`, body cell padding `5.7px` (`6.7px` on 50-item sheet), `.page-content { padding-top: 12px; }`.
 - **Output Path Safety**: Save exported handouts directly to the user's target folder (default `D:\Drives\Tutor Tampan\`); do **not** overwrite tracked `docs/*.pdf` files unless explicitly requested.

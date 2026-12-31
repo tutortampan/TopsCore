@@ -32,6 +32,8 @@ Use this skill whenever testing **any** TopsCore class, task, project, or exam (
    - Report clearly whether test rows were **kept** or **cleaned up**.
    - Keep temporary scripts strictly inside `<appDataDir>/brain/<conversation-id>/scratch/`.
    - Always kill any temporary static server daemon once QA finishes.
+   - **Gate & Lobby Selector Notes:** On `cec-gate.html`, single-program `CEC` auto-selects `Camp` (wait for `#search-batch, #list-program button` with `state: 'attached'`). In `lobby.html`, class names omit level prefixes (e.g. `Storytelling`, not `Camp 2nd Storytelling`) — click `.lobby-schedule-row:visible` to avoid hidden `<tr>` matches.
+   - **Fast Attempt Cleanup:** When cleaning up a QA `in_progress` attempt in Supabase, delete its `attempt_answers` rows first (guarded by `EXISTS` checking `student_id` and `status = 'in_progress'`) before deleting the `attempts` row to prevent slow cascades or MCP timeouts.
 
 ## 2. Full Stage Coverage Checklist
 Capture and audit **each** stage (never skip intermediate steps):

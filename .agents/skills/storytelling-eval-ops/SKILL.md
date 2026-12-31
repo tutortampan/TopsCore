@@ -24,3 +24,7 @@ description: >-
 - **Prefix Normalization**: Always strip duplicate `CEC ` / `TOP ` institution prefixes from `program` and `batch` in `ensureBatchFolderAndPhotos_()`, `js/test.js`, and `js/dialogue-room.js` to prevent `CEC CEC Camp` duplicates.
 - **Drive API Rate-Limit Pacing**: Space `gdrive` CLI `mv`/`ls` loops by `500–600 ms` (`Start-Sleep -Milliseconds 600`) to avoid `userRateLimitExceeded` / `403 rateLimitExceeded`.
 - **Single-Account Check**: Verify active `gdrive` sign-in before batch operations; never hammer Drive with recursive `tree` on huge folders when targeted `ls`/`search` suffices.
+
+## 4. Dialogue vs. Monologue Exam Payload Contract
+- **Dialogue exams** (e.g., `CMP-2STT-A-EXAM`, `B-EXAM`, `C-EXAM`) store their prompts in `payload.topic_options` (each with `guided_questions`) and `payload.guided_questions` — **do NOT** treat `payload.questions = []` / `0` as missing or overwrite them with Monologue `questions`.
+- **Monologue exams** (e.g., `CMP-2STT-D-EXAM`) store sequential topics in `payload.questions`.

@@ -80,7 +80,7 @@ Both credentials are baked into `js/supabase.js` with optional override via `win
 | `/cec-desk.html` · `/top-desk.html` | Tutor Desks | Attendance, grades, exams, and live session launch |
 | `/lobby.html` | Student Lobby | Classroom switcher, standings, tests, attendance, evaluation |
 | `/test.html` | Test Runner | Timer engine, STT speech-to-text, recognition, written tolerance, monologue/dialogue |
-| `/project.html` | Project Workspace | Reusable shell for Interview, Tour Guide, and Culture Projects (+ A4 CV PDF) |
+| `/speaking_project.html` | Project Workspace | Reusable shell for Interview, Tour Guide, and Culture Projects (+ A4 CV PDF) |
 | `/result.html` | Result Page | Unified student-only scoring breakdown and review |
 | `/room.html` | Admin Console | ABCD Workstation (`A` Admin, `B` Batch, `C` Class, `D` Data) + DataGrid + Exports |
 

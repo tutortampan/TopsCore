@@ -185,9 +185,9 @@ subscribeSsotSync((evt) => {
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
         const ansMode = String(activeSession?.answering_mode || test?.payload?.test_session?.answering_mode || '').toLowerCase();
         if (ansMode === 'monologue') {
-          return withInstParam(`test.html?id=${testId}&monologue=1`);
+          return withInstParam(`storytelling_test.html?id=${testId}&monologue=1`);
         }
-        return withInstParam(`test.html?id=${testId}&dialogue=1&class_id=${classId}&title=${title}${roomCode}`);
+        return withInstParam(`storytelling_test.html?id=${testId}&dialogue=1&class_id=${classId}&title=${title}${roomCode}`);
       }
       return withInstParam(`test.html?id=${testId}`);
     }
@@ -2287,7 +2287,7 @@ subscribeSsotSync((evt) => {
                 sessionStorage.setItem('topscore_project_single', '1');
                 sessionStorage.setItem('topscore_return_class_id', String(validClass?.id || window._selectedClassId || ''));
               } catch (_) {}
-              window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${activeTask.key}&single=1`);
+              window.location.href = withInstParam(`speaking_project.html?project=3SPK-P1-INTERVIEW&step=${activeTask.key}&single=1`);
             };
             renderUnifiedCapsuleCard({
               title: `${activeTask.badge} - ${activeTask.title}`,
@@ -3503,7 +3503,7 @@ subscribeSsotSync((evt) => {
           if (isCompletedCard) {
             window.location.href = withInstParam(`result.html?project=3SPK-P1-INTERVIEW&step=${step}`);
           } else {
-            window.location.href = withInstParam(`project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
+            window.location.href = withInstParam(`speaking_project.html?project=3SPK-P1-INTERVIEW&step=${step}&single=1`);
           }
         });
       });

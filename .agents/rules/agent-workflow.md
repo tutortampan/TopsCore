@@ -133,5 +133,12 @@ Saat memperbaiki tampilan atau ukuran elemen UI, agen WAJIB memeriksa 4 sumber b
 3. **Collapsible Container Guard**: Dilarang memasang `display: flex !important` secara tanpa syarat pada `.cascade-body` atau kontainer yang bisa collapse; selalu lindungi state `.selected`/collapsed.
 4. **Rebuild & Cache-Bust Parity**: Setelah mengedit file `css/*.css`, wajib jalankan `npm.cmd run build:css` dan pastikan tag `?v=` di file HTML terkait ikut diperbarui agar perubahan tidak tertahan cache.
 
+## 15. Mandatory `/learn` Zero-Conflict Cross-Check & Supersede Protocol
+Setiap kali perintah `/learn` dijalankan, sebelum menambahkan atau memperbarui aturan/skill apa pun:
+1. **Cross-Check Lintas File**: Pindai aturan dan skill aktif yang relevan (`AGENTS.md`, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`) untuk mencari potensi tumpang tindih atau kontradiksi.
+2. **Tandai Aturan Lama yang Digantikan**: Jika aturan baru mengubah atau menggantikan klausul lama, sertakan tabel perbandingan konflik di `learning_proposal.md` dan cantumkan penanda eksplisit *`Supersedes <file> §<section>`* pada aturan baru (atau perbarui pointer bila pasal lama sudah dipindahkan ke spoke SSOT).
+3. **Satu Rumah SSOT (Zero Duplication)**: Tempatkan guardrail spesifik di rule `trigger: model_decision` yang sesuai; hindari menggandakan isi aturan yang sama di banyak file.
+4. **Cek Batas Ukuran**: Pastikan target file tidak mendekati batas truncation (`AGENTS.md` `< 24.000` bytes).
+
 
 

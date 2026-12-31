@@ -24,7 +24,7 @@ npm.cmd run test:admin-spatial
 ```
 
 **Full-Scope Coverage Mandate (Zero Blind Spots):**
-Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/*.css`, inline `style="..."` in `js/**/*.js`) across Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), and Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `project.html`, `result.html`, `offline.html`).
+Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/*.css`, inline `style="..."` in `js/**/*.js`) across Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), and Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `speaking_project.html`, `result.html`, `offline.html`).
 
 **Deep Hygiene Sweep (First-Pass Zero-Leftover Checklist):**
 Whenever running `/audit-ui` or a broad cleanup, explicitly scan all active HTML/CSS/JS (including `scripts/gas/` color maps) for:
@@ -135,7 +135,7 @@ When planning a major UI overhaul or `/plan` artifact:
 ## D. Anti-Slop 9-Pass Polish Workflow (`TopSlop`)
 Use when asked to **polish, clean up, redesign, or remove AI-looking slop** (`/topslop`) from any TopsCore screen, CSS, HTML, or screenshot. Governed **100% by TopsCore's rules** — never generic `4px` grids, random neutral ramps, or external frameworks.
 
-1. **Inspect & Load Context** — Target Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), or Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `project.html`, `dialogue.html`, `result.html`, `offline.html`). Check non-minified `css/*.css`, HTML, inline styles in `js/*.js`, and screenshots if provided.
+1. **Inspect & Load Context** — Target Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), or Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `speaking_project.html`, `dialogue.html`, `result.html`, `offline.html`). Check non-minified `css/*.css`, HTML, inline styles in `js/*.js`, and screenshots if provided.
 2. **Audit for Slop & Invariant Violations** — List every issue on one line with file/location:
    - **AI Slop tells**: purple/neon gradients, colored glows, gradient text, glossy blobs, emoji icons, hype badges (`New`, `PRO`, `AI-powered`), exclamation marks, greeting banners (`Welcome back!`), pulsing decorative elements, uneven ad-hoc spacing, fake placeholder data.
    - **TopsCore violations**: non-Round-Ten heights/spacing (`32px`, `36px`, `44px`, `13px`), double/phantom `20px–30px` gaps, font `< 12px` or non-`Inter`, Indonesian text in UI, subtitle/pill clutter inside Modal Title Areas, internal codes leaking into Tutor/Student UI, `opacity < 1` decorative tints, `color-mix()` hacks, dark text on Grade C, `text-overflow: ellipsis` in `STUDENTS DATA`, or legacy cyan/TOP Rose leaks.

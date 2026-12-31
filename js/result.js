@@ -1107,7 +1107,17 @@ setTimeout(purgeExternalBadges, 2000);
         })();
         const aPassMin = resolveResultPassThreshold(attempt, attempt?.tests);
         const gradeColor = getGradeColorByScore(safeAttemptPct, { passThreshold: aPassMin });
-        const launchTargetUrl = targetUrl || `test.html?id=${nextTest.id}`;
+        const nextAnsMode = String(nextTest?.payload?.test_session?.answering_mode || nextTest?.answer_type || nextTest?.module || '').toLowerCase();
+        const nextModuleMeta = String(nextTest?.payload?.module || nextTest?.payload?.category || '').toLowerCase();
+        const nextShellCode = String(nextTest?.shell_code || '').toUpperCase();
+        const isNextStorytelling = ['monologue', 'dialogue'].includes(nextAnsMode)
+          || ['storytelling', 'dialogue', 'monologue'].includes(nextModuleMeta)
+          || nextShellCode.includes('-STR-');
+        const storytellingMode = nextAnsMode === 'monologue' ? 'monologue' : 'dialogue';
+        const defaultLaunchUrl = isNextStorytelling
+          ? `storytelling_test.html?id=${nextTest.id}&${storytellingMode}=1`
+          : `test.html?id=${nextTest.id}`;
+        const launchTargetUrl = targetUrl || defaultLaunchUrl;
 
         const hasStudentSession = Boolean(getStudentSession()?.student_id);
 
@@ -2910,10 +2920,10 @@ setTimeout(purgeExternalBadges, 2000);
       const nextMeta = score >= passMin ? nextStepMap[stepKey] : null;
       if (nextSlot) {
         if (nextMeta) {
-          const nextUrl = `project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(nextMeta.key)}&single=1&inst=${inst}`;
+          const nextUrl = `speaking_project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(nextMeta.key)}&single=1&inst=${inst}`;
           nextSlot.innerHTML = `<a href="${esc(nextUrl)}" class="btn btn-smart-next-action" style="width:100%;height:80px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;background:var(--hdr-dark,#111111);color:#ffffff;font-size:12px;font-weight:var(--fw-title);letter-spacing:0.04em;box-sizing:border-box;">${esc(nextMeta.label)}</a>`;
         } else {
-          const editUrl = `project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(stepKey)}&single=1&inst=${inst}`;
+          const editUrl = `speaking_project.html?project=${encodeURIComponent(projectCode)}&step=${encodeURIComponent(stepKey)}&single=1&inst=${inst}`;
           nextSlot.innerHTML = `<a href="${esc(editUrl)}" class="btn btn-smart-next-action" style="width:100%;height:80px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;background:var(--hdr-dark,#111111);color:#ffffff;font-size:12px;font-weight:var(--fw-title);letter-spacing:0.04em;box-sizing:border-box;">EDIT &amp; RETRY</a>`;
         }
       }

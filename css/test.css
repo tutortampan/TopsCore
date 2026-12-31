@@ -864,7 +864,7 @@
       color: #000000 !important;
       font-size: 20px !important;
       font-family: 'Inter', sans-serif !important;
-      font-weight: 500 !important;
+      font-weight: var(--fw-body) !important;
       text-transform: uppercase !important;
       cursor: pointer !important;
       -webkit-user-select: none !important;
@@ -3478,7 +3478,7 @@ html[data-theme="light"] body.test-page #monologue-questions-list tbody td {
   text-shadow: none !important;
 }
 
-/* Crisp light text on dark header panels (matches project.html SSOT) */
+/* Crisp light text on dark header panels (matches speaking_project.html SSOT) */
 html[data-theme="light"] body.test-page .test-panel-title,
 html[data-theme="light"] body.test-page .test-panel-sync,
 html[data-theme="light"] body.test-page .test-timer,

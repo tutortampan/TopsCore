@@ -1,4 +1,4 @@
-// TopsCore LMS — Reusable Student Project Workspace (project.html)
+// TopsCore LMS — Reusable Student Speaking Project Workspace (speaking_project.html)
 // Mobile-First Phase 1: CEC & TOP Speaking — Interview Project
 // Zero-Egress: text/JSON only in student_projects; audio evaluated transiently in memory.
 
@@ -6,6 +6,7 @@ import { getStudentSession } from './session.js?v=20261230_v726';
 import { getSupabase } from './supabase.js?v=20261230_v726';
 import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js?v=20261230_v726';
 import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261230_v726';
+import { createAntiCheatController } from './anti-cheat.js?v=20261230_v726';
 import {
   MONTHS,
   EDU_LEVELS as CV_EDU_LEVELS,
@@ -398,7 +399,7 @@ function showPassionStageAlert(stageTitle, reasonText, errorItems = []) {
   const box = document.getElementById('passion-stage-alert');
   if (!box) return;
   const listHtml = Array.isArray(errorItems) && errorItems.length
-    ? `<ul style="margin:4px 0 0 16px;padding:0;font-size:12px;color:#141414;line-height:1.4;">${errorItems.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>`
+    ? `<ul style="margin:4px 0 0 20px;padding:0;font-size:12px;color:#141414;line-height:1.4;">${errorItems.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>`
     : '';
   box.style.display = 'flex';
   box.innerHTML = `<strong style="color:var(--grade-e,#b91c2e);font-size:12px;">${escapeHtml(stageTitle)}</strong><div style="font-size:12px;color:#141414;line-height:1.4;">${escapeHtml(reasonText)}</div>${listHtml}`;
@@ -1385,169 +1386,8 @@ function bindEvents() {
   });
 }
 
-// ─── Zero-Egress Anti-Cheat Suite (Synced with test.html — Web Audio API, Mobile & Mic Safe) ────
-const MAX_AC_STRIKES = 10;
-const AC_COUNTDOWN_SECONDS = 10;
-let _acViolations = 0;
-let _acLastTrigger = 0;
-let _acBlurTimer = null;
-let _acCountdownTimer = null;
-let _acCountdownRemaining = AC_COUNTDOWN_SECONDS;
-let _acOverlayOpen = false;
-let _acAudioCtx = null;
-let _acBaselineW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-let _acBaselineH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-
-function playAntiCheatBeep() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!_acAudioCtx) _acAudioCtx = new AudioCtx();
-    if (_acAudioCtx.state === 'suspended') _acAudioCtx.resume().catch(() => {});
-    const now = _acAudioCtx.currentTime;
-    [0, 0.18].forEach((offset, i) => {
-      const osc = _acAudioCtx.createOscillator();
-      const gain = _acAudioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(i === 0 ? 780 : 620, now + offset);
-      gain.gain.setValueAtTime(0.08, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
-      osc.connect(gain);
-      gain.connect(_acAudioCtx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.15);
-    });
-  } catch (_) {}
-}
-
-function clearAntiCheatCountdown() {
-  if (_acCountdownTimer) {
-    clearInterval(_acCountdownTimer);
-    _acCountdownTimer = null;
-  }
-}
-
-function dismissProjectCheatAlert() {
-  clearAntiCheatCountdown();
-  _acOverlayOpen = false;
-  const el = document.getElementById('project-anticheat-overlay');
-  if (el) el.hidden = true;
-  const stage = document.getElementById('project-stage');
-  if (stage) stage.classList.remove('is-ac-blurred');
-}
-
-function autoSubmitOnCheatLimit() {
-  clearAntiCheatCountdown();
-  showToast('Warning limit or countdown exceeded. Saving & submitting...', 'error', 5000);
-  const submitBtn = document.querySelector('#project-stage button[data-action="submit"], #btn-passion-submit, #btn-cl-submit, #btn-cv-submit');
-  setTimeout(() => {
-    dismissProjectCheatAlert();
-    if (submitBtn && !submitBtn.disabled) {
-      submitBtn.click();
-    } else if (typeof persistStep === 'function') {
-      persistStep(activeStep, 'draft', true);
-    }
-  }, 1200);
-}
-
-function ensureAntiCheatOverlay() {
-  let el = document.getElementById('project-anticheat-overlay');
-  if (el) return el;
-  el = document.createElement('div');
-  el.id = 'project-anticheat-overlay';
-  el.className = 'project-ac-overlay';
-  el.hidden = true;
-  el.innerHTML = `
-    <div class="project-ac-card" role="alertdialog" aria-modal="true" aria-labelledby="project-ac-title">
-      <div class="project-ac-head">
-        <h2 id="project-ac-title" class="project-ac-title">WARNING!</h2>
-      </div>
-      <div class="project-ac-body">
-        <div id="project-ac-strikes" class="project-ac-strikes">STRIKE 1 / ${MAX_AC_STRIKES}</div>
-        <div class="project-ac-dial">
-          <span id="project-ac-timer" class="project-ac-timer">${AC_COUNTDOWN_SECONDS}</span>
-        </div>
-        <div class="project-ac-label">SECONDS TO AUTO-SUBMIT</div>
-      </div>
-      <div class="project-ac-footer">
-        <button type="button" id="project-ac-dismiss" class="project-ac-btn-return">RETURN TO TASK</button>
-      </div>
-      <div id="project-ac-reason" class="sr-only" aria-hidden="true" style="display:none;"></div>
-    </div>
-  `;
-  document.body.appendChild(el);
-  el.querySelector('#project-ac-dismiss')?.addEventListener('click', dismissProjectCheatAlert);
-  return el;
-}
-
-function triggerProjectCheatAlert(reason) {
-  const now = Date.now();
-  if (_acOverlayOpen || now - _acLastTrigger < 2000) return;
-  _acLastTrigger = now;
-  _acViolations += 1;
-  _acOverlayOpen = true;
-  try {
-    sessionStorage.setItem(`topscore_ac_${PROJECT_CODE}_${activeStep}`, String(_acViolations));
-  } catch (_) {}
-  playAntiCheatBeep();
-  const stage = document.getElementById('project-stage');
-  if (stage) stage.classList.add('is-ac-blurred');
-  const overlay = ensureAntiCheatOverlay();
-  const strikesEl = overlay.querySelector('#project-ac-strikes');
-  const timerEl = overlay.querySelector('#project-ac-timer');
-  const reasonEl = overlay.querySelector('#project-ac-reason');
-  const dismissBtn = overlay.querySelector('#project-ac-dismiss');
-  if (reasonEl) reasonEl.textContent = reason;
-
-  if (_acViolations > MAX_AC_STRIKES) {
-    if (strikesEl) strikesEl.textContent = `LIMIT EXCEEDED (${MAX_AC_STRIKES} / ${MAX_AC_STRIKES})`;
-    if (timerEl) timerEl.textContent = '0';
-    if (dismissBtn) dismissBtn.style.display = 'none';
-    overlay.hidden = false;
-    autoSubmitOnCheatLimit();
-    return;
-  }
-
-  const isFinalWarning = _acViolations === MAX_AC_STRIKES;
-  if (strikesEl) {
-    strikesEl.textContent = isFinalWarning
-      ? `FINAL WARNING (${_acViolations} / ${MAX_AC_STRIKES})`
-      : `STRIKE ${_acViolations} / ${MAX_AC_STRIKES}`;
-  }
-  if (dismissBtn) dismissBtn.style.display = '';
-  _acCountdownRemaining = AC_COUNTDOWN_SECONDS;
-  if (timerEl) timerEl.textContent = String(_acCountdownRemaining);
-  overlay.hidden = false;
-
-  clearAntiCheatCountdown();
-  _acCountdownTimer = setInterval(() => {
-    _acCountdownRemaining -= 1;
-    if (timerEl) timerEl.textContent = String(Math.max(0, _acCountdownRemaining));
-    if (_acCountdownRemaining <= 0) {
-      autoSubmitOnCheatLimit();
-    }
-  }, 1000);
-}
-
-function checkProjectScreenCovered() {
-  if (_recordingIndex !== null) return;
-  const ae = document.activeElement;
-  // Ignore virtual keyboard shrinkage when typing in inputs/textareas on mobile
-  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
-  const curW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-  const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  if (_acBaselineW > 50 && _acBaselineH > 50 && curW > 0 && curH > 0) {
-    const baseArea = _acBaselineW * _acBaselineH;
-    const curArea = curW * curH;
-    const areaRed = (baseArea - curArea) / baseArea;
-    const sameOrient = (_acBaselineH >= _acBaselineW) === (curH >= curW);
-    const hRed = (_acBaselineH - curH) / _acBaselineH;
-    const wRed = (_acBaselineW - curW) / _acBaselineW;
-    if ((sameOrient && (hRed >= 0.25 || wRed >= 0.25)) || areaRed >= 0.25) {
-      triggerProjectCheatAlert('Split-screen or screen resize detected');
-    }
-  }
-}
+// ─── Universal Zero-Egress Anti-Cheat Suite (SSOT via js/anti-cheat.js) ──────────────────────────
+let _projectAntiCheat = null;
 
 function isProtectedWritingTarget(el) {
   if (!el || typeof el.matches !== 'function') return false;
@@ -1555,76 +1395,29 @@ function isProtectedWritingTarget(el) {
 }
 
 function initProjectAntiCheat() {
-  try {
-    const saved = Number(sessionStorage.getItem(`topscore_ac_${PROJECT_CODE}_${activeStep}`) || 0);
-    if (!Number.isNaN(saved) && saved > 0) _acViolations = saved;
-  } catch (_) {}
-
-  document.addEventListener('paste', (e) => {
-    if (isProtectedWritingTarget(e.target)) {
-      e.preventDefault();
-      triggerProjectCheatAlert('Clipboard paste blocked');
-    }
-  });
-
-  document.addEventListener('copy', (e) => {
-    if (isProtectedWritingTarget(e.target)) {
-      e.preventDefault();
-      showToast('Copying is disabled on writing fields.', 'error');
-    }
-  });
-
-  document.addEventListener('cut', (e) => {
-    if (isProtectedWritingTarget(e.target)) {
-      e.preventDefault();
-      showToast('Cutting is disabled on writing fields.', 'error');
-    }
-  });
-
-  document.addEventListener('contextmenu', (e) => {
-    if (isProtectedWritingTarget(e.target)) {
-      e.preventDefault();
-    }
-  });
-
-  document.addEventListener('drop', (e) => {
-    if (isProtectedWritingTarget(e.target)) {
-      e.preventDefault();
-      triggerProjectCheatAlert('Drag-and-drop paste blocked');
-    }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && _recordingIndex === null) {
-      triggerProjectCheatAlert('Tab or app switch detected');
-    }
-  });
-
-  window.addEventListener('blur', () => {
-    // Guard against false alarms during mic recording or native mobile <select> pickers
-    if (_recordingIndex !== null) return;
-    const ae = document.activeElement;
-    if (ae && (ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.type === 'file'))) return;
-    if (_acBlurTimer) clearTimeout(_acBlurTimer);
-    _acBlurTimer = setTimeout(() => {
-      _acBlurTimer = null;
-      if (!document.hasFocus() && _recordingIndex === null) {
-        triggerProjectCheatAlert('Window focus lost');
+  if (_projectAntiCheat) return;
+  _projectAntiCheat = createAntiCheatController({
+    storageKey: () => `topscore_ac_${PROJECT_CODE}_${activeStep}`,
+    overlayId: 'project-anticheat-overlay',
+    blurContainerId: 'project-stage',
+    returnLabel: 'RETURN TO TASK',
+    useProjectModalStyle: true,
+    lockBackButton: true,
+    isMicActive: () => _recordingIndex !== null,
+    isProtectedWritingTarget,
+    onClipboardBlocked: (kind) => {
+      showToast(kind === 'cut' ? 'Cutting is disabled on writing fields.' : 'Copying is disabled on writing fields.', 'error');
+    },
+    onAutoSubmit: () => {
+      showToast('Warning limit or countdown exceeded. Saving & submitting...', 'error', 5000);
+      const submitBtn = document.querySelector('#project-stage button[data-action="submit"], #btn-passion-submit, #btn-cl-submit, #btn-cv-submit');
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.click();
+      } else if (typeof persistStep === 'function') {
+        persistStep(activeStep, 'draft', true);
       }
-    }, 600);
+    },
   });
-
-  window.addEventListener('focus', () => {
-    if (_acBlurTimer) {
-      clearTimeout(_acBlurTimer);
-      _acBlurTimer = null;
-    }
-  });
-
-  window.addEventListener('resize', checkProjectScreenCovered);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', checkProjectScreenCovered);
-  }
 }
 
 async function init() {

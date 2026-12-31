@@ -57,7 +57,7 @@ Shortcuts: `/check-ui` (`npm.cmd run check:ui`) · `/verify` (`npm.cmd run test:
 All element heights (`height`, `min-height`, `max-height`) and spacing (`padding`, `gap`, `margin`) `>= 10px` MUST be multiples of `10` (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Forbidden: `32px`, `36px`, `44px`, `54px`, etc. Spec: [`.agents/rules/ui-invariants.md` §1.2.1](file:///.agents/rules/ui-invariants.md#121-mandatory-round-ten-element-height--spacing-invariant-10px-multiples-ssot).
 
 ### 0.2.6 Admin-Only Internal Code Visibility
-Internal codes (`shell_code`, `CAMP-1VOCAB`, tutor codes, room codes `R-101`/`HAL-0A`, NIS) appear **ONLY** in Admin Workstation (`room.html`). Tutor Desk (`cec-desk.html`, `top-desk.html`) and Student Portal (`cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `project.html`, `result.html`) show human-readable names only.
+Internal codes (`shell_code`, `CAMP-1VOCAB`, tutor codes, room codes `R-101`/`HAL-0A`, NIS) appear **ONLY** in Admin Workstation (`room.html`). Tutor Desk (`cec-desk.html`, `top-desk.html`) and Student Portal (`cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `speaking_project.html`, `result.html`) show human-readable names only.
 
 ### 0.2.7 Row-Numbering Column (`#` / `NO`)
 Required on ranking/leaderboard tables; optional where helpful without crowding; avoid on ultra-dense Admin matrices.
@@ -113,7 +113,7 @@ Non-numeric Admin cells wrap to max 2 lines (1–2 words/line ideal). Exempt (1 
 - **2.27 Canonical Statuses**: Student `ACTIVE`/`HOLD`/`ALUMNI`/`INACTIVE`; Class & Batch `ACTIVE`/`INACTIVE`; Test `PUBLISHED`/`DRAFT`; Type `TASK`/`EXAM`.
 - **2.28 Dual-Viewport Lock**: Student mobile-locked (`max-width: 430px`); Admin/Tutor desktop-locked `100vh` with zero outer page scroll (`ui-invariants.md §1.0–§1.1`).
 - **2.29 Room-Exclusive Print Protocol**: Zero print controls on `result.html`; official prints live in Room only.
-- **2.30–2.31 Table Typography & Zero Capsule/Glow**: `--fw-body: 600`, `--fw-strong: 700`, `--fw-title: 800`, zero sub-12px, zero italic; zero capsules/pills/glow in table cells (`ui-invariants.md §4.9`).
+- **2.30–2.31 Table Typography & Zero Capsule/Glow**: `--fw-body: 500`, `--fw-strong: 600`, `--fw-title: 800`, zero sub-12px, zero italic; zero capsules/pills/glow in table cells (`ui-invariants.md §4.9`).
 - **2.32 Standardized `40px` Bottom Banner**: `#bottom-app-banner` locked `40px`, solid `#000000`, centered `topscore` `#EEEEEE`.
 - **2.33 Single-Font Architecture**: 100% **`Inter`**; zero `Outfit`.
 - **2.34 Two-Tier Themed Headers**: Dark solid `30px + 30px = 60px` headers with colored category text. **Aturan Keselarasan Warna Super Header dan Sub Header (100% Exact Group Color Match Invariant)**: super-header and all sub-headers in a group share identical font color (`ui-invariants.md §4.11`).
@@ -140,7 +140,7 @@ Non-numeric Admin cells wrap to max 2 lines (1–2 words/line ideal). Exempt (1 
 | **UI, Spatial, Typography & Tables** | [`.agents/rules/ui-invariants.md`](file:///.agents/rules/ui-invariants.md) |
 | **Admin Table & Matrix Guardrails** | [`.agents/rules/table-matrix-guards.md`](file:///.agents/rules/table-matrix-guards.md) |
 | **Mobile Claymorphism & Popups** | [`.agents/rules/mobile-clay-ssot.md`](file:///.agents/rules/mobile-clay-ssot.md) |
-| **Project Workspace (`project.html`)** | [`.agents/rules/project-workspace-ssot.md`](file:///.agents/rules/project-workspace-ssot.md) |
+| **Project Workspace (`speaking_project.html`)** | [`.agents/rules/project-workspace-ssot.md`](file:///.agents/rules/project-workspace-ssot.md) |
 | **Vocabulary Vault Curation** | [`.agents/rules/vocab-vault-ssot.md`](file:///.agents/rules/vocab-vault-ssot.md) |
 | **Student Lifecycle & Alumni** | [`.agents/rules/student-lifecycle-ssot.md`](file:///.agents/rules/student-lifecycle-ssot.md) |
 | **Agent Workflow & CLI** | [`.agents/rules/agent-workflow.md`](file:///.agents/rules/agent-workflow.md) |

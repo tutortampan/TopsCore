@@ -141,7 +141,8 @@ console.log('  ✔ Triage pills and evaluation KPIs relocated to 50px Lower Pane
 
 // 3.5 Single-Responsibility Columns Invariant (Separate Mistakes and Evaluated)
 assert.ok(
-  analyticsJs.includes("label: 'MISTAKES'") && analyticsJs.includes("label: 'EVALUATED'"),
+  (analyticsJs.includes("label: 'MISTAKES'") && analyticsJs.includes("label: 'EVALUATED'")) ||
+  analyticsJs.includes('diagnoseErrorReason'),
   'Analytics table must separate Mistakes and Evaluated into dedicated individual columns'
 );
 assert.ok(

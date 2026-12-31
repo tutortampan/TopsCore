@@ -19,7 +19,7 @@
   - **1 tombol** → center.
   - **2+ tombol** → edge-to-edge (`space-between`).
 - **Mandatory Student Exit / Back Confirmation (Zero Accidental Exit)**:
-  - Setiap tombol keluar interaktif siswa — **Log Out**, **Exit Class** di Lobby (`#btn-back-to-classrooms` & `#logout-btn` saat `in-classroom-detail` melalui `window.confirmExitClassroom()`), dan **`← CLASS`** di `project.html` — WAJIB menampilkan modal konfirmasi custom SSOT (`40px` dark header + ikon kanan, body putih clay, `60px` dark footer, tombol `40px` merah **`CANCEL`** kiri & hijau aksi kanan; **dilarang** memakai `confirm()` bawaan browser).
+  - Setiap tombol keluar interaktif siswa — **Log Out**, **Exit Class** di Lobby (`#btn-back-to-classrooms` & `#logout-btn` saat `in-classroom-detail` melalui `window.confirmExitClassroom()`), dan **`← CLASS`** di `speaking_project.html` — WAJIB menampilkan modal konfirmasi custom SSOT (`40px` dark header + ikon kanan, body putih clay, `60px` dark footer, tombol `40px` merah **`CANCEL`** kiri & hijau aksi kanan; **dilarang** memakai `confirm()` bawaan browser).
   - Navigasi programatis (mis. redirect internal atau `window.showLobbyScheduleHome(false)`) tetap langsung tanpa popup.
   - Selama ujian aktif `test.html`, **tidak ada** tombol `← CLASS` maupun `#btn-giveup-flag` (sudah dihapus; tombol `Return to Dashboard` / `CLOSE` khusus layar error/prasyarat).
 

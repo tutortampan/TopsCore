@@ -61,10 +61,9 @@ description: Guardrails for TopsCore admin datagrids (colgroup with fixed layout
     - Non-numeric text cells wrap to **at most 2 lines**, ideally **1–2 words per line** (never shrinking narrower than the widest 2-word balanced line split so text never stacks to 3+ lines or clips).
     - **Exempt (stay single-line)**: `NAME`/`STUDENT NAME`, numeric/date/security columns (`DOB`, `NIS`, `PIN`, `AGE`, `BTC`/`BATCH`, `STEP`/`LVL`, `M/F`, `STATUS`, `PTS`, `SCR`, `AVG`, `GRD`), and any cell text containing digits (`/\d/`). When horizontal space allows, keep `PROVINCE` (`West Nusa Tenggara`) on 1 clean line without truncation.
 
-16. **Zero-Conflict Rule Update Markers (`/learn` Cross-Check Protocol)**:
-    Before adding or updating any rule/skill, always cross-check existing rules (`AGENTS.md`, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`) for contradictions and explicitly record what older clause is superseded:
-    - *Supersedes `AGENTS.md` §2.7.1 (`W1..W7` label phrasing)*: Vocabulary topic headers use numeric **`1..N`** (not `W1..W7`), display **Grade symbols (`★, A–E`)** sorted DESC left-to-right, and open directly inside each `THEME` tab with no nested topic tabs.
-    - *Supersedes `AGENTS.md` §2.9 legacy `RATE` phrasing*: Use **`SCR`** (per `AGENTS.md` §0.2.4), never `RATE`, for exam percentage headers.
+16. **Zero-Conflict Rule Update Markers (see `agent-workflow.md` §15)**:
+    - *Supersedes `business-rules-ssot.md` §2.7.1 (`W1..W7` label phrasing)*: Vocabulary topic headers use numeric **`1..N`** (not `W1..W7`), display **Grade symbols (`★, A–E`)** sorted DESC left-to-right, and open directly inside each `THEME` tab with no nested topic tabs.
+    - *Supersedes `business-rules-ssot.md` §2.9 legacy `RATE` phrasing*: Use **`SCR`** (per `AGENTS.md` §0.2.4), never `RATE`, for exam percentage headers.
     - *Supersedes older `auto-sync-all/SKILL.md` (formerly `sheets-attendance-sync/SKILL.md`) §5.4 backup note*: `supabase/clean_migration_bundle` now covers all **18 authoritative tables** (incl. `student_academic_assessments`, `class_sessions`, `session_attendance`, `student_final_examinations`, `tutor_profiles`).
 
 17. **Admin Table CSS Cascade Traps (Buttons, Themed Headers, `sup`, Edit-Mode Dividers & `max-height`)**:

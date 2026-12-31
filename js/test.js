@@ -14,6 +14,7 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261230_v726';
 import { getSvgIcon } from './svg-icons.js?v=20261230_v726';
 import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261230_v726';
+import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261230_v726';
 
     // Arm wake lock immediately and re-acquire on first interaction/focus
     bindWakeLockGestures();
@@ -1506,6 +1507,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               const s = stuRes[0];
               if (nameEl) nameEl.innerHTML = renderSmartStudentName(s.name || session.student_name || 'Student', { nickname: s.nickname || session.nickname || '' });
               if (s.photo_url && avatarEl) {
+                avatarEl.setAttribute('referrerpolicy', 'no-referrer');
                 avatarEl.src = s.photo_url;
                 avatarEl.onerror = () => {
                   avatarEl.src = generateAvatarDataUri(session.student_name || 'S', s.gender);
@@ -2718,26 +2720,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const vk = document.getElementById('virtual-keyboard-container');
       if (!vk) return;
       if (isSymbolMode) {
-        vk.innerHTML = `
-          <div class="vk-row vk-row-1">
-            <button class="vk-key" data-key="1">1</button><button class="vk-key" data-key="2">2</button><button class="vk-key" data-key="3">3</button><button class="vk-key" data-key="4">4</button><button class="vk-key" data-key="5">5</button><button class="vk-key" data-key="6">6</button><button class="vk-key" data-key="7">7</button><button class="vk-key" data-key="8">8</button><button class="vk-key" data-key="9">9</button><button class="vk-key" data-key="0">0</button>
-          </div>
-          <div class="vk-row vk-row-2">
-            <button class="vk-key" data-key="@">@</button><button class="vk-key" data-key="#">#</button><button class="vk-key" data-key="$">$</button><button class="vk-key" data-key="%">%</button><button class="vk-key" data-key="&">&</button><button class="vk-key" data-key="-">-</button><button class="vk-key" data-key="+">+</button><button class="vk-key" data-key="(">(</button><button class="vk-key" data-key=")">)</button>
-          </div>
-          <div class="vk-row vk-row-3">
-            <button class="vk-key special vk-shift" data-key="Shift" title="Shift">⇧</button>
-            <button class="vk-key" data-key="*">*</button><button class="vk-key" data-key="&quot;">"</button><button class="vk-key" data-key="'">'</button><button class="vk-key" data-key=":">:</button><button class="vk-key" data-key=";">;</button><button class="vk-key" data-key="!">!</button><button class="vk-key" data-key="?">?</button>
-            <button class="vk-key special vk-backspace" data-key="Backspace" title="Backspace">⌫</button>
-          </div>
-          <div class="vk-row vk-row-4">
-            <button class="vk-key special vk-mode" data-key="ABC">ABC</button>
-            <button class="vk-key vk-comma" data-key=",">,</button>
-            <button class="vk-key space" data-key=" ">Space</button>
-            <button class="vk-key vk-dot" data-key=".">.</button>
-            <button class="vk-key special vk-enter" data-key="Enter">↵</button>
-          </div>
-        `;
+        vk.innerHTML = buildVirtualKeyboardRowsHtml(true, false);
       } else {
         const letters = isShifted
           ? ['Q','W','E','R','T','Y','U','I','O','P','A','S','D','F','G','H','J','K','L','Z','X','C','V','B','N','M']
@@ -2755,26 +2738,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           return;
         }
 
-        vk.innerHTML = `
-          <div class="vk-row vk-row-1">
-            <button class="vk-key" data-key="${letters[0]}">${letters[0]}</button><button class="vk-key" data-key="${letters[1]}">${letters[1]}</button><button class="vk-key" data-key="${letters[2]}">${letters[2]}</button><button class="vk-key" data-key="${letters[3]}">${letters[3]}</button><button class="vk-key" data-key="${letters[4]}">${letters[4]}</button><button class="vk-key" data-key="${letters[5]}">${letters[5]}</button><button class="vk-key" data-key="${letters[6]}">${letters[6]}</button><button class="vk-key" data-key="${letters[7]}">${letters[7]}</button><button class="vk-key" data-key="${letters[8]}">${letters[8]}</button><button class="vk-key" data-key="${letters[9]}">${letters[9]}</button>
-          </div>
-          <div class="vk-row vk-row-2">
-            <button class="vk-key" data-key="${letters[10]}">${letters[10]}</button><button class="vk-key" data-key="${letters[11]}">${letters[11]}</button><button class="vk-key" data-key="${letters[12]}">${letters[12]}</button><button class="vk-key" data-key="${letters[13]}">${letters[13]}</button><button class="vk-key" data-key="${letters[14]}">${letters[14]}</button><button class="vk-key" data-key="${letters[15]}">${letters[15]}</button><button class="vk-key" data-key="${letters[16]}">${letters[16]}</button><button class="vk-key" data-key="${letters[17]}">${letters[17]}</button><button class="vk-key" data-key="${letters[18]}">${letters[18]}</button>
-          </div>
-          <div class="vk-row vk-row-3">
-            <button class="vk-key special vk-shift ${isShifted ? 'active' : ''}" data-key="Shift" title="Shift">⇧</button>
-            <button class="vk-key" data-key="${letters[19]}">${letters[19]}</button><button class="vk-key" data-key="${letters[20]}">${letters[20]}</button><button class="vk-key" data-key="${letters[21]}">${letters[21]}</button><button class="vk-key" data-key="${letters[22]}">${letters[22]}</button><button class="vk-key" data-key="${letters[23]}">${letters[23]}</button><button class="vk-key" data-key="${letters[24]}">${letters[24]}</button><button class="vk-key" data-key="${letters[25]}">${letters[25]}</button>
-            <button class="vk-key special vk-backspace" data-key="Backspace" title="Backspace">⌫</button>
-          </div>
-          <div class="vk-row vk-row-4">
-            <button class="vk-key special vk-mode" data-key="?123">?123</button>
-            <button class="vk-key vk-comma" data-key=",">,</button>
-            <button class="vk-key space" data-key=" ">Space</button>
-            <button class="vk-key vk-dot" data-key=".">.</button>
-            <button class="vk-key special vk-enter" data-key="Enter">↵</button>
-          </div>
-        `;
+        vk.innerHTML = buildVirtualKeyboardRowsHtml(false, isShifted);
       }
     }
 

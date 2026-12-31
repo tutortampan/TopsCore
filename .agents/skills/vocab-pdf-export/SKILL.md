@@ -44,3 +44,5 @@ logo, and font invariants.
      - Zero text clipping, overflow, or unintended blank pages
 4. **Confirm workspace hygiene**:
    - Run `git status --short` to ensure no unintended repo or `docs/*.pdf` changes.
+5. **In-editor review (on request)**:
+   - If the user cannot view binary `.pdf` contents in the editor, generate a matching Markdown table preview artifact in the conversation artifact directory (never inside the repo unless asked).

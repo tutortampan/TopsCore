@@ -63,7 +63,7 @@
 ## 3. Key Files Map
 
 - **Governance**: `AGENTS.md`, `.antigravityrules`, `.agents/rules/ui-invariants.md`, `.agents/rules/agent-workflow.md`, `.agents/rules/dynamic-grading-ssot.md`, `.agents/rules/table-matrix-guards.md`, `.agents/rules/mobile-clay-ssot.md`
-- **Frontend App**: `room.html` (Admin), `cec-gate.html`, `top-gate.html`, `cec-desk.html`, `top-desk.html`, `lobby.html`, `test.html`, `project.html`, `result.html`
+- **Frontend App**: `room.html` (Admin), `cec-gate.html`, `top-gate.html`, `cec-desk.html`, `top-desk.html`, `lobby.html`, `test.html`, `speaking_project.html`, `result.html`
 - **Core Engine JS**: `js/api.js`, `js/grading.js`, `js/test.js`, `js/project.js`, `js/dashboard.js`, `js/tutor.js`, `js/admin/app.js`, `js/admin/datagrid.js`, `js/admin/drive-sheets.js`
 - **Drive & Sheets Sync Registry (`D — Data`)**: `site_settings.camp_batch_sheet_links` (CEC + TOP batch sheets), `site_settings.drive_operational_registry` (English Area, Operations, Docs, Master Data), `supabase/functions/sync-sheets` (server-side `Deno.env` secrets only — zero legacy client secrets in `site_settings`).
 - **Backup & Post-Sync Protocol**: `scripts/export_clean_migration_bundle.mjs` (18 authoritative tables incl. `SAA`, `SFE`, `class_sessions`, `session_attendance`, `tutor_profiles`); `.agents/skills/auto-sync-all/SKILL.md` §5.
