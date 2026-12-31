@@ -3546,19 +3546,19 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .component-selector-modal-header {
   position: relative !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
-  padding: 0 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
-  border-bottom: 1.5px solid var(--clr-border-subtle) !important;
-  border-left: 4px solid var(--clr-accent, var(--quad-c)) !important;
-  background: var(--clr-surface-3) !important;
+  justify-content: center !important;
+  text-align: center !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-left: none !important;
+  background: var(--hdr-dark) !important;
   width: 100% !important;
 }
 
@@ -3568,10 +3568,11 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  color: var(--clr-text-1) !important;
+  color: #ffffff !important;
   margin: 0 !important;
   line-height: 1.2 !important;
-  text-align: left !important;
+  text-align: center !important;
+  width: 100% !important;
 }
 
 .component-selector-modal-body {
@@ -3641,6 +3642,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   color: var(--quad-c) !important;
 }
 
+.component-card-icon,
+.component-card-title,
+.component-card-status {
+  color: var(--grade-a) !important;
+}
+
 .component-card-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
@@ -3648,7 +3655,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
   line-height: 1 !important;
-  color: var(--quad-c) !important;
+  color: var(--grade-a) !important;
 }
 
 /* Thin Divider Line between Title and Pips (Tactical Blue) */
@@ -3660,12 +3667,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   flex-shrink: 0 !important;
 }
 
-/* 7 Square Pips / Boxes Row */
+/* 7 True Square Pips / Boxes Row (30x30px, 10px gap) */
 .component-card-pips {
   display: flex;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
+  gap: 10px !important;
   width: 100% !important;
   height: 30px !important;
   flex-shrink: 0 !important;
@@ -3676,8 +3683,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .pip-box {
-  width: 32px !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
   height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   aspect-ratio: 1 / 1 !important;
   border-radius: 10px !important;
   box-sizing: border-box !important;
@@ -3688,68 +3700,33 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
   font-variant-numeric: tabular-nums !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #64748b !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* Official TopsCore Rainbow Spectrum (Merah s/d Ungu: 7 Registered System Tokens) */
-.pip-box[data-pip="1"].active {
-  background: var(--grade-e, #ef4444) !important;
-  border-color: var(--grade-e, #ef4444) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
-.pip-box[data-pip="2"].active {
-  background: var(--grade-d, #f47c2d) !important;
-  border-color: var(--grade-d, #f47c2d) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
-.pip-box[data-pip="3"].active {
-  background: var(--grade-c, #facc15) !important;
-  border-color: var(--grade-c, #facc15) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
-.pip-box[data-pip="4"].active {
-  background: var(--grade-a, #22c55e) !important;
-  border-color: var(--grade-a, #22c55e) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
-.pip-box[data-pip="5"].active {
-  background: var(--primary-tactical, var(--quad-c)) !important;
-  border-color: var(--primary-tactical, var(--quad-c)) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
-.pip-box[data-pip="6"].active {
-  background: var(--clr-accent-1, var(--quad-c)) !important;
-  border-color: var(--clr-accent-1, var(--quad-c)) !important;
-  color: #ffffff !important;
-  font-weight: var(--fw-title) !important;
-  box-shadow: none !important;
-}
-
+/* Completed Repetition Boxes — Colored strictly by Earned Grade */
+.pip-box.active,
+.pip-box[data-pip="1"].active,
+.pip-box[data-pip="2"].active,
+.pip-box[data-pip="3"].active,
+.pip-box[data-pip="4"].active,
+.pip-box[data-pip="5"].active,
+.pip-box[data-pip="6"].active,
 .pip-box[data-pip="7"].active {
-  background: var(--quad-d, var(--quad-c)) !important;
-  border-color: var(--quad-d, var(--quad-c)) !important;
+  background: var(--grade-a) !important;
+  border-color: var(--grade-a) !important;
   color: #ffffff !important;
   font-weight: var(--fw-title) !important;
   box-shadow: none !important;
 }
+.pip-box.is-grade-star { background: var(--grade-star) !important; border-color: var(--grade-star) !important; color: #ffffff !important; }
+.pip-box.is-grade-a    { background: var(--grade-a) !important;    border-color: var(--grade-a) !important;    color: #ffffff !important; }
+.pip-box.is-grade-b    { background: var(--grade-b) !important;    border-color: var(--grade-b) !important;    color: #ffffff !important; }
+.pip-box.is-grade-c    { background: var(--grade-c) !important;    border-color: var(--grade-c) !important;    color: #ffffff !important; }
+.pip-box.is-grade-d    { background: var(--grade-d) !important;    border-color: var(--grade-d) !important;    color: #ffffff !important; }
+.pip-box.is-grade-e    { background: var(--grade-e) !important;    border-color: var(--grade-e) !important;    color: #ffffff !important; }
 
 /* Dedicated 60px Modal Footer Invariant */
 .component-selector-modal-footer {
@@ -3776,8 +3753,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
   border-radius: 10px !important;
-  background: var(--primary-tactical, var(--quad-c)) !important;
-  border: 1px solid var(--quad-c) !important;
+  background: var(--grade-a) !important;
+  border: 1px solid var(--grade-a) !important;
   color: #ffffff !important;
   font-weight: var(--fw-title) !important;
   cursor: pointer !important;
@@ -3785,7 +3762,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  box-shadow: 0 4px 14px rgba(3, 105, 161, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
 }
 
 .component-selector-modal-footer .component-selector-btn-confirm:hover {
@@ -13475,16 +13452,28 @@ html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedul
   transform: scale(0.985) !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected {
-  border-color: var(--hdr-dark, #011724) !important;
-  border-left: 4px solid var(--hdr-dark, #011724) !important;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.85) !important;
+  background: var(--card-grade-bg, var(--grade-a)) !important;
+  background-image: none !important;
+  border-color: var(--card-grade-bg, var(--grade-a)) !important;
+  border-left: 4px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-class,
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-time-start,
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-time-end,
+html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-countdown-val,
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-room-text {
-  color: #141414 !important;
+  color: #ffffff !important;
   font-weight: var(--fw-title, 800) !important;
+}
+html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-grade-chip {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-non-cbt {
+  opacity: 0.72 !important;
+  cursor: not-allowed !important;
 }
 html[data-theme="light"] body.dashboard-page #btn-lobby-enter-classroom {
   flex: 0 0 40px !important;

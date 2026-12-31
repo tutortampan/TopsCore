@@ -1676,7 +1676,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               if (tParts.length > 1) {
                 const tLine1 = tParts[0].trim();
                 const tLine2 = tParts.slice(1).join(' - ').trim();
-                modalTitleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:#cccccc;line-height:1.2;">${escHtml(tLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--quad-c);line-height:1.2;margin-top:2px;">${escHtml(tLine2)}</span>`;
+                modalTitleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:#ffffff;line-height:1.2;">${escHtml(tLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:#cbd5e1;line-height:1.2;margin-top:2px;">${escHtml(tLine2)}</span>`;
               } else {
                 modalTitleEl.textContent = rawTTitle;
               }
@@ -1743,7 +1743,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             try {
               const sb = await getSupabase();
               const { data: pastAtts } = await sb.from('attempts')
-                .select('id, score, correct_count, total_questions, percentage, effective_score, status, is_forgiven')
+                .select('id, score, correct_count, total_questions, percentage, effective_score, status, is_forgiven, forgiven_reason')
                 .eq('student_id', session.student_id)
                 .eq('test_id', testData.id)
                 .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded']);
@@ -1751,7 +1751,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               let pPasses = 0;
               let wBestPct = null;
               let pBestPct = null;
-              const minReq = Number(testData.minimum_required_score || testData.payload?.min_score || 60);
+              const minReq = Number(testData.minimum_required_score || testData.payload?.min_score || 70);
               (pastAtts || []).forEach(pa => {
                 const pct = parseFloat(pa.effective_score ?? pa.percentage ?? 0);
                 const isPass = pa.is_forgiven || pct >= minReq;
@@ -3478,27 +3478,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
           renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
         } else {
-          if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
-            // 3. Multiple Choice Options Container (Dynamic shrink-to-fit height + strict 10px gap)
-            answerArea = document.createElement('div');
-            answerArea.id = 'answer-container-mc';
-            answerArea.className = 'w-full flex flex-col';
-            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08); backdrop-filter: none;';
-            main.appendChild(answerArea);
-
-            renderMC(answerArea, row, savedAnswer, snap);
-          } else {
-            // 3. Phrase Chips Container (Flex 6: Full chips area)
-            answerArea = document.createElement('div');
-            answerArea.id = 'answer-container-chips';
-            answerArea.className = 'w-full flex flex-col';
-            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08); backdrop-filter: none;';
-            main.appendChild(answerArea);
-
-            renderPhraseChips(answerArea, row, savedAnswer, snap);
-          }
-
-          // Place Progress / Next bar below the options/chips
+          // Selection / MC / Chips: Progress / Next bar directly below Question Box (ABOVE options)
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
             parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
@@ -3507,13 +3487,37 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           if (fixedBottomArea) {
             fixedBottomArea.style.setProperty('display', 'none', 'important');
           }
+
+          if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
+            // 3. Multiple Choice Options Container (Dynamic 40px–200px option fill + strict 10px gap)
+            answerArea = document.createElement('div');
+            answerArea.id = 'answer-container-mc';
+            answerArea.className = 'w-full flex flex-col';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:40px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:0; background:transparent; border:none; border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:none;';
+            main.appendChild(answerArea);
+
+            renderMC(answerArea, row, savedAnswer, snap);
+          } else {
+            // 3. Phrase Chips Container (Flex 6: Full chips area)
+            answerArea = document.createElement('div');
+            answerArea.id = 'answer-container-chips';
+            answerArea.className = 'w-full flex flex-col';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:40px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:0; background:transparent; border:none; border-radius:10px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:none;';
+            main.appendChild(answerArea);
+
+            renderPhraseChips(answerArea, row, savedAnswer, snap);
+          }
         }
         }
       }
 
-      // Place Progress / Next bar directly BELOW the answer area (above controls)
+      // Keep fixedBottomArea parked in sync if present
       if (fixedBottomArea && answerArea && answerArea.parentElement === main && answerType !== 'monologue') {
-        main.insertBefore(fixedBottomArea, answerArea.nextSibling);
+        if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition' || answerType === 'phrase_chips' || answerType === 'chips') {
+          main.insertBefore(fixedBottomArea, answerArea);
+        } else {
+          main.insertBefore(fixedBottomArea, answerArea.nextSibling);
+        }
       }
 
       const bottomBar = document.querySelector('.bottom-nav-bar');
@@ -4068,7 +4072,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       const ta = document.createElement('textarea');
       ta.className = 'written-input';
-      ta.style.cssText = 'width:100%; height:100%; min-height:0; background:transparent; border:none; color:#000000 !important; font-size:20px; font-weight:var(--fw-strong); text-align:center; resize:none; outline:none; font-family:\'Inter\',sans-serif; padding:4px 0; margin:auto; line-height:1.25; display:flex; align-items:center; justify-content:center; box-sizing:border-box; text-shadow:none !important;';
+      ta.style.cssText = 'width:100%; height:auto; max-height:100%; min-height:0; background:transparent; border:none; color:#000000 !important; font-size:20px; font-weight:var(--fw-strong); text-align:center; resize:none; outline:none; font-family:\'Inter\',sans-serif; padding:0; margin:0; line-height:1.3; display:block; box-sizing:border-box; text-shadow:none !important;';
       ta.id = `written-${row.id}`;
       ta.placeholder = 'Type here...';
       ta.value = savedAnswer || '';
@@ -5624,25 +5628,40 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const overlay = document.createElement('div');
       overlay.id = 'submit-analysis-overlay';
       overlay.className = 'submit-analysis-overlay';
-      const rowsHtml = items.map((lbl, i) => `
-        <li class="submit-analysis-row" data-step-idx="${i}">
-          <span class="submit-analysis-row-label">${escapeHtml(lbl)}</span>
-          <span class="submit-analysis-row-badge">•</span>
-        </li>
-      `).join('');
-      overlay.innerHTML = `
-        <div class="submit-analysis-card">
-          <div class="submit-analysis-hdr">
-            <span>ANALYZING YOUR ANSWERS</span>
-            <span class="submit-analysis-pct" id="submit-analysis-pct">1%</span>
+      const isVocabMode = typeof isVocabularyTest === 'function' && isVocabularyTest(testData);
+
+      if (isVocabMode) {
+        overlay.innerHTML = `
+          <div class="submit-analysis-card is-vocab-game">
+            <div class="vocab-game-loading-title">SUBMITTING</div>
+            <div class="vocab-game-loading-track">
+              <div class="vocab-game-loading-fill" id="submit-analysis-fill"></div>
+            </div>
+            <div class="vocab-game-loading-pct" id="submit-analysis-pct">1%</div>
+            <span id="submit-analysis-status" style="display:none;"></span>
           </div>
-          <div class="submit-analysis-track">
-            <div class="submit-analysis-fill" id="submit-analysis-fill"></div>
+        `;
+      } else {
+        const rowsHtml = items.map((lbl, i) => `
+          <li class="submit-analysis-row" data-step-idx="${i}">
+            <span class="submit-analysis-row-label">${escapeHtml(lbl)}</span>
+            <span class="submit-analysis-row-badge">•</span>
+          </li>
+        `).join('');
+        overlay.innerHTML = `
+          <div class="submit-analysis-card">
+            <div class="submit-analysis-hdr">
+              <span>ANALYZING YOUR ANSWERS</span>
+              <span class="submit-analysis-pct" id="submit-analysis-pct">1%</span>
+            </div>
+            <div class="submit-analysis-track">
+              <div class="submit-analysis-fill" id="submit-analysis-fill"></div>
+            </div>
+            <div class="submit-analysis-status" id="submit-analysis-status">${isAuto ? 'Time is up — finalizing answers...' : 'Finalizing your spoken answers...'}</div>
+            <ul class="submit-analysis-list${items.length > 12 ? ' is-two-col' : ''}">${rowsHtml}</ul>
           </div>
-          <div class="submit-analysis-status" id="submit-analysis-status">${isAuto ? 'Time is up — finalizing answers...' : 'Finalizing your spoken answers...'}</div>
-          <ul class="submit-analysis-list${items.length > 12 ? ' is-two-col' : ''}">${rowsHtml}</ul>
-        </div>
-      `;
+        `;
+      }
       document.body.appendChild(overlay);
 
       let curPct = 1;

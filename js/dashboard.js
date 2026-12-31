@@ -2333,6 +2333,8 @@ subscribeSsotSync((evt) => {
       const isRemedialByTest = {};
       const wordsPassCountByTest = {};
       const phrasesPassCountByTest = {};
+      const wordsGradesByTest = {};
+      const phrasesGradesByTest = {};
       const wordsBestByTest = {};
       const phrasesBestByTest = {};
       const manualRepsWByTest = {};
@@ -3769,9 +3771,10 @@ subscribeSsotSync((evt) => {
           if (mParts.length > 1) {
             const mLine1 = mParts[0].trim();
             const mLine2 = mParts.slice(1).join(' - ').trim();
-            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, var(--quad-c));line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
+            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:#ffffff;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:#cbd5e1;line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
           } else {
             titleEl.textContent = rawMTitle;
+            titleEl.style.color = '#ffffff';
           }
         }
         if (subtitleEl) subtitleEl.textContent = data.subtitle || 'Choose which part you want to work on:';
@@ -3792,25 +3795,29 @@ subscribeSsotSync((evt) => {
 
         const confirmBtn = document.getElementById('btn-confirm-component-selection');
 
-        function renderComponentPips(containerId, count, targetReps = 7) {
+        function renderComponentPips(containerId, count, targetReps = 7, gradesList = []) {
           const container = document.getElementById(containerId);
           if (!container) return;
           const safeTarget = Math.max(1, parseInt(targetReps, 10) || 7);
           let html = '';
           for (let i = 1; i <= safeTarget; i++) {
-            const isPassed = i <= count;
-            html += `<div class="pip-box ${isPassed ? 'active' : ''}" data-pip="${i}">${isPassed ? '✓' : i}</div>`;
+            const gRaw = Array.isArray(gradesList) && gradesList[i - 1] ? String(gradesList[i - 1]).trim().toUpperCase() : '';
+            const gKey = (gRaw === '★' || gRaw === 'S') ? 'star' : (['A', 'B', 'C', 'D', 'E'].includes(gRaw) ? gRaw.toLowerCase() : '');
+            const isDone = Boolean(gKey) || i <= count;
+            const cls = gKey ? `pip-box active is-grade-${gKey}` : `pip-box ${isDone ? 'active' : ''}`;
+            const label = gRaw || (isDone ? '✓' : i);
+            html += `<div class="${cls}" data-pip="${i}">${label}</div>`;
           }
           container.innerHTML = html;
-        container.querySelectorAll('.leaderboard-avatar-mini').forEach(hydrateAvatarFaceFocus);
+          container.querySelectorAll('.leaderboard-avatar-mini').forEach(hydrateAvatarFaceFocus);
         }
 
-        const compTargetReps = (Number(data.targetReps) >= 14) ? Math.round(Number(data.targetReps) / 2) : (Number(data.targetReps) || 3);
+        const compTargetReps = (Number(data.targetReps) >= 14) ? Math.round(Number(data.targetReps) / 2) : (Number(data.targetReps) || 7);
         const wordsTargetReps = (data.wordsTarget != null && !isNaN(Number(data.wordsTarget))) ? Math.max(0, Number(data.wordsTarget)) : compTargetReps;
         const phrasesTargetReps = (data.phrasesTarget != null && !isNaN(Number(data.phrasesTarget))) ? Math.max(0, Number(data.phrasesTarget)) : compTargetReps;
 
-        if (wordsIconEl) wordsIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--quad-c)');
-        if (phrasesIconEl) phrasesIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--quad-c)');
+        if (wordsIconEl) wordsIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--grade-a)');
+        if (phrasesIconEl) phrasesIconEl.innerHTML = getSvgIcon('book-open', 18, 'var(--grade-a)');
 
         const hasPhrasesOption = Boolean(data.phrasesTestId) && (Boolean(data.isExam) || phrasesTargetReps > 0);
         const effectivePhrasesTestId = hasPhrasesOption ? data.phrasesTestId : null;
@@ -3896,7 +3903,7 @@ subscribeSsotSync((evt) => {
             if (wordsPips) wordsPips.classList.remove('hidden');
             if (wordsExamView) wordsExamView.classList.add('hidden');
             const wordsPasses = Number(data.wordsPasses || 0);
-            renderComponentPips('component-words-pips', Math.min(wordsTargetReps, wordsPasses), wordsTargetReps);
+            renderComponentPips('component-words-pips', Math.min(wordsTargetReps, wordsPasses), wordsTargetReps, data.wordsGrades || []);
             if (wordsStatus) wordsStatus.textContent = `${Math.min(wordsTargetReps, wordsPasses)}/${wordsTargetReps}`;
           }
           wordsCard.onclick = () => {
@@ -3930,7 +3937,7 @@ subscribeSsotSync((evt) => {
             if (phrasesPips) phrasesPips.classList.remove('hidden');
             if (phrasesExamView) phrasesExamView.classList.add('hidden');
             const phrasesPasses = Number(data.phrasesPasses || 0);
-            renderComponentPips('component-phrases-pips', Math.min(phrasesTargetReps, phrasesPasses), phrasesTargetReps);
+            renderComponentPips('component-phrases-pips', Math.min(phrasesTargetReps, phrasesPasses), phrasesTargetReps, data.phrasesGrades || []);
             if (phrasesStatus) phrasesStatus.textContent = `${Math.min(phrasesTargetReps, phrasesPasses)}/${phrasesTargetReps}`;
           }
           phrasesCard.onclick = () => {
@@ -4733,6 +4740,8 @@ subscribeSsotSync((evt) => {
       const passCountByTest = {};
       const wordsPassCountByTest = {};
       const phrasesPassCountByTest = {};
+      const wordsGradesByTest = {};
+      const phrasesGradesByTest = {};
       const wordsBestByTest = {};
       const phrasesBestByTest = {};
       const manualRepsWByTest = {};
@@ -4798,7 +4807,8 @@ subscribeSsotSync((evt) => {
 
         const tObj = (allClassTests || []).find(x => x.id === tid);
         const isUni = resolveTestCapabilities(tObj, activeClass).isUnified;
-        const isPassing = att.is_forgiven || effPct >= 50.0;
+        const tMin = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || Number(window._classTestSettings?.passThreshold) || 70;
+        const isPassing = att.is_forgiven || effPct >= tMin;
 
         if (isUni) {
           if (isExam(tObj)) {
@@ -4808,22 +4818,26 @@ subscribeSsotSync((evt) => {
               sectionHint: getAttemptSection(att)
             });
             if (wordsPct != null) {
-              const wGrade = typeof calculateGrade === 'function' ? calculateGrade(wordsPct) : grade;
+              const wGrade = typeof calculateGrade === 'function' ? calculateGrade(wordsPct, { passThreshold: tMin }) : grade;
               if (wordsBestByTest[tid] == null || wordsPct > (wordsBestByTest[tid]?.effPct ?? 0)) wordsBestByTest[tid] = { effPct: wordsPct, grade: wGrade };
-              if (att.is_forgiven || wordsPct >= 50.0) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
+              if (att.is_forgiven || wordsPct >= tMin) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
             }
             if (phrasesPct != null) {
-              const pGrade = typeof calculateGrade === 'function' ? calculateGrade(phrasesPct) : grade;
+              const pGrade = typeof calculateGrade === 'function' ? calculateGrade(phrasesPct, { passThreshold: tMin }) : grade;
               if (phrasesBestByTest[tid] == null || phrasesPct > (phrasesBestByTest[tid]?.effPct ?? 0)) phrasesBestByTest[tid] = { effPct: phrasesPct, grade: pGrade };
-              if (att.is_forgiven || phrasesPct >= 50.0) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
+              if (att.is_forgiven || phrasesPct >= tMin) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
             }
           } else {
             const sec = getAttemptSection(att);
             if (sec === 'phrases') {
               if (phrasesBestByTest[tid] == null || effPct > (phrasesBestByTest[tid]?.effPct ?? 0)) phrasesBestByTest[tid] = { effPct, grade };
+              if (!phrasesGradesByTest[tid]) phrasesGradesByTest[tid] = [];
+              phrasesGradesByTest[tid].push(typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: tMin }) : grade);
               if (isPassing) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
             } else {
               if (wordsBestByTest[tid] == null || effPct > (wordsBestByTest[tid]?.effPct ?? 0)) wordsBestByTest[tid] = { effPct, grade };
+              if (!wordsGradesByTest[tid]) wordsGradesByTest[tid] = [];
+              wordsGradesByTest[tid].push(typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: tMin }) : grade);
               if (isPassing) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
             }
           }
@@ -4985,7 +4999,9 @@ subscribeSsotSync((evt) => {
               phrasesTestId: tObj.id,
               wordsPasses: wordsPassCountByTest[tObj.id] || 0,
               phrasesPasses: phrasesPassCountByTest[tObj.id] || 0,
-              targetReps: Number(window._classTestSettings?.taskRepetitions) || resolveProgramVocabDefaults(activeClass?.code || '').taskRepetitions,
+              wordsGrades: wordsGradesByTest[tObj.id] || [],
+              phrasesGrades: phrasesGradesByTest[tObj.id] || [],
+              targetReps: Number(tObj.payload?.task_repetitions) || Number(window._classTestSettings?.taskRepetitions) || 7,
               wordsBest: wordsBestByTest[tObj.id] != null ? { percentage: wordsBestByTest[tObj.id].effPct } : (bObj != null ? { percentage: bObj.effPct } : null),
               phrasesBest: phrasesBestByTest[tObj.id] != null ? { percentage: phrasesBestByTest[tObj.id].effPct } : null
             }));
@@ -6440,7 +6456,7 @@ subscribeSsotSync((evt) => {
           return `
             <div class="lobby-schedule-row lobby-schedule-row--capsule ${isNow ? 'is-live-now' : 'is-not-now'} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'}${isSelected ? ' is-selected' : ''}"
                  data-idx="${i}" data-cid="${escHtml(r.id || '')}" data-cname="${escHtml(r.name)}"
-                 style="border-left: 4px solid ${accentBorder} !important;">
+                 style="border-left: 4px solid ${accentBorder} !important; --card-grade-bg: ${r.grade && r.grade !== '-' ? r.gradeBg : (r.gradeBg || '#94a3b8')};">
               <div class="ls-time-col">
                 ${timeColHtml}
               </div>

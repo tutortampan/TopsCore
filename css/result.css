@@ -3077,3 +3077,51 @@ html[data-theme="light"] body.result-page #try-again-btn:active,
 html[data-theme="light"] body.result-page .answers-modal-done-btn:active {
   transform: scale(0.975) !important;
 }
+
+/* ============================================================
+   DYNAMIC RESULT METRICS & STRICT 10PX BOTTOM ANCHOR LOCK
+   - Metrics card & rows stretch dynamically (min 10px, max 200px per row)
+   - Score/Predicate panel, NEXT TASK, and BACK TO CLASS anchored at 10px gaps
+   ============================================================ */
+html[data-theme="light"] body.result-page .result-page-shell,
+html[data-theme="light"] body.result-page .result-main-card,
+html[data-theme="light"] body.result-page .result-card-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding-bottom: 10px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.result-page #result-metrics-composite-card {
+  flex: 1 1 0% !important;
+  min-height: 10px !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] body.result-page #result-metrics-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  min-height: 10px !important;
+}
+html[data-theme="light"] body.result-page #result-metrics-bar .metric-stacked-row {
+  flex: 1 1 0% !important;
+  min-height: 10px !important;
+  max-height: 200px !important;
+}
+html[data-theme="light"] body.result-page #result-score-grade-card {
+  flex: 0 0 60px !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] body.result-page #smart-next-action-container:empty {
+  display: none !important;
+}
+html[data-theme="light"] body.result-page #smart-next-action-container {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+html[data-theme="light"] body.result-page #back-dashboard-btn {
+  flex: 0 0 50px !important;
+  margin: 0 !important;
+}

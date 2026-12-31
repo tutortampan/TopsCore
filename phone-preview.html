@@ -1139,27 +1139,46 @@
             }
 
             const items = [];
-            const seenKeys = new Set();
-            const attRes = await sb.from('attempts')
-              .select('id, test_id, status, tests(id, title, test_type, class_id, classes(name, institution_id, institutions(name)))')
-              .eq('status', 'submitted')
-              .order('submitted_at', { ascending: false })
-              .limit(300);
-
-            (attRes.data || []).forEach(function (row) {
-              const t = row.tests;
-              if (!t) return;
+            const allTestsRes = await sb.from('tests')
+              .select('id, title, test_type, class_id, classes(name, institution_id, institutions(name))')
+              .is('deleted_at', null)
+              .limit(400);
+            const bucketMap = new Map();
+            (allTestsRes.data || []).forEach(function (t) {
+              if (!t.class_id || !t.classes) return;
               const inst = detectInst(t);
               if (inst !== targetInst) return;
               const clsName = (t.classes && t.classes.name) || '';
-              const key = (t.test_type || '') + '|' + clsName;
-              if (seenKeys.has(key) || items.length >= 16) return;
-              seenKeys.add(key);
-              const shortTitle = (t.title || clsName || t.test_type || 'Result').slice(0, 26);
+              const key = clsName + '|' + String(t.test_type || '').toLowerCase();
+              if (!bucketMap.has(key)) {
+                bucketMap.set(key, { clsName: clsName, testType: t.test_type || '', inst: inst, testIds: [] });
+              }
+              bucketMap.get(key).testIds.push(t.id);
+            });
+
+            const buckets = Array.from(bucketMap.values()).sort(function (a, b) {
+              return a.clsName.localeCompare(b.clsName) || String(a.testType).localeCompare(String(b.testType));
+            });
+
+            const bucketResults = await Promise.all(buckets.map(async function (b) {
+              const res = await sb.from('attempts')
+                .select('id, test_id, status, tests(id, title, test_type, class_id, classes(name))')
+                .in('test_id', b.testIds)
+                .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
+                .order('submitted_at', { ascending: false })
+                .limit(1);
+              return (res.data && res.data[0]) ? { row: res.data[0], bucket: b } : null;
+            }));
+
+            bucketResults.forEach(function (entry) {
+              if (!entry || items.length >= 16) return;
+              const row = entry.row;
+              const t = row.tests || {};
+              const shortTitle = (t.title || entry.bucket.clsName || t.test_type || 'Result').slice(0, 26);
               items.push({
                 page: 'result.html?attempt_id=' + encodeURIComponent(row.id) + '&admin=1&inst=' + instLabel,
                 theme: 'light',
-                inst: inst,
+                inst: entry.bucket.inst,
                 label: instLabel + ' RESULT · ' + shortTitle
               });
             });
