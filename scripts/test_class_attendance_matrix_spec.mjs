@@ -33,9 +33,9 @@ assert(vocabConfig1.totalMeetings === 24, 'Vocabulary has strictly 24 total meet
 assert(vocabConfig1.weekDays === 6, 'Vocabulary has 6 meetings per week (Mon–Sat)');
 assert(vocabConfig1.weekCount === 4, 'Vocabulary has 4 weeks');
 
-const vocabConfig2 = getMeetingsConfigForClass({ code: 'CAMP-2VCB-B2-TASK', name: '2nd Vocabulary' });
-assert(vocabConfig2.isVocab === true, 'CAMP-2VCB detected as Vocab');
-assert(vocabConfig2.totalMeetings === 24, 'CAMP-2VCB has strictly 24 total meetings');
+const vocabConfig2 = getMeetingsConfigForClass({ code: 'CAMP-2VOCAB-B2-TASK', name: '2nd Vocabulary' });
+assert(vocabConfig2.isVocab === true, 'CAMP-2VOCAB detected as Vocab');
+assert(vocabConfig2.totalMeetings === 24, 'CAMP-2VOCAB has strictly 24 total meetings');
 
 const vocabConfigLegacy = getMeetingsConfigForClass({ code: 'CMP-2VCB-B2-TASK', name: '2nd Vocabulary' });
 assert(vocabConfigLegacy.isVocab === true, 'CMP-2VCB detected as Vocab');

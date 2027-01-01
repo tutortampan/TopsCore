@@ -3,16 +3,16 @@
 // Handles ONLY two Storytelling modes: Monologue & Dialogue (via js/dialogue-room.js).
 // Zero-Egress Anti-Cheat powered by shared SSOT: js/anti-cheat.js.
 
-import { startTest, submitTest, resolveActiveTestSession } from './api.js?v=20261231_v734';
-import { requireStudentSession } from './session.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
-import { startCountdown } from './timer.js?v=20261231_v734';
-import { createCompressedAudioRecorder } from './speech.js?v=20261231_v734';
-import { getSupabase } from './supabase.js?v=20261231_v734';
-import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20261231_v734';
-import { formatTestDisplay } from './grading.js?v=20261231_v734';
-import { createAntiCheatController } from './anti-cheat.js?v=20261231_v734';
-import { createSubmitAnalysisOverlay } from './submit-overlay.js?v=20261231_v734';
+import { startTest, submitTest, resolveActiveTestSession } from './api.js?v=20270101_v735';
+import { requireStudentSession } from './session.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20270101_v735';
+import { startCountdown } from './timer.js?v=20270101_v735';
+import { createCompressedAudioRecorder } from './speech.js?v=20270101_v735';
+import { getSupabase } from './supabase.js?v=20270101_v735';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20270101_v735';
+import { formatTestDisplay } from './grading.js?v=20270101_v735';
+import { createAntiCheatController } from './anti-cheat.js?v=20270101_v735';
+import { createSubmitAnalysisOverlay } from './submit-overlay.js?v=20270101_v735';
 
 const params = new URLSearchParams(window.location.search);
 const testId = params.get('id') || params.get('test_id') || '';
@@ -175,7 +175,7 @@ async function bootDialogueMode() {
     document.body.appendChild(modal);
   }
 
-  const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261231_v734');
+  const { DialogueRoomApp } = await import('./dialogue-room.js?v=20270101_v735');
   dialogueApp = new DialogueRoomApp();
   window.dialogueRoomApp = dialogueApp;
   window.conversationRoomApp = dialogueApp;

@@ -34,11 +34,11 @@ import {
   updateVaultThemeLevelCascade,
   toTitleCase,
   formatVaultTerm
-} from '../api.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getGradeColorByScore } from '../grading.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getGradeColorByScore } from '../grading.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 // ─── Helpers ───────────────────────────────────────────────
 
@@ -3547,7 +3547,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
   // Test Settings Trigger
   const triggerSettings = async () => {
     try {
-      const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261231_v734');
+      const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20270101_v735');
       const targetClass = getLevelClass(activeLevel === 'ALL' ? 1 : Number(activeLevel));
       await openTestSystemSettingsModal({
         classId: targetClass?.id || null,
@@ -3580,7 +3580,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const targetClass = activeLevel === 'ALL' ? null : getLevelClass(Number(activeLevel));
 
     try {
-      const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261231_v734');
+      const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20270101_v735');
       await openAutoGenerateModal({
         availableLevels: importedLevels,
         preSelectedLevels: activeLevel === 'ALL' ? importedLevels : [Number(activeLevel)],

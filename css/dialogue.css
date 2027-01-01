@@ -28,7 +28,7 @@
   justify-content: space-between;
   padding: 0 20px;
   background: var(--clr-bg-1, #0d1424);
-  border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08));
+  border-bottom: none;
   box-sizing: border-box;
   z-index: 10;
 }
@@ -182,7 +182,7 @@
 /* Card base styling */
 .conv-card {
   background: var(--clr-bg-1, #0d1424);
-  border: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08));
+  border: none;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -192,7 +192,7 @@
 
 .conv-card-header {
   padding: 10px 20px;
-  border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08));
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -366,7 +366,7 @@
 
 .conv-speaker-card {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px;
   padding: 10px 10px;
   display: flex;
@@ -548,7 +548,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   color: #cbd5e1;
   white-space: nowrap;
 }
@@ -1164,7 +1164,7 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .conv-pillar-card {
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 10px 8px !important;
   text-align: center !important;
@@ -1194,7 +1194,7 @@ html[data-institution="TOP"] .conv-modal-header {
 
 .conv-feedback-box {
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 10px 10px !important;
   text-align: left !important;
@@ -1634,7 +1634,7 @@ html[data-institution="TOP"] .conv-modal-header {
   font-weight: var(--fw-title);
   color: #cccccc;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: none;
   background: var(--hdr-dark);
   box-sizing: border-box;
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -1722,7 +1722,7 @@ html[data-institution="TOP"] .conv-modal-header {
   padding: 10px;
   border-radius: 10px;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2853,7 +2853,7 @@ html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
   border: none !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
   cursor: default !important;
 }
 .conv-neutral-member-card.is-monochrome .conv-card-avatar,
@@ -2937,7 +2937,7 @@ html[data-theme="light"] .conv-questions-wrap,
 html[data-theme="light"] #conv-questions-feed {
   border: none !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 
 /* ============================================================
@@ -3004,8 +3004,8 @@ html[data-theme="light"] body.test-page.conv-embedded-mode #conv-card-prompts {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 18px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.90),
     inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] .conv-speaker-card-btn,
@@ -3018,8 +3018,8 @@ html[data-theme="light"] .conv-unified-bar {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 5px 12px rgba(0, 0, 0, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.18),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
 }
@@ -3027,8 +3027,8 @@ html[data-theme="light"] .conv-input-text {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.24),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.12) !important;
+    
+    inset 0 2px 4px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] .conv-speaker-card-btn:active,
 html[data-theme="light"] .conv-btn-ghost-sec:active,

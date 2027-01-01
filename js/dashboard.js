@@ -27,8 +27,8 @@ import {
   getRemedialCooldownStatus,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from './api.js?v=20261231_v734';
-import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261231_v734';
+} from './api.js?v=20270101_v735';
+import { lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20270101_v735';
 
 subscribeSsotSync((evt) => {
   const scope = evt?.scope || 'all';
@@ -44,10 +44,10 @@ subscribeSsotSync((evt) => {
     }
   }
 });
-    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261231_v734';
-    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261231_v734';
-    import { testMicrophoneCapability } from './speech.js?v=20261231_v734';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261231_v734';
+    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20270101_v735';
+    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20270101_v735';
+    import { testMicrophoneCapability } from './speech.js?v=20270101_v735';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20270101_v735';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -79,11 +79,11 @@ subscribeSsotSync((evt) => {
       resolveProgramVocabDefaults,
       resolveEffectivePrerequisites,
       getGradeTheme
-    } from './grading.js?v=20261231_v734';
-    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage } from './indonesia-regions.js?v=20261231_v734';
-    import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
-    import { getSupabase } from './supabase.js?v=20261231_v734';
-    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261231_v734';
+    } from './grading.js?v=20270101_v735';
+    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage } from './indonesia-regions.js?v=20270101_v735';
+    import { getSvgIcon } from './svg-icons.js?v=20270101_v735';
+    import { getSupabase } from './supabase.js?v=20270101_v735';
+    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20270101_v735';
 
     /**
      * Option 1B (TOP Light Mode): Maps dark-mode neon grade hexes to bright,
@@ -205,7 +205,7 @@ subscribeSsotSync((evt) => {
     }
 
     // Single-Session Lock Check (non-blocking on initial paint, redirects if another device logged in)
-    import('./api.js?v=20261231_v734').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20270101_v735').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -1828,7 +1828,7 @@ subscribeSsotSync((evt) => {
         localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
         refreshPhotoRetakeUI();
         try {
-          const { setStudentSession } = await import('./session.js?v=20261231_v734');
+          const { setStudentSession } = await import('./session.js?v=20270101_v735');
           setStudentSession(session);
         } catch (_) {}
         uploadSucceeded = true;
@@ -2166,6 +2166,9 @@ subscribeSsotSync((evt) => {
 
         hideLoading();
         window._cachedBatchStudents = null;
+        window._cachedBatchInactiveStudents = null;
+        window._cachedBatchInactiveLoadedForBatch = null;
+        window._classmatesInactiveLoading = false;
         renderClasses(Classes, progress, testsRaw, attempts);
         await renderSelectedClassDashboard();
         setupProfileModal(attempts);
@@ -2308,7 +2311,7 @@ subscribeSsotSync((evt) => {
       }
 
       // Target repetitions & minimum score threshold
-      const isStoryClass = Boolean(validClass && (/storytelling|story/i.test(validClass.name || '') || /-2?(?:STR|STT|STORY)\b/i.test(validClass.code || '')));
+      const isStoryClass = Boolean(validClass && (/storytelling|story|conversation/i.test(validClass.name || '') || /-2?(?:STR|STT|STORY|CONVR)\b/i.test(validClass.code || '')));
       const progVocabDef = resolveProgramVocabDefaults(validClass?.code || '');
       let targetReps = isStoryClass ? 1 : progVocabDef.taskRepetitions;
       let minScore = 60;
@@ -3347,7 +3350,7 @@ subscribeSsotSync((evt) => {
       if (!cls) return false;
       const code = String(cls.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
       const name = String(cls.name || '').toLowerCase();
-      return code.includes('3SPEAK') || (name.includes('speaking') && (code.includes('3') || /\b3rd\b|level\s*3/i.test(name) || Number(cls?.levels?.level_number) === 3));
+      return code.includes('3SPEAK') || code === 'EVNK-SPEAK' || (name.includes('speaking') && (code.includes('3') || /\b3rd\b|level\s*3/i.test(name) || Number(cls?.levels?.level_number) === 3));
     }
 
     const SPEAKING_PROJECT_TASKS = [
@@ -3602,7 +3605,7 @@ subscribeSsotSync((evt) => {
         const n = (c?.name || '').toLowerCase();
         const code = (c?.code || '').toLowerCase();
         if (/\b(vocab|vocabulary)\b/.test(n) || /-(?:[0-9]*vcb|vocab)\b/.test(code)) return 1;
-        if (/\b(storytelling|story)\b/.test(n) || /-(?:[0-9]*(?:str|stt)|story)\b/.test(code)) return 2;
+        if (/\b(storytelling|story|conversation)\b/.test(n) || /-(?:[0-9]*(?:str|stt)|story|convr)\b/.test(code)) return 2;
         if (/\bgrammar\s*for\s*speaking\b/.test(n) || /-(?:[0-9]*gfs|gfors)\b/.test(code)) return 5;
         if (/\bgrammar\b/.test(n) || /-(?:[0-9]*grm|gram)\b/.test(code)) return 3;
         if (/\b(speaking|public\s*speaking)\b/.test(n) || /-(?:[0-9]*spk|speak)\b/.test(code)) return 4;
@@ -4330,7 +4333,7 @@ subscribeSsotSync((evt) => {
         let manualGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js?v=20261231_v734');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20270101_v735');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
@@ -4636,7 +4639,7 @@ subscribeSsotSync((evt) => {
         let studentGrades = [];
         if (studentId && cleanBatch) {
           try {
-            const { syncToSheets } = await import('./sheets-sync.js?v=20261231_v734');
+            const { syncToSheets } = await import('./sheets-sync.js?v=20270101_v735');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
@@ -5594,6 +5597,7 @@ subscribeSsotSync((evt) => {
         { lbl: 'Full Name', val: fullName },
         { lbl: 'Nickname', val: nick },
         { lbl: 'Gender', val: genderText },
+        ...(st._classmateStatusLabel ? [{ lbl: 'Status', val: st._classmateStatusLabel }] : []),
         { lbl: 'Birthplace', val: st.birthplace ? String(st.birthplace).trim() : '—' },
         { lbl: 'Date of Birth', val: dobInfo.dobText },
         { lbl: 'Age', val: dobInfo.ageText },
@@ -5744,54 +5748,54 @@ subscribeSsotSync((evt) => {
       const safeCount = Math.max(1, Number(count) || 1);
       const W = Math.max(200, (Number(containerW) || 360) - 20);
       const H = Math.max(200, (Number(containerH) || 440) - 20);
-      const gap = safeCount <= 12 ? 10 : (safeCount <= 24 ? 6 : 4);
+      const gap = safeCount <= 12 ? 10 : (safeCount <= 28 ? 6 : 4);
 
       if (safeCount <= 4) {
         return {
           cols: 2,
-          rows: 2,
+          rows: Math.ceil(safeCount / 2),
           gap,
-          cellH: (H - gap) / 2,
+          cellH: (H - gap * Math.max(0, Math.ceil(safeCount / 2) - 1)) / Math.max(1, Math.ceil(safeCount / 2)),
           densityClass: 'is-spacious',
           scrollable: false
         };
       }
 
-      const targetRatio = 0.78;
+      const targetRatio = 0.75; // Locked 3:4 portrait photo ratio
       let best = null;
-      const maxCols = Math.min(8, safeCount);
+      const maxCols = Math.min(10, safeCount);
       for (let cols = 2; cols <= maxCols; cols++) {
         const rows = Math.ceil(safeCount / cols);
         const cellW = (W - gap * (cols - 1)) / cols;
         const cellH = (H - gap * (rows - 1)) / rows;
-        if (cellW < 36 || cellH < 40) continue;
-        const infoH = cellH >= 96 ? 40 : (cellH >= 68 ? 22 : 0);
+        if (cellW < 28 || cellH < 32) continue;
+        const infoH = cellH >= 86 ? 26 : (cellH >= 64 ? 18 : 0);
         const photoH = Math.max(1, cellH - infoH);
         const ratio = cellW / photoH;
         const ratioPenalty = Math.abs(Math.log(Math.max(0.1, ratio) / targetRatio));
         const emptyFrac = (cols * rows - safeCount) / safeCount;
-        const score = ratioPenalty + emptyFrac * 0.22;
+        const score = ratioPenalty * 1.4 + emptyFrac * 0.18;
         if (!best || score < best.score) {
           best = { cols, rows, gap, cellW, cellH, score, scrollable: false };
         }
       }
 
       if (!best) {
-        const cols = Math.min(6, safeCount);
+        const cols = Math.min(10, safeCount);
         const rows = Math.ceil(safeCount / cols);
         return {
           cols,
           rows,
-          gap: 4,
-          cellH: 64,
+          gap: 3,
+          cellH: Math.max(32, Math.floor((H - 3 * (rows - 1)) / rows)),
           densityClass: 'is-ultra-dense',
-          scrollable: true
+          scrollable: false
         };
       }
 
       let densityClass = 'is-spacious';
-      if (best.cellH < 68 || best.cellW < 54) densityClass = 'is-ultra-dense';
-      else if (best.cellH < 96 || best.cellW < 76) densityClass = 'is-dense';
+      if (best.cellH < 64 || best.cellW < 48) densityClass = 'is-ultra-dense';
+      else if (best.cellH < 86 || best.cellW < 68) densityClass = 'is-dense';
 
       return {
         cols: best.cols,
@@ -5815,27 +5819,147 @@ subscribeSsotSync((evt) => {
       grid.style.setProperty('--cm-rows', String(layout.rows));
       grid.style.setProperty('--cm-gap', `${layout.gap}px`);
       grid.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
-      grid.style.gridTemplateRows = layout.scrollable
-        ? `repeat(${layout.rows}, minmax(64px, auto))`
-        : `repeat(${layout.rows}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${layout.rows}, minmax(0, 1fr))`;
       grid.style.gap = `${layout.gap}px`;
       grid.classList.remove('is-spacious', 'is-dense', 'is-ultra-dense', 'is-scrollable');
       grid.classList.add(layout.densityClass);
-      if (layout.scrollable) {
-        grid.classList.add('is-scrollable');
-        container.classList.add('is-scrollable');
-      } else {
-        container.classList.remove('is-scrollable');
+      container.classList.remove('is-scrollable');
+    }
+
+    function updateClassmatesTabCounts() {
+      const activeCountEl = document.getElementById('classmates-active-count');
+      const inactiveCountEl = document.getElementById('classmates-inactive-count');
+      if (activeCountEl) {
+        activeCountEl.textContent = String(Array.isArray(window._cachedBatchStudents) ? window._cachedBatchStudents.length : 0);
       }
+      if (inactiveCountEl) {
+        inactiveCountEl.textContent = Array.isArray(window._cachedBatchInactiveStudents)
+          ? String(window._cachedBatchInactiveStudents.length)
+          : '…';
+      }
+    }
+
+    async function loadBatchInactiveClassmates(batchId, activeList = window._cachedBatchStudents) {
+      if (!batchId) return [];
+      if (window._cachedBatchInactiveLoadedForBatch === batchId && Array.isArray(window._cachedBatchInactiveStudents)) {
+        updateClassmatesTabCounts();
+        return window._cachedBatchInactiveStudents;
+      }
+      if (window._classmatesInactiveLoading) return window._cachedBatchInactiveStudents || [];
+      window._classmatesInactiveLoading = true;
+      try {
+        const sb = await getSupabase();
+        const activeIdSet = new Set((Array.isArray(activeList) ? activeList : []).map(s => String(s.id)));
+        const { data: relatedRows, error } = await sb
+          .from('students')
+          .select('id, name, nickname, gender, photo_url, birth_date, birthplace, religion, education, province, city, district, village, is_active, is_repeat, program_status, batch_id, original_batch_id')
+          .or(`batch_id.eq.${batchId},original_batch_id.eq.${batchId}`)
+          .is('deleted_at', null);
+
+        if (error) throw error;
+        const rows = Array.isArray(relatedRows) ? relatedRows : [];
+        const inactiveCandidates = rows.filter(s => s && s.id && !activeIdSet.has(String(s.id)));
+
+        // Per student-lifecycle-ssot: classify Alumni vs Withdrawn using student_final_examinations
+        const alumniIds = inactiveCandidates
+          .filter(s => {
+            const pStat = (s.program_status || '').toUpperCase();
+            return ['ALUMNI', 'GRADUATED', 'COMPLETED', 'PROGRAM_COMPLETED'].includes(pStat)
+              && !(String(s.original_batch_id || '') === String(batchId) && String(s.batch_id || '') !== String(batchId));
+          })
+          .map(s => s.id);
+
+        const graduatedIdSet = new Set();
+        if (alumniIds.length > 0) {
+          const { data: feRows } = await sb
+            .from('student_final_examinations')
+            .select('student_id, examiner_total, tutor_total, certificate_nis, status')
+            .in('student_id', alumniIds);
+          (Array.isArray(feRows) ? feRows : []).forEach(fe => {
+            if (!fe || !fe.student_id) return;
+            const hasScores = Number(fe.examiner_total) > 0 && Number(fe.tutor_total) > 0;
+            const hasCert = Boolean(fe.certificate_nis && String(fe.certificate_nis).trim()) || String(fe.status || '').toUpperCase() === 'ISSUED';
+            if (hasScores || hasCert) graduatedIdSet.add(String(fe.student_id));
+          });
+        }
+
+        const classified = inactiveCandidates.map(s => {
+          const sid = String(s.id);
+          const pStat = (s.program_status || '').toUpperCase();
+          const isMovedRepeat = String(s.original_batch_id || '') === String(batchId) && String(s.batch_id || '') !== String(batchId);
+          let statusKey = 'withdrawn';
+          let statusLabel = 'Withdrawn';
+          if (isMovedRepeat) {
+            statusKey = 'repeating';
+            statusLabel = 'Repeating';
+          } else if (['ALUMNI', 'GRADUATED', 'COMPLETED', 'PROGRAM_COMPLETED'].includes(pStat) && graduatedIdSet.has(sid)) {
+            statusKey = 'graduated';
+            statusLabel = 'Graduated';
+          }
+          return { ...s, _classmateStatusKey: statusKey, _classmateStatusLabel: statusLabel };
+        });
+
+        window._cachedBatchInactiveStudents = classified;
+        window._cachedBatchInactiveLoadedForBatch = batchId;
+        updateClassmatesTabCounts();
+        return classified;
+      } catch (err) {
+        console.warn('[Classmates] Failed to load inactive classmates:', err?.message || err);
+        window._cachedBatchInactiveStudents = [];
+        window._cachedBatchInactiveLoadedForBatch = batchId;
+        updateClassmatesTabCounts();
+        return [];
+      } finally {
+        window._classmatesInactiveLoading = false;
+      }
+    }
+
+    function setClassmatesSubTab(tab) {
+      const next = tab === 'inactive' ? 'inactive' : 'active';
+      window._classmatesActiveSubTab = next;
+      const btnActive = document.getElementById('btn-classmates-tab-active');
+      const btnInactive = document.getElementById('btn-classmates-tab-inactive');
+      if (btnActive) {
+        btnActive.classList.toggle('active', next === 'active');
+        btnActive.setAttribute('aria-selected', next === 'active' ? 'true' : 'false');
+      }
+      if (btnInactive) {
+        btnInactive.classList.toggle('active', next === 'inactive');
+        btnInactive.setAttribute('aria-selected', next === 'inactive' ? 'true' : 'false');
+      }
+      renderClassmatesGrid();
     }
 
     function renderClassmatesGrid(studentsList = window._cachedBatchStudents) {
       const container = document.getElementById('classmates-grid-container');
       if (!container) return;
 
-      const list = Array.isArray(studentsList) ? [...studentsList] : [];
+      const activeTab = window._classmatesActiveSubTab === 'inactive' ? 'inactive' : 'active';
+      const batchId = (session && session.batch_id) || '';
+
+      updateClassmatesTabCounts();
+
+      // Lazily fetch inactive/repeat classmates once per batch when Classmates view is rendered
+      if (batchId && window._cachedBatchInactiveLoadedForBatch !== batchId && !window._classmatesInactiveLoading) {
+        loadBatchInactiveClassmates(batchId, studentsList).then(() => {
+          if (window._classmatesActiveSubTab === 'inactive') {
+            renderClassmatesGrid(window._cachedBatchStudents);
+          }
+        });
+      }
+
+      if (activeTab === 'inactive' && batchId && window._cachedBatchInactiveLoadedForBatch !== batchId) {
+        container.innerHTML = `<div class="topscore-loading-center"><div class="spinner"></div><p>Loading Inactive Classmates...</p></div>`;
+        return;
+      }
+
+      const sourceList = activeTab === 'inactive' ? window._cachedBatchInactiveStudents : studentsList;
+      const list = Array.isArray(sourceList) ? [...sourceList] : [];
       if (list.length === 0) {
-        container.innerHTML = `<div class="topscore-loading-center"><p style="color:#475569;font-size:12px;">No classmates found in this batch.</p></div>`;
+        const emptyMsg = activeTab === 'inactive'
+          ? 'No inactive classmates in this batch.'
+          : 'No active classmates found in this batch.';
+        container.innerHTML = `<div class="topscore-loading-center"><p style="color:#475569;font-size:12px;">${emptyMsg}</p></div>`;
         return;
       }
 
@@ -5845,30 +5969,121 @@ subscribeSsotSync((evt) => {
         return na.localeCompare(nb);
       });
 
+      const isInactiveView = activeTab === 'inactive';
+      if (isInactiveView) {
+        const cols = list.length <= 2 ? 1 : (list.length <= 6 ? 2 : (list.length <= 30 ? 3 : 4));
+        const rows = Math.max(1, Math.ceil(list.length / cols));
+        const densityCls = cols === 1 ? 'is-cols-1' : (cols === 2 ? 'is-cols-2' : (cols === 3 ? 'is-cols-3' : 'is-cols-4'));
+        const gridRowsStyle = cols <= 2
+          ? 'grid-auto-rows:80px;'
+          : `grid-template-rows:repeat(${rows},minmax(0,1fr));`;
+        const listHtml = `
+          <div class="classmates-inactive-list ${densityCls}" data-count="${list.length}" style="grid-template-columns:repeat(${cols},minmax(0,1fr));${gridRowsStyle}">
+            ${list.map(st => {
+              const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
+              const hasNickname = Boolean(st.nickname && String(st.nickname).trim());
+              const shortName = hasNickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean);
+              const photo = st.photo_url || st.avatar_url || '';
+              const initChar = (shortName.charAt(0) || 'S').toUpperCase();
+              const dobInfo = formatClassmateDobParts(st.birth_date);
+              const ageMatch = String(dobInfo.ageText || '').match(/\d+/);
+              const ageDisplay = ageMatch ? `${ageMatch[0]} Yrs` : '-';
+
+              const thumbHtml = photo
+                ? `<img src="${escHtml(photo)}" referrerpolicy="no-referrer" alt="${escHtml(rawClean)}" class="classmate-row-photo" data-fallback-label="${escHtml(initChar)}" style="object-position:${getAvatarObjectPosition(photo)};" />`
+                : `<div class="classmate-row-init">${escHtml(initChar)}</div>`;
+
+              return `
+                <button type="button" class="classmate-row-card is-inactive" data-sid="${escHtml(st.id)}" title="${escHtml(rawClean)}">
+                  <div class="classmate-row-thumb">${thumbHtml}</div>
+                  <div class="classmate-row-info">
+                    <div class="classmate-row-name">${escHtml(shortName)}</div>
+                    <div class="classmate-row-age">${escHtml(ageDisplay)}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.innerHTML = listHtml;
+        container.classList.remove('is-scrollable');
+        container.classList.add('is-inactive-list-mode');
+
+        // Batch read wrapped names first, then batch toggle inline age flow (zero forced reflow loop)
+        const rowInfoBlocks = [...container.querySelectorAll('.classmate-row-info')];
+        const rowWrappedFlags = rowInfoBlocks.map(infoEl => {
+          const nameEl = infoEl.querySelector('.classmate-row-name');
+          if (!nameEl) return false;
+          const range = document.createRange();
+          range.selectNodeContents(nameEl);
+          return range.getClientRects().length > 1;
+        });
+        rowInfoBlocks.forEach((infoEl, idx) => {
+          const isWrapped = rowWrappedFlags[idx];
+          infoEl.classList.toggle('is-name-wrapped', isWrapped);
+          if (isWrapped) {
+            const ageEl = infoEl.querySelector('.classmate-row-age');
+            if (ageEl) ageEl.textContent = (ageEl.textContent || '').replace(/\s*Yrs$/i, '').trim() || '-';
+          }
+        });
+
+        const rowPhotos = [...container.querySelectorAll('.classmate-row-photo')];
+        rowPhotos.forEach(imgEl => {
+          imgEl.addEventListener('error', () => {
+            const fallback = document.createElement('div');
+            fallback.className = 'classmate-row-init';
+            fallback.textContent = imgEl.dataset.fallbackLabel || 'S';
+            imgEl.replaceWith(fallback);
+          }, { once: true });
+          hydrateAvatarFaceFocus(imgEl);
+        });
+        container.querySelectorAll('.classmate-row-card').forEach(row => {
+          row.addEventListener('click', () => {
+            const sid = row.dataset.sid;
+            const target = list.find(x => String(x.id) === String(sid));
+            if (target) openClassmateProfileModal(target);
+          });
+        });
+        return;
+      }
+
+      container.classList.remove('is-inactive-list-mode');
+
       const html = `
         <div class="classmates-grid is-spacious" data-count="${list.length}">
           ${list.map(st => {
             const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
-            const shortName = st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean);
+            const hasNickname = Boolean(st.nickname && String(st.nickname).trim());
+            const shortName = hasNickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean);
+            const noPhotoLabel = rawClean || 'Student';
+            const escapedNoPhotoLabel = escHtml(noPhotoLabel);
             const photo = st.photo_url || st.avatar_url || '';
-            const initChar = rawClean.charAt(0).toUpperCase() || 'S';
             const dobInfo = formatClassmateDobParts(st.birth_date);
-            const bdayPill = dobInfo.isBirthdayToday
-              ? `<span class="classmate-bday-pill is-today">BDAY</span>`
-              : (dobInfo.isBirthdaySoon ? `<span class="classmate-bday-pill is-soon">${dobInfo.daysUntil}d</span>` : '');
+            const isInactive = activeTab === 'inactive';
+            const bdayPill = isInactive
+              ? ''
+              : (dobInfo.isBirthdayToday
+                ? `<span class="classmate-bday-pill is-today">BDAY</span>`
+                : (dobInfo.isBirthdaySoon ? `<span class="classmate-bday-pill is-soon">${dobInfo.daysUntil}d</span>` : ''));
 
-            const isRoyalKing = Boolean(window._topMaleId && String(st.id) === String(window._topMaleId));
-            const isRoyalQueen = Boolean(window._topFemaleId && String(st.id) === String(window._topFemaleId));
+            const isRoyalKing = !isInactive && Boolean(window._topMaleId && String(st.id) === String(window._topMaleId));
+            const isRoyalQueen = !isInactive && Boolean(window._topFemaleId && String(st.id) === String(window._topFemaleId));
             const crownBadge = (isRoyalKing || isRoyalQueen)
               ? `<span class="classmate-avatar-crown ${isRoyalQueen ? 'is-queen' : 'is-king'}" title="${isRoyalKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon(isRoyalQueen ? 'crown-queen' : 'crown-king', isRoyalQueen ? 22 : 20)}</span>`
               : '';
 
             const photoHtml = photo
-              ? `<img src="${escHtml(photo)}" referrerpolicy="no-referrer" alt="${escHtml(rawClean)}" class="classmate-photo" style="object-position:${getAvatarObjectPosition(photo)};" onerror="this.outerHTML='<div class=\\'classmate-photo-init\\'>${initChar}</div>'" />`
-              : `<div class="classmate-photo-init">${initChar}</div>`;
+              ? `<img src="${escHtml(photo)}" referrerpolicy="no-referrer" alt="${escHtml(rawClean)}" class="classmate-photo" data-fallback-label="${escapedNoPhotoLabel}" style="object-position:${getAvatarObjectPosition(photo)};" />`
+              : `<div class="classmate-photo-init">${escapedNoPhotoLabel}</div>`;
+
+            const ageMatch = String(dobInfo.ageText || '').match(/\d+/);
+            const ageDisplay = ageMatch ? `${ageMatch[0]} Yrs` : '-';
+            const statusLineHtml = isInactive
+              ? `<div class="classmate-meta classmate-status-meta is-${escHtml(st._classmateStatusKey || 'withdrawn')}">${escHtml(st._classmateStatusLabel || 'Withdrawn')}</div>`
+              : '';
 
             return `
-              <button type="button" class="classmate-card" data-sid="${escHtml(st.id)}" title="${escHtml(rawClean)}">
+              <button type="button" class="classmate-card${isInactive ? ' is-inactive' : ''}" data-sid="${escHtml(st.id)}" title="${escHtml(rawClean)}">
                 <div class="classmate-photo-wrap">
                   ${photoHtml}
                   ${crownBadge}
@@ -5876,7 +6091,8 @@ subscribeSsotSync((evt) => {
                 </div>
                 <div class="classmate-info">
                   <div class="classmate-name">${escHtml(shortName)}</div>
-                  <div class="classmate-meta classmate-age">${escHtml(dobInfo.ageText)}</div>
+                  <div class="classmate-meta classmate-age">${escHtml(ageDisplay)}</div>
+                  ${statusLineHtml}
                 </div>
               </button>
             `;
@@ -5885,6 +6101,23 @@ subscribeSsotSync((evt) => {
       `;
       container.innerHTML = html;
       applyDynamicClassmatesGridLayout(container, list.length);
+      // Batch read wrapped names first, then batch toggle inline age flow (zero forced reflow loop)
+      const infoBlocks = [...container.querySelectorAll('.classmate-info')];
+      const wrappedFlags = infoBlocks.map(infoEl => {
+        const nameEl = infoEl.querySelector('.classmate-name');
+        if (!nameEl) return false;
+        const range = document.createRange();
+        range.selectNodeContents(nameEl);
+        return range.getClientRects().length > 1;
+      });
+      infoBlocks.forEach((infoEl, idx) => {
+        const isWrapped = wrappedFlags[idx];
+        infoEl.classList.toggle('is-name-wrapped', isWrapped);
+        if (isWrapped) {
+          const ageEl = infoEl.querySelector('.classmate-age');
+          if (ageEl) ageEl.textContent = (ageEl.textContent || '').replace(/\s*Yrs$/i, '').trim() || '-';
+        }
+      });
       if (typeof ResizeObserver !== 'undefined') {
         if (!_classmatesResizeObserver) {
           _classmatesResizeObserver = new ResizeObserver(() => {
@@ -5901,6 +6134,15 @@ subscribeSsotSync((evt) => {
         } catch {}
       }
       const photoEls = [...container.querySelectorAll('.classmate-photo')];
+      // Replace broken image with nickname/full-name fallback (no single initial)
+      photoEls.forEach(imgEl => {
+        imgEl.addEventListener('error', () => {
+          const fallback = document.createElement('div');
+          fallback.className = 'classmate-photo-init';
+          fallback.textContent = imgEl.dataset.fallbackLabel || 'Student';
+          imgEl.replaceWith(fallback);
+        }, { once: true });
+      });
       // Priority 1: Scan King & Queen crown anchors first before background face-focus queue
       photoEls.forEach(imgEl => {
         const crownEl = imgEl.closest('.classmate-photo-wrap')?.querySelector('.classmate-avatar-crown');
@@ -6638,6 +6880,10 @@ subscribeSsotSync((evt) => {
 
       if (btnMainClasses) btnMainClasses.addEventListener('click', () => { setMainDockTab('classes'); showScheduleHome(true); });
       if (btnMainClassmates) btnMainClassmates.addEventListener('click', () => setMainDockTab('classmates'));
+      const btnClassmatesTabActive = document.getElementById('btn-classmates-tab-active');
+      const btnClassmatesTabInactive = document.getElementById('btn-classmates-tab-inactive');
+      if (btnClassmatesTabActive) btnClassmatesTabActive.addEventListener('click', () => setClassmatesSubTab('active'));
+      if (btnClassmatesTabInactive) btnClassmatesTabInactive.addEventListener('click', () => setClassmatesSubTab('inactive'));
       if (btnMainFinal) btnMainFinal.addEventListener('click', () => setMainDockTab('final_exam'));
 
       btnStandings.addEventListener('click', () => setSubTab('standings'));
@@ -6938,7 +7184,7 @@ subscribeSsotSync((evt) => {
         const isLightStandby = document.documentElement.getAttribute('data-theme') === 'light';
         container.innerHTML = isLightStandby
           ? `
-            <div style="padding:20px 10px;background:var(--tier-inset,#eaecf0);border:none;border-radius:10px;text-align:center;font-size:12px;color:#2b3445;line-height:1.5;box-shadow:inset 0 2px 5px rgba(19,28,49,0.09),inset 0 -2px 4px rgba(255,255,255,0.88),0 4px 10px rgba(19,28,49,0.06);">
+            <div style="padding:20px 10px;background:var(--tier-inset,#eaecf0);border:none;border-radius:10px;text-align:center;font-size:12px;color:#2b3445;line-height:1.5;box-shadow:inset 0 2px 5px rgba(19,28,49,0.09), 0 4px 10px rgba(19,28,49,0.06);">
               <span style="display:block;font-weight:var(--fw-title,800);color:var(--hdr-dark,#011724);margin-bottom:4px;letter-spacing:0.03em;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>

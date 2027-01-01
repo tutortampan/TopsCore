@@ -304,7 +304,7 @@ console.log('  ✔ Pillar 8: MANUAL_REPS pass-count preservation & unified admin
 const { resolveTestCapabilities } = await import('../js/grading.js');
 
 const evnkCap = resolveTestCapabilities(
-  { shell_code: 'EVNK-VCB-0G1-TASK', payload: { is_unified: true, words_reps: 3 } },
+  { shell_code: 'EVNK-VOCAB-0G1-TASK', payload: { is_unified: true, words_reps: 3 } },
   { code: 'EVNK-VOCAB', name: 'Evnikom Vocabulary' },
   { taskRepetitions: 3 }
 );

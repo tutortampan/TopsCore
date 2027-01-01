@@ -3,11 +3,11 @@ import {
   adminFetchAll,
   renderSmartStudentName,
   ensureXlsxLoaded
-} from '../api.js?v=20261231_v734';
-import { showToast, getGrade, escapeHtml } from '../app.js?v=20261231_v734';
-import { openStudentProfile } from './student-management.js?v=20261231_v734';
-import { DataGrid } from './datagrid.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { showToast, getGrade, escapeHtml } from '../app.js?v=20270101_v735';
+import { openStudentProfile } from './student-management.js?v=20270101_v735';
+import { DataGrid } from './datagrid.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 export async function renderResults(area) {
   const filterOpts = window._filterTestResults ? { test_id: window._filterTestResults } : { is_best_score: true };

@@ -1,4 +1,4 @@
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261231_v734';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20270101_v735';
 import {
   adminFetchAll,
   cleanStudentName,
@@ -16,15 +16,15 @@ import {
   adminApplyForgiven,
   getBatchScheduleConfig,
   ensureXlsxLoaded
-} from '../api.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getGrade, showToast, showLoading, hideLoading, escapeHtml, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261231_v734';
-import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor, isVocabularyClass } from '../grading.js?v=20261231_v734';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261231_v734';
-import { DataGrid } from './datagrid.js?v=20261231_v734';
-import { exportStudentDossier } from './dossier_export.js?v=20261231_v734';
-import { isTutorRole } from '../session.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getGrade, showToast, showLoading, hideLoading, escapeHtml, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20270101_v735';
+import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor, isVocabularyClass } from '../grading.js?v=20270101_v735';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20270101_v735';
+import { DataGrid } from './datagrid.js?v=20270101_v735';
+import { exportStudentDossier } from './dossier_export.js?v=20270101_v735';
+import { isTutorRole } from '../session.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 import {
   INDONESIA_REGIONS,
   PROVINCE_DISPLAY_MAP,
@@ -35,10 +35,10 @@ import {
   getDefaultDistrictAndVillage,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261231_v734';
-import { getCertificatePredicate } from './exam-rules-engine.js?v=20261231_v734';
-import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261231_v734';
-import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261231_v734';
+} from '../indonesia-regions.js?v=20270101_v735';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20270101_v735';
+import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20270101_v735';
+import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20270101_v735';
 
 if (typeof window !== 'undefined') {
   window.exportStudentDossier = exportStudentDossier;
@@ -1890,8 +1890,16 @@ export async function renderStudents(area, options = {}) {
     }
   }
 
-  // Filter students strictly by active program unless in Alumni main panel (where all alumni across programs are shown)
-  const programStudents = isAlumniPanel ? gridData : (currentProgramId ? gridData.filter(s => s.program_id === currentProgramId) : gridData);
+  // Filter students strictly by active program (or strictly by active tenant in Alumni panel so CEC/TOP never bleed across tenants)
+  const progLookupForTenant = new Map((allPrograms || []).map(p => [p.id, p]));
+  const programStudents = isAlumniPanel
+    ? gridData.filter(s => {
+        if (activeTenantPre !== 'CEC' && activeTenantPre !== 'TOP') return true;
+        if (typeof window.isProgramInTenant !== 'function') return true;
+        const p = progLookupForTenant.get(s.program_id);
+        return window.isProgramInTenant(p?.name || p?.program_name, p?.institution_id, activeTenantPre);
+      })
+    : (currentProgramId ? gridData.filter(s => s.program_id === currentProgramId) : gridData);
 
   // Scope students strictly by the active batch if selected, or all alumni in alumni panel
   const rosterScopeStudents = isAlumniPanel
@@ -2141,6 +2149,13 @@ export async function renderStudents(area, options = {}) {
       activeAlumniProgId = 'all';
       window._alumniFilterProgramId = 'all';
     }
+    if (window._alumniFilterBatchId && window._alumniFilterBatchId !== 'all') {
+      const bObj = (allBatches || []).find(b => b.id === window._alumniFilterBatchId);
+      const bProg = bObj ? progById.get(bObj.program_id) : null;
+      if (!bObj || !isProgAllowedInTenant(bProg)) {
+        window._alumniFilterBatchId = 'all';
+      }
+    }
 
     window._switchAlumniProgram = async (progId) => {
       if (window._studentRosterPendingEdits && window._studentRosterPendingEdits.size > 0 && typeof window._flushPendingStudentEdits === 'function') {
@@ -2245,7 +2260,7 @@ export async function renderStudents(area, options = {}) {
       return b.program_id === window._alumniFilterProgramId;
     }
     return !currentProgramId || b.program_id === currentProgramId;
-  });
+  }).slice().sort((a, b) => String(b.name || '').localeCompare(String(a.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
   const alumniBatchOptions = alumniBatches.map(b => `<option value="${b.id}" ${window._alumniFilterBatchId === b.id ? 'selected' : ''}>${b.name}</option>`).join('');
 
   // Raised Table Layout (User Directive: Strip bulky header & middle filter bar; table header sits directly beneath top panel)
@@ -4109,7 +4124,7 @@ export async function renderStudents(area, options = {}) {
     backdrop.innerHTML = `
       <div class="student-dossier-dialog" style="max-width: 860px; width: 94vw; max-height: 94vh;">
         <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Zero Subtitle Clutter Invariant) -->
-        <div class="modal-header title-area dossier-modal-toolbar" style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 20px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; background: var(--dark-chrome) !important; box-sizing: border-box !important; flex-shrink: 0 !important; margin: 0 !important;">
+        <div class="modal-header title-area dossier-modal-toolbar" style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 20px !important; border-bottom: none !important; display: flex !important; align-items: center !important; justify-content: space-between !important; background: var(--dark-chrome) !important; box-sizing: border-box !important; flex-shrink: 0 !important; margin: 0 !important;">
           <h3 class="modal-title" style="margin: 0 !important; font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 16px !important; font-weight:var(--fw-strong) !important; color: #cccccc !important; line-height: 1 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important;">
             STUDENT DOSSIER
           </h3>
@@ -6416,10 +6431,10 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 4: SECURITY (Colspan 2: PIN & STATUS)
+      // Group 4: SECURITY (Colspan 3: PHONE, PIN & STATUS)
       sh.push({
         label: 'SECURITY',
-        colSpan: 2,
+        colSpan: 3,
         className: 'super-hdr super-hdr-security',
         style: shStyle
       });
@@ -7425,8 +7440,42 @@ export async function renderStudents(area, options = {}) {
         }
       }
     ] : []),
-      // 12. Security Group: PIN (Students Data Only) & STATUS
+      // 12. Security Group: PHONE (WhatsApp), PIN (Students Data Only) & STATUS
       ...((!isRaportView && !isFinalExamView && !isCertificateView && !isAlumniGradesView) ? [{
+        key: 'phone',
+        label: 'PHONE',
+        shortLabel: 'PHN',
+        microLabel: 'PHN',
+        sortable: true,
+        align: 'center',
+        width: '124px',
+        minWidth: '116px',
+        render: (row) => {
+          const rawVal = String(row.phone || '').trim();
+          const digits = rawVal.replace(/\D/g, '');
+          const waDigits = digits ? (digits.startsWith('0') ? `62${digits.slice(1)}` : digits) : '';
+          const hasPhone = Boolean(waDigits && rawVal !== '—');
+          const displayVal = hasPhone ? waDigits : '—';
+          const viewHtml = hasPhone
+            ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="student-wa-link" style="font-family:var(--fm-font-sans, 'Inter', sans-serif);font-size:12px;font-weight:var(--fw-strong);color:var(--grade-a);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;" title="Open WhatsApp chat: ${escapeHtml(waDigits)}">${escapeHtml(displayVal)}</a>`
+            : `<span style="font-size:12px;font-weight:var(--fw-body);color:var(--clr-text-3);" title="No phone number">—</span>`;
+          return `
+            <div class="student-cell-view" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+              ${viewHtml}
+            </div>
+            <input type="tel"
+              class="student-inline-input student-inline-phone-input text-center"
+              data-id="${row.id}"
+              data-field="phone"
+              value="${escapeHtml(hasPhone ? waDigits : '')}"
+              placeholder="628..."
+              maxlength="20"
+              inputmode="tel"
+              onclick="event.stopPropagation();"
+              style="text-align:center !important; font-family:var(--fm-font-sans, 'Inter', sans-serif) !important; font-size:12px; font-weight:var(--fw-body); width:100%; box-sizing:border-box;">
+          `;
+        }
+      }, {
         key: 'pin',
         label: 'PIN',
         shortLabel: 'PIN',
@@ -8145,6 +8194,10 @@ export async function renderStudents(area, options = {}) {
         updates.nis = value ? value.trim() : null;
       } else if (field === 'batch_id') {
         updates.batch_id = value || null;
+      } else if (field === 'phone') {
+        const digits = String(value || '').replace(/\D/g, '');
+        const waDigits = digits ? (digits.startsWith('0') ? `62${digits.slice(1)}` : digits) : '';
+        updates.phone = waDigits || null;
       } else if (field === 'pin') {
         const trimmedPin = value.trim();
         if (!trimmedPin) {
@@ -8448,6 +8501,15 @@ export async function renderStudents(area, options = {}) {
             viewEl.style.color = cleanBatch === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
           }
           cell?.querySelector('.student-cell-view')?.setAttribute('title', `Batch: ${cleanBatch}`);
+        } else if (field === 'phone') {
+          const waDigits = updates.phone || '';
+          s.phone = waDigits || '—';
+          const viewWrap = cell?.querySelector('.student-cell-view');
+          if (viewWrap) {
+            viewWrap.innerHTML = waDigits
+              ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="student-wa-link" style="font-family:var(--fm-font-sans, 'Inter', sans-serif);font-size:12px;font-weight:var(--fw-strong);color:var(--grade-a);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;" title="Open WhatsApp chat: ${escapeHtml(waDigits)}">${escapeHtml(waDigits)}</a>`
+              : `<span style="font-size:12px;font-weight:var(--fw-body);color:var(--clr-text-3);" title="No phone number">—</span>`;
+          }
         } else if (field === 'pin') {
           s.pin = updates.pin;
           s.pinDisplay = updates.pin;
@@ -8803,7 +8865,7 @@ export function showPromotionRequirementsModal(students = []) {
   }).join('');
 
   modal.innerHTML = `
-    <div style="background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.15); border-radius:10px; max-width:580px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
+    <div style="background:var(--admin-bg-card, #111111); border:none; border-radius:10px; max-width:580px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
       <div style="padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:var(--dark-chrome);">
         <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size: 16px;">${getSvgIcon('award', 16)}</span>
@@ -9000,10 +9062,10 @@ window.openTransferBatchModal = async function(studentId) {
   overlay.id = 'transfer-batch-modal';
   overlay.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #111111);backdrop-filter: none;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
   overlay.innerHTML = `
-    <div class="modal-box" style="background:var(--admin-bg-card, #111111);border:1.5px solid rgba(255,255,255,0.18);border-radius:10px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
+    <div class="modal-box" style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
 
       <!-- 1. Header (Standardized Title Area 40px Solid Navy Banner per Invariant 1.5.1, Title Left + Icon Right) -->
-      <div class="modal-header title-area" style="height:40px;min-height:40px;max-height:40px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--dark-chrome);box-sizing:border-box;flex-shrink:0;">
+      <div class="modal-header title-area" style="height:40px;min-height:40px;max-height:40px;padding:0 20px;border-bottom:none;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--dark-chrome);box-sizing:border-box;flex-shrink:0;">
         <h2 style="margin:0;font-family:var(--fm-font-display, 'Inter', sans-serif);font-size:16px;font-weight:var(--fw-strong);color:#cccccc;line-height:1.2;letter-spacing:0.04em;text-transform:uppercase;">
           TRANSFER BATCH
         </h2>
@@ -9194,7 +9256,7 @@ function buildFullEditModal() {
   modal.style.zIndex = '9999';
   modal.innerHTML = `
     <div class="modal-box" style="max-width:1120px;width:95vw;max-height:90vh;overflow-y:auto;background:var(--admin-bg-card, #111111);border:1px solid var(--clr-border);border-radius:10px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
-      <div class="modal-header title-area" style="height:40px !important;min-height:40px !important;max-height:40px !important;display:flex;justify-content:center;align-items:center;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);text-align:center;">
+      <div class="modal-header title-area" style="height:40px !important;min-height:40px !important;max-height:40px !important;display:flex;justify-content:center;align-items:center;padding:0 20px;border-bottom:none;text-align:center;">
         <h3 id="bfe-title" style="margin:0 auto;font-size: 16px;font-weight:var(--fw-strong);color:#cccccc;text-align:center;text-transform:uppercase;">Edit Student</h3>
       </div>
       <div id="bfe-body" style="padding:1.25rem;"></div>

@@ -5,14 +5,14 @@
  * Route: admin.html#exam-rules or admin.html#exam-rules
  */
 
-import { showToast, escHtml, downloadBlob } from '../app.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { adminFetchAll, fetchAllStudentAttempts } from '../api.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { resolveDynamicTier } from '../grading.js?v=20261231_v734';
+import { showToast, escHtml, downloadBlob } from '../app.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { adminFetchAll, fetchAllStudentAttempts } from '../api.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { resolveDynamicTier } from '../grading.js?v=20270101_v735';
 import {
   EXAM_RULES_SCHEMA
-} from './exam-rules-engine.js?v=20261231_v734';
+} from './exam-rules-engine.js?v=20270101_v735';
 
 // Active UI State
 let _activePhaseTab = 'MASTER_QUOTAS'; // 'MASTER_QUOTAS' | 'FORMULAS' | 'EVALUATIONS_RUBRICS' | 'SIMULATOR'

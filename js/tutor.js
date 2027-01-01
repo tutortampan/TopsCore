@@ -11,18 +11,18 @@
    - English Area Ledger (CEC Only, Supabase, Rate: Rp 2.000 / Word)
  */
 
-import { getSupabase } from './supabase.js?v=20261231_v734';
-import { calcAge, applyInstitutionTheme, toggleInstitutionTheme, escapeHtml } from './app.js?v=20261231_v734';
-import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261231_v734';
-import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js?v=20261231_v734';
-import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261231_v734';
-import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js?v=20261231_v734';
-import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
-import { initPWA } from './pwa.js?v=20261231_v734';
-import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js?v=20261231_v734';
-import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261231_v734';
-import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js?v=20261231_v734';
-import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20261231_v734';
+import { getSupabase } from './supabase.js?v=20270101_v735';
+import { calcAge, applyInstitutionTheme, toggleInstitutionTheme, escapeHtml } from './app.js?v=20270101_v735';
+import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20270101_v735';
+import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js?v=20270101_v735';
+import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20270101_v735';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js?v=20270101_v735';
+import { getSvgIcon } from './svg-icons.js?v=20270101_v735';
+import { initPWA } from './pwa.js?v=20270101_v735';
+import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js?v=20270101_v735';
+import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20270101_v735';
+import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js?v=20270101_v735';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, normalizeClassCode, lookupClassMapEntry, subscribeSsotSync } from './data-ssot.js?v=20270101_v735';
 
 // Configuration & Constants
 const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
@@ -160,7 +160,10 @@ const DEFAULT_CLASS_TUTOR_MAP = {
 
   // TOP Corporate Programs — Synced with live Supabase site_settings.deck_class_tutor_map
   'EVNK-VOCAB':  'tutor-top-taufan',
+  'EVNK-SPEAK':  'tutor-top-taufan',
+  'EVNK-CONVR':  'tutor-top-taufan',
   'SHRT-VOCAB':  'tutor-top-taufan',
+  'SHRT-SPEAK':  'tutor-top-taufan',
   'TPTC-VOCAB':  'tutor-top-taufan',
 
   // Backward compatibility aliases
@@ -227,7 +230,10 @@ const DEFAULT_CLASS_SCHEDULE_MAP = {
 
   // TOP Classes — Synced with live Supabase site_settings.deck_class_schedule_map
   'EVNK-VOCAB':  { room: 'EVNIKOM',        roomName: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'EVNK-SPEAK':  { room: 'EVNIKOM',        roomName: 'EVNIKOM',        start: '10:30', end: '12:00', duration: 90,  day: 'Mon–Fri' },
+  'EVNK-CONVR':  { room: 'EVNIKOM',        roomName: 'EVNIKOM',        start: '10:30', end: '12:00', duration: 90,  day: 'Mon–Fri' },
   'SHRT-VOCAB':  { room: 'SHERATON',       roomName: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'SHRT-SPEAK':  { room: 'SHERATON',       roomName: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
   'TPTC-VOCAB':  { room: 'TAMATA PERSADA', roomName: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' },
 
   // Backward compatibility aliases
@@ -1101,12 +1107,13 @@ function initTutorLoginGate() {
     if (!chosen) return;
     if (avatarEl) {
       const resolvedPhoto = chosen.avatar_url || chosen.photo_url || storedPhotos[chosen.id] || '';
+      const isLogoAsset = !resolvedPhoto || /tutor-icon|cec-tutor|top-tutor|cec-logo|top-logo/i.test(resolvedPhoto);
       avatarEl.setAttribute('referrerpolicy', 'no-referrer');
       avatarEl.src = resolvedPhoto || 'icons/tutor-icon-192.png';
-      avatarEl.style.objectFit = resolvedPhoto ? 'cover' : 'contain';
-      avatarEl.style.backgroundColor = resolvedPhoto ? '' : '#000000';
-      avatarEl.style.objectPosition = resolvedPhoto ? getAvatarObjectPosition(resolvedPhoto, '50% 0%') : '50% 50%';
-      if (resolvedPhoto) hydrateAvatarFaceFocus(avatarEl);
+      avatarEl.style.objectFit = isLogoAsset ? 'contain' : 'cover';
+      avatarEl.style.backgroundColor = isLogoAsset ? '#000000' : '';
+      avatarEl.style.objectPosition = isLogoAsset ? '50% 50%' : getAvatarObjectPosition(resolvedPhoto, '50% 0%');
+      if (resolvedPhoto && !isLogoAsset) hydrateAvatarFaceFocus(avatarEl);
       avatarEl.onerror = () => {
         avatarEl.src = 'icons/tutor-icon-192.png';
         avatarEl.style.objectFit = 'contain';
@@ -1277,8 +1284,8 @@ function openTutorConfirmModal({ title, message, confirmLabel = 'CONFIRM', onCon
       <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;background:${hdrBg};color:#ffffff;font-size:16px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:none;box-sizing:border-box;">${escapeHtml(title)}</div>
       <div style="padding:20px;font-size:14px;color:#141414;line-height:1.4;background:#ffffff;text-align:center;">${escapeHtml(message)}</div>
       <div style="height:60px;min-height:60px;max-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;background:#eeeeee;border-top:none;">
-        <button type="button" id="tcam-close" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
-        <button type="button" id="tcam-confirm" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28),inset 0 2px 2px rgba(255,255,255,0.25),inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
+        <button type="button" id="tcam-close" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;box-shadow:0 3px 8px rgba(185,28,46,0.28), inset 0 -3px 5px rgba(0,0,0,0.22);">CANCEL</button>
+        <button type="button" id="tcam-confirm" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-a,#0e8a4d);color:#ffffff;font-size:12px;font-weight:var(--fw-title);cursor:pointer;box-shadow:0 3px 8px rgba(14,138,77,0.28), inset 0 -3px 5px rgba(0,0,0,0.22);">${escapeHtml(confirmLabel)}</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -5890,7 +5897,7 @@ async function openStudentProfileDossier(studentId) {
         </div>
       </div>
       <div style="flex:1 1 auto;border-radius:10px;background:${insetBg};border:1px solid rgba(148,163,184,0.2);overflow:hidden;display:flex;flex-direction:column;">
-        <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:none;flex-shrink:0;">
           <span>REPORT CARD</span>
           <span style="font-size:12px;color:${isCec ? '#facc15' : 'var(--quad-c)'};">${isCec ? '1ST · 2ND · 3RD STEP' : 'TOP PROGRAM'}</span>
         </div>
@@ -6481,7 +6488,7 @@ if (typeof document !== 'undefined') {
         if (!window._deskCrossDeviceSyncHandle || window._deskCrossDeviceSyncClassId !== cls.id) {
           window._deskCrossDeviceSyncHandle?.close?.();
           window._deskCrossDeviceSyncClassId = cls.id;
-          Promise.all([getSupabase(), import('./waiting-pool-desk.js?v=20261231_v734')]).then(([sb, mod]) => {
+          Promise.all([getSupabase(), import('./waiting-pool-desk.js?v=20270101_v735')]).then(([sb, mod]) => {
             if (!sb || !mod?.connectExamSessionBroadcast || window._deskCrossDeviceSyncClassId !== cls.id) return;
             window._deskCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
               sb,
@@ -6780,7 +6787,7 @@ if (typeof document !== 'undefined') {
       }
       const sb = await getSupabase();
       if (!sb) return;
-      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js?v=20261231_v734');
+      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js?v=20270101_v735');
       let poolMembers = [];
       const renderPool = () => {
         if (countEl) countEl.textContent = `WAITING ROOM (${poolMembers.length}/${totalStudents})`;

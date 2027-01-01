@@ -1,6 +1,6 @@
 // js/pwa.js
 // Production PWA Registration & Install Handler for TopsCore LMS
-import { detectBrowserCompatibility } from './speech.js?v=20261231_v734';
+import { detectBrowserCompatibility } from './speech.js?v=20270101_v735';
 
 let deferredInstallPrompt = null;
 let _pwaInitialized = false;
@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261231_v734';
+const SW_VERSION = '20270101_v735';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
@@ -570,7 +570,7 @@ function mountBrowserCompatibilityGuard() {
       </div>
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
         <div style="font-size:14px; font-weight:var(--fw-body); color:#f8fafc; line-height:1.45;">${bodyDesc}</div>
-        <div style="padding:10px; background:var(--dark-chrome); border:1px solid rgba(255,255,255,0.12); border-radius:10px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; line-height:1.45;">
+        <div style="padding:10px; background:var(--dark-chrome); border:none; border-radius:10px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; line-height:1.45;">
           ${compat.isIOS
             ? '1. Tap COPY LINK below.<br>2. Open Safari and paste the link.<br>3. Tap "aA" in address bar > Website Settings > Microphone > Allow.'
             : 'Tip: You can also tap the menu (⋮) at the top right and choose "Open in Chrome".'}

@@ -10,10 +10,10 @@ import {
   clearAdminCache,
   sha256,
   ensureXlsxLoaded
-} from '../api.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 function renderLoadingState(msg = 'Loading...') {
   if (typeof window !== 'undefined' && typeof window.getLoadingStateHtml === 'function') {

@@ -109,7 +109,7 @@ function inferDisciplineFromCode(classCode: string): string {
   if (/-([0-9]*VCB|VOCAB)\b/.test(c)) return "VOCABULARY";
   if (/-([0-9]*BSC|BASIC)\b/.test(c)) return "BASIC";
   if (/-([0-9]*SPK|SPEAK)\b/.test(c)) return "SPEAKING";
-  if (/-([0-9]*STT|STORY)\b/.test(c)) return "STORYTELLING";
+  if (/-([0-9]*STT|STORY|CONVR)\b/.test(c)) return "STORYTELLING";
   return "GENERAL";
 }
 

@@ -1,4 +1,4 @@
-import { escapeHtml } from '../app.js?v=20261231_v734';
+import { escapeHtml } from '../app.js?v=20270101_v735';
 
 const _measureCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 const _measureCtx = _measureCanvas ? _measureCanvas.getContext('2d') : null;

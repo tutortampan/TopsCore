@@ -1,7 +1,7 @@
 // TopsCore LMS — Phase 2 Non-Blocking Google Sheets Sync Bridge
 // Event-driven only (Zero-Egress compliant: no polling, no Realtime, no auto-refetch).
 
-import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supabase.js?v=20261231_v734';
+import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supabase.js?v=20270101_v735';
 
 const GRADES_CACHE_TTL_MS = 120 * 1000; // 2-minute in-memory cache for getGrades (auto-cleared on any write via clearGradesCache)
 const _gradesMemCache = new Map();

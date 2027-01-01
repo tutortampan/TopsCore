@@ -26,8 +26,8 @@
 
 - **Test & Curriculum Identification SSOT (`DECISION-077` & `DECISION-104`)**:
   - Program Code: Strictly 4 letters (`CAMP`, `EVNK`, `SHRT`, `TPTC`).
-  - Class Code: `PROGRAM-LEVELCLASS` (e.g. `CAMP-3VOCAB`, `CAMP-1BASIC`; Non-Level omit level: `EVNK-VOCAB`, `SHRT-VOCAB`, `TPTC-VOCAB`).
-  - Test Code: `PROGRAM-LEVEL_CLASS-CODE-TYPE` (e.g. `CAMP-3VCB-A1-TASK`, `CAMP-3VCB-D-EXAM`, `CAMP-1BSC-A-EXAM`, `CAMP-1STR-A1-TASK`, `EVNK-VCB-0G1-TASK`, `SHRT-VCB-0A-EXAM`).
+  - Class Code: `PROGRAM-LEVELCLASS` — Universal **5-letter** (`VOCAB`, `SPEAK`, `STORY`, `CONVR`, `GRMMR`, `BASIC`, `GFORS`, `PRONC`; Non-Level omit level: `EVNK-VOCAB`, `EVNK-CONVR`, `EVNK-SPEAK`, `SHRT-VOCAB`, `SHRT-SPEAK`, `TPTC-VOCAB`).
+  - Test Code: `PROGRAM-LEVEL_CLASS-CODE-TYPE` — unified **5-letter** matching `classes.code` (e.g. `CAMP-3VOCAB-A1-TASK`, `CAMP-3VOCAB-D-EXAM`, `CAMP-1BASIC-A-EXAM`, `CAMP-2STORY-A1-TASK`, `EVNK-VOCAB-0G1-TASK`, `EVNK-CONVR-A1-TASK`, `SHRT-VOCAB-0A-EXAM`).
   - Room Code: Strictly hyphenated uppercase zero-space (`R-101`, `R-102`, `R-103`, `LAB-01`, `HAL-0A`, `HAL-0B`, `HAL-0C`).
   - Official Logos: `icons/cec-logo.svg` (3-block `C–E–C`) & `icons/top-logo.svg` (pure white lowercase `top`).
 

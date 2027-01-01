@@ -14,12 +14,12 @@ import {
   fetchBatchScheduleMap,
   getBatchScheduleConfig,
   saveBatchScheduleConfig
-} from '../api.js?v=20261231_v734';
-import { cleanStudentName } from '../api.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { cleanStudentName } from '../api.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20270101_v735';
 
 function formatLevelOption(l) {
   if (l && l.name) return l.name;
@@ -1380,14 +1380,14 @@ async function loadDuplicateStudents(scope = 'all') {
           : `<span style="color: var(--quad-b, #f47c2d); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Cross-Class)</span>`;
 
         html += `
-          <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
+          <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #111111); border: none; border-radius: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
             <div style="font-size: 14px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
               <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
                 <span>Duplicate Group ${gIdx + 1} &mdash; Name:</span>
                 <span style="color: #cccccc; font-weight:var(--fw-strong);">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
                 ${typeTagHtml}
               </div>
-              <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #111111); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
+              <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #111111); border: none; border-radius: 10px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
                 <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em;">RESULT:</span>
                 <strong style="color: #cccccc; font-size: 12px;">${escapeHtml(group.name)}</strong>
                 ${resultSuffixHtml}

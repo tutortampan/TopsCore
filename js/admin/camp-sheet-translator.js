@@ -670,8 +670,8 @@ export async function saveCampBatchSheetLink(sb, batchKey, batchName, url, extra
   return next[batchKey];
 }
 
-import { ensureXlsxLoaded } from '../api.js?v=20261231_v734';
-import { escapeHtml } from '../app.js?v=20261231_v734';
+import { ensureXlsxLoaded } from '../api.js?v=20270101_v735';
+import { escapeHtml } from '../app.js?v=20270101_v735';
 
 export async function openCampSheetTranslatorModal({ students, batchId, batchName, institutionId, programId, programName, levelId, sb, syncToSheets, clearAdminCache, showToast, onSaved, autoFetchFromLink = false }) {
   let XLSXLib;

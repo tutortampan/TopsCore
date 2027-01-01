@@ -10,9 +10,9 @@
  *   AUDIT: RECORDED BY
  */
 
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { escapeHtml, showToast } from '../app.js?v=20261231_v734';
-import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames } from '../api.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { escapeHtml, showToast } from '../app.js?v=20270101_v735';
+import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames } from '../api.js?v=20270101_v735';
 import {
   FINE_RATE_PER_WORD,
   MAX_ENGLISH_AREA_WEEKS,
@@ -20,8 +20,8 @@ import {
   upsertEnglishAreaRow,
   computeRowTotals,
   subscribeEnglishAreaSync
-} from '../english-area-store.js?v=20261231_v734';
-import { isActiveEnrolledStudent, resolveStudentStepNumber, formatStepLabel, notifySsotSync } from '../data-ssot.js?v=20261231_v734';
+} from '../english-area-store.js?v=20270101_v735';
+import { isActiveEnrolledStudent, resolveStudentStepNumber, formatStepLabel, notifySsotSync } from '../data-ssot.js?v=20270101_v735';
 
 const TOTAL_WEEKS = MAX_ENGLISH_AREA_WEEKS || 12;
 const DAY_DEFS = [

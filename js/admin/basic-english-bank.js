@@ -1,5 +1,5 @@
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { escapeHtml } from '../app.js?v=20261231_v734';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { escapeHtml } from '../app.js?v=20270101_v735';
 
 /**
  * Canonical 1st Basic English Questions Bank (100 Core + 2 Bonus Round).
@@ -270,7 +270,7 @@ export async function syncBasicEnglishExamToDb({
 
   const coreCount = filtered.filter(q => !q.isBonus).length;
   const topicOnlyCount = filtered.filter(q => !q.isBonus && !['live_time', 'live_day', 'live_date'].includes(q.dynamicType)).length;
-  const defaultShellCode = 'CAMP-1BSC-B-EXAM';
+  const defaultShellCode = 'CAMP-1BASIC-B-EXAM';
   const existing = (existingTests || []).find(t =>
     String(t.shell_code || '').toUpperCase() === defaultShellCode ||
     String(t.test_subtype || '').toUpperCase() === 'BASIC_ENGLISH_SELECTION_EXAM' ||
@@ -299,7 +299,7 @@ export async function syncBasicEnglishExamToDb({
     is_dynamic_shell: false
   };
 
-  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20261231_v734');
+  const { adminInsert, adminUpdate, clearAdminCache } = await import('../api.js?v=20270101_v735');
   const recordData = {
     institution_id: institutionId || existing?.institution_id || null,
     program_id: programId || existing?.program_id || null,

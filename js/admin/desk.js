@@ -16,12 +16,12 @@ import {
   testSupabaseConnection,
   previewRecalibrateTest,
   applyRecalibrateTest
-} from '../api.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
-import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20261231_v734';
-import { DataGrid } from './datagrid.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20270101_v735';
+import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20270101_v735';
+import { DataGrid } from './datagrid.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 // escapeHtml / escHtml imported canonically
 

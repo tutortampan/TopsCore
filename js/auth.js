@@ -3,11 +3,11 @@
  * Extracted from index.html
  */
 
-import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261231_v734';
-    import { getSupabase } from './supabase.js?v=20261231_v734';
-    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261231_v734';
-    import { setStudentSession, getStudentSession } from './session.js?v=20261231_v734';
-    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261231_v734';
+import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20270101_v735';
+    import { getSupabase } from './supabase.js?v=20270101_v735';
+    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20270101_v735';
+    import { setStudentSession, getStudentSession } from './session.js?v=20270101_v735';
+    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20270101_v735';
 
     // ── Redirect if already logged in (scoped by forced institution when present) ──
     const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))

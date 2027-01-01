@@ -28,10 +28,10 @@ async function verifyPrereqDeficitGuard() {
     });
 
     console.log(`Ayya status:`);
-    console.log(`  2C1: ${(ayyaPasses['2C1-WORDS-TASK'] ?? ayyaPasses['CAMP-2VCB-C1-TASK'] ?? ayyaPasses['CAMP-2VCB-C1-DRILL'] ?? ayyaPasses['CMP-2VCB-C1-TASK'] ?? ayyaPasses['CMP-2VCB-C1-DRILL']) ?? 0}/7`);
-    console.log(`  2C2: ${(ayyaPasses['2C2-WORDS-TASK'] ?? ayyaPasses['CAMP-2VCB-C2-TASK'] ?? ayyaPasses['CAMP-2VCB-C2-DRILL'] ?? ayyaPasses['CMP-2VCB-C2-TASK'] ?? ayyaPasses['CMP-2VCB-C2-DRILL']) ?? 0}/7`);
-    console.log(`  2C3: ${(ayyaPasses['2C3-WORDS-TASK'] ?? ayyaPasses['CAMP-2VCB-C3-TASK'] ?? ayyaPasses['CAMP-2VCB-C3-DRILL'] ?? ayyaPasses['CMP-2VCB-C3-TASK'] ?? ayyaPasses['CMP-2VCB-C3-DRILL']) ?? 0}/7`);
-    console.log(`  2C4: ${(ayyaPasses['2C4-WORDS-TASK'] ?? ayyaPasses['CAMP-2VCB-C4-TASK'] ?? ayyaPasses['CAMP-2VCB-C4-DRILL'] ?? ayyaPasses['CMP-2VCB-C4-TASK'] ?? ayyaPasses['CMP-2VCB-C4-DRILL']) ?? 0}/7`);
+    console.log(`  2C1: ${(ayyaPasses['2C1-WORDS-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C1-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C1-DRILL'] ?? ayyaPasses['CAMP-2VCB-C1-TASK'] ?? ayyaPasses['CMP-2VCB-C1-TASK']) ?? 0}/7`);
+    console.log(`  2C2: ${(ayyaPasses['2C2-WORDS-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C2-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C2-DRILL'] ?? ayyaPasses['CAMP-2VCB-C2-TASK'] ?? ayyaPasses['CMP-2VCB-C2-TASK']) ?? 0}/7`);
+    console.log(`  2C3: ${(ayyaPasses['2C3-WORDS-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C3-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C3-DRILL'] ?? ayyaPasses['CAMP-2VCB-C3-TASK'] ?? ayyaPasses['CMP-2VCB-C3-TASK']) ?? 0}/7`);
+    console.log(`  2C4: ${(ayyaPasses['2C4-WORDS-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C4-TASK'] ?? ayyaPasses['CAMP-2VOCAB-C4-DRILL'] ?? ayyaPasses['CAMP-2VCB-C4-TASK'] ?? ayyaPasses['CMP-2VCB-C4-TASK']) ?? 0}/7`);
     console.log(`  All tasks cleared? ${Object.values(ayyaPasses).every(p => p >= 7) ? '✅ YES' : '❌ NO'}`);
   } else {
     console.log('Ayya not in current environment, skipping live student verification.');
@@ -63,6 +63,8 @@ async function verifyPrereqDeficitGuard() {
   const earliestUncompleted = tests.find(t => !isPassedByTest[t.id]);
   const curAsm = tests.find(t =>
     t.shell_code === '2C4-WORDS-TASK' ||
+    t.shell_code === 'CAMP-2VOCAB-C4-TASK' ||
+    t.shell_code === 'CAMP-2VOCAB-C4-DRILL' ||
     t.shell_code === 'CAMP-2VCB-C4-TASK' ||
     t.shell_code === 'CAMP-2VCB-C4-DRILL' ||
     t.shell_code === 'CMP-2VCB-C4-TASK' ||
@@ -84,6 +86,8 @@ async function verifyPrereqDeficitGuard() {
     console.log(`  Guard triggered: points to unfulfilled prerequisite ${earliestUncompleted.shell_code} (${prereqPasses}/7)`);
     if (
       earliestUncompleted.shell_code !== '2C3-WORDS-TASK' &&
+      earliestUncompleted.shell_code !== 'CAMP-2VOCAB-C3-TASK' &&
+      earliestUncompleted.shell_code !== 'CAMP-2VOCAB-C3-DRILL' &&
       earliestUncompleted.shell_code !== 'CAMP-2VCB-C3-TASK' &&
       earliestUncompleted.shell_code !== 'CAMP-2VCB-C3-DRILL' &&
       earliestUncompleted.shell_code !== 'CMP-2VCB-C3-TASK' &&

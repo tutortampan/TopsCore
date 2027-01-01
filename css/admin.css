@@ -385,8 +385,8 @@ textarea {
   font-weight: var(--fw-strong) !important;
   border: none !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.32),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -407,7 +407,7 @@ textarea {
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 0 !important;
-  border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  border-top: none !important;
   background: var(--fm-bg-sidebar) !important;
   flex-shrink: 0 !important;
 }
@@ -433,7 +433,7 @@ textarea {
 
 .btn-sidebar-exit {
   background: rgba(30, 41, 59, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
   color: #94A3B8 !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -590,8 +590,8 @@ textarea {
   cursor: pointer !important;
   opacity: 1 !important;
   box-shadow:
+    
     0 4px 12px rgba(0, 0, 0, 0.34),
-    inset 0 2px 4px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
 }
@@ -600,8 +600,8 @@ textarea {
   color: #ffffff !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 12px rgba(0, 0, 0, 0.34),
-    inset 0 2px 4px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
 }
 #admin-topbar .topbar-tenant-switcher .btn-tenant-toggle[data-tenant="TOP"].active {
@@ -609,8 +609,8 @@ textarea {
   color: #ffffff !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 12px rgba(0, 0, 0, 0.34),
-    inset 0 2px 4px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
 }
 .topbar-tenant-switcher .btn-tenant-toggle.active:hover {
@@ -738,7 +738,7 @@ textarea {
   background: rgba(15, 23, 42, 0.85);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
   flex-shrink: 0;
   z-index: 40;
 }
@@ -765,7 +765,7 @@ textarea {
 #sidebar-toggle:hover {
   color: #cccccc;
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: transparent;
 }
 
 .topbar-tabs-container {
@@ -968,7 +968,7 @@ textarea {
 .topbar-tab-card.is-stat:hover,
 .topbar-tab-folder.is-stat:hover {
   background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
   transform: none;
 }
 
@@ -1511,9 +1511,9 @@ html[data-institution="TOP"] #admin-login-screen {
   border-radius: 10px;
   padding: 30px;
   box-shadow:
+    
     0 16px 36px rgba(0, 0, 0, 0.34),
     0 4px 10px rgba(0, 0, 0, 0.18),
-    inset 0 2px 4px rgba(255, 255, 255, 0.65),
     inset 0 -3px 6px rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 10;
@@ -1537,16 +1537,16 @@ html[data-institution="TOP"] #admin-login-screen {
   justify-content: center;
   border: none;
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.28),
-    inset 0 2px 4px rgba(255, 255, 255, 0.18),
     inset 0 -3px 6px rgba(0, 0, 0, 0.42);
 }
 
 html[data-institution="TOP"] #admin-login-screen .brand-icon {
   background: var(--dark-anchor);
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.32),
-    inset 0 2px 4px rgba(255, 255, 255, 0.18),
     inset 0 -3px 6px rgba(0, 0, 0, 0.45);
 }
 
@@ -1580,8 +1580,8 @@ html[data-institution="TOP"] #admin-login-screen .brand-icon {
   height: 40px !important;
   padding: 0 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.12),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.70) !important;
+    
+    inset 0 2px 4px rgba(0, 0, 0, 0.12) !important;
 }
 
 #admin-login-screen .form-control::placeholder {
@@ -1620,15 +1620,15 @@ html[data-institution="TOP"] #admin-login-screen .form-control:focus {
   border-radius: 10px !important;
   font-weight: var(--fw-title) !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.28),
-    inset 0 2px 4px rgba(255, 255, 255, 0.16),
     inset 0 -3px 6px rgba(0, 0, 0, 0.42) !important;
 }
 
 #admin-login-screen .btn-primary:active {
   box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.45),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.10) !important;
+    
+    inset 0 3px 6px rgba(0, 0, 0, 0.45) !important;
 }
 
 html[data-institution="TOP"] #admin-login-screen .btn-primary {
@@ -1783,7 +1783,7 @@ textarea.form-control {
 
 .toast {
   background: var(--admin-header-bg, #111111) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 0 20px !important;
   height: 40px !important;
@@ -1800,7 +1800,7 @@ textarea.form-control {
   justify-content: center !important;
   gap: 8px !important;
   animation: toast-banner-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  border-left: 3px solid rgba(255, 255, 255, 0.2) !important;
+  border-left: none !important;
   white-space: nowrap !important;
   text-overflow: clip !important;
   overflow: hidden !important;
@@ -2114,7 +2114,7 @@ div#class-tests-grid,
   width: auto !important;
   height: 30px !important;
   border-radius: 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
   background: rgba(0, 0, 0, 0.45) !important;
   padding: 3px !important;
   gap: 3px !important;
@@ -2428,9 +2428,9 @@ div#class-tests-grid,
   text-transform: uppercase !important;
   color: #cccccc !important;
   background: var(--admin-header-bg, #111111) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border-bottom: none !important;
   box-shadow: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-right: none !important;
   border-top: none !important;
   border-left: none !important;
   white-space: nowrap !important;
@@ -2912,8 +2912,8 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end
   border: none !important;
   border-radius: var(--fm-radius-md, 10px) !important;
   box-shadow:
+    
     0 8px 20px rgba(0, 0, 0, 0.28),
-    inset 0 2px 4px rgba(255, 255, 255, 0.12),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -2921,8 +2921,8 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end
 
 .card:hover, .glass-card:hover {
   box-shadow:
+    
     0 10px 24px rgba(0, 0, 0, 0.34),
-    inset 0 2px 4px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
@@ -3129,7 +3129,7 @@ input[type="checkbox"], input[type="radio"] {
   max-height: 40px !important;
   line-height: 40px;
   box-sizing: border-box !important;
-  border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  border-top: none !important;
   border-bottom: none !important;
   margin-bottom: 0 !important;
   background: var(--admin-header-bg, #111111) !important;
@@ -4671,7 +4671,7 @@ th.col-subhdr-status * {
   min-height: 20px !important;
   border-radius: 50% !important;
   line-height: 1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -4696,7 +4696,7 @@ th.col-subhdr-status * {
   justify-content: space-between;
   padding: 0 10px;
   background: var(--admin-header-bg, #111111);
-  border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border-top: none;
   border-bottom: none !important;
   flex-wrap: nowrap !important;
   gap: 10px;
@@ -5123,7 +5123,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   padding: 3px 8px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   white-space: nowrap;
 }
 
@@ -6541,14 +6541,14 @@ table.measuring-autofit td .student-cell-view span {
   background: rgba(15, 23, 42, 0.75);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   border-radius: 10px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .antigravity-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
 }
 
 /* Pulse Heartbeat Indicators */
@@ -6676,7 +6676,7 @@ table.measuring-autofit td .student-cell-view span {
   padding-bottom: 0.5rem;
 }
 
-.stat-card { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.08); background: var(--fm-bg-panel); }
+.stat-card { box-shadow: none; border: none; background: var(--fm-bg-panel); }
 
 /* Tabular Numbers for Numeric Alignment across Data Grids, Timers, and Metrics */
 .tabular-nums,
@@ -9058,7 +9058,7 @@ table td .grade-circle.grade-circle-s,
   gap: 10px !important;
   margin-top: 10px !important;
   padding: 0 10px !important;
-  border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
+  border-top: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -9076,7 +9076,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: space-between !important;
   padding: 0 20px !important;
   background: rgba(15, 23, 42, 0.6) !important;
-  border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
+  border-bottom: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -9299,7 +9299,7 @@ table td .grade-circle.grade-circle-s,
 
 .student-profile-dialog {
   background: var(--fm-bg-panel, #111111);
-  border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
+  border: none;
   border-radius: 10px;
   width: 100%;
   max-width: 980px;
@@ -9341,7 +9341,7 @@ table td .grade-circle.grade-circle-s,
   flex: 1;
   min-width: 120px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border: none;
   border-radius: 10px;
   padding: 10px 10px;
   display: flex;
@@ -9367,7 +9367,7 @@ table td .grade-circle.grade-circle-s,
 /* Dossier Modal Dialog (Portrait CV Architecture) */
 .student-dossier-dialog {
   background: var(--admin-header-bg, #111111);
-  border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
+  border: none;
   border-radius: 10px;
   width: 92vw;
   max-width: 820px;
@@ -9381,7 +9381,7 @@ table td .grade-circle.grade-circle-s,
 .dossier-modal-toolbar {
   padding: 10px 20px;
   background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -9843,7 +9843,7 @@ table td .grade-circle.grade-circle-s,
 
 .bulk-edit-field-card {
   background: rgba(255, 255, 255, 0.02) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 1rem !important;
 }
@@ -10017,7 +10017,7 @@ table td .grade-circle.grade-circle-s,
 
 .tac-drawer-head {
   padding: 20px 20px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -10108,7 +10108,7 @@ table td .grade-circle.grade-circle-s,
 
 .tac-drawer-footer {
   padding: 10px 20px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -10279,7 +10279,7 @@ table td .grade-circle.grade-circle-s,
 /* Student Topic Attempts Inspector Modal */
 .topic-attempts-dialog {
   background: var(--admin-header-bg, #111111);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border: none;
   border-radius: 10px;
   width: 94vw;
   max-width: 820px;
@@ -10974,8 +10974,8 @@ body.admin-body[data-theme="light"] .admin-nav-item.active {
   color: #ffffff !important;
   border: none !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.32),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -11152,7 +11152,7 @@ body.admin-body[data-theme="light"] .allocation-right-card .allocation-card-hdr 
   padding: 0 10px !important;
   margin: 0 !important;
   border: none !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  border-bottom: none !important;
   border-radius: 0 !important;
   background: var(--hdr-dark, #111111) !important;
   background-color: var(--hdr-dark, #111111) !important;
@@ -12324,7 +12324,7 @@ body.admin-body[data-theme="light"] {
 /* ── ADMIN DATA CARDS (NAVY: OPSI A | LIGHT: OPSI B HEADER STRIP NAVY + WHITE BODY) ── */
 .admin-test-card {
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 10px;
   overflow: hidden;
   display: flex;
@@ -12336,7 +12336,7 @@ body.admin-body[data-theme="light"] {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
 }
 .admin-test-card-title {
   color: #f8fafc;
@@ -12357,7 +12357,7 @@ body.admin-body[data-theme="light"] {
   color: #cbd5e1;
 }
 .admin-test-card-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: none;
 }
 
 body.admin-body[data-theme="light"] .admin-test-card {
@@ -12368,7 +12368,7 @@ body.admin-body[data-theme="light"] .admin-test-card {
 }
 body.admin-body[data-theme="light"] .admin-test-card-hdr {
   background: var(--dark-anchor) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: none !important;
 }
 body.admin-body[data-theme="light"] .admin-test-card-title {
   color: #cccccc !important;
@@ -12386,13 +12386,13 @@ body.admin-body[data-theme="light"] .admin-test-card-footer {
 body.admin-body[data-theme="light"] #admin-bottom-infobar,
 body.admin-body[data-theme="light"] .workspace-lower-panel {
   background: var(--hdr-dark) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: none !important;
   color: #cccccc !important;
 }
 body.admin-body[data-theme="light"] #bottom-app-banner,
 body.admin-body[data-theme="light"] .topscore-locked-banner {
   background: #000000 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: none !important;
 }
 
 /* ==========================================================================
@@ -12552,8 +12552,8 @@ body.admin-body[data-theme="light"] th.col-sticky-2 {
   letter-spacing: 0.03em !important;
   white-space: nowrap !important;
   box-shadow:
+    
     0 3px 8px rgba(0, 0, 0, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.24),
     inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
   transition: filter 0.15s ease !important;
 }
@@ -12635,7 +12635,7 @@ html[data-institution="CEC"] body.admin-body[data-theme="light"] .workspace-lowe
 html[data-institution="CEC"] body.admin-body[data-theme="light"] .modal-header,
 html[data-institution="CEC"] body.admin-body[data-theme="light"] .modal-footer {
   background: var(--dark-anchor) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
   color: #eeeeee !important;
 }
 html[data-institution="CEC"] body.admin-body[data-theme="light"] .topbar-tab-card.active,
@@ -13389,9 +13389,9 @@ body.admin-body .modal-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 20px rgba(0, 0, 0, 0.24),
     0 2px 6px rgba(0, 0, 0, 0.14),
-    inset 0 2px 4px rgba(255, 255, 255, 0.45),
     inset 0 -3px 6px rgba(0, 0, 0, 0.08) !important;
 }
 
@@ -13403,8 +13403,8 @@ body.admin-body .bottom-infobar-right button {
   border-radius: 10px !important;
   color: #e5e7eb !important;
   box-shadow:
+    
     0 3px 6px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -2px 4px rgba(0, 0, 0, 0.36) !important;
   transition: background 220ms ease, color 180ms ease, box-shadow 180ms ease !important;
 }
@@ -13419,8 +13419,8 @@ body.admin-body .bottom-infobar-right .btn:active:not(:disabled),
 body.admin-body .bottom-infobar-right button:active:not(:disabled),
 body.admin-body .modal-footer .btn:active:not(:disabled) {
   box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.42),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.12) !important;
+    
+    inset 0 3px 6px rgba(0, 0, 0, 0.42) !important;
 }
 
 body.admin-body .bottom-infobar-right .btn[style*="background:var(--quad-c)"],
@@ -13436,8 +13436,8 @@ body.admin-body .modal-footer .btn {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.22),
     inset 0 -2px 4px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -13479,8 +13479,8 @@ body.admin-body[data-theme="light"] .dialog-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 14px 30px rgba(0, 0, 0, 0.42),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.32) !important;
 }
 
@@ -13558,8 +13558,8 @@ body.admin-body .exam-unified-footer .btn {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.22),
     inset 0 -3px 5px rgba(0, 0, 0, 0.24) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
 }
@@ -13584,8 +13584,8 @@ body.admin-body #vault-theme-assign-modal > .modal-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 14px 30px rgba(0, 0, 0, 0.42),
-    inset 0 2px 4px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -13598,8 +13598,8 @@ body.admin-body #admin-bottom-infobar button {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.26),
-    inset 0 2px 3px rgba(255, 255, 255, 0.20),
     inset 0 -2px 5px rgba(0, 0, 0, 0.24) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
 }

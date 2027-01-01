@@ -6,11 +6,11 @@
  * Google Drive (Tutor Photos), tutor_profiles, and deck_faculty_registry.
  */
 
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { showToast, calcAge } from '../app.js?v=20261231_v734';
-import { clearAdminCache } from '../api.js?v=20261231_v734';
-import { notifySsotSync } from '../data-ssot.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { showToast, calcAge } from '../app.js?v=20270101_v735';
+import { clearAdminCache } from '../api.js?v=20270101_v735';
+import { notifySsotSync } from '../data-ssot.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 import {
   uploadTutorAvatar,
   generateAvatarDataUri,
@@ -18,7 +18,7 @@ import {
   mountPhotoCropper,
   getAvatarObjectPosition,
   hydrateAvatarFaceFocus
-} from '../utils/avatar-engine.js?v=20261231_v734';
+} from '../utils/avatar-engine.js?v=20270101_v735';
 import {
   INDONESIA_REGIONS,
   NTB_DISTRICTS_AND_VILLAGES,
@@ -28,11 +28,11 @@ import {
   formatVillageName,
   getDistrictsForCity,
   getVillagesForDistrict
-} from '../indonesia-regions.js?v=20261231_v734';
+} from '../indonesia-regions.js?v=20270101_v735';
 import {
   searchEducationInstitutions,
   searchMajors
-} from '../indonesia-education.js?v=20261231_v734';
+} from '../indonesia-education.js?v=20270101_v735';
 
 const TUTOR_EDUCATION_DEFAULTS = {
   'taufan hadi ahmad': {
@@ -171,7 +171,9 @@ const TOP_PROGRAM_GROUPS = [
     label: 'EVNIKOM',
     color: 'var(--grade-e)',
     classes: [
-      { code: 'EVNK-VOCAB', short: 'EVN', title: 'Evnikom Vocabulary' }
+      { code: 'EVNK-VOCAB', short: 'EVN', title: 'Evnikom Vocabulary' },
+      { code: 'EVNK-CONVR', short: 'EVN', title: 'Evnikom Conversation' },
+      { code: 'EVNK-SPEAK', short: 'EVN', title: 'Evnikom Speaking' }
     ]
   },
   {
@@ -179,7 +181,8 @@ const TOP_PROGRAM_GROUPS = [
     label: 'SHERATON',
     color: 'var(--grade-c)',
     classes: [
-      { code: 'SHRT-VOCAB', short: 'SHR', title: 'Sheraton Vocabulary' }
+      { code: 'SHRT-VOCAB', short: 'SHR', title: 'Sheraton Vocabulary' },
+      { code: 'SHRT-SPEAK', short: 'SHR', title: 'Sheraton Speaking' }
     ]
   },
   {

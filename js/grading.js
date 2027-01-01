@@ -1,6 +1,6 @@
 // TOPS CORE — Authoritative Centralized Grading & Vocabulary Engine
 // Phases 9, 10, 11, 15, 16
-import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js?v=20261231_v734';
+import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js?v=20270101_v735';
 export { evaluateMonologueAnswer, evaluateMonologueAttempt };
 
 /**
@@ -2519,7 +2519,7 @@ export function formatTestDisplay(test) {
       }
     }
 
-    // Fallback from shell_code (e.g. "CAMP-3VCB-...", "CMP-3VCB-...", "2B1-...", "3A-...")
+    // Fallback from shell_code (e.g. "CAMP-3VOCAB-...", "CMP-3VOCAB-...", "2B1-...", "3A-...")
     if (!levelOrdinal) {
       const shellLvl = shell.match(/(?:CAMP-|CMP-)?([123])/);
       if (shellLvl) {
@@ -2586,7 +2586,7 @@ export function detectClassDiscipline(classObjOrName) {
   if (/\b(speaking|public\s*speaking)\b/i.test(name) || /-[0-9]*(?:SPK|SPEAK)\b/i.test(code)) {
     return 'SPEAKING';
   }
-  if (/\b(storytelling|story)\b/i.test(name) || /-[0-9]*(?:STR|STT|STORY)\b/i.test(code)) {
+  if (/\b(storytelling|story|conversation)\b/i.test(name) || /-[0-9]*(?:STR|STT|STORY|CONVR)\b/i.test(code)) {
     return 'STORYTELLING';
   }
   if (/\bgrammar\s*for\s*speaking\b/i.test(name) || /-[0-9]*(?:GFS|GFORS)\b/i.test(code)) {
@@ -2618,7 +2618,7 @@ export function resolveExamSlotFromTest(testObj, targetDiscipline, targetStepLev
   const normDisc = (d) => {
     const u = String(d || '').toUpperCase().trim();
     if (u === 'BASIC' || u === 'BASIC_ENGLISH' || u === 'BSC') return 'BASIC_ENGLISH';
-    if (u === 'STR' || u === 'STT' || u === 'STORY' || u === 'STORYTELLING') return 'STORYTELLING';
+    if (u === 'STR' || u === 'STT' || u === 'STORY' || u === 'STORYTELLING' || u === 'CONVR' || u === 'CONVERSATION') return 'STORYTELLING';
     if (u === 'VCB' || u === 'VOCAB' || u === 'VOCABULARY') return 'VOCABULARY';
     if (u === 'GRM' || u === 'GRAM' || u === 'GRAMMAR') return 'GRAMMAR';
     if (u === 'SPK' || u === 'SPEAK' || u === 'SPEAKING') return 'SPEAKING';
@@ -2955,7 +2955,7 @@ export {
   calculateMainExaminerScore,
   calculateSpeakingTutorScore,
   generateStudentCertificateTranscript
-} from './admin/exam-rules-engine.js?v=20261231_v734';
+} from './admin/exam-rules-engine.js?v=20270101_v735';
 
 /**
  * Component-specific Certificate Predicate SSOT (per CEC LEMBAR NILAI EXAM):

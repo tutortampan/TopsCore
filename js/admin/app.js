@@ -1,4 +1,4 @@
-import { DataGrid } from './datagrid.js?v=20261231_v734';
+import { DataGrid } from './datagrid.js?v=20270101_v735';
 import {
   escapeHtml,
   escHtml,
@@ -14,9 +14,9 @@ import {
   isWeeklyExam,
   computeMilestoneExamMastery,
   applyInstitutionTheme
-} from '../app.js?v=20261231_v734';
-import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites, getClassSvgIcon, getCertificatePredicateColor, formatTestDisplay } from '../grading.js?v=20261231_v734';
-import { getCertificatePredicate } from './exam-rules-engine.js?v=20261231_v734';
+} from '../app.js?v=20270101_v735';
+import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites, getClassSvgIcon, getCertificatePredicateColor, formatTestDisplay } from '../grading.js?v=20270101_v735';
+import { getCertificatePredicate } from './exam-rules-engine.js?v=20270101_v735';
 import {
   fetchClassTestSettings,
   updateTestPassingScore,
@@ -28,10 +28,10 @@ import {
   calculateAutoDurationMinutes,
   getLastAdminSyncTs,
   setLastAdminSyncTs
-} from '../api.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { renderEnglishArea } from './english-area.js?v=20261231_v734';
-import { renderDriveSheets } from './drive-sheets.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { renderEnglishArea } from './english-area.js?v=20270101_v735';
+import { renderDriveSheets } from './drive-sheets.js?v=20270101_v735';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -539,27 +539,27 @@ import {
   autoSyncClassTestsForLevel,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
-} from '../api.js?v=20261231_v734';
-import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261231_v734';
-import { openTestBuilder } from './test-builder.js?v=20261231_v734';
-import { renderResults } from './class.js?v=20261231_v734';
-import { renderClassTestSessions } from './tests-access.js?v=20261231_v734';
-import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261231_v734';
-import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261231_v734';
-import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261231_v734';
-import { renderModules } from './modules.js?v=20261231_v734';
-import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261231_v734';
-import { renderExamRules } from './exam-rules.js?v=20261231_v734';
-import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261231_v734';
-import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261231_v734';
-import { renderCurriculum } from './curriculum-management.js?v=20261231_v734';
-import { renderClassesHub } from './classes-hub.js?v=20261231_v734';
-import { renderDashboard } from './admin-deck.js?v=20261231_v734';
-import { openStudentFullEdit } from './student-management.js?v=20261231_v734';
-import { renderStudentsRegistration } from './student-registration.js?v=20261231_v734';
-import { renderAcademicGradebook } from './academic-gradebook.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20270101_v735';
+import { openTestBuilder } from './test-builder.js?v=20270101_v735';
+import { renderResults } from './class.js?v=20270101_v735';
+import { renderClassTestSessions } from './tests-access.js?v=20270101_v735';
+import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20270101_v735';
+import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20270101_v735';
+import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20270101_v735';
+import { renderModules } from './modules.js?v=20270101_v735';
+import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20270101_v735';
+import { renderExamRules } from './exam-rules.js?v=20270101_v735';
+import { renderClassMeetingsAttendance } from './class-attendance.js?v=20270101_v735';
+import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20270101_v735';
+import { renderCurriculum } from './curriculum-management.js?v=20270101_v735';
+import { renderClassesHub } from './classes-hub.js?v=20270101_v735';
+import { renderDashboard } from './admin-deck.js?v=20270101_v735';
+import { openStudentFullEdit } from './student-management.js?v=20270101_v735';
+import { renderStudentsRegistration } from './student-registration.js?v=20270101_v735';
+import { renderAcademicGradebook } from './academic-gradebook.js?v=20270101_v735';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -1231,17 +1231,17 @@ if (typeof window !== 'undefined') {
           : `bottom:${Math.round(window.innerHeight - rect.top + 4)}px;`;
 
         modal.innerHTML = `
-          <div id="anp-card" style="position:fixed;left:${Math.round(leftPx)}px;${topStyle}width:${popW}px;background:#ffffff;border:none;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.28), inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.08);display:flex;flex-direction:column;">
-            <div style="height:40px;padding:0 10px;background:var(--hdr-dark,#111111);display:flex;align-items:center;justify-content:flex-start;gap:10px;">
+          <div id="anp-card" style="position:fixed;left:${Math.round(leftPx)}px;${topStyle}width:${popW}px;background:transparent;border:none;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.28), inset 0 -2px 4px rgba(0,0,0,0.08);display:flex;flex-direction:column;">
+            <div style="height:40px;padding:0 10px;background:var(--hdr-dark,#111111);border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:flex-start;gap:10px;">
               <span style="font-size:14px;font-weight:var(--fw-title,800);text-transform:uppercase;color:#ffffff;white-space:nowrap;overflow:hidden;">Nickname — ${escapeHtml(fullName)}</span>
             </div>
-            <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;">
+            <div style="padding:10px;background:#ffffff;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;">
               ${candidates.map(c => {
                 const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
                 return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:30px;padding:0 10px;border-radius:10px;border:none;background:${isActive ? '#6b21a8' : 'var(--tier-surface,#f2f2f2)'};color:${isActive ? '#ffffff' : '#141414'};font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
-            <div style="height:60px;padding:0 10px;background:var(--tier-inset,#eef3f6);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="height:60px;padding:0 10px;background:var(--tier-inset,#eef3f6);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <button type="button" id="anp-cancel" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--grade-e,#b91c2e);color:#ffffff;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;">CLOSE</button>
               <button type="button" id="anp-clear" style="height:40px;line-height:40px;padding:0 20px;border-radius:10px;border:none;background:var(--tier-card,#ffffff);color:#141414;font-size:12px;font-weight:var(--fw-strong,700);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.14);">CLEAR</button>
             </div>
@@ -3849,20 +3849,83 @@ if (typeof window !== 'undefined') {
               };
 
               const renderTitleCell = (row) => isEditOn
-                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
-                : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>`;
+                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
+                : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:normal; word-break:break-word; line-height:1.3;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>`;
 
               const descRows = testsGridData.filter(r => String(r.answerType || '').toLowerCase() === 'description');
               const selRows = testsGridData.filter(r => String(r.answerType || '').toLowerCase() !== 'description');
 
+              const basicExamStyles = `
+                <style>
+                  .basic-exam-stack {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    width: 100%;
+                    height: auto;
+                    min-height: 0;
+                    overflow-y: auto;
+                    overflow-x: hidden;
+                  }
+                  .basic-exam-wrap {
+                    flex: 0 0 auto !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    min-height: 0 !important;
+                    max-height: none !important;
+                    overflow-x: hidden !important;
+                    overflow-y: visible !important;
+                    border-radius: 10px !important;
+                    background: #ffffff !important;
+                    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+                  }
+                  .basic-exam-table {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    table-layout: fixed !important;
+                    border-collapse: collapse !important;
+                  }
+                  .basic-exam-table th,
+                  .basic-exam-table td {
+                    white-space: normal !important;
+                    word-break: normal !important;
+                    overflow-wrap: break-word !important;
+                    overflow: visible !important;
+                    text-overflow: clip !important;
+                    padding: 6px 6px !important;
+                    line-height: 1.3 !important;
+                    vertical-align: middle !important;
+                    box-sizing: border-box !important;
+                  }
+                  .basic-exam-table tbody tr {
+                    height: auto !important;
+                    min-height: 40px !important;
+                  }
+                </style>
+              `;
+
               const descTableHtml = descRows.length > 0 ? `
-                <div class="table-wrap" style="width:100%; height:auto !important; min-height:0 !important; max-height:none !important; overflow-x:auto !important; overflow-y:visible !important;">
-                  <table class="data-table" style="width:100%; border-collapse:collapse;">
+                <div class="table-wrap basic-exam-wrap">
+                  <table class="data-table basic-exam-table">
+                    <colgroup>
+                      <col style="width:4%;" />
+                      <col style="width:5%;" />
+                      <col style="width:12%;" />
+                      <col style="width:11%;" />
+                      <col style="width:12%;" />
+                      <col style="width:12%;" />
+                      <col style="width:6%;" />
+                      <col style="width:7%;" />
+                      <col style="width:7%;" />
+                      <col style="width:6%;" />
+                      <col style="width:11%;" />
+                      <col style="width:7%;" />
+                    </colgroup>
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
                         <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important;">DESCRIPTION EXAM (TELL ME WHAT YOU SEE)</th>
-                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
+                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#ffffff !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
@@ -3872,11 +3935,11 @@ if (typeof window !== 'undefined') {
                         <th style="text-align:center; color:var(--quad-c) !important;">FORMAT</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">WORKFLOW</th>
                         <th class="super-hdr-divider" style="text-align:center; color:var(--quad-c) !important;">DURATION</th>
-                        <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
-                        <th style="text-align:center; color:var(--quad-c) !important;">MIN POINTS</th>
-                        <th style="text-align:center; color:#cccccc !important;">ORDER</th>
-                        <th style="text-align:center; color:#cccccc !important;">CODE</th>
-                        <th style="text-align:center; color:#cccccc !important;">STATUS</th>
+                        <th style="text-align:center; color:#ffffff !important;">PASSING SCORE</th>
+                        <th style="text-align:center; color:#ffffff !important;">MIN POINTS</th>
+                        <th style="text-align:center; color:#ffffff !important;">ORDER</th>
+                        <th style="text-align:center; color:#ffffff !important;">CODE</th>
+                        <th style="text-align:center; color:#ffffff !important;">STATUS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -3886,7 +3949,7 @@ if (typeof window !== 'undefined') {
                         const qTotal = pay.total_questions || 20;
                         const durLabel = formatDur(row.timeLimit || 60);
                         return `
-                          <tr style="height:40px;">
+                          <tr>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
                             <td class="super-hdr-divider" style="text-align:left; font-size:12px;">${renderTitleCell(row)}</td>
@@ -3908,13 +3971,28 @@ if (typeof window !== 'undefined') {
               ` : '';
 
               const selTableHtml = selRows.length > 0 ? `
-                <div class="table-wrap" style="width:100%; height:auto !important; min-height:0 !important; max-height:none !important; overflow-x:auto !important; overflow-y:visible !important;">
-                  <table class="data-table" style="width:100%; border-collapse:collapse;">
+                <div class="table-wrap basic-exam-wrap">
+                  <table class="data-table basic-exam-table">
+                    <colgroup>
+                      <col style="width:4%;" />
+                      <col style="width:5%;" />
+                      <col style="width:12%;" />
+                      <col style="width:10%;" />
+                      <col style="width:8%;" />
+                      <col style="width:10%;" />
+                      <col style="width:8%;" />
+                      <col style="width:7%;" />
+                      <col style="width:6%;" />
+                      <col style="width:6%;" />
+                      <col style="width:6%;" />
+                      <col style="width:11%;" />
+                      <col style="width:7%;" />
+                    </colgroup>
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
                         <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
-                        <th colspan="6" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
+                        <th colspan="6" class="super-hdr" style="height:30px; text-align:center; color:#ffffff !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
@@ -3924,12 +4002,12 @@ if (typeof window !== 'undefined') {
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 1 (WARM UP)</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 2 (CORE)</th>
                         <th class="super-hdr-divider" style="text-align:center; color:var(--quad-c) !important;">PHASE 3 (BONUS)</th>
-                        <th style="text-align:center; color:#cccccc !important;">DURATION</th>
-                        <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
-                        <th style="text-align:center; color:var(--quad-c) !important;">MIN POINTS</th>
-                        <th style="text-align:center; color:#cccccc !important;">ORDER</th>
-                        <th style="text-align:center; color:#cccccc !important;">CODE</th>
-                        <th style="text-align:center; color:#cccccc !important;">STATUS</th>
+                        <th style="text-align:center; color:#ffffff !important;">DURATION</th>
+                        <th style="text-align:center; color:#ffffff !important;">PASSING SCORE</th>
+                        <th style="text-align:center; color:#ffffff !important;">MIN POINTS</th>
+                        <th style="text-align:center; color:#ffffff !important;">ORDER</th>
+                        <th style="text-align:center; color:#ffffff !important;">CODE</th>
+                        <th style="text-align:center; color:#ffffff !important;">STATUS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -3942,7 +4020,7 @@ if (typeof window !== 'undefined') {
                         const qTotal = pay.topic_questions_count || row.qCount || 100;
                         const durLabel = `${formatDur(row.timeLimit || 55)} (${coreSec}s/Q)`;
                         return `
-                          <tr style="height:40px;">
+                          <tr>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
                             <td class="super-hdr-divider" style="text-align:left; font-size:12px;">${renderTitleCell(row)}</td>
@@ -3964,7 +4042,7 @@ if (typeof window !== 'undefined') {
                 </div>
               ` : '';
 
-              gridContainer.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px; width:100%; flex:1 1 0; min-height:0; overflow-y:auto;">${descTableHtml}${selTableHtml}</div>`;
+              gridContainer.innerHTML = `${basicExamStyles}<div class="basic-exam-stack">${descTableHtml}${selTableHtml}</div>`;
             };
             renderBasicPanels();
             window._classAsmGridInstance = { render: renderBasicPanels };
@@ -4569,7 +4647,7 @@ if (typeof window !== 'undefined') {
               btn.disabled = true;
               if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261231_v734');
+              const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20270101_v735');
               if (window._classHubCache) delete window._classHubCache[targetClassId];
               clearAdminCache();
               clearApiCache();
@@ -4601,7 +4679,7 @@ if (typeof window !== 'undefined') {
           // Open Storytelling System Wizard
           document.getElementById('btn-open-storytelling-system')?.addEventListener('click', async () => {
             try {
-              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20261231_v734');
+              const { openStorytellingSystemModal } = await import('./storytelling-system-modal.js?v=20270101_v735');
               await openStorytellingSystemModal({
                 classId,
                 className: currentClass?.name || 'Storytelling Class',
@@ -4619,7 +4697,7 @@ if (typeof window !== 'undefined') {
           // Open Generator & Curriculum Settings Wizard
           document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
             try {
-              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261231_v734');
+              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20270101_v735');
               await openAutoGenerateModal({
                 explicitClassId: classId,
                 onComplete: () => {
@@ -9007,9 +9085,9 @@ if (typeof window !== 'undefined') {
           backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter: none;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
           backdrop.innerHTML = `
-            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.16); border-radius:10px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
+            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:transparent; border:none; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
               <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
-              <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:var(--dark-chrome) !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
+              <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:none !important; border-radius:10px 10px 0 0 !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:var(--dark-chrome) !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
                   <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow: none !important; flex-shrink:0;"></span>
                   <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#cccccc !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
@@ -9021,7 +9099,7 @@ if (typeof window !== 'undefined') {
               <!-- Scrollable Body (§1.5.3 Single-Screen Max Height Limit) -->
               <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px 20px; background:var(--admin-surface-subtle, #0d1424); display:flex; flex-direction:column; gap:20px;">
                 <!-- Header Summary Card -->
-                <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+                <div style="background:#131c2e; border:none; border-radius:10px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
                   <div style="display:flex; flex-direction:column; gap:4px; min-width:200px;">
                     <div style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student</div>
                     <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#cccccc;">
@@ -9064,7 +9142,7 @@ if (typeof window !== 'undefined') {
                 </div>
 
                 <!-- Attempts Table Section -->
-                <div style="border:1px solid rgba(255,255,255,0.08); border-radius:10px; overflow:hidden; background:var(--admin-bg-card, #111111);">
+                <div style="border:none; border-radius:10px; overflow:hidden; background:var(--admin-bg-card, #111111);">
                   <table class="topic-attempts-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr>
@@ -9323,7 +9401,7 @@ if (typeof window !== 'undefined') {
             btn.disabled = true;
             if (window.showLoading) window.showLoading(`Synchronizing tests for ${currentClass?.name || 'Class'}...`);
 
-            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20261231_v734');
+            const { syncAllCurriculumTests, clearAdminCache, clearApiCache } = await import('../api.js?v=20270101_v735');
             if (window._classHubCache) delete window._classHubCache[targetClassId];
             clearAdminCache();
             clearApiCache();
@@ -9354,7 +9432,7 @@ if (typeof window !== 'undefined') {
 
         document.getElementById('btn-open-generator-from-class')?.addEventListener('click', async () => {
           try {
-            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261231_v734');
+            const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20270101_v735');
             await openAutoGenerateModal({
               explicitClassId: classId,
               onComplete: () => {
@@ -9703,7 +9781,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261231_v734');
+      const sm = await import('./student-management.js?v=20270101_v735');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

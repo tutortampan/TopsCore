@@ -1,12 +1,12 @@
 import {
   adminFetchAll,
   toShortLevel
-} from '../api.js?v=20261231_v734';
-import { showToast, escapeHtml } from '../app.js?v=20261231_v734';
-import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261231_v734';
-import { openTestBuilder } from './test-builder.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { showToast, escapeHtml } from '../app.js?v=20270101_v735';
+import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20270101_v735';
+import { openTestBuilder } from './test-builder.js?v=20270101_v735';
 
 export async function renderClassesHub(area) {
   if (!area.querySelector('.classes-hub-container') && !area.querySelector('.curriculum-hub-container')) {
@@ -240,7 +240,7 @@ export async function renderClassesHub(area) {
     // Open Full Class Test Settings & Blueprint Rules Modal directly from Classes Hub
     window.openClassTestSettingsFromHub = async (classId, className) => {
       try {
-        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20261231_v734');
+        const { openTestSystemSettingsModal } = await import('./test-system-settings-modal.js?v=20270101_v735');
         await openTestSystemSettingsModal({
           classId,
           className,
@@ -627,7 +627,10 @@ export async function renderClassesHub(area) {
         'CAMP-1BASIC': 'System',
         'CAMP-3VOCAB': 'System',
         'EVNK-VOCAB':  'System',
+        'EVNK-SPEAK':  'System',
+        'EVNK-CONVR':  'System',
         'SHRT-VOCAB':  'System',
+        'SHRT-SPEAK':  'System',
         'TPTC-VOCAB':  'System'
       };
       let savedModeMap = {};
@@ -655,7 +658,10 @@ export async function renderClassesHub(area) {
         'CAMP-3STORY': { schedule: 'Week 1–3',        benchmark: '15/25 Pts (Topic Mastery)' },
         'CAMP-3VOCAB': { schedule: 'Weekly EX-1..4',  benchmark: '90/150 · 215/400 · 340/650 · 415/800' },
         'EVNK-VOCAB':  { schedule: 'Weekly EX-1..4',  benchmark: 'Mastery 70% Rep' },
+        'EVNK-CONVR':  { schedule: 'EX-1..EX-4',      benchmark: 'Monologue & Dialogue' },
+        'EVNK-SPEAK':  { schedule: 'Project Tasks',   benchmark: 'Culture · Tour Guide · Interview' },
         'SHRT-VOCAB':  { schedule: 'Weekly EX-1..4',  benchmark: 'Mastery 70% Rep' },
+        'SHRT-SPEAK':  { schedule: 'TBD (VN & Video)', benchmark: 'Content Pending' },
         'TPTC-VOCAB':  { schedule: 'Weekly EX-1..4',  benchmark: 'Mastery 70% Rep' }
       };
 

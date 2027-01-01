@@ -1509,6 +1509,8 @@ Allowing direct uploads of uncompressed camera or raster image files to Supabase
    - Future AI agents and developers must never propose or implement backend image resizing pipelines, Edge Functions for image conversion, or direct raw image uploads to storage buckets.
    - Dummy accounts strictly use ultra-compact SVG vector avatars (~500 bytes) via `generateAvatarDataUri('Top')` (Rule 2.24).
 
+> **Superseded Clarification (2027-01-01):** For all real student photos, the platform no longer stores compressed `<= 2 KB` base64 raster data inside Supabase Postgres. All real student photos are strictly uploaded to **Google Drive** (crisp `3:4` portrait via `syncToSheets('uploadPhoto', ...)`), and Supabase `students.photo_url` stores **only** the Google Drive URL (`https://lh3.googleusercontent.com/d/<FILE_ID>`). Zero `data:image/*` raster base64 and zero Supabase Storage uploads are allowed.
+
 ---
 
 ## DECISION-055 — Compact UI Before & After Screenshot Standard (Max Height 600–800px)

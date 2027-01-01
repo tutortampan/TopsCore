@@ -281,7 +281,7 @@
       width: 100%;
       max-width: 430px;
       background: #0f1d2d;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: none;
       border-radius: 10px;
       padding: 1.5rem;
       color: #cccccc;
@@ -726,11 +726,11 @@
       gap: 10px !important;
       padding: 10px !important;
       background: var(--dark-anchor) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: none !important;
       border-radius: 10px !important;
       -webkit-overflow-scrolling: touch !important;
       box-sizing: border-box !important;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       overflow-y: auto !important;
@@ -747,11 +747,11 @@
       gap: clamp(4px, 0.8vh, 8px) !important;
       padding: 10px 8px !important;
       background: var(--dark-anchor) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: none !important;
       border-radius: 10px !important;
       -webkit-overflow-scrolling: touch !important;
       box-sizing: border-box !important;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       overflow-y: auto !important;
@@ -1152,7 +1152,7 @@ body.test-page .test-top-header {
   gap: 6px !important;
   padding: 6px 10px !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   border-radius: 10px !important;
   box-sizing: border-box !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
@@ -1446,7 +1446,7 @@ body.test-page #fixed-bottom-area {
   max-height: 85vh !important;
   max-height: 85dvh !important;
   background: #0D1424 !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border: none !important;
   border-radius: 10px !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
@@ -1467,7 +1467,7 @@ body.test-page #fixed-bottom-area {
   min-height: 40px !important;
   max-height: 40px !important;
   box-sizing: border-box !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-bottom: none !important;
   padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
@@ -1625,7 +1625,7 @@ body.test-page #fixed-bottom-area {
   min-height: 40px !important;
   max-height: 40px !important;
   box-sizing: border-box !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: none !important;
   padding: 0 10px !important;
   display: flex !important;
   flex-direction: row !important;
@@ -1806,7 +1806,7 @@ body.test-page #fixed-bottom-area {
   width: 92% !important;
   max-width: 380px !important;
   background: #0D1424 !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 0 !important;
   position: relative !important;
@@ -2346,7 +2346,7 @@ body.test-page #fixed-bottom-area {
   padding: 3px 9px;
   border-radius: 10px;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   font-variant-numeric: tabular-nums;
   transition: all 0.25s ease;
 }
@@ -2598,7 +2598,7 @@ div:has(> a[href*="netlify.com"]) {
 
 .desc-card-answer {
   background: var(--dark-anchor) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
 }
 
 .desc-card-answer:focus-within {
@@ -3176,7 +3176,7 @@ html[data-theme="light"] body.test-page .btn-giveup-flag {
   border-radius: 10px !important;
   background-color: #eeeeee !important;
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 html[data-theme="light"] body.test-page .monologue-speak-btn,
 html[data-theme="light"] body.test-page .btn-primary,
@@ -3347,9 +3347,9 @@ html[data-theme="light"] body.test-page .question-counter {
   min-height: 40px !important;
   max-height: 40px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.14),
-    inset 0 2px 5px rgba(19, 28, 49, 0.08),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.88) !important;
+    inset 0 2px 5px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.test-page .question-counter #question-counter-text {
   color: #000000 !important;
@@ -3372,8 +3372,8 @@ html[data-theme="light"] body.test-page .btn-nav-next {
   min-height: 40px !important;
   max-height: 40px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.test-page .btn-nav-next svg {
@@ -3464,7 +3464,7 @@ html[data-theme="light"] body.test-page #monologue-questions-list {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    
     inset 0 -1px 0 rgba(15, 23, 42, 0.08),
     0 4px 12px -2px rgba(0, 0, 0, 0.20),
     0 1px 3px rgba(0, 0, 0, 0.12) !important;
@@ -3525,8 +3525,8 @@ html[data-theme="light"] body.test-page .monologue-grammar-tip {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.85),
     inset 0 -2px 5px rgba(19, 28, 49, 0.10) !important;
 }
 /* Submit Analysis Popup: Strict 20px Viewport Margin & Flush 40px Dark Title Header SSOT */
@@ -3564,8 +3564,8 @@ html[data-theme="light"] body.test-page .submit-analysis-track {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.80) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.test-page #btn-confirm-component-selection,
 html[data-theme="light"] body.test-page .hazard-btn-giveup,
@@ -3576,8 +3576,8 @@ html[data-theme="light"] body.test-page .cheat-btn-return {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 5px 12px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
 }
@@ -3603,8 +3603,8 @@ html[data-theme="light"] body.test-page .ready-sign-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 18px rgba(19, 28, 49, 0.16),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] body.test-page .matrix-header,
@@ -3624,8 +3624,8 @@ html[data-theme="light"] body.test-page .hazard-mini-progress-track {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.80) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.test-page .matrix-jump-btn,
 html[data-theme="light"] body.test-page .matrix-giveup-submit-btn,
@@ -3638,8 +3638,8 @@ html[data-theme="light"] body.test-page .test-pacing-badge {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.14),
-    inset 0 2px 2px rgba(255, 255, 255, 0.86),
     inset 0 -2px 4px rgba(19, 28, 49, 0.10) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
 }
@@ -3674,8 +3674,8 @@ html[data-theme="light"] body.test-page .tc-phase-splash-card {
   overflow: hidden !important;
   box-sizing: border-box !important;
   box-shadow:
+    
     0 12px 26px rgba(19, 28, 49, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.test-page .glass-panel-hdr {
@@ -3743,8 +3743,8 @@ html[data-theme="light"] body.test-page .glass-panel-footer .btn {
   justify-content: center !important;
   cursor: pointer !important;
   box-shadow:
+    
     0 3px 8px rgba(0, 0, 0, 0.26),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -2px 4px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.test-page .glass-panel-footer .glass-cta-cancel {
@@ -3758,11 +3758,11 @@ html[data-theme="light"] body.test-page .glass-panel-footer .glass-cta-go {
 @keyframes cheatRedFlash {
   0%, 100% {
     background-color: #b91c2e;
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0), inset 0 2px 3px rgba(255, 255, 255, 0.25), inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0), inset 0 -3px 6px rgba(0, 0, 0, 0.28);
   }
   50% {
     background-color: #ef4444;
-    box-shadow: 0 0 24px rgba(239, 68, 68, 0.72), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.72), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
   }
 }
 @keyframes cheatBoxGlowFlash {
@@ -3805,11 +3805,11 @@ html[data-theme="light"] body.test-page #cheat-overlay .hazard-title-area-danger
 @keyframes cheatRingFlash {
   0%, 100% {
     border-color: #b91c2e;
-    box-shadow: 0 8px 18px rgba(19, 28, 49, 0.16), 0 0 0 0 rgba(239, 68, 68, 0), inset 0 3px 6px rgba(19, 28, 49, 0.10), inset 0 -3px 6px rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 18px rgba(19, 28, 49, 0.16), 0 0 0 0 rgba(239, 68, 68, 0), inset 0 3px 6px rgba(19, 28, 49, 0.10);
   }
   50% {
     border-color: #ef4444;
-    box-shadow: 0 8px 20px rgba(19, 28, 49, 0.16), 0 0 24px rgba(239, 68, 68, 0.72), inset 0 3px 6px rgba(19, 28, 49, 0.10), inset 0 -3px 6px rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 20px rgba(19, 28, 49, 0.16), 0 0 24px rgba(239, 68, 68, 0.72), inset 0 3px 6px rgba(19, 28, 49, 0.10);
   }
 }
 html[data-theme="light"] body.test-page #cheat-overlay .cheat-modal-body {
@@ -3919,15 +3919,15 @@ html[data-theme="light"] body.test-page .submit-analysis-row.is-active {
   background: var(--hdr-dark, #141414) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
     inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] body.test-page .submit-analysis-row.is-active .submit-analysis-row-badge {
   display: inline-block !important;
   width: 10px !important;
   height: 10px !important;
-  border: 2px solid rgba(255, 255, 255, 0.30) !important;
+  border: none !important;
   border-top-color: #ffffff !important;
   border-radius: 50% !important;
   font-size: 0 !important;
@@ -3961,13 +3961,12 @@ html[data-theme="light"] body.test-page .submit-analysis-row {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.14),
-    inset 0 2px 5px rgba(19, 28, 49, 0.10),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.88) !important;
+    inset 0 2px 5px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] body.test-page #answer-container-written:focus-within {
   box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.35),
     0 6px 14px rgba(19, 28, 49, 0.16),
     inset 0 2px 5px rgba(19, 28, 49, 0.10) !important;
 }
@@ -3995,8 +3994,8 @@ html[data-theme="light"] body.test-page #virtual-keyboard-container {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.28),
-    inset 0 2px 4px rgba(255, 255, 255, 0.08),
     inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
 }
 
@@ -4011,8 +4010,8 @@ html[data-theme="light"] body.test-page .mc-option {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 12px rgba(0, 0, 0, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.95),
     inset 0 -2px 4px rgba(15, 23, 42, 0.08) !important;
 }
 html[data-theme="light"] body.test-page .mc-option .mc-text,
@@ -4032,8 +4031,8 @@ html[data-theme="light"] body.test-page .phrase-chip {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.16),
-    inset 0 2px 2px rgba(255, 255, 255, 0.95),
     inset 0 -2px 4px rgba(15, 23, 42, 0.08) !important;
 }
 html[data-theme="light"] body.test-page .mc-option.selected,
@@ -4041,8 +4040,8 @@ html[data-theme="light"] body.test-page .phrase-chip.selected {
   background: var(--grade-a, #0369a1) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.25),
-    inset 0 2px 3px rgba(255, 255, 255, 0.35),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.test-page .mc-option.selected span,
@@ -4062,8 +4061,8 @@ html[data-theme="light"] body.test-page .component-choice-card {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.15),
-    inset 0 2px 3px rgba(255, 255, 255, 0.94),
     inset 0 -3px 5px rgba(19, 28, 49, 0.09) !important;
 }
 
@@ -4074,8 +4073,8 @@ html[data-theme="light"] body.test-page .btn-giveup-flag {
   border: none !important;
   border-radius: 50% !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.test-page .btn-nav-next,
@@ -4085,8 +4084,8 @@ html[data-theme="light"] body.test-page .btn-nav-prev {
   border: none !important;
   border-radius: 50% !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
 }
 
@@ -4099,8 +4098,8 @@ html[data-theme="light"] body.test-page .voice-mic-btn {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.26),
-    inset 0 2px 3px rgba(255, 255, 255, 0.26),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
@@ -4125,8 +4124,8 @@ html[data-theme="light"] body.test-page .vk-key.vk-enter {
 html[data-theme="light"] body.test-page .grace-period-banner {
   border-radius: 10px !important;
   box-shadow:
+    
     0 10px 24px rgba(0, 0, 0, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 

@@ -10,12 +10,12 @@
  * - Live auto-save to student_grades table
  */
 
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { escapeHtml } from '../app.js?v=20261231_v734';
-import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor, resolveExamSlotFromTest, isManualEvaluationClass } from '../grading.js?v=20261231_v734';
-import { renderSmartStudentName, cleanStudentName, autoFitStudentNames } from '../api.js?v=20261231_v734';
-import { syncToSheets, normalizeAcademicSubjectCode, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { escapeHtml } from '../app.js?v=20270101_v735';
+import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor, resolveExamSlotFromTest, isManualEvaluationClass } from '../grading.js?v=20270101_v735';
+import { renderSmartStudentName, cleanStudentName, autoFitStudentNames } from '../api.js?v=20270101_v735';
+import { syncToSheets, normalizeAcademicSubjectCode, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20270101_v735';
 
 let _activeGradebookEditMode = false;
 let _cachedGrades = [];

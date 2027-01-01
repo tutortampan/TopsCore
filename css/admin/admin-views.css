@@ -370,14 +370,14 @@
   background: rgba(15, 23, 42, 0.75);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   border-radius: 10px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .antigravity-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
 }
 
 /* Pulse Heartbeat Indicators */
@@ -505,7 +505,7 @@
   padding-bottom: 0.5rem;
 }
 
-.stat-card { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.08); background: var(--fm-bg-panel); }
+.stat-card { box-shadow: none; border: none; background: var(--fm-bg-panel); }
 
 /* Tabular Numbers for Numeric Alignment across Data Grids, Timers, and Metrics */
 .tabular-nums,

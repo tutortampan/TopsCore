@@ -42,7 +42,7 @@
       justify-content: center !important;
       flex-shrink: 0 !important;
       background: rgba(9, 13, 22, 0.95) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-bottom: none !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       position: sticky !important;
@@ -254,7 +254,7 @@
       letter-spacing: 0.03em !important;
       color: #94A3B8 !important;
       background: rgba(255, 255, 255, 0.06) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: none !important;
       border-radius: 10px !important;
       padding: 1px 7px !important;
       line-height: 1.4 !important;
@@ -1030,7 +1030,7 @@
       margin: 4px auto !important;
       max-width: 340px !important;
       background: rgba(255, 255, 255, 0.04) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border: none !important;
       border-radius: 10px !important;
       padding: 4px 10px !important;
       color: #94A3B8 !important;
@@ -1052,7 +1052,7 @@
       max-width: 100% !important;
       margin: 0 auto !important;
       box-sizing: border-box !important;
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       overflow: hidden !important;
@@ -1291,7 +1291,7 @@
       flex-shrink: 0 !important;
       font-size: 16px !important;
       background: var(--bg-surface, #111111) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: none !important;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
       font-family: 'Inter', 'Inter', sans-serif !important;
       font-size: 16px !important;
@@ -1345,7 +1345,7 @@
       justify-content: center !important;
       text-decoration: none !important;
       border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       cursor: pointer !important;
@@ -1557,7 +1557,7 @@
       max-height: 82vh !important;
       max-height: 82dvh !important;
       background: #0D1424 !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+      border: none !important;
       border-radius: 10px !important;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.22) !important;
       display: flex !important;
@@ -1591,7 +1591,7 @@
       text-align: center !important;
       padding: 0 20px !important;
       background: var(--bg-inset, #222222) !important; /* Elegant Navy / Slate-800 */
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+      border-bottom: none !important;
       flex-shrink: 0 !important;
     }
     .answers-modal-title {
@@ -1708,7 +1708,7 @@
       /* Aturan Baku Ghost-to-Solid-Glow Invariant (§3.4) — Aksen Putih Bersih */
       background: transparent !important;
       color: #cccccc !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+      border: none !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
       cursor: pointer !important;
       display: flex !important;
@@ -1843,7 +1843,7 @@
   color: #cccccc !important;
   background: var(--bg-surface, #111111) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 10 !important;
@@ -1910,7 +1910,7 @@ body.result-page:not(.tier-glow-active) .btn-next-milestone {
 }
 
 body.result-page:not(.tier-glow-active) #result-avatar-container {
-  border: 2.5px solid rgba(255, 255, 255, 0.25) !important;
+  border: none !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
   background: var(--hdr-dark) !important;
   transition: border-color 0.8s ease, box-shadow 0.8s ease, background 0.8s ease !important;
@@ -1930,13 +1930,13 @@ body.result-page:not(.tier-glow-active) .result-title-row-topic {
 }
 
 body.result-page:not(.tier-glow-active) .dashboard-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-bottom: none !important;
   background: var(--bg-canvas, #111111) !important;
   box-shadow: none !important;
 }
 
 body.result-page:not(.tier-glow-active) #bottom-app-banner {
-  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: none !important;
   background: var(--fm-bg-banner, #000000) !important;
   box-shadow: none !important;
 }
@@ -2055,7 +2055,7 @@ body.result-page.tier-glow-active .btn-next-milestone {
   justify-content: center !important;
   text-decoration: none !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   cursor: pointer !important;
@@ -2397,12 +2397,12 @@ html body.result-page #result-identity-card.person-bento-card .person-bento-head
 html[data-institution="CEC"] body.result-page #result-identity-card.person-bento-card .person-bento-head {
   background: var(--dark-anchor) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: none !important;
 }
 html[data-institution="TOP"] body.result-page #result-identity-card.person-bento-card .person-bento-head {
   background: var(--dark-anchor) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: none !important;
 }
 html body.result-page #result-identity-card.person-bento-card #result-student-name-label {
   color: #eeeeee !important;
@@ -2561,11 +2561,11 @@ html[data-theme="light"] body.result-page .result-evaluation-card {
   border-radius: 10px !important;
   background-color: #eeeeee !important;
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
 }
 html[data-theme="light"] body.result-page .person-bento-cell {
   border: none !important;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Claymorphism on Dark Institution Header, Avatar, Banners & CTAs */
@@ -2648,7 +2648,7 @@ html[data-theme="light"] body.result-page #result-score-grade-card.result-score-
   border-radius: 10px !important;
   background-color: #eeeeee !important;
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14) !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
 }
@@ -2888,8 +2888,8 @@ html[data-theme="light"] body.result-page .person-bento-card .person-bento-cell 
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(19, 28, 49, 0.10),
-    inset 0 2px 2px rgba(255, 255, 255, 0.96),
     inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.result-page .person-bento-inst-logo--cec,
@@ -2917,7 +2917,7 @@ html[data-theme="light"] body.result-page .result-avatar-stage::after {
   border-radius: 10px !important;
   pointer-events: none !important;
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.46),
+    
     inset 0 -4px 10px rgba(19, 28, 49, 0.24) !important;
 }
 html[data-theme="light"] body.result-page .result-test-title-wrap,
@@ -2976,15 +2976,15 @@ html[data-theme="light"] body.result-page .submit-analysis-track {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.80) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.result-page .submit-analysis-row.is-active {
   background: var(--hdr-dark, #141414) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
     inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] body.result-page .metric-stacked-row,
@@ -2993,8 +2993,8 @@ html[data-theme="light"] body.result-page .submit-analysis-row {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.10),
-    inset 0 2px 2px rgba(255, 255, 255, 0.88),
     inset 0 -2px 5px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.result-page #smart-next-action-container > *,
@@ -3004,8 +3004,8 @@ html[data-theme="light"] body.result-page .answers-modal-done-btn {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.26),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.result-page #grade-box-c,

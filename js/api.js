@@ -1,12 +1,12 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
-import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261231_v734';
-import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261231_v734';
-import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261231_v734';
-import { escapeHtml, escHtml, showToast } from './app.js?v=20261231_v734';
-import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261231_v734';
-import { syncToSheets } from './sheets-sync.js?v=20261231_v734';
-import { notifySsotSync } from './data-ssot.js?v=20261231_v734';
+import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20270101_v735';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20270101_v735';
+import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20270101_v735';
+import { escapeHtml, escHtml, showToast } from './app.js?v=20270101_v735';
+import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20270101_v735';
+import { syncToSheets } from './sheets-sync.js?v=20270101_v735';
+import { notifySsotSync } from './data-ssot.js?v=20270101_v735';
 
 export function getGrade(pct, options) {
   return calculateGrade(pct, options);
@@ -7016,8 +7016,8 @@ export async function upsertDynamicTestShell(config) {
   const isPhrase = category === 'phrases' || modulePrefix === 'PHRASE';
   const isUnified = category === 'unified' || modulePrefix === 'UNIFIED';
 
-  // Standardized Shell Code: PROGRAM-LEVEL_CLASS-CODE-TYPE (SSOT AGENTS.md § 2.6 / DECISION-077)
-  // e.g. CAMP-3VCB-A1-TASK, CAMP-3VCB-D-EXAM
+  // Standardized Shell Code: PROGRAM-LEVEL_CLASS-CODE-TYPE (SSOT 5-Letter Standard)
+  // e.g. CAMP-3VOCAB-A1-TASK, CAMP-3VOCAB-D-EXAM
   const cleanTopCode = topicCode ? String(topicCode).replace(/^[A-Za-z]/, '') : '1';
   const cleanTitle = (topicName || themeName || '').replace(/["']/g, '').trim();
 
@@ -7027,7 +7027,7 @@ export async function upsertDynamicTestShell(config) {
   else if (rawProgCode === 'SHR' || rawProgCode === 'SHERATON') rawProgCode = 'SHRT';
   else if (rawProgCode === 'TMT' || rawProgCode === 'TAMATA') rawProgCode = 'TPTC';
   const progCode = rawProgCode;
-  const classShort = (config.classShort || (levelNum === 0 ? 'VCB' : `${levelNum}VCB`)).toUpperCase();
+  const classShort = (config.classShort || (levelNum === 0 ? 'VOCAB' : `${levelNum}VOCAB`)).toUpperCase();
 
   const hasPrefixedTheme = String(themeCode || '').includes('-');
   const bareTheme = hasPrefixedTheme ? String(themeCode).split('-').pop().toUpperCase() : String(themeCode || '').toUpperCase();

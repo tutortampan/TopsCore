@@ -1,9 +1,9 @@
 // js/admin/dossier_export.js
 // Modern Certified Academic Dossier & Transcript Export Engine (A4 Print / PDF)
 
-import { escapeHtml } from '../app.js?v=20261231_v734';
-import { getGradeColorByScore } from '../grading.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { escapeHtml } from '../app.js?v=20270101_v735';
+import { getGradeColorByScore } from '../grading.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 export function exportStudentDossier(studentData, educationList = [], skillsList = [], testList = []) {
   const printWindow = window.open('', '_blank');

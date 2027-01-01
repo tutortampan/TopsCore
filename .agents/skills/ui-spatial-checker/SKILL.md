@@ -47,7 +47,7 @@ Whenever running `/audit-ui` or a broad cleanup, explicitly scan all active HTML
 
 ### 3. Dual-Scale Typography & Font Sizes (Inter SSOT)
 - **Single-Font Architecture**: 100% **`Inter`** (`--font-sans`, `--fm-font-display`). Zero Outfit font.
-- **Scale**: `20px` Workspace Title • `16px` Title Area / Modal Titles (ALL CAPS) • `14px` Passages / Standalone Dropdowns • `12px` Modal CTAs (`30px` inside `50px` Footer), Table cells (`td`/`th`), Sub Panel buttons (`30px`), badges, form inputs.
+- **Scale**: `20px` Workspace Title • `16px` Title Area / Modal Titles (ALL CAPS) • `14px` Passages / Standalone Dropdowns • `12px` Modal CTAs (`40px` inside `60px` Footer), Table cells (`td`/`th`), Sub Panel buttons (`30px`), badges, form inputs.
 - **Zero Sub-12px Font** anywhere. Numeric columns use tabular alignment.
 
 ### 4. Table & Datagrid Standardization (14 Pillars)
@@ -77,12 +77,12 @@ Whenever running `/audit-ui` or a broad cleanup, explicitly scan all active HTML
   - **CEC**: `★/A` Butterfly Pea `#0369A1` (`#38BDF8` dark, sole cyan) · `B` Mint Tea `#0D9488` (`#2DD4BF` dark).
   - **Grade C Text Contrast**: Text on **Grade C (`#B58900` / `#FACC15`)** MUST be **pure white `#FFFFFF`** everywhere (single variant, zero dark ink on Grade C).
 - **One-Touch Propagation**: Use CSS custom properties (`var(--grade-a)`, `var(--grade-c)`, `var(--grade-e)`, `var(--quad-c)`, `.text-success`, `.text-warning`, `.text-fail`), zero `color-mix()` tints, zero decorative `opacity < 1`, zero `< 4.5:1` contrast pairs.
-- **Claymorphism & Zero Satin Hairline**: Cards, modals, buttons, inputs, and bars use borderless Claymorphism (`border: none`, `border-radius: 10px`, soft outer + blurred inner clay highlights such as `inset 0 2px 4px rgba(255,255,255,...)`), while keeping crisp `td`/`th` gridlines inside tables. Zero legacy Satin Hairline remnants (`--satin-*`, `inset 0 1px 0 rgba(255,255,255,...)`, `inset 0 0 0 1px`, or `180deg` white sheen gradients).
+- **Claymorphism & Zero White-Line / Satin Hairline**: Cards, modals, buttons, inputs, and bars use borderless Claymorphism (`border: none`, `border-radius: 10px`, soft outer drop shadow + subtle dark bottom inset `inset 0 -3px 6px rgba(0,0,0,...)` only), while keeping crisp `td`/`th` gridlines inside tables, Excel Edit Mode white gridlines, and 3-segment dock dividers. **Forbidden everywhere** (including `.min.css` and inline JS): `inset ... rgba(255,255,255,...)`, `0 1px 0 rgba(255,255,255,...)`, `0 0 0 1px/2px rgba(255,255,255,...)`, white `drop-shadow`, `--satin-*`, and `180deg` white sheen gradients. For rounded cards/modals with dark headers (`#000`/`#111`/`#011724`/`#333`), set the outer shell to `background: transparent` and round header (`10px 10px 0 0`) and body/footer (`0 0 10px 10px`) separately to prevent sub-pixel white corner bleed.
 - **Pure White Text & SVG on Colored Surfaces**: Active dock/tab buttons and colored badges (including Grade C Honey) must keep `#FFFFFF` text and SVG strokes — check for CSS `!important` overrides (`var(--hdr-dark) !important`) sneaking onto active icons/labels.
 
 ### 6. Button Sizes & CTA Golden Rules (`ui-invariants.md` §1.5.4)
 - **In-Panel / Toolbar Buttons**: `30px` height (`height: 30px !important; line-height: 28px !important; border-radius: 10px !important;`).
-- **Modal CTA Buttons (inside `50px` Footer — `10px` top + `30px` button + `10px` bottom)**: `30px` Round-Ten height (`height: 30px !important; font-size: 12px !important; border-radius: 10px !important;`).
+- **Modal CTA Buttons (inside `60px` Footer — `10px` top + `40px` button + `10px` bottom)**: `40px` Round-Ten height (`height: 40px !important; line-height: 40px !important; font-size: 12px !important; border-radius: 10px !important;`).
 - **Stationary Hover**: `transform: none !important;`, zero neon glow. Legacy Admin dark-footer toolbars may use Ghost-to-Solid outline buttons.
 - **CTA Distribution & `CANCEL` vs `CLOSE` Policy**:
   - **1 Button**: Centered. **2 Buttons**: Flush opposite ends (`CANCEL`/`CLOSE` left, primary action right). **3 Buttons**: Left, center, right.
@@ -135,7 +135,7 @@ When planning a major UI overhaul or `/plan` artifact:
 ## D. Anti-Slop 9-Pass Polish Workflow (`TopSlop`)
 Use when asked to **polish, clean up, redesign, or remove AI-looking slop** (`/topslop`) from any TopsCore screen, CSS, HTML, or screenshot. Governed **100% by TopsCore's rules** — never generic `4px` grids, random neutral ramps, or external frameworks.
 
-1. **Inspect & Load Context** — Target Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), or Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `speaking_project.html`, `dialogue.html`, `result.html`, `offline.html`). Check non-minified `css/*.css`, HTML, inline styles in `js/*.js`, and screenshots if provided.
+1. **Inspect & Load Context** — Target Admin (`room.html`), Tutor Desk (`cec-desk.html`, `top-desk.html`), or Student (`index.html`, `cec-gate.html`, `top-gate.html`, `lobby.html`, `test.html`, `storytelling_test.html`, `speaking_project.html`, `result.html`, `offline.html`). Check non-minified `css/*.css`, HTML, inline styles in `js/*.js`, and screenshots if provided.
 2. **Audit for Slop & Invariant Violations** — List every issue on one line with file/location:
    - **AI Slop tells**: purple/neon gradients, colored glows, gradient text, glossy blobs, emoji icons, hype badges (`New`, `PRO`, `AI-powered`), exclamation marks, greeting banners (`Welcome back!`), pulsing decorative elements, uneven ad-hoc spacing, fake placeholder data.
    - **TopsCore violations**: non-Round-Ten heights/spacing (`32px`, `36px`, `44px`, `13px`), double/phantom `20px–30px` gaps, font `< 12px` or non-`Inter`, Indonesian text in UI, subtitle/pill clutter inside Modal Title Areas, internal codes leaking into Tutor/Student UI, `opacity < 1` decorative tints, `color-mix()` hacks, dark text on Grade C, `text-overflow: ellipsis` in `STUDENTS DATA`, or legacy cyan/TOP Rose leaks.

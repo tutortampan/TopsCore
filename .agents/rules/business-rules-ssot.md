@@ -72,7 +72,7 @@ Classes are assigned to a **Level**. Students/Batches progress through Levels.
   - **Kode Kelas**: `EVNK-VOCAB`, `SHRT-VOCAB`, `TPTC-VOCAB` (dilarang menggunakan `EVN-1VOCAB`).
 - **Aturan Penamaan & Kode Tes Level 0 (Uniform Level-Prefixed SSOT per DECISION-061 & DECISION-077)**: Selaras dengan kurikulum berjenjang (`1...`, `2...`, `3...`), kode tema dan topik pada Level 0 wajib ber-prefix angka **`0`** (`0G1`, `0G2`, `0A1`, `0G`, `0A`) untuk menjaga keseragaman format kode di seluruh modul:
   - **Judul Tes**: `Evnikom Vocabulary Task 0G1 - Time Name`, `Evnikom Vocabulary Exam 0G - General`, `Sheraton Vocabulary Task 0A1 - Pre-Test`.
-  - **Kode Tes**: `EVNK-VCB-0G1-TASK`, `EVNK-VCB-0G-EXAM`, `SHRT-VCB-0A1-TASK`, `TPTC-VCB-0A1-TASK`.
+  - **Kode Tes**: `EVNK-VOCAB-0G1-TASK`, `EVNK-VOCAB-0G-EXAM`, `SHRT-VOCAB-0A1-TASK`, `TPTC-VOCAB-0A1-TASK`.
 - **Peniadaan Tombol Promosi**: Siswa pada program Non-Level tidak memiliki tombol `LEVEL UP` karena kurikulum mereka adalah program tunggal selesai (*single-tier completion*).
 - **Status Alumni Institusi TOP**: Siswa pada program institusi TOP (Evnikom, Sheraton, Tamata) yang telah menyelesaikan seluruh kurikulum programnya **resmi berstatus ALUMNI (`program_status = 'ALUMNI'`)**, karena tata kelola institusi TOP berbeda dengan CEC (Camp yang bertingkat Level 1–3). Alumni institusi TOP dapat mengakses kembali untuk meninjau (*review*) kelas-kelas yang telah mereka selesaikan sesuai programnya.
 - **Alumni Resmi Menjadi Level X (Grade X / Simbol `X`)**: Siswa yang telah lulus dari Level 3 resmi berstatus **Level X** (`level_number = 99` di database, badge bertuliskan **`X`**, `program_status = 'ALUMNI'`). Warna badge Level X di tabel workstation dan dashboard secara dinamis mengikuti nilai kelulusan akhir siswa (Grade Color SSOT). Alumni mutlak TIDAK menggunakan angka level 0.
@@ -97,14 +97,14 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
 
 ### 2.5.1 Class Code Standard Formula (PROGRAM-LEVELCLASS SSOT)
 - **Formula Baku**: `PROGRAM-LEVELCLASS` (contoh bertingkat: `CAMP-3VOCAB`, `CAMP-1BASIC`, `CAMP-2SPEAK`, `CAMP-1STORY`, `CAMP-2GRAM`).
-- **Daftar Singkatan Resmi Kelas (Universal 5-Letter Class Modality Standard)**:
-  - Vocabulary: **`VOCAB`** (Kode Tes: **`VCB`**)
-  - Speaking: **`SPEAK`** (Kode Tes: **`SPK`**)
-  - Storytelling: **`STORY`** (Kode Tes: **`STR`** — strictly `STR`, menggantikan kode lama `STT`/`STY`)
-  - Grammar: **`GRMMR`** (Kode Tes: **`GRM`**)
-  - Basic English: **`BASIC`** (Kode Tes: **`BSC`** — strictly 1st Step only)
-  - Grammar for Speaking: **`GFORS`** (Kode Tes: **`GFS`** — 2nd Step)
-  - Pronunciation: **`PRONC`** (Kode Tes: **`PRN`** — 3rd Step)
+- **Daftar Singkatan Resmi Kelas & Tes (Universal 5-Letter Class & Test Standard)**:
+  - Vocabulary: **`VOCAB`**
+  - Speaking: **`SPEAK`**
+  - Storytelling / Conversation: **`STORY`** / **`CONVR`** *(menggantikan legacy `STT`/`STR`)*
+  - Grammar: **`GRMMR`**
+  - Basic English: **`BASIC`** *(strictly 1st Step only)*
+  - Grammar for Speaking: **`GFORS`** *(2nd Step)*
+  - Pronunciation: **`PRONC`** *(3rd Step)*
 - **Segmen 1 (PROGRAM)**: Singkatan 4-huruf resmi program belajar (`CAMP` untuk Camp, `EVNK` untuk Evnikom, `SHRT` untuk Sheraton, `TPTC` untuk Tamata).
 - **Separator**: Tanda hubung (`-`).
 - **Segmen 2 (LEVELCLASS)**: Angka level belajar murni langsung digabung dengan singkatan kelas tanpa spasi dan tanpa huruf 'L' (misal `3VOCAB`, `1BASIC`, `1STORY`, `2SPEAK`).
@@ -225,23 +225,24 @@ Sistem identitas tes di TopsCore secara resmi HANYA menggunakan 2 identitas baku
 ### 2.6.1 Test Code Formula (`shell_code` — Machine & Admin SKU)
 - **Formula Baku 4-Blok Simetris**: `PROGRAM-LEVEL_CLASS-CODE-TYPE` (SSOT per DECISION-077)
 - **Segmen 1 (PROGRAM)**: Singkatan resmi 4-huruf program belajar (`CAMP` untuk Camp, `EVNK` untuk Evnikom, `SHRT` untuk Sheraton, `TPTC` untuk Tamata).
-- **Segmen 2 (LEVEL_CLASS)**: Angka level belajar langsung digabung dengan 3-huruf singkatan kelas **tanpa huruf 'L'** (misal `3VCB` untuk Level 3 Vocabulary, `2VCB` untuk Level 2 Vocabulary, `2SPK` untuk Speaking, `1STR` untuk Storytelling [strictly `STR`]). Meniadakan huruf 'L' mencegah kerancuan tipografi font (seperti `L1` vs `11` vs `I1`). Pada program Non-Level (Level 0), segmen level pada singkatan kelas ditiadakan sehingga murni 3-huruf (`VCB`, `SPK`), sedangkan nomor level `0` disematkan pada segmen kode (Segmen 3: `0G1`, `0G`, `0A1`).
+- **Segmen 2 (LEVEL_CLASS)**: Angka level belajar langsung digabung dengan **5-huruf** singkatan kelas yang **sama persis dengan `classes.code`** tanpa huruf 'L' (misal `3VOCAB`, `2VOCAB`, `2SPEAK`, `2STORY`, `1BASIC`, `2GFORS`, `3PRONC`). Meniadakan huruf 'L' mencegah kerancuan tipografi font (seperti `L1` vs `11` vs `I1`). Pada program Non-Level (Level 0), segmen level pada singkatan kelas ditiadakan sehingga murni 5-huruf (`VOCAB`, `CONVR`, `SPEAK`), sedangkan nomor level `0` disematkan pada segmen kode (Segmen 3: `0G1`, `0G`, `0A1`).
 - **Segmen 3 (CODE)**:
   - Untuk Task: Kode tema dan nomor topik (misal `A1`, `A2`, `B1`, ..., `D4`, atau `0G1`, `0G2`, `0A1` untuk Level 0).
   - Untuk Exam: Huruf tema tunggal (misal `A`, `B`, `C`, `D`, atau `0G`, `0A` untuk Level 0).
 - **Segmen 4 (TYPE)**: Strictly `TASK` atau `EXAM`.
 - **Contoh Resmi**:
-  - `CAMP-3VCB-A1-TASK` (Camp Level 3 Vocabulary Topic A1 Task)
-  - `CAMP-3VCB-A-EXAM` (Camp Level 3 Vocabulary Theme A Exam)
-  - `CAMP-3VCB-D-EXAM` (Camp Level 3 Vocabulary Theme D Exam)
-  - `CAMP-2VCB-B2-TASK` (Camp Level 2 Vocabulary Topic B2 Task)
-  - `CAMP-2SPK-A1-TASK` (Camp Level 2 Speaking Topic A1 Task)
-  - `CAMP-1BSC-A-EXAM` (Camp Level 1 Basic English Theme A Exam)
-  - `CAMP-1STR-A1-TASK` (Camp Level 1 Storytelling Topic A1 Task)
-  - `EVNK-VCB-0G1-TASK` (Evnikom Level 0 Vocabulary Topic 0G1 Task)
-  - `EVNK-VCB-0G-EXAM` (Evnikom Level 0 Vocabulary General 0G Exam)
-  - `SHRT-VCB-0A1-TASK` (Sheraton Level 0 Vocabulary Topic 0A1 Task)
-  - `TPTC-VCB-0A1-TASK` (Tamata Level 0 Vocabulary Topic 0A1 Task)
+  - `CAMP-3VOCAB-A1-TASK` (Camp Level 3 Vocabulary Topic A1 Task)
+  - `CAMP-3VOCAB-A-EXAM` (Camp Level 3 Vocabulary Theme A Exam)
+  - `CAMP-3VOCAB-D-EXAM` (Camp Level 3 Vocabulary Theme D Exam)
+  - `CAMP-2VOCAB-B2-TASK` (Camp Level 2 Vocabulary Topic B2 Task)
+  - `CAMP-2SPEAK-A1-TASK` (Camp Level 2 Speaking Topic A1 Task)
+  - `CAMP-1BASIC-A-EXAM` (Camp Level 1 Basic English Theme A Exam)
+  - `CAMP-2STORY-A1-TASK` (Camp Level 2 Storytelling Topic A1 Task)
+  - `EVNK-VOCAB-0G1-TASK` (Evnikom Level 0 Vocabulary Topic 0G1 Task)
+  - `EVNK-VOCAB-0G-EXAM` (Evnikom Level 0 Vocabulary General 0G Exam)
+  - `EVNK-CONVR-A1-TASK` (Evnikom Level 0 Conversation Topic A1 Task)
+  - `SHRT-VOCAB-0A1-TASK` (Sheraton Level 0 Vocabulary Topic 0A1 Task)
+  - `TPTC-VOCAB-0A1-TASK` (Tamata Level 0 Vocabulary Topic 0A1 Task)
 
 ### 2.6.2 Test Name Formula (`title` SSOT)
 - **Formula Baku Terpadu (Natural English Flow)**:

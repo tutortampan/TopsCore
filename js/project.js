@@ -2,11 +2,11 @@
 // Mobile-First Phase 1: CEC & TOP Speaking — Interview Project
 // Zero-Egress: text/JSON only in student_projects; audio evaluated transiently in memory.
 
-import { getStudentSession } from './session.js?v=20261231_v734';
-import { getSupabase } from './supabase.js?v=20261231_v734';
-import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js?v=20261231_v734';
-import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261231_v734';
-import { createAntiCheatController } from './anti-cheat.js?v=20261231_v734';
+import { getStudentSession } from './session.js?v=20270101_v735';
+import { getSupabase } from './supabase.js?v=20270101_v735';
+import { renderCvPreviewHtml, exportCvToPdf, safeMediaUrl } from './project-cv-pdf.js?v=20270101_v735';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20270101_v735';
+import { createAntiCheatController } from './anti-cheat.js?v=20270101_v735';
 import {
   MONTHS,
   EDU_LEVELS as CV_EDU_LEVELS,
@@ -19,7 +19,7 @@ import {
   computeAgeFromDob,
   getEducationRulesForAge,
   validateExperiencePeriods
-} from './cv-catalogs.js?v=20261231_v734';
+} from './cv-catalogs.js?v=20270101_v735';
 
 const _params = new URLSearchParams(window.location.search);
 let _storedStep = '';

@@ -66,7 +66,7 @@ html, body {
   justify-content: center !important;
   padding: 0 !important;
   background: rgba(11, 18, 34, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
@@ -135,7 +135,7 @@ body.blade-discipline-active #tutor-top-header {
   align-items: center;
   gap: 2px;
   background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: none;
   border-radius: 10px;
   padding: 2px;
   box-sizing: border-box;
@@ -146,7 +146,7 @@ body.blade-discipline-active #tutor-top-header {
   display: flex;
   align-items: center;
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 10px;
   padding: 2px;
   gap: 2px;
@@ -230,7 +230,7 @@ body.blade-discipline-active #tutor-top-header {
   padding: 0 10px !important;
   background: rgba(11, 18, 34, 0.85) !important;
   border-top: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   box-sizing: border-box !important;
   z-index: 80 !important;
 }
@@ -643,7 +643,7 @@ body.in-arena-session .universal-level-bar {
 /* 6. Cards & Containers (10px padding & 10px gap, 10px radius, solid surface) */
 .tutor-card {
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px;
   padding: 10px !important;
   display: flex;
@@ -673,7 +673,7 @@ body.in-arena-session .universal-level-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: none;
   padding-bottom: 6px;
   flex-shrink: 0;
 }
@@ -720,7 +720,7 @@ body.in-arena-session .universal-level-bar {
 /* 6b. Institution Card (Logo Left & Full Name Only) */
 .institution-card {
   background: rgba(18, 28, 53, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px;
   padding: 8px 10px !important;
   display: flex !important;
@@ -760,7 +760,7 @@ body.in-arena-session .universal-level-bar {
   background: var(--hdr-dark) !important;
   color: #f1f5f9 !important;
   border-radius: 10px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
+  border: none !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
   overflow: hidden !important;
   display: flex !important;
@@ -832,7 +832,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   min-width: 0 !important;
   min-height: 0 !important;
   aspect-ratio: 3 / 4 !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
   border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -1047,7 +1047,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   flex-direction: column;
   gap: 0;
   background: rgba(11, 18, 34, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -1079,7 +1079,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   color: #94a3b8;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
 }
 
 .class-columns-header .col-hdr-class { text-align: left; }
@@ -1095,7 +1095,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   align-items: center;
   background: transparent !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-bottom: none !important;
   border-radius: 0 !important;
   padding: 0 10px !important;
   min-height: 40px;
@@ -1116,7 +1116,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 .class-panel-card.active {
   background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.14) !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-bottom: none !important;
   box-shadow: inset 3px 0 0 var(--primary-tactical, var(--quad-c)) !important;
 }
 
@@ -1196,7 +1196,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   align-items: center;
   justify-content: space-between;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: none;
   border-radius: 10px;
   padding: 7px 10px;
 }
@@ -1361,7 +1361,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
   background: transparent !important;
   border-radius: 0 !important;
   border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: none !important;
   padding: 0 4px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1379,7 +1379,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 
 /* Bento Time: Level 1 Red (Grade E) */
 .time-bento-card.bento-time {
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: none !important;
   background: transparent !important;
 }
 
@@ -1391,7 +1391,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 
 /* Bento Day: Level 2 Yellow (Grade C) */
 .time-bento-card.bento-day {
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: none !important;
   background: transparent !important;
 }
 
@@ -1567,7 +1567,7 @@ body.in-arena-session #blade-attendance {
 
 .arena-mini-card {
   background: rgba(18, 28, 53, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 2px 8px !important;
   display: flex !important;
@@ -1703,7 +1703,7 @@ body.in-arena-session #blade-attendance {
 /* Presence Card (Neat Bento Card for Live Arena Header + QRIS & Beacon) */
 .arena-presence-card {
   background: rgba(18, 28, 53, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 10px !important;
   display: flex !important;
@@ -1722,7 +1722,7 @@ body.in-arena-session #blade-attendance {
   min-height: 60px !important;
   max-height: 60px !important;
   background: rgba(6, 11, 24, 0.6) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -1801,7 +1801,7 @@ body.in-arena-session #blade-attendance {
   width: 100% !important;
   min-height: 30px !important;
   background: rgba(6, 11, 24, 0.6) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -2236,7 +2236,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 
 .kpi-card {
   background: rgba(6, 11, 24, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px;
   padding: 8px 6px;
   display: flex;
@@ -2265,7 +2265,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 
 .violation-row-card {
   background: rgba(6, 11, 24, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: none;
   border-radius: 10px;
   padding: 10px;
   display: flex;
@@ -2388,7 +2388,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 
 .tutor-modal-dialog {
   background: var(--clr-bg-1, #0d1424);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: none;
   border-radius: 10px;
   width: 100%;
   max-width: 420px;
@@ -2559,7 +2559,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   border-radius: 10px !important;
   overflow: hidden !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: none !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -2735,7 +2735,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   padding: 10px 10px !important;
   display: flex !important;
   gap: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   box-sizing: border-box !important;
 }
 
@@ -2760,7 +2760,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   padding: 0 10px env(safe-area-inset-bottom, 0px) 10px !important;
   background: #000000 !important;
   background-color: #000000 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: none !important;
   font-size: 12px !important;
   letter-spacing: 0.5px !important;
   color: #eeeeee !important;
@@ -3574,7 +3574,7 @@ body.theme-light .topscore-locked-banner,
 body[data-institution="TOP"] .topscore-locked-banner,
 body[data-institution="CEC"] .topscore-locked-banner {
   background: #000000 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: none !important;
 }
 
 body.theme-light .topscore-locked-banner .banner-brand {
@@ -3689,7 +3689,7 @@ body.theme-light .component-selector-modal-box {
 body.theme-light .component-selector-modal-header {
   background: var(--hdr-dark) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: none !important;
   border-left: none !important;
 }
 body[data-institution="CEC"].theme-light .component-selector-modal-header {
@@ -3907,7 +3907,7 @@ body.blade-discipline-active .tutor-blade-container {
   flex-direction: column !important;
   gap: 8px !important;
   background: rgba(18, 28, 53, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
 }
 
@@ -3932,7 +3932,7 @@ body.blade-discipline-active .tutor-blade-container {
   padding: 0 !important;
   margin: 0 !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
@@ -4236,7 +4236,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
   gap: 10px !important;
   padding: 10px 10px !important;
   background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   cursor: pointer !important;
   transition: all 0.15s ease-in-out !important;
@@ -4284,7 +4284,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
   min-height: 40px !important;
   max-height: 40px !important;
   background: rgba(11, 18, 34, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   overflow: hidden !important;
@@ -5343,7 +5343,7 @@ body.theme-light .desk-waiting-name {
 }
 .exam-cbt-card {
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 10px;
   padding: 10px;
   display: flex;
@@ -5458,7 +5458,7 @@ body.theme-light .desk-waiting-name {
   flex-direction: column;
   gap: 10px;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 10px;
   padding: 10px;
 }
@@ -5514,7 +5514,7 @@ body.theme-light .desk-waiting-name {
 }
 .fe-pillar-box {
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   border-radius: 10px;
   padding: 8px 10px;
   display: flex;
@@ -5582,7 +5582,7 @@ body.theme-light .desk-waiting-name {
 .class-panel-card {
   min-height: 50px !important;
   border-radius: 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   background: var(--hdr-dark) !important;
   padding: 0 10px !important;
 }
@@ -6046,12 +6046,12 @@ body.theme-light .dch-meeting-select {
 [data-institution="CEC"] .tutor-gate-brand {
   background: var(--dark-anchor) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: none !important;
 }
 [data-institution="TOP"] .tutor-gate-brand {
   background: var(--dark-anchor) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: none !important;
 }
 
 /* 1. CEC Dark (Smooth Charcoal #141414 -> #EEEEEE) */
@@ -6135,7 +6135,7 @@ body[data-institution="CEC"].theme-light #bottom-app-banner,
 body[data-institution="CEC"].theme-light .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
 }
 
 /* 3. TOP Dark (Smooth Deep Slate Navy #0F172A -> #EEEEEE) */
@@ -6173,7 +6173,7 @@ body[data-institution="CEC"].theme-light .topscore-locked-banner {
 [data-institution="TOP"][data-theme="light"] .tutor-gate-fullname {
   background: var(--dark-anchor) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: none !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-avatar-wrap {
   border: 1.5px solid #011724 !important;
@@ -6200,7 +6200,7 @@ body[data-institution="TOP"].theme-light #bottom-app-banner,
 body[data-institution="TOP"].theme-light .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
 }
 
 [data-institution="TOP"][data-theme="light"] .tutor-pin-key-btn {
@@ -6269,7 +6269,7 @@ html[data-theme="light"] body.tutor-page [data-grade]:not([data-grade="NEW"]) {
   font-weight: var(--fw-title) !important;
 }
 
-/* Borderless Tutor Gate & Desk Cards SSOT (Light: Borderless + Soft Shadow | Dark: 1px Specular Hairline) */
+/* Borderless Tutor Gate & Desk Cards SSOT (Borderless Claymorphism + Soft Shadow) */
 .tutor-gate-card,
 [data-institution] .tutor-gate-card {
   background: transparent !important;
@@ -6466,12 +6466,12 @@ body[data-institution="CEC"].theme-light .level-card.lvl-3.active { border-botto
 /* 3. TIME | DAY | DATE Capsule (Always Dark Chrome Across Light & Dark Modes + ECA Values) */
 [data-institution="CEC"] .time-bento-grid {
   background: var(--dark-anchor) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 [data-institution="TOP"] .time-bento-grid {
   background: var(--dark-anchor) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 .time-bento-grid .info-lbl,
@@ -6789,7 +6789,7 @@ body[data-institution="CEC"] .desk-exam-card .title-area.title-area-board {
 .desk-exam-card .title-area.title-area-board .title-icon-box {
   background: rgba(255, 255, 255, 0.04);
   color: var(--exam-slot-accent, var(--grade-e, #ef4444));
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: none;
   border-radius: 10px;
   width: 30px;
   height: 30px;
@@ -6904,7 +6904,7 @@ body[data-institution="CEC"].theme-light .desk-exam-meta-val-pace {
   max-height: 60px;
   padding: 0 10px;
   background: var(--dark-anchor);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -7235,13 +7235,13 @@ body.in-arena-session:not(.blade-grade-active):not(.blade-discipline-active):not
 [data-institution="CEC"] .fines-top-panel,
 body[data-institution="CEC"].theme-light .fines-top-panel {
   background: var(--dark-anchor) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 [data-institution="TOP"] .fines-top-panel,
 body[data-institution="TOP"].theme-light .fines-top-panel {
   background: var(--dark-anchor) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
 }
 .fines-top-panel .fines-kpi-pill,
@@ -7350,7 +7350,7 @@ body.theme-light .tutor-pin-row .tutor-pin-digit {
   margin: 0 !important;
   border-radius: 0 !important;
   border-top: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: none !important;
   box-sizing: border-box !important;
 }
 /* Hide redundant top CLASSROOM | ENGLISH AREA bar outside active classroom (bottom banner toggle handles switching) */
@@ -7585,7 +7585,7 @@ body.theme-light #table-attendance-matrix thead th.th-present {
 body.theme-light #table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked {
   border-color: var(--hdr-dark) !important;
   background: var(--hdr-dark) !important;
-  box-shadow: inset 0 0 0 3px #ffffff !important;
+  box-shadow: none !important;
 }
 .attendance-4col-table tfoot.attendance-tfoot-sticky {
   position: sticky !important;
@@ -8187,7 +8187,7 @@ html[data-theme="light"] .tutor-panel-card {
   border-radius: 10px !important;
   background-color: var(--tier-card) !important;
   background-image: none !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 html[data-theme="light"] .person-bento-head,
 html[data-theme="light"] .person-bento-card__header,
@@ -8198,7 +8198,7 @@ html[data-theme="light"] .desk-wiz-btn {
 }
 html[data-theme="light"] .person-bento-cell {
   border: none !important;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
 }
 html[data-theme="light"] .person-bento-avatar {
   border: none !important;
@@ -8292,8 +8292,8 @@ html[data-theme="light"] .tutor-gate-pin-box {
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 14px 28px rgba(19, 28, 49, 0.20),
-    inset 0 4px 7px rgba(255, 255, 255, 0.98),
     inset 0 -8px 16px rgba(19, 28, 49, 0.14) !important;
 }
 
@@ -8350,7 +8350,7 @@ html[data-theme="light"] .class-columns-header {
   color: #141414 !important;
   align-items: center !important;
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.85),
+    
     inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body #box-class-matrix .class-columns-header span,
@@ -8496,7 +8496,7 @@ html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-p
   background-color: var(--tier-card) !important;
   filter: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
   color: #141414 !important;
 }
@@ -8525,7 +8525,7 @@ html[data-institution="TOP"][data-theme="light"] #box-class-matrix .class-panel-
   border-left: none !important;
   color: #141414 !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] #box-class-matrix .class-panel-card.active *,
@@ -8557,8 +8557,8 @@ html[data-institution="TOP"][data-theme="light"] #box-class-matrix {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
   overflow: hidden !important;
   display: flex !important;
@@ -8600,8 +8600,8 @@ html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-c
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.08),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.08) !important;
   box-sizing: border-box !important;
 }
 html[data-theme="light"] body #box-class-matrix .class-columns-header .col-hdr-room,
@@ -8657,8 +8657,8 @@ html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-p
   background: var(--tier-card, #ffffff) !important;
   background-color: var(--tier-card, #ffffff) !important;
   box-shadow:
+    
     0 4px 12px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
   box-sizing: border-box !important;
 }
@@ -8678,8 +8678,8 @@ html[data-institution="TOP"][data-theme="light"] body #box-class-matrix .class-p
   background: var(--tier-card, #ffffff) !important;
   background-color: var(--tier-card, #ffffff) !important;
   box-shadow:
+    
     0 6px 16px rgba(19, 28, 49, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.98),
     inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] body #box-class-matrix .class-panel-card > *,
@@ -8738,8 +8738,8 @@ html[data-theme="light"] body #box-class-matrix .class-panel-card:not(.active) .
   color: #ffffff !important;
   letter-spacing: 0.04em !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body #box-class-matrix .class-panel-card .panel-col-status.is-on,
@@ -8762,8 +8762,8 @@ html[data-theme="light"] .desk-exam-meta-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 4px 5px rgba(255, 255, 255, 0.92),
     inset 0 -6px 10px rgba(19, 28, 49, 0.15) !important;
 }
 
@@ -8775,8 +8775,8 @@ html[data-theme="light"] .person-bento-avatar {
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 10px 20px rgba(19, 28, 49, 0.22),
-    inset 0 3px 4px rgba(255, 255, 255, 0.95),
     inset 0 -4px 8px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] .person-bento-avatar::after {
@@ -8786,7 +8786,7 @@ html[data-theme="light"] .person-bento-avatar::after {
   border-radius: 10px !important;
   pointer-events: none !important;
   box-shadow:
-    inset 0 3px 6px rgba(255, 255, 255, 0.50),
+    
     inset 0 -6px 12px rgba(19, 28, 49, 0.28) !important;
 }
 html[data-theme="light"] .person-bento-avatar img {
@@ -8811,8 +8811,8 @@ html[data-theme="light"] #tutor-login-select {
   background-color: var(--hdr-dark) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.24),
-    inset 0 3px 4px rgba(255, 255, 255, 0.22),
     inset 0 -5px 8px rgba(0, 0, 0, 0.42) !important;
 }
 
@@ -8840,8 +8840,8 @@ html[data-theme="light"] .btn-launch-arena {
   border-radius: 10px !important;
   opacity: 1 !important;
   box-shadow:
+    
     0 8px 16px rgba(0, 0, 0, 0.20),
-    inset 0 3px 4px rgba(255, 255, 255, 0.96),
     inset 0 -4px 7px rgba(19, 28, 49, 0.14) !important;
   transition: background 140ms ease, color 140ms ease, box-shadow 120ms ease, filter 120ms ease !important;
 }
@@ -8852,9 +8852,9 @@ html[data-theme="light"] #btn-start-class-master:not(:disabled):active,
 html[data-theme="light"] .btn-launch-arena:not(:disabled):active {
   filter: brightness(0.97) !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.18),
-    inset 0 4px 8px rgba(19, 28, 49, 0.18),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    inset 0 4px 8px rgba(19, 28, 49, 0.18) !important;
 }
 html[data-theme="light"] body[data-institution="CEC"].theme-light #btn-start-class-master:disabled,
 html[data-theme="light"] body[data-institution="TOP"].theme-light #btn-start-class-master:disabled,
@@ -8872,8 +8872,8 @@ html[data-theme="light"] .btn-launch-arena:disabled {
   cursor: not-allowed !important;
   filter: none !important;
   box-shadow:
-    inset 0 2px 5px rgba(19, 28, 49, 0.10),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.55) !important;
+    
+    inset 0 2px 5px rgba(19, 28, 49, 0.10) !important;
 }
 
 /* Plush joined clay 40px 3-segment dock (1st | 2nd | 3rd / TAMATA | SHERATON | EVNIKOM) */
@@ -8938,7 +8938,7 @@ html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .univers
   opacity: 1 !important;
   filter: none !important;
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.16),
+    
     inset 0 -5px 8px rgba(0, 0, 0, 0.44) !important;
   transition: background 140ms ease, filter 140ms ease, box-shadow 140ms ease, color 140ms ease !important;
 }
@@ -8981,8 +8981,8 @@ html[data-institution="TOP"][data-theme="light"] #tutor-app-container > .univers
   color: #ffffff !important;
   filter: none !important;
   box-shadow:
-    inset 0 5px 10px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.20) !important;
+    
+    inset 0 5px 10px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1.active,
 html[data-theme="light"] #tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt.active,
@@ -9010,8 +9010,8 @@ html[data-theme="light"] .universal-level-bar .btn-segment.level-card:active,
 html[data-theme="light"] #level-segmented-bar .btn-segment.level-card:active {
   filter: brightness(0.98) !important;
   box-shadow:
-    inset 0 4px 7px rgba(0, 0, 0, 0.30),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.16) !important;
+    
+    inset 0 4px 7px rgba(0, 0, 0, 0.30) !important;
 }
 
 /* Tactile plush clay PIN keypad & digit wells (SSOT tokens) */
@@ -9021,15 +9021,15 @@ html[data-theme="light"] .tutor-pin-key-btn {
   border-radius: 10px !important;
   color: #141414 !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.15),
-    inset 0 3px 4px rgba(255, 255, 255, 0.96),
     inset 0 -4px 8px rgba(19, 28, 49, 0.10) !important;
   transition: box-shadow 120ms ease !important;
 }
 html[data-theme="light"] .tutor-pin-key-btn:active {
   box-shadow:
-    inset 0 4px 8px rgba(19, 28, 49, 0.18),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 4px 8px rgba(19, 28, 49, 0.18) !important;
 }
 html[data-theme="light"] .tutor-pin-row .tutor-pin-digit {
   background: var(--tier-inset) !important;
@@ -9037,8 +9037,8 @@ html[data-theme="light"] .tutor-pin-row .tutor-pin-digit {
   border-radius: 10px !important;
   color: #141414 !important;
   box-shadow:
-    inset 0 4px 7px rgba(19, 28, 49, 0.16),
-    inset 0 -3px 5px rgba(255, 255, 255, 0.90) !important;
+    
+    inset 0 4px 7px rgba(19, 28, 49, 0.16) !important;
 }
 
 /* Soft dark-clay TOP & BOTTOM banners (#desk-classroom-header & #bottom-app-banner) */
@@ -9051,8 +9051,8 @@ html[data-institution="TOP"][data-theme="light"] #desk-classroom-header {
   border-left: none !important;
   border-right: none !important;
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.24),
-    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
 }
 html[data-theme="light"] #bottom-app-banner,
@@ -9062,8 +9062,8 @@ html[data-institution="TOP"][data-theme="light"] #bottom-app-banner {
   background-image: none !important;
   border-top: none !important;
   box-shadow:
+    
     0 -8px 18px rgba(0, 0, 0, 0.22),
-    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
 }
 
@@ -9201,14 +9201,14 @@ html[data-theme="light"] .desk-exam-footer {
   background-image: none !important;
   border: none !important;
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.18),
+    
     inset 0 -5px 9px rgba(0, 0, 0, 0.48) !important;
 }
 html[data-theme="light"] .desk-exam-footer button {
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.22),
     inset 0 -3px 5px rgba(0, 0, 0, 0.36) !important;
 }
 
@@ -9223,8 +9223,8 @@ html[data-theme="light"] .desk-exam-swipe-pill {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 16px rgba(19, 28, 49, 0.15),
-    inset 0 3px 4px rgba(255, 255, 255, 0.96),
     inset 0 -4px 8px rgba(19, 28, 49, 0.10) !important;
   transition: box-shadow 120ms ease, background 120ms ease !important;
 }
@@ -9232,8 +9232,8 @@ html[data-theme="light"] .desk-exam-swipe-pill.is-active {
   background: var(--hdr-dark) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 4px 8px rgba(255, 255, 255, 0.14),
     inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
 }
 
@@ -9245,15 +9245,18 @@ html[data-theme="light"] .tutor-master-dock {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.26),
-    inset 0 4px 8px rgba(255, 255, 255, 0.14),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.46) !important;
+    
+    0 10px 20px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.46) !important;
   overflow: hidden !important;
+}
+html[data-theme="light"] .tutor-master-dock .dock-switch-btn {
+  border: none !important;
+  border-right: none !important;
 }
 html[data-theme="light"] .tutor-master-dock .dock-switch-btn.active {
   box-shadow:
-    inset 0 4px 8px rgba(0, 0, 0, 0.42),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.18) !important;
+    inset 0 4px 8px rgba(0, 0, 0, 0.42) !important;
 }
 
 /* Plush raised clay table headers (top: -1px + dark cap kills Chromium sticky scroll white bleed!) */
@@ -9277,14 +9280,14 @@ html[data-theme="light"] .desk-exam-roster-table thead th {
   border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
   outline: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] .attendance-4col-table thead th.th-absent,
 html[data-theme="light"] .attendance-4col-table thead th.th-sick,
 html[data-theme="light"] .attendance-4col-table thead th.th-excused {
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    
     inset 0 -4px 6px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -9293,7 +9296,7 @@ html[data-theme="light"] .attendance-4col-table tbody td,
 html[data-theme="light"] .desk-exam-roster-table tbody td {
   background: var(--tier-card) !important;
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    
     inset 0 -1px 0 rgba(19, 28, 49, 0.06) !important;
 }
 html[data-theme="light"] .attendance-4col-table tbody tr:nth-child(even) td,
@@ -9306,8 +9309,8 @@ html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type
   background: var(--tier-inset) !important;
   border: none !important;
   box-shadow:
-    inset 0 3px 5px rgba(19, 28, 49, 0.22),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.92) !important;
+    
+    inset 0 3px 5px rgba(19, 28, 49, 0.22) !important;
 }
 /* Universal Attendance Semantic Color SSOT (Both CEC & TOP)
    ABS = Merah (E Pomegranate) | SCK = Oranye (D Papaya)
@@ -9343,31 +9346,27 @@ html[data-theme="light"] #table-attendance-matrix thead th.th-present,
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked {
   background: var(--hdr-dark) !important;
   box-shadow:
+    
     0 3px 6px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 4px #ffffff !important;
+    inset 0 -3px 5px rgba(0, 0, 0, 0.42) !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-absent:checked {
   background: #b91c2e !important;
   box-shadow:
-    0 3px 6px rgba(185, 28, 46, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.35),
-    inset 0 0 0 4px #ffffff !important;
+    
+    0 3px 6px rgba(185, 28, 46, 0.30) !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-sick:checked {
   background: #ea580c !important;
   box-shadow:
-    0 3px 6px rgba(234, 88, 12, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.35),
-    inset 0 0 0 4px #ffffff !important;
+    
+    0 3px 6px rgba(234, 88, 12, 0.30) !important;
 }
 html[data-theme="light"] #table-attendance-matrix .status-radio-label input[type="radio"].radio-excused:checked {
   background: #b58900 !important;
   box-shadow:
-    0 3px 6px rgba(181, 137, 0, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.35),
-    inset 0 0 0 4px #ffffff !important;
+    
+    0 3px 6px rgba(181, 137, 0, 0.30) !important;
 }
 
 /* Raised sticky clay footer (bottom: -1px + dark cap kills Chromium sticky scroll white bleed!) */
@@ -9394,7 +9393,7 @@ html[data-theme="light"] #table-fines-matrix tfoot.attendance-tfoot-sticky tr td
   border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
   outline: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    
     inset 0 -4px 8px rgba(0, 0, 0, 0.44) !important;
 }
 html[data-theme="light"] .attendance-4col-table tfoot.attendance-tfoot-sticky tr td:first-child,
@@ -9520,8 +9519,8 @@ html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 8px rgba(19, 28, 49, 0.14),
-    inset 0 2px 2px rgba(255, 255, 255, 0.90),
     inset 0 -3px 5px rgba(19, 28, 49, 0.12) !important;
   transition: box-shadow 120ms ease !important;
 }
@@ -9533,8 +9532,8 @@ html[data-theme="light"] #table-fines-matrix .btn-pay-trigger {
 html[data-theme="light"] #table-fines-matrix .btn-stepper:active,
 html[data-theme="light"] #table-fines-matrix .btn-pay-trigger:active {
   box-shadow:
-    inset 0 3px 5px rgba(19, 28, 49, 0.22),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.78) !important;
+    
+    inset 0 3px 5px rgba(19, 28, 49, 0.22) !important;
 }
 
 /* Modal dialogs & QRIS frame clay parity (SSOT tokens) */
@@ -9544,8 +9543,8 @@ html[data-theme="light"] .tutor-modal-dialog {
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 16px 32px rgba(19, 28, 49, 0.24),
-    inset 0 4px 6px rgba(255, 255, 255, 0.96),
     inset 0 -7px 14px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] .dynamic-qr-box {
@@ -9553,24 +9552,24 @@ html[data-theme="light"] .dynamic-qr-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 8px 18px rgba(19, 28, 49, 0.16),
-    inset 0 3px 5px rgba(255, 255, 255, 0.95),
     inset 0 -5px 10px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] .tutor-modal-dialog .btn-modal-cancel,
 html[data-theme="light"] .tutor-modal-dialog .btn-modal-confirm-pay {
   border-radius: 10px !important;
   box-shadow:
+    
     0 5px 10px rgba(0, 0, 0, 0.18),
-    inset 0 2px 3px rgba(255, 255, 255, 0.24),
     inset 0 -3px 6px rgba(0, 0, 0, 0.28) !important;
 }
 html[data-theme="light"] #desk-classroom-header #dch-tutor-avatar,
 html[data-theme="light"] #desk-classroom-header .dch-meeting-badge {
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 8px rgba(0, 0, 0, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.35),
     inset 0 -2px 4px rgba(0, 0, 0, 0.20) !important;
 }
 
@@ -9584,8 +9583,8 @@ html[data-institution="TOP"][data-theme="light"] .tutor-gate-brand {
   border-bottom: none !important;
   border-radius: 0 !important;
   box-shadow:
+    
     0 10px 22px rgba(0, 0, 0, 0.28),
-    inset 0 4px 8px rgba(255, 255, 255, 0.12),
     inset 0 -8px 14px rgba(0, 0, 0, 0.48) !important;
   position: relative !important;
   z-index: 2 !important;
@@ -9660,7 +9659,7 @@ html[data-theme="light"] .desk-wiz-header {
   outline: none !important;
   min-height: 40px !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
 }
 html[data-theme="light"] .component-selector-modal-header .component-selector-title,
@@ -9680,8 +9679,8 @@ html[data-theme="light"] .desk-wiz-controls-card {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.10),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.80) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] .desk-wiz-duration-input,
 html[data-theme="light"] .desk-wiz-search-input {
@@ -9690,8 +9689,8 @@ html[data-theme="light"] .desk-wiz-search-input {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.12),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.90) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] .desk-wiz-ctrl-btn {
   background: var(--tier-card) !important;
@@ -9699,8 +9698,8 @@ html[data-theme="light"] .desk-wiz-ctrl-btn {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 6px rgba(19, 28, 49, 0.12),
-    inset 0 2px 2px rgba(255, 255, 255, 0.92),
     inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] .tutor-modal-dialog .tutor-modal-footer,
@@ -9717,8 +9716,8 @@ html[data-theme="light"] .tutor-toast-pill {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 10px 20px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.20),
     inset 0 -3px 6px rgba(0, 0, 0, 0.40) !important;
 }
 html[data-theme="light"] .tutor-modal-dialog .btn-modal-cancel {
@@ -9727,8 +9726,8 @@ html[data-theme="light"] .tutor-modal-dialog .btn-modal-cancel {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 5px 10px rgba(19, 28, 49, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.90),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] .tutor-modal-dialog .btn-modal-confirm-pay,
@@ -9738,8 +9737,8 @@ html[data-theme="light"] .tutor-modal-dialog .btn-modal-danger {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 12px rgba(185, 28, 46, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
     inset 0 -4px 6px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -9844,8 +9843,8 @@ html[data-theme="light"] .clay-select-trigger {
   gap: 10px !important;
   cursor: pointer !important;
   box-shadow:
+    
     0 8px 18px rgba(0, 0, 0, 0.24),
-    inset 0 3px 5px rgba(255, 255, 255, 0.16),
     inset 0 -5px 9px rgba(0, 0, 0, 0.44) !important;
   transition: box-shadow 120ms ease, filter 120ms ease !important;
 }
@@ -9882,8 +9881,8 @@ html[data-theme="light"] .clay-select-menu {
   z-index: 60 !important;
   scrollbar-width: none !important;
   box-shadow:
+    
     0 14px 28px rgba(19, 28, 49, 0.24),
-    inset 0 3px 5px rgba(255, 255, 255, 0.96),
     inset 0 -6px 12px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] .clay-select-menu.hidden {
@@ -9905,8 +9904,8 @@ html[data-theme="light"] .clay-select-option {
   text-align: left !important;
   cursor: pointer !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.10),
-    inset 0 2px 3px rgba(255, 255, 255, 0.90),
     inset 0 -3px 6px rgba(19, 28, 49, 0.10) !important;
   transition: box-shadow 120ms ease, background 120ms ease !important;
 }
@@ -9914,8 +9913,8 @@ html[data-theme="light"] .clay-select-option.is-selected {
   background: var(--hdr-dark) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 6px 12px rgba(0, 0, 0, 0.24),
-    inset 0 3px 5px rgba(255, 255, 255, 0.18),
     inset 0 -4px 8px rgba(0, 0, 0, 0.42) !important;
 }
 
@@ -10065,12 +10064,12 @@ html[data-theme="light"] #desk-classroom-header .dch-meeting-select {
   border: none;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--tier-inset, #ececec);
+  background: transparent;
   display: flex;
   flex-direction: column;
   box-shadow:
+    
     0 20px 44px rgba(0, 0, 0, 0.40),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
     inset 0 -3px 6px rgba(19, 28, 49, 0.14);
 }
 .tmp-modal-header {
@@ -10084,9 +10083,10 @@ html[data-theme="light"] #desk-classroom-header .dch-meeting-select {
   background: var(--hdr-dark, #011724);
   color: #ffffff;
   border: none;
+  border-radius: 10px 10px 0 0;
   box-sizing: border-box;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.36);
 }
 .tmp-modal-title {
@@ -10142,16 +10142,16 @@ html[data-theme="light"] #desk-classroom-header .dch-meeting-select {
   font-family: 'Inter', sans-serif;
   box-sizing: border-box;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.10);
   transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
 }
 .tmp-meeting-tile:active {
   transform: scale(0.95);
   box-shadow:
-    inset 0 3px 6px rgba(19, 28, 49, 0.18),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.65);
+    
+    inset 0 3px 6px rgba(19, 28, 49, 0.18);
 }
 .tmp-tile-num,
 .tmp-tile-date {
@@ -10186,8 +10186,8 @@ html[data-theme="light"] #desk-classroom-header .dch-meeting-select {
   background: #1e3748;
   color: #ffffff;
   box-shadow:
+    
     0 3px 8px rgba(1, 23, 36, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
     inset 0 -3px 6px rgba(0, 0, 0, 0.34);
 }
 html[data-institution="CEC"] .tmp-meeting-tile.is-done {
@@ -10205,8 +10205,8 @@ html[data-institution="CEC"] .tmp-meeting-tile.is-done {
   background: var(--hdr-dark, #011724);
   color: #ffffff;
   box-shadow:
+    
     0 6px 14px rgba(1, 23, 36, 0.38),
-    inset 0 2px 3px rgba(255, 255, 255, 0.22),
     inset 0 -4px 8px rgba(0, 0, 0, 0.48);
 }
 .tmp-meeting-tile.is-selected .tmp-tile-num {
@@ -10250,8 +10250,8 @@ html[data-institution="CEC"] .tmp-meeting-tile.is-done {
   text-transform: uppercase;
   cursor: pointer;
   box-shadow:
+    
     0 3px 8px rgba(185, 28, 46, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22);
 }
 .tmp-btn-custom {
@@ -10270,8 +10270,8 @@ html[data-institution="CEC"] .tmp-meeting-tile.is-done {
   text-transform: uppercase;
   cursor: pointer;
   box-shadow:
+    
     0 3px 8px rgba(19, 28, 49, 0.16),
-    inset 0 2px 2px rgba(255, 255, 255, 0.96),
     inset 0 -3px 5px rgba(19, 28, 49, 0.12);
 }
 
@@ -10326,8 +10326,8 @@ html[data-theme="light"] .tutor-modal-footer .btn-modal-cancel {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(185, 28, 46, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] .tutor-modal-footer .btn-modal-confirm-pay,
@@ -10340,8 +10340,8 @@ html[data-theme="light"] #btn-confirm-close-session {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(14, 138, 77, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] #desk-classroom-header .dch-tutor-chip {
@@ -10362,8 +10362,7 @@ html[data-theme="light"] .tutor-master-dock .dock-switch-btn.active {
   border: none !important;
   border-radius: 0 !important;
   box-shadow:
-    inset 0 5px 10px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.20) !important;
+    inset 0 5px 10px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] #tutor-master-dock #btn-dock-attend.active {
   background: var(--grade-e) !important;
@@ -10553,8 +10552,8 @@ html[data-theme="light"] .desk-exam-swipe-bar {
   overflow: hidden !important;
   background: var(--hdr-dark) !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.20),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
 }
 html[data-theme="light"] .desk-exam-swipe-pill {
@@ -10577,8 +10576,8 @@ html[data-theme="light"] .desk-exam-swipe-pill.is-active {
   color: #ffffff !important;
   border-radius: 0 !important;
   box-shadow:
-    inset 0 5px 10px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.20) !important;
+    
+    inset 0 5px 10px rgba(0, 0, 0, 0.34) !important;
 }
 
 /* Smooth, gentle Morph Entrance & Tactile Button Press across ALL Tutor Desk Views */
@@ -10659,7 +10658,7 @@ html[data-theme="light"] #btn-tutor-confirm-no:active {
   transform: scale(0.975) !important;
 }
 
-/* Uniform Class Panel Height Bounds (flex 50px–150px, zero scroll, 10px gaps) & Dark Merged ENTER CLASSROOM CTA */
+/* Uniform Class Panel Height Bounds (flex 50px–150px, zero scroll, 10px gaps) & Detached Dark Clay ENTER CLASSROOM CTA (zero white lines) */
 html[data-theme="light"] #box-class-matrix {
   display: flex !important;
   flex-direction: column !important;
@@ -10681,10 +10680,10 @@ html[data-theme="light"] .class-panel-card {
   max-height: 150px !important;
   cursor: pointer !important;
 }
-html[data-theme="light"] #box-class-matrix #btn-start-class-master,
+html[data-theme="light"] #launcher-setup-card > #btn-start-class-master,
 html[data-theme="light"] body #btn-start-class-master.btn-launch-arena,
-html[data-institution="CEC"][data-theme="light"] #box-class-matrix #btn-start-class-master.mode-regular,
-html[data-institution="TOP"][data-theme="light"] #box-class-matrix #btn-start-class-master.mode-regular {
+html[data-institution="CEC"][data-theme="light"] #btn-start-class-master.mode-regular,
+html[data-institution="TOP"][data-theme="light"] #btn-start-class-master.mode-regular {
   flex: 0 0 40px !important;
   width: 100% !important;
   height: 40px !important;
@@ -10702,7 +10701,13 @@ html[data-institution="TOP"][data-theme="light"] #box-class-matrix #btn-start-cl
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.32) !important;
+    
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="light"] #launcher-setup-card > #btn-start-class-master:not(:disabled):active,
+html[data-theme="light"] body #btn-start-class-master.btn-launch-arena:not(:disabled):active {
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 5px 10px rgba(0, 0, 0, 0.46) !important;
 }

@@ -33,6 +33,7 @@ async function run() {
   console.log('   Current attempts in database:', attemptsCount, '(All official best scores)');
 
   console.log('\n=== ALL LEAN STORAGE GUARDS VERIFIED SUCCESSFULLY! ===');
+  process.exit(0);
 }
 
 run().catch(err => {

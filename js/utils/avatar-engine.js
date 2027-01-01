@@ -166,7 +166,7 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'student');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20270101_v735');
   const upRes = await syncToSheets('uploadPhoto', {
     institution: meta.institution || 'CEC',
     program: meta.program || '',
@@ -194,7 +194,7 @@ export async function uploadTutorAvatar(file, meta = {}) {
   const compressedDataUrl = await processAndCompressAvatar(file, 'tutor');
   const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
-  const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
+  const { syncToSheets } = await import('../sheets-sync.js?v=20270101_v735');
   const upRes = await syncToSheets('uploadPhoto', {
     isTutor: true,
     institution: meta.institution || 'CEC',
@@ -921,7 +921,7 @@ export function hydrateAvatarFaceFocus(imgEl) {
   }
 }
 
-const _CROWN_CACHE_KEY = 'topscore_head_crown_v16';
+const _CROWN_CACHE_KEY = 'topscore_head_crown_v17';
 let _crownCacheObj = null;
 const _failedCrownUrls = new Set();
 const _crownScanQueue = [];
@@ -1008,14 +1008,17 @@ export async function detectHeadCrownAnchor(imageSource) {
       const upFromEyes = Math.max(eyeDist * 1.03, face.height * 0.51);
       headTopX = (eyeMidX + Math.sin(effRad) * upFromEyes) / imgW;
       headTopY = (eyeMidY - Math.cos(effRad) * upFromEyes) / imgH;
-      wFrac = Math.max(0.38, Math.min(0.56, (face.width / imgW) * 0.92));
+      // Estimate true head width from inter-eye axis (eyeDist ≈ 42%–46% of full head width)
+      const estHeadWidth = Math.max(eyeDist * 2.25, face.width * 1.12);
+      wFrac = Math.max(0.32, Math.min(0.68, estHeadWidth / imgW));
     } else {
       const cx = face.x + face.width / 2;
       const cy = face.y + face.height / 2;
       const upDist = face.height * 0.57;
       headTopX = cx / imgW;
       headTopY = (cy - upDist) / imgH;
-      wFrac = Math.max(0.38, Math.min(0.56, (face.width / imgW) * 0.92));
+      const estHeadWidth = face.width * 1.12;
+      wFrac = Math.max(0.32, Math.min(0.68, estHeadWidth / imgW));
     }
 
     return {
@@ -1104,14 +1107,13 @@ function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
   const targetY = (imgRect.top - parentRect.top) + pxInImgY;
 
   const isKing = crownEl.classList.contains('is-king');
-  // Override: King crown (+60% size, +6% right shift, +10% down); Queen tiara (+40% size, +10% down)
-  // Scale floor/ceiling proportionally to the rendered photo width so tiny grid cards never get oversized crowns.
-  const CROWN_SCALE_BOOST = isKing ? (0.96 * 1.60) : (0.98 * 1.40);
-  const minPx = Math.max(16, Math.min(isKing ? 38 : 34, Math.round(imgRect.width * 0.34)));
-  const maxPx = Math.max(minPx, Math.min(isKing ? 86 : 73, Math.round(imgRect.width * 0.78)));
-  const crownPx = Math.max(minPx, Math.min(maxPx, Math.round(drawW * (anchor.w || 0.44) * CROWN_SCALE_BOOST)));
-  const adjustedX = isKing ? (targetX + (crownPx * 0.06)) : targetX;
-  const adjustedY = targetY + (crownPx * 0.10);
+  // Size derives directly from estimated full head width (anchor.w), with subtle King/Queen silhouette tuning
+  const CROWN_SCALE_BOOST = isKing ? 1.04 : 0.96;
+  const minPx = Math.max(16, Math.min(isKing ? 38 : 34, Math.round(imgRect.width * 0.30)));
+  const maxPx = Math.max(minPx, Math.min(isKing ? 120 : 108, Math.round(imgRect.width * 0.85)));
+  const crownPx = Math.max(minPx, Math.min(maxPx, Math.round(drawW * (anchor.w || 0.50) * CROWN_SCALE_BOOST)));
+  const adjustedX = isKing ? (targetX + (crownPx * 0.03)) : targetX;
+  const adjustedY = targetY + (crownPx * 0.08);
   // SVG viewBox is 78x46 (h/w = 0.59) and CSS shifts up by -82% (0.484 * crownPx), so keep top edge unclipped
   const halfW = crownPx * 0.50;
   const minTopPx = Math.round(crownPx * 0.49) + 2;
@@ -1181,7 +1183,7 @@ export function hydrateAvatarCrown(crownEl, imgEl) {
 
   // One-time cleanup of stale older crown cache keys
   try {
-    for (let v = 2; v <= 15; v++) localStorage.removeItem(`topscore_head_crown_v${v}`);
+    for (let v = 2; v <= 16; v++) localStorage.removeItem(`topscore_head_crown_v${v}`);
   } catch {}
 
   const cached = _loadCrownCache()[cleanKey];

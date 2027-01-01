@@ -536,7 +536,7 @@ table td .grade-circle.grade-circle-s,
   gap: 10px !important;
   margin-top: 10px !important;
   padding: 0 10px !important;
-  border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
+  border-top: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -554,7 +554,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: space-between !important;
   padding: 0 20px !important;
   background: rgba(15, 23, 42, 0.6) !important;
-  border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
+  border-bottom: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -777,7 +777,7 @@ table td .grade-circle.grade-circle-s,
 
 .student-profile-dialog {
   background: var(--fm-bg-panel, #111111);
-  border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
+  border: none;
   border-radius: 10px;
   width: 100%;
   max-width: 980px;
@@ -819,7 +819,7 @@ table td .grade-circle.grade-circle-s,
   flex: 1;
   min-width: 120px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border: none;
   border-radius: 10px;
   padding: 10px 10px;
   display: flex;
@@ -845,7 +845,7 @@ table td .grade-circle.grade-circle-s,
 /* Dossier Modal Dialog (Portrait CV Architecture) */
 .student-dossier-dialog {
   background: var(--admin-header-bg, #111111);
-  border: 1px solid var(--fm-border-medium, rgba(255, 255, 255, 0.12));
+  border: none;
   border-radius: 10px;
   width: 92vw;
   max-width: 820px;
@@ -859,7 +859,7 @@ table td .grade-circle.grade-circle-s,
 .dossier-modal-toolbar {
   padding: 10px 20px;
   background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1321,7 +1321,7 @@ table td .grade-circle.grade-circle-s,
 
 .bulk-edit-field-card {
   background: rgba(255, 255, 255, 0.02) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 1rem !important;
 }
@@ -1495,7 +1495,7 @@ table td .grade-circle.grade-circle-s,
 
 .tac-drawer-head {
   padding: 20px 20px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1586,7 +1586,7 @@ table td .grade-circle.grade-circle-s,
 
 .tac-drawer-footer {
   padding: 10px 20px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1757,7 +1757,7 @@ table td .grade-circle.grade-circle-s,
 /* Student Topic Attempts Inspector Modal */
 .topic-attempts-dialog {
   background: var(--admin-header-bg, #111111);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border: none;
   border-radius: 10px;
   width: 94vw;
   max-width: 820px;

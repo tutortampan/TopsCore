@@ -1,15 +1,15 @@
 // TopsCore LMS — Peer-to-Peer Dialogue Room Controller
 // Wires WebRTC audio mesh, pacing, and 4-Pillar Speech Evaluation.
 
-import { getSupabase } from './supabase.js?v=20261231_v734';
-import { WebRTCCallEngine } from './webrtc-call.js?v=20261231_v734';
-import { DialoguePacingEngine } from './dialogue-pacing.js?v=20261231_v734';
-import { evaluateAndSaveSpeech } from './speech-eval.js?v=20261231_v734';
-import { TOPSCORE_COLORS } from './grading.js?v=20261231_v734';
-import { applyInstitutionTheme } from './app.js?v=20261231_v734';
-import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
-import { syncToSheets } from './sheets-sync.js?v=20261231_v734';
-import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20261231_v734';
+import { getSupabase } from './supabase.js?v=20270101_v735';
+import { WebRTCCallEngine } from './webrtc-call.js?v=20270101_v735';
+import { DialoguePacingEngine } from './dialogue-pacing.js?v=20270101_v735';
+import { evaluateAndSaveSpeech } from './speech-eval.js?v=20270101_v735';
+import { TOPSCORE_COLORS } from './grading.js?v=20270101_v735';
+import { applyInstitutionTheme } from './app.js?v=20270101_v735';
+import { getSvgIcon } from './svg-icons.js?v=20270101_v735';
+import { syncToSheets } from './sheets-sync.js?v=20270101_v735';
+import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures } from './wake-lock.js?v=20270101_v735';
 
 const FINAL_EXAM_TOPICS = [
   'Internet',

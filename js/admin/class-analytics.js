@@ -3,11 +3,11 @@
 // Authoritative Item-Level Missed Vocabulary Analytics
 // ============================================================
 
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { escapeHtml } from '../api.js?v=20261231_v734';
-import { getInvertedGradeColor } from '../grading.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { buildClassThemesData, loadThemeExamAnalyticsData, renderThemeExamAnalyticsBoard } from './tests-access.js?v=20261231_v734';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { escapeHtml } from '../api.js?v=20270101_v735';
+import { getInvertedGradeColor } from '../grading.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { buildClassThemesData, loadThemeExamAnalyticsData, renderThemeExamAnalyticsBoard } from './tests-access.js?v=20270101_v735';
 
 /**
  * Calculates Damerau-Levenshtein distance between two strings
@@ -358,14 +358,14 @@ function openVocabErrorDetailModal(item) {
   backdrop.innerHTML = `
     <style>
       #vocab-error-details-modal .modal-card {
-        background: var(--admin-bg-card, #111111); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+        background: transparent; border: none; border-radius: 10px;
         width: 100%; max-width: 680px; display: flex; flex-direction: column;
         max-height: 80vh !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
         overflow: hidden; color: var(--admin-text-main, #f8fafc);
       }
       #vocab-error-details-modal .title-area {
         height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+        border-bottom: none !important; border-radius: 10px 10px 0 0;
         display: flex; align-items: center; justify-content: flex-start;
         background: var(--admin-bg-card, #111111) !important; box-sizing: border-box; padding: 0 20px;
       }
@@ -381,7 +381,7 @@ function openVocabErrorDetailModal(item) {
       }
       #vocab-error-details-modal .cta-area {
         height: 60px !important; min-height: 60px !important; max-height: 60px !important;
-        border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+        border-top: none !important; border-radius: 0 0 10px 10px;
         background: var(--dark-chrome); display: flex !important; justify-content: flex-start !important;
         align-items: center !important; gap: 10px; padding: 0 10px !important; box-sizing: border-box;
       }
@@ -407,7 +407,7 @@ function openVocabErrorDetailModal(item) {
 
       <!-- Modal Body (Strict 10px padding, 10px gap) -->
       <div class="modal-body">
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
+        <div style="background:rgba(255,255,255,0.03); border:none; border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
           <div>
             <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Meaning &amp; Translation</div>
             <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--quad-c);">${escapeHtml(item.translation || '—')}</div>

@@ -74,9 +74,9 @@
   text-transform: uppercase !important;
   color: #cccccc !important;
   background: var(--admin-header-bg, #111111) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border-bottom: none !important;
   box-shadow: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-right: none !important;
   border-top: none !important;
   border-left: none !important;
   white-space: nowrap !important;
@@ -558,8 +558,8 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end
   border: none !important;
   border-radius: var(--fm-radius-md, 10px) !important;
   box-shadow:
+    
     0 8px 20px rgba(0, 0, 0, 0.28),
-    inset 0 2px 4px rgba(255, 255, 255, 0.12),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -567,8 +567,8 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-theme-topic-att-end
 
 .card:hover, .glass-card:hover {
   box-shadow:
+    
     0 10px 24px rgba(0, 0, 0, 0.34),
-    inset 0 2px 4px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
@@ -775,7 +775,7 @@ input[type="checkbox"], input[type="radio"] {
   max-height: 40px !important;
   line-height: 40px;
   box-sizing: border-box !important;
-  border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08)) !important;
+  border-top: none !important;
   border-bottom: none !important;
   margin-bottom: 0 !important;
   background: var(--admin-header-bg, #111111) !important;
@@ -2317,7 +2317,7 @@ th.col-subhdr-status * {
   min-height: 20px !important;
   border-radius: 50% !important;
   line-height: 1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2342,7 +2342,7 @@ th.col-subhdr-status * {
   justify-content: space-between;
   padding: 0 10px;
   background: var(--admin-header-bg, #111111);
-  border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
+  border-top: none;
   border-bottom: none !important;
   flex-wrap: nowrap !important;
   gap: 10px;
@@ -2769,7 +2769,7 @@ html body.admin-body .datagrid-tfoot tr.datagrid-minmax-row td.col-subhdr-theme-
   padding: 3px 8px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   white-space: nowrap;
 }
 

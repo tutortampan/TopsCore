@@ -14,10 +14,10 @@ import {
   createTopic,
   adminFetchAll,
   reorderTest
-} from '../api.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js?v=20270101_v735';
 
 export async function openTestBuilder(testId = null, initialClassId = null, initialOptions = {}) {
   const isEdit = !!testId;
@@ -27,7 +27,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
   builderDiv.className = 'modal-backdrop';
   builderDiv.innerHTML = `
     <div class="modal-content" style="max-width: 960px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column;">
-      <div class="modal-header title-area dual-line d-flex justify-between align-center" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; padding: 0 20px; border-bottom: 1.5px solid rgba(255,255,255,0.16);">
+      <div class="modal-header title-area dual-line d-flex justify-between align-center" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; padding: 0 20px; border-bottom: none;">
         <div>
           <h2 class="modal-title m-0 text-gradient" style="font-size: 16px;">
             ${isEdit ? 'Edit Test' : 'New Test Wizard (V1)'}

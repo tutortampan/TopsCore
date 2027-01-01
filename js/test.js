@@ -1,20 +1,21 @@
-import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261231_v734';
+import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20270101_v735';
 /**
  * TopsCore — Test Engine Module
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261231_v734';
-    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261231_v734';
-    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
-    import { startCountdown, isExpired } from './timer.js?v=20261231_v734';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261231_v734';
-    import { syncToSheets } from './sheets-sync.js?v=20261231_v734';
-    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261231_v734';
-    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261231_v734';
-import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
-import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20261231_v734';
-import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v734';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20270101_v735';
+    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20270101_v735';
+    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20270101_v735';
+    import { startCountdown, isExpired } from './timer.js?v=20270101_v735';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20270101_v735';
+    import { syncToSheets } from './sheets-sync.js?v=20270101_v735';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20270101_v735';
+    import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20270101_v735';
+import { getSvgIcon } from './svg-icons.js?v=20270101_v735';
+import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds, getGradeColorByScore } from './grading.js?v=20270101_v735';
+import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20270101_v735';
+import { STANDARD_ANTI_CHEAT_RULES } from './anti-cheat.js?v=20270101_v735';
 
     // Arm wake lock immediately and re-acquire on first interaction/focus
     bindWakeLockGestures();
@@ -33,7 +34,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
     applyInstitutionTheme(session.institution_name);
 
     // Single-Session Lock Check (auto-logout if student logged in on another device)
-    import('./api.js?v=20261231_v734').then(async ({ verifyStudentSessionLock }) => {
+    import('./api.js?v=20270101_v735').then(async ({ verifyStudentSessionLock }) => {
       if (session.session_token && typeof verifyStudentSessionLock === 'function') {
         const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
         if (!ok) {
@@ -440,7 +441,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
     }
 
     let cheatStrikes = 0;
-    const MAX_STRIKES = 10;
+    const MAX_STRIKES = STANDARD_ANTI_CHEAT_RULES.maxStrikes;
     let isCheatAlertActive = false;
     let cheatDeadline = 0;
     let lastCheatTriggerTime = 0;
@@ -466,7 +467,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
 
       const now = Date.now();
       // Cooldown & Active Guard: Prevent multi-event cascade (e.g. popstate + blur + visibilitychange firing in 1s on side panel or return button)
-      if (isCheatAlertActive || (now - lastCheatTriggerTime < 2500)) {
+      if (isCheatAlertActive || (now - lastCheatTriggerTime < STANDARD_ANTI_CHEAT_RULES.debounceMs)) {
         return;
       }
       lastCheatTriggerTime = now;
@@ -536,7 +537,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
       // Always play warning sound on security alert
       startPoliceSiren();
 
-      const durationSeconds = 10; // Phase 426: Authoritative 10s auto-submit countdown
+      const durationSeconds = STANDARD_ANTI_CHEAT_RULES.countdownSeconds; // Authoritative auto-submit countdown from anti-cheat SSOT
       cheatDeadline = Date.now() + (durationSeconds * 1000);
       if (countEl) countEl.textContent = durationSeconds;
 
@@ -719,8 +720,9 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
         const hReduction = (baselineViewportHeight - curH) / baselineViewportHeight;
         const wReduction = (baselineViewportWidth - curW) / baselineViewportWidth;
 
-        // Triggers if display area is reduced by >= 25% (Split Screen, floating app, multi-window)
-        const isCovered = (sameOrientation && (hReduction >= 0.25 || wReduction >= 0.25)) || (areaReduction >= 0.25);
+        // Triggers if display area is reduced by >= splitScreenReductionRatio (Split Screen, floating app, multi-window)
+        const splitRatio = STANDARD_ANTI_CHEAT_RULES.splitScreenReductionRatio;
+        const isCovered = (sameOrientation && (hReduction >= splitRatio || wReduction >= splitRatio)) || (areaReduction >= splitRatio);
 
         if (isCovered) {
           const percent = Math.round(Math.max(areaReduction, sameOrientation ? Math.max(hReduction, wReduction) : 0) * 100);
@@ -2852,10 +2854,10 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
       ov.id = 'tc-phase-splash-overlay';
       ov.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(6,10,20,0.94); backdrop-filter: none; display:flex; align-items:center; justify-content:center; padding:20px;';
       ov.innerHTML = `
-        <div class="tc-phase-splash-card" style="width:100%; max-width:360px; background:var(--tier-card, #ffffff); border:none; border-radius:10px; padding:20px; text-align:center; display:flex; flex-direction:column; gap:10px; box-shadow:0 14px 32px rgba(0,0,0,0.34), inset 0 2px 3px rgba(255,255,255,0.96), inset 0 -3px 6px rgba(19,28,49,0.12);">
+        <div class="tc-phase-splash-card" style="width:100%; max-width:360px; background:var(--tier-card, #ffffff); border:none; border-radius:10px; padding:20px; text-align:center; display:flex; flex-direction:column; gap:10px; box-shadow:0 14px 32px rgba(0,0,0,0.34), inset 0 -3px 6px rgba(19,28,49,0.12);">
           <div style="font-size:28px; font-weight:var(--fw-title); letter-spacing:0.04em; color:${accentColor}; line-height:1.15;">${headline}</div>
           <div style="font-size:14px; font-weight:var(--fw-strong); color:#334155; line-height:1.4;">${subtitle}</div>
-          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:40px; border-radius:10px; border:none; background:${accentColor}; color:#ffffff; font-size:16px; font-weight:var(--fw-strong); cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,0.24), inset 0 2px 3px rgba(255,255,255,0.26), inset 0 -3px 6px rgba(0,0,0,0.22); transition:transform 0.16s cubic-bezier(0.22,1,0.36,1);">${btnLabel}</button>
+          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:40px; border-radius:10px; border:none; background:${accentColor}; color:#ffffff; font-size:16px; font-weight:var(--fw-strong); cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,0.24), inset 0 -3px 6px rgba(0,0,0,0.22); transition:transform 0.16s cubic-bezier(0.22,1,0.36,1);">${btnLabel}</button>
         </div>
       `;
       document.body.appendChild(ov);
@@ -4244,7 +4246,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
 
       // Header Tag: Object number & target demonstrative
       const objBadge = document.createElement('div');
-      objBadge.style.cssText = 'position:absolute; top:6px; left:8px; z-index:10; font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); background:var(--hdr-dark); border:1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.4); border-radius:10px; padding:2px 8px; pointer-events:none;';
+      objBadge.style.cssText = 'position:absolute; top:6px; left:8px; z-index:10; font-size:12px; font-weight:var(--fw-strong); color:var(--grade-a); background:var(--hdr-dark); border:1px solid var(--grade-a); border-radius:10px; padding:2px 8px; pointer-events:none;';
       objBadge.textContent = `Object #${snap?.display_order || questionIdx + 1} (${targetLabel})`;
       card1.appendChild(objBadge);
 
@@ -4274,7 +4276,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
       const idleState = document.createElement('div');
       idleState.style.cssText = 'display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; height:100%; cursor:pointer;';
       idleState.innerHTML = `
-        <div style="width:40px; height:40px; border-radius:50%; background:rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12); border:1.5px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.45); display:flex; align-items:center; justify-content:center; color:var(--quad-c);">
+        <div style="width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,0.08); border:1.5px solid var(--grade-a); display:flex; align-items:center; justify-content:center; color:var(--grade-a);">
           ${getSvgIcon('camera', 22)}
         </div>
         <div style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; text-align:center;">
@@ -4427,7 +4429,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
       transcriptInput.id = `desc-transcript-${row.id}`;
       transcriptInput.placeholder = `Your answer will appear here... (e.g. ${placeholderExample})`;
       transcriptInput.value = savedAnswer || '';
-      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:40px; border:none; outline:none; background:transparent; color:var(--clr-text-1) !important; font-size:14px; font-weight:var(--fw-strong); text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
+      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:40px; border:none; outline:none; background:transparent; color:#ffffff !important; font-size:14px; font-weight:var(--fw-strong); text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
       card2.appendChild(transcriptInput);
 
       // Bottom Live Validator Strip
@@ -4466,10 +4468,10 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
           hasTriggeredSuccess = false;
           card2.style.borderColor = 'rgba(255, 255, 255, 0.12)';
           card2.style.boxShadow = '0 4px 16px rgba(0,0,0,0.3)';
-          validatorCard.style.background = 'rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.08)';
-          validatorCard.style.border = '1px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.25)';
-          validatorCard.style.color = '#bae6fd';
-          validatorCard.innerHTML = `<span>Pattern: <strong>${formulaPattern}</strong></span>`;
+          validatorCard.style.background = 'rgba(255, 255, 255, 0.08)';
+          validatorCard.style.border = '1px solid rgba(255, 255, 255, 0.22)';
+          validatorCard.style.color = '#e2e8f0';
+          validatorCard.innerHTML = '<span>Take a photo, then speak or type your description</span>';
         }
       };
 
@@ -5829,7 +5831,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
         document.body.appendChild(lobbyModal);
       }
 
-      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20261231_v734');
+      const { DialogueRoomApp } = await import('./dialogue-room.js?v=20270101_v735');
       const dlgApp = new DialogueRoomApp();
       window.dialogueRoomApp = dlgApp;
       window.conversationRoomApp = dlgApp;
@@ -6023,7 +6025,7 @@ import { buildVirtualKeyboardRowsHtml } from './virtual-keyboard.js?v=20261231_v
             const colLabel = `${subjPrefix} ${slotKey}`;
             const isBestScore = result?.is_best_score !== false && attemptData?.is_best_score !== false;
             if (cleanBatch && isBestScore) {
-              import('./sheets-sync.js?v=20261231_v734').then(({ syncToSheets }) => {
+              import('./sheets-sync.js?v=20270101_v735').then(({ syncToSheets }) => {
                 syncToSheets('upsertGrades', {
                   institution: instCode,
                   stepLevel: lvlNum,

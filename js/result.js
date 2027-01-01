@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261231_v734';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20270101_v735';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -23,13 +23,13 @@ import {
   renderSmartStudentName,
   formatAcademicTier,
   isCampContext
-} from './api.js?v=20261231_v734';
-import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261231_v734';
-import { getStudentSession, getAdminSession } from './session.js?v=20261231_v734';
-import { showToast, getGrade, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20261231_v734';
-import { getSupabase } from './supabase.js?v=20261231_v734';
-import { getSvgIcon } from './svg-icons.js?v=20261231_v734';
-import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261231_v734';
+} from './api.js?v=20270101_v735';
+import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20270101_v735';
+import { getStudentSession, getAdminSession } from './session.js?v=20270101_v735';
+import { showToast, getGrade, showLoading, hideLoading, escapeHtml, applyInstitutionTheme } from './app.js?v=20270101_v735';
+import { getSupabase } from './supabase.js?v=20270101_v735';
+import { getSvgIcon } from './svg-icons.js?v=20270101_v735';
+import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20270101_v735';
 
 const urlParams = new URLSearchParams(window.location.search);
 const isAdminParam = urlParams.get('admin') === '1' || urlParams.get('is_admin') === 'true' || urlParams.get('from') === 'admin' || urlParams.get('mode') === 'tutor';
@@ -286,7 +286,7 @@ setTimeout(purgeExternalBadges, 2000);
         lightbox.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.92); -webkit-backdrop-filter: none; backdrop-filter: none; z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; animation:modal-pop-in 0.2s ease forwards;';
         lightbox.innerHTML = `
           <div style="position:relative; max-width:92vw; max-height:86vh; display:flex; flex-direction:column; align-items:center;">
-            <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:10px; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
+            <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:10px; border:none; box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
             <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:10px; color:#cccccc; font-size:14px; font-weight:var(--fw-strong); padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
           </div>
         `;
@@ -644,7 +644,7 @@ setTimeout(purgeExternalBadges, 2000);
                     <div style="position:absolute; bottom:3px; right:3px; background:var(--hdr-dark); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); pointer-events:none;">ZOOM</div>
                   </div>
                 ` : `
-                  <div class="desc-photo-placeholder" style="width:72px; height:70px; flex-shrink:0; border-radius:10px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
+                  <div class="desc-photo-placeholder" style="width:72px; height:70px; flex-shrink:0; border-radius:10px; background:rgba(255,255,255,0.03); border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
                     ${getSvgIcon('camera', 16)}
                     <span style="margin-top:2px;">No Photo</span>
                   </div>

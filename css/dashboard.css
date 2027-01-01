@@ -26,7 +26,7 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: rgba(9, 13, 22, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
 }
 
 .dashboard-header-brand {
@@ -82,7 +82,7 @@
 .header-action-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   color: var(--clr-text-1);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: transparent;
   transform: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
@@ -125,7 +125,7 @@
   border-radius: var(--radius-xl);
   padding: 10px 20px;
   background: var(--clr-bg-2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   margin-bottom: var(--space-4);
   position: relative;
   overflow: hidden;
@@ -153,7 +153,7 @@
   margin-bottom: var(--space-6);
 }
 
-.class-card { border-radius: var(--radius-lg); background: var(--clr-bg-2); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 10px; cursor: pointer; transition: all var(--transition-fast); position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+.class-card { border-radius: var(--radius-lg); background: var(--clr-bg-2); border: none; padding: 10px 10px; cursor: pointer; transition: all var(--transition-fast); position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
 
 .class-card:hover {
   transform: none !important;
@@ -390,7 +390,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 20px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -441,7 +441,7 @@
   padding: 6px 10px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -569,7 +569,7 @@
   align-items: center !important;
   justify-content: center !important;
   position: relative !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -909,7 +909,7 @@
 .profile-classes-card-outer {
   padding: 6px 10px !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
 }
 
@@ -1154,7 +1154,7 @@
 /* Security Action Row (Tactical Clean Styling - Zero Glow & No Pink SSOT) */
 .profile-security-card {
   padding: 6px 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   background: var(--hdr-dark) !important;
   box-shadow: none !important;
   transition: all 0.2s ease;
@@ -1245,7 +1245,7 @@
   width: 100%;
   max-width: 350px !important;
   background: var(--dark-anchor);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: none;
   border-radius: 10px;
   box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.22);
   overflow: hidden;
@@ -1264,7 +1264,7 @@
   align-items: center !important;
   justify-content: center !important;
   position: relative !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -1356,7 +1356,7 @@
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   background: rgba(0, 0, 0, 0.2) !important;
   flex-shrink: 0 !important;
 }
@@ -1490,7 +1490,7 @@
   padding: 10px 10px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: none;
   overflow: hidden;
 }
 
@@ -1603,7 +1603,7 @@
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   background: rgba(0, 0, 0, 0.2) !important;
   flex-shrink: 0 !important;
 }
@@ -1621,7 +1621,7 @@
   text-transform: uppercase !important;
   border-radius: 10px !important;
   background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: none !important;
   color: #cbd5e1 !important;
   cursor: pointer !important;
   display: inline-flex !important;
@@ -1633,7 +1633,7 @@
 .profile-modal-footer .btn:hover,
 .btn-profile-modal-footer-close:hover {
   background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  border-color: transparent !important;
   box-shadow: none !important;
   filter: brightness(1.1) !important;
 }
@@ -1648,7 +1648,7 @@
 .btn-profile-modal-footer-close:hover {
   background: rgba(255, 255, 255, 0.12) !important;
   color: #cccccc !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: transparent !important;
 }
 
 
@@ -1677,7 +1677,6 @@
   justify-content: center !important;
   text-align: center !important;
   font-variant-numeric: tabular-nums !important;
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
   text-shadow:none;
 }
 
@@ -1698,7 +1697,7 @@
       padding: 10px 20px;
       border-radius: var(--radius-xl);
       background: var(--clr-bg-2);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: none;
       box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.25);
       position: relative;
       overflow: hidden;
@@ -1783,7 +1782,7 @@
     }
     .hero-stat-pill {
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: none;
       border-radius: 10px;
       padding: 6px 10px;
       display: flex;
@@ -1796,7 +1795,7 @@
     }
     .hero-stat-pill:hover {
       background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.15);
+      border-color: transparent;
     }
     .stat-pill-label {
       font-size: 12px;
@@ -1901,7 +1900,7 @@
       color: #cccccc;
       background: var(--hdr-dark) !important;
       border-bottom: 1px solid var(--clr-border);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: none;
       font-weight: var(--fw-strong);
       white-space: nowrap;
       position: sticky !important;
@@ -1978,7 +1977,7 @@
       align-items: center;
       justify-content: space-between;
       padding-top: 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      border-top: none;
       font-size: 12px;
     }
 
@@ -2096,7 +2095,7 @@
         justify-content: space-between;
         margin-top: 0.4rem;
         padding-top: 0.5rem;
-        border-top: 1px solid rgba(255,255,255,0.05);
+        border-top: none;
       }
     }
 
@@ -2143,7 +2142,7 @@ body.dashboard-page #dashboard-top-header {
   justify-content: space-between !important;
   flex-shrink: 0 !important;
   background: var(--hdr-dark) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
   box-sizing: border-box !important;
   z-index: 100 !important;
@@ -2180,7 +2179,7 @@ body.dashboard-page #welcome-banner-section,
 body.dashboard-page .dashboard-classes-deck,
 body.dashboard-page .next-test-card,
 body.dashboard-page .dashboard-standings-card {
-  border: 1.5px solid rgba(255, 255, 255, 0.12) !important; /* Unified crisp matte border SSOT */
+  border: none !important; /* Borderless Claymorphism SSOT */
   background: var(--hdr-dark) !important; /* Pure solid matte — NO RADIAL GLOW */
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
   box-sizing: border-box !important;
@@ -2482,7 +2481,7 @@ body.dashboard-page .standings-card-header {
   padding: 0 !important;
   gap: 0 !important;
   background: var(--hdr-dark) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   flex-shrink: 0 !important;
   overflow: hidden !important;
   width: 100% !important;
@@ -2549,7 +2548,7 @@ body.dashboard-page .count-badge {
   flex-shrink: 0 !important;
   background: rgba(255, 255, 255, 0.1) !important;
   color: #cbd5e1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -2701,7 +2700,7 @@ body.dashboard-page .att-matrix-box.live .att-box-val {
 
 body.dashboard-page .att-matrix-box.upcoming {
   background: #151f36 !important;
-  border: 1px dashed rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
 }
 body.dashboard-page .att-matrix-box.upcoming .att-box-m-num {
   color: #8a99b2 !important;
@@ -2764,7 +2763,7 @@ body.dashboard-page .att-dot.upcoming { background: #475569 !important; }
 
 body.dashboard-page .student-attend-card {
   background: rgba(18, 28, 53, 0.75) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   border-radius: 10px !important;
   padding: 10px !important;
   display: flex !important;
@@ -3195,7 +3194,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-radius: 10px !important;
   overflow: hidden !important;
   background: var(--clr-surface-1, #0f172a) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -3450,7 +3449,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   background: var(--hdr-dark) !important;
   width: 100% !important;
   flex-shrink: 0 !important;
@@ -3537,7 +3536,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-radius: 10px !important;
   overflow: hidden !important;
   background: var(--clr-surface-1, #0f172a) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -3556,7 +3555,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   border-left: none !important;
   background: var(--hdr-dark) !important;
   width: 100% !important;
@@ -3738,7 +3737,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   background: var(--hdr-dark) !important;
   width: 100% !important;
   flex-shrink: 0 !important;
@@ -3812,7 +3811,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   justify-content: center !important;
   font-size: 30px !important;
   background: rgba(255, 255, 255, 0.05) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  border: none !important;
   color: #cbd5e1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
   margin-bottom: 2px !important;
@@ -4050,7 +4049,7 @@ body.dashboard-page .leaderboard-avatar-mini {
   object-fit: cover !important;
   object-position: 50% 15% !important;
   background: var(--dark-chrome) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   flex-shrink: 0 !important;
 }
 
@@ -4060,7 +4059,7 @@ body.dashboard-page .leaderboard-avatar-init {
   aspect-ratio: 3 / 4 !important;
   border-radius: 10px !important;
   background: var(--dark-chrome) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   color: #e2e8f0 !important;
   display: flex !important;
   align-items: center !important;
@@ -4161,7 +4160,7 @@ body.dashboard-page .completed-summary-card {
   padding: 6px 8px !important;
   border-radius: 10px !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border: none !important;
 }
 
 body.dashboard-page .completed-summary-val {
@@ -4248,7 +4247,7 @@ body.dashboard-page .completed-summary-val {
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   background: rgba(255, 255, 255, 0.02) !important;
   width: 100% !important;
 }
@@ -4288,7 +4287,7 @@ body.dashboard-page .completed-summary-val {
   overflow: hidden !important;
   text-align: center;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
 }
 
@@ -4301,7 +4300,7 @@ body.dashboard-page .completed-summary-val {
   overflow: hidden !important;
   text-align: center;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
 }
 
 .introduce-setup-box .setup-modal-body {
@@ -4377,7 +4376,7 @@ body.dashboard-page .completed-summary-val {
   max-width: 110px !important;
   aspect-ratio: 1 / 1 !important;
   cursor: pointer;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 10px;
   background: #151D2F;
   transition: all 0.2s ease;
@@ -4413,7 +4412,7 @@ body.dashboard-page .completed-summary-val {
 
 .gender-square-card:hover,
 .gender-wide-btn:hover {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: transparent;
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -4835,7 +4834,7 @@ select option.select-divider {
   flex: unset;
   min-width: unset;
   cursor: pointer;
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px;
   background: #151D2F;
   transition: all 0.2s ease;
@@ -4932,7 +4931,7 @@ select option.select-divider {
   overflow: hidden !important;
   text-align: center;
   background: var(--hdr-dark);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
 }
 
 .webcam-viewport {
@@ -5045,7 +5044,7 @@ select option.select-divider {
 
 .verification-card {
   background: #151D2F;
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 10px !important;
   padding: 0 10px !important;
   display: flex;
@@ -5210,7 +5209,7 @@ body.dashboard-page .header-door-btn {
   height: 40px !important;
   border-radius: 10px !important;
   background: var(--dark-chrome) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   color: var(--quad-c) !important;
   cursor: pointer !important;
   flex-shrink: 0 !important;
@@ -5371,18 +5370,18 @@ body.dashboard-page .rainbow-box {
 }
 
 /* 7 Rainbow Colors SSOT: Red, Orange, Yellow, Green, Tactical Blue, Indigo, Violet (AGENTS.md §2.10.2) */
-body.dashboard-page .rainbow-box[data-step="1"].is-lit { background: var(--grade-e) !important; color: #cccccc !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="2"].is-lit { background: var(--grade-d) !important; color: #cccccc !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="3"].is-lit { background: var(--grade-c) !important; color: #ffffff !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="4"].is-lit { background: var(--grade-a) !important; color: #ffffff !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="5"].is-lit { background: var(--primary-tactical, var(--quad-c)) !important; color: #ffffff !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="6"].is-lit { background: var(--clr-accent-1, var(--quad-c)) !important; color: #cccccc !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
-body.dashboard-page .rainbow-box[data-step="7"].is-lit { background: var(--rainbow-step-7, #a855f7) !important; color: #cccccc !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
+body.dashboard-page .rainbow-box[data-step="1"].is-lit { background: var(--grade-e) !important; color: #cccccc !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="2"].is-lit { background: var(--grade-d) !important; color: #cccccc !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="3"].is-lit { background: var(--grade-c) !important; color: #ffffff !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="4"].is-lit { background: var(--grade-a) !important; color: #ffffff !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="5"].is-lit { background: var(--primary-tactical, var(--quad-c)) !important; color: #ffffff !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="6"].is-lit { background: var(--clr-accent-1, var(--quad-c)) !important; color: #cccccc !important; box-shadow: none !important; border: none !important; }
+body.dashboard-page .rainbow-box[data-step="7"].is-lit { background: var(--rainbow-step-7, #a855f7) !important; color: #cccccc !important; box-shadow: none !important; border: none !important; }
 
 /* Dimmed / Unreached boxes: jelas dan kontras */
 body.dashboard-page .rainbow-box.is-dim {
   background: var(--hdr-dark) !important;
-  border: 1.5px dashed rgba(255, 255, 255, 0.45) !important;
+  border: none !important;
   color: #f1f5f9 !important;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4) !important;
 }
@@ -5831,7 +5830,7 @@ body.dashboard-page .dashboard-header:not(#dashboard-top-header) {
   align-items: center !important;
   justify-content: space-between !important;
   background: var(--hdr-dark) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
@@ -5889,7 +5888,7 @@ body.dashboard-page .unified-hero-card {
   align-items: stretch !important;
   justify-content: flex-start !important;
   gap: 6px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.14) !important; /* Unified 1.5px card border SSOT */
+  border: none !important; /* Borderless Claymorphism SSOT */
   background: #0F1524 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
   box-sizing: border-box !important;
@@ -6157,7 +6156,7 @@ body.dashboard-page .banner-camera-badge {
   height: 20px !important;
   border-radius: 10px !important;
   background: var(--hdr-dark) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: none !important;
   color: #f8fafc !important;
   display: flex !important;
   align-items: center !important;
@@ -6545,10 +6544,12 @@ body.dashboard-page .next-test-card:has(.next-test-left) .next-asm-title {
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   color: #cccccc !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  line-height: 1 !important;
+  line-height: 1.2 !important;
   margin: 0 !important;
 }
 
@@ -6773,7 +6774,7 @@ body.dashboard-page .dashboard-standings-card {
   flex-direction: column !important;
   overflow: hidden !important;
   border-radius: 10px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
   background: var(--clr-surface-1, #0f172a) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
   box-sizing: border-box !important;
@@ -7342,7 +7343,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-
   border-color: var(--tier-hairline) !important;
 }
 
-/* Dark/Navy Mode Subtle 1px Specular Hairline on Unified 60px Capsules */
+
 
 
 /* Light-Mode Subtle Tier Accent System (Matches Dark Mode Tab & Panel Accent without Tacky Clutter) */
@@ -8087,7 +8088,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .topscore-l
   background: #000000 !important;
   background-color: #000000 !important;
   color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
 }
 
 /* Light Mode Hero Identity Top Strip (Institution-Aware SSOT) */
@@ -8263,7 +8264,7 @@ html[data-theme="light"] body.dashboard-page .next-test-card.is-remedial {
 /* Bottom Tab Switcher inside #bottom-dock-section */
 body.dashboard-page .dock-tab-header.dock-tab-header--bottom {
   border-bottom: none !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
   margin-top: auto !important;
 }
 html[data-theme="light"] body.dashboard-page .dock-tab-header.dock-tab-header--bottom {
@@ -8332,7 +8333,7 @@ html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box {
   background: transparent !important;
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: transparent !important;
 }
 body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-name,
 body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-caret,
@@ -8377,7 +8378,7 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .n
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .next-test-rem-box,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .next-test-col-right,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .next-test-play-capsule {
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
 }
 
 /* Play CTA Button: Opposite Contrast to CTA Panel (Light Mode -> #eeeeee, Dark Mode -> Navy/Black) */
@@ -8639,7 +8640,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-subt
 }
 body.dashboard-page .class-subtab-bar--bottom {
   border-bottom: none !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: none !important;
   margin-top: auto !important;
 }
 html[data-theme="light"] body.dashboard-page .class-subtab-bar--bottom {
@@ -8780,25 +8781,294 @@ body.dashboard-page #batch-leaderboard-container .leaderboard-avatar-init {
 }
 
 /* Block 2: Classmates Dynamic Zero-Scroll Photo Grid (min 2x2 = 4 slots, scales up to 40+ with zero scroll) */
+body.dashboard-page #dock-pane-classmates {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+body.dashboard-page #dock-pane-classmates.hidden {
+  display: none !important;
+}
+body.dashboard-page .classmates-subtab-bar {
+  flex: 0 0 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin-top: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: stretch !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar {
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow:
+    
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn {
+  flex: 1 1 0% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: var(--hdr-dark) !important;
+  background-image: none !important;
+  border: none !important;
+  border-right: none !important;
+  border-radius: 0 !important;
+  color: rgba(255, 255, 255, 0.60) !important;
+  font-weight: var(--fw-strong) !important;
+  box-shadow:
+    
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
+  transition: background 140ms ease, box-shadow 140ms ease, color 140ms ease !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn:not(.active) .tab-label-text {
+  color: rgba(255, 255, 255, 0.60) !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn:not(.active) .count-badge {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn.active {
+  background: var(--tier-card, #ffffff) !important;
+  color: var(--hdr-dark) !important;
+  border: none !important;
+  border-top: none !important;
+  box-shadow:
+    inset 0 -4px 8px rgba(19, 28, 49, 0.14),
+    inset 0 4px 8px rgba(19, 28, 49, 0.04) !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn.active .tab-label-text {
+  color: var(--hdr-dark) !important;
+}
+html[data-theme="light"] body.dashboard-page #dock-pane-classmates .classmates-subtab-bar .dock-tab-btn.active .count-badge {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+body.dashboard-page .classmate-card.is-inactive .classmate-status-meta.is-graduated {
+  color: var(--grade-a) !important;
+  font-weight: var(--fw-strong) !important;
+}
+body.dashboard-page .classmate-card.is-inactive .classmate-status-meta.is-repeating {
+  color: var(--grade-c) !important;
+  font-weight: var(--fw-strong) !important;
+}
+body.dashboard-page .classmate-card.is-inactive .classmate-status-meta.is-withdrawn {
+  color: var(--grade-e) !important;
+  font-weight: var(--fw-strong) !important;
+}
 body.dashboard-page .classmates-grid-container {
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: 100% !important;
+  height: auto !important;
   overflow: hidden !important;
   padding: 10px !important;
   box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
+  border-radius: 10px !important;
 }
 body.dashboard-page .classmates-grid-container.is-scrollable {
   overflow-y: auto !important;
 }
+body.dashboard-page .classmates-inactive-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1,
+body.dashboard-page .classmates-inactive-list.is-cols-2 {
+  gap: 10px !important;
+  align-content: start !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-3 {
+  gap: 4px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-4 {
+  gap: 3px !important;
+}
+body.dashboard-page .classmate-row-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--clr-surface-2) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  color: inherit !important;
+  overflow: hidden !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1 .classmate-row-card,
+body.dashboard-page .classmates-inactive-list.is-cols-2 .classmate-row-card {
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-3 .classmate-row-card,
+body.dashboard-page .classmates-inactive-list.is-cols-4 .classmate-row-card {
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+}
+body.dashboard-page .classmate-row-thumb {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  height: 100% !important;
+  width: auto !important;
+  max-width: 45% !important;
+  aspect-ratio: 3 / 4 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background: #e2e8f0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1 .classmate-row-thumb,
+body.dashboard-page .classmates-inactive-list.is-cols-2 .classmate-row-thumb {
+  width: 60px !important;
+  height: 80px !important;
+  max-width: 60px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1 .classmate-row-info,
+body.dashboard-page .classmates-inactive-list.is-cols-2 .classmate-row-info {
+  padding: 0 10px !important;
+  gap: 4px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1 .classmate-row-name,
+body.dashboard-page .classmates-inactive-list.is-cols-2 .classmate-row-name {
+  font-size: 14px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-1 .classmate-row-age,
+body.dashboard-page .classmates-inactive-list.is-cols-2 .classmate-row-age {
+  font-size: 12px !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmate-row-thumb {
+  background: #e5e5e5 !important;
+}
+body.dashboard-page .classmate-row-photo {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+body.dashboard-page .classmate-row-init {
+  font-size: 12px !important;
+  font-weight: var(--fw-title) !important;
+  color: var(--clr-text-2, #475569) !important;
+}
+body.dashboard-page .classmate-row-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 0 6px !important;
+  overflow: hidden !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-3 .classmate-row-info {
+  padding: 0 5px !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-4 .classmate-row-info {
+  padding: 0 4px !important;
+}
+body.dashboard-page .classmate-row-info.is-name-wrapped {
+  display: block !important;
+  align-self: center !important;
+  margin: auto 0 !important;
+  line-height: 1.15 !important;
+}
+body.dashboard-page .classmate-row-info.is-name-wrapped .classmate-row-name,
+body.dashboard-page .classmate-row-info.is-name-wrapped .classmate-row-age {
+  display: inline !important;
+}
+body.dashboard-page .classmate-row-info.is-name-wrapped .classmate-row-age::before {
+  content: " - " !important;
+}
+body.dashboard-page .classmate-row-name {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  line-height: 1.1 !important;
+  color: var(--clr-text-1, #0f172a) !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+body.dashboard-page .classmate-row-age {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 500) !important;
+  line-height: 1.05 !important;
+  color: var(--clr-text-2, #475569) !important;
+  white-space: nowrap !important;
+}
+body.dashboard-page .classmates-inactive-list.is-cols-4 .classmate-row-age {
+  display: none !important;
+}
+body.dashboard-page .classmate-row-status {
+  flex: 0 0 auto !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  white-space: nowrap !important;
+}
+body.dashboard-page .classmate-row-status.is-graduated {
+  color: var(--grade-a) !important;
+}
+body.dashboard-page .classmate-row-status.is-repeating {
+  color: var(--grade-c) !important;
+}
+body.dashboard-page .classmate-row-status.is-withdrawn {
+  color: var(--grade-e) !important;
+}
 html[data-theme="light"] body.dashboard-page #dock-pane-classmates,
-html[data-theme="light"] body.dashboard-page .classmates-grid-container,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-classmates,
-html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmates-grid-container {
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #dock-pane-classmates {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.dashboard-page .classmates-grid-container,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmates-grid-container,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page .classmates-grid-container {
   background: var(--clr-surface-1) !important;
   background-color: var(--clr-surface-1) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24) !important;
 }
 body.dashboard-page .classmates-grid {
   display: grid !important;
@@ -8846,7 +9116,7 @@ body.dashboard-page .classmate-photo-wrap {
   width: 100% !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  aspect-ratio: auto !important;
+  aspect-ratio: 3 / 4 !important;
   background: var(--hdr-dark) !important;
   overflow: hidden !important;
 }
@@ -8862,9 +9132,16 @@ body.dashboard-page .classmate-photo-init {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 20px !important;
-  font-weight: var(--fw-title) !important;
-  color: #94a3b8 !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  color: var(--clr-text-2, #475569) !important;
 }
 body.dashboard-page .classmate-bday-pill {
   position: absolute !important;
@@ -8893,6 +9170,17 @@ body.dashboard-page .classmate-info {
   align-items: flex-start !important;
   gap: 2px !important;
 }
+body.dashboard-page .classmate-info.is-name-wrapped {
+  display: block !important;
+  line-height: 1.2 !important;
+}
+body.dashboard-page .classmate-info.is-name-wrapped .classmate-name,
+body.dashboard-page .classmate-info.is-name-wrapped .classmate-age {
+  display: inline !important;
+}
+body.dashboard-page .classmate-info.is-name-wrapped .classmate-age::before {
+  content: " - " !important;
+}
 body.dashboard-page .classmates-grid.is-dense .classmate-info {
   padding: 3px 4px !important;
   gap: 0 !important;
@@ -8909,6 +9197,20 @@ body.dashboard-page .classmates-grid.is-ultra-dense .classmate-card {
 body.dashboard-page .classmates-grid.is-ultra-dense .classmate-bday-pill {
   display: none !important;
 }
+body.dashboard-page .classmates-grid.is-ultra-dense .classmate-photo-init {
+  padding: 2px !important;
+  line-height: 1.05 !important;
+  font-size: 12px !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+body.dashboard-page .classmates-grid.is-dense .classmate-status-meta {
+  display: none !important;
+}
+body.dashboard-page .classmates-grid.is-dense .classmate-photo-init {
+  padding: 3px !important;
+  line-height: 1.1 !important;
+}
 body.dashboard-page .classmate-name,
 body.dashboard-page .classmate-meta {
   width: 100% !important;
@@ -8919,17 +9221,19 @@ body.dashboard-page .classmate-name {
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   line-height: 1.2 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
 }
 body.dashboard-page .classmate-meta {
   font-size: 12px !important;
   line-height: 1.2 !important;
   color: #94a3b8 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
 }
 html[data-theme="light"] body.dashboard-page .classmate-photo-wrap,
 html[data-theme="light"] body.dashboard-page .classmate-modal-photo-wrap {
@@ -9019,7 +9323,7 @@ html body.dashboard-page .person-bento-card--graded .person-bento-head {
   background: var(--hdr-dark) !important;
   background-color: var(--hdr-dark) !important;
   color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: none !important;
 }
 html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name {
   color: #eeeeee !important;
@@ -9078,7 +9382,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-cl
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: none !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -9465,7 +9769,7 @@ html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-ca
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: none !important;
   background: rgba(0, 0, 0, 0.14) !important;
   box-sizing: border-box !important;
 }
@@ -9614,7 +9918,7 @@ html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-left: none !important;
   background: rgba(0, 0, 0, 0.14) !important;
   box-sizing: border-box !important;
 }
@@ -9665,10 +9969,10 @@ html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-ma
   background: var(--hdr-dark, var(--dark-anchor)) !important;
   color: #e5e7eb !important;
   border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-right: none !important;
   border-top: none !important;
   border-bottom: none !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
   cursor: pointer !important;
 }
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn:last-child {
@@ -9692,7 +9996,7 @@ html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-ma
   background: #ffffff !important;
   border-top: none !important;
   color: var(--hdr-dark, var(--dark-anchor)) !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.06) !important;
 }
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text,
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .dock-tab-icon,
@@ -9803,7 +10107,7 @@ html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-ca
   width: 40px !important;
   height: 40px !important;
   border: none !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-left: none !important;
   background: rgba(0, 0, 0, 0.14) !important;
 }
 
@@ -9843,7 +10147,7 @@ html body.dashboard-page #unified-class-action-bar .next-test-topic-sub {
   text-align: left !important;
 }
 html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
-  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: none !important;
   background: transparent !important;
 }
 html body.dashboard-page #unified-class-action-bar .next-test-go-btn svg,
@@ -10360,8 +10664,8 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-cl
   background: var(--tier-card, #ffffff) !important;
   border: none !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(0, 0, 0, 0.16) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -10388,7 +10692,7 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-cl
 html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .btn-cta-back-door,
 html[data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-card .next-test-play-capsule,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-card .next-test-play-capsule {
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: transparent !important;
 }
 
 /* Dead-center vertical alignment & single-line text for CTA middle text */
@@ -10421,9 +10725,9 @@ html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-p
 html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-topic-sub {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1 !important;
+  line-height: 1.2 !important;
   font-size: 12px !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
 }
 html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-topic-sub {
   padding-left: 8px !important;
@@ -10554,8 +10858,8 @@ html body.dashboard-page #profile-modal .btn-profile-modal-footer-close {
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   box-shadow:
+    
     0 4px 10px rgba(185, 28, 46, 0.32),
-    inset 0 2px 4px rgba(255, 255, 255, 0.24),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html body.dashboard-page #profile-modal .profile-modal-footer .btn:hover,
@@ -10575,7 +10879,7 @@ html[data-theme="light"] body.dashboard-page .subject-card {
   border: none !important;
   border-radius: 10px !important;
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-head,
 html[data-theme="light"] body.dashboard-page .person-bento-card__header {
@@ -10583,7 +10887,7 @@ html[data-theme="light"] body.dashboard-page .person-bento-card__header {
 }
 html[data-theme="light"] body.dashboard-page .person-bento-cell {
   border: none !important;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Unified Light Bento Hierarchy for Evaluation Sub-Panes (CEC & TOP) */
@@ -10615,7 +10919,7 @@ html[data-theme="light"] body.dashboard-page #dock-pane-fines .student-attend-ca
   background-image: linear-gradient(180deg, #f8f9fb 0%, #eaecef 100%) !important;
   border: none !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.16) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.16) !important;
   color: #141414 !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-fines .student-fine-kpi-row {
@@ -10654,8 +10958,8 @@ html[data-theme="light"] body.dashboard-page #welcome-banner-section.person-bent
   overflow: hidden !important;
   background: var(--tier-inset, #ececec) !important;
   box-shadow:
+    
     0 10px 22px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-head,
@@ -10664,7 +10968,7 @@ html[data-theme="light"] body.dashboard-page .person-bento-head--2line {
   background-image: none !important;
   border: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
+    
     inset 0 -4px 8px rgba(0, 0, 0, 0.42) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-inst-logo--cec {
@@ -10684,24 +10988,24 @@ html[data-theme="light"] body.dashboard-page .person-bento-avatar {
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
     inset 0 -3px 6px rgba(0, 0, 0, 0.20) !important;
 }
 html[data-theme="light"] body.dashboard-page .banner-camera-badge {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.32),
-    inset 0 1px 2px rgba(255, 255, 255, 0.28) !important;
+    
+    0 3px 8px rgba(0, 0, 0, 0.32) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-cell {
   background: var(--tier-card, #ffffff) !important;
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 
@@ -10712,8 +11016,8 @@ html[data-theme="light"] body.dashboard-page #bottom-dock-section.dashboard-stan
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 10px 22px rgba(0, 0, 0, 0.26),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 
@@ -10723,23 +11027,23 @@ html[data-theme="light"] body.dashboard-page .lobby-schedule-row.lobby-schedule-
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.09) !important;
   transition: transform 0.12s ease, box-shadow 0.12s ease !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-schedule-row.lobby-schedule-row--capsule.is-cbt:active {
   transform: scale(0.985) !important;
   box-shadow:
-    inset 0 3px 6px rgba(19, 28, 49, 0.16),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.65) !important;
+    
+    inset 0 3px 6px rgba(19, 28, 49, 0.16) !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-schedule-row--capsule .ls-grade-chip {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.20),
-    inset 0 2px 3px rgba(255, 255, 255, 0.30),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
@@ -10749,8 +11053,8 @@ html[data-theme="light"] body.dashboard-page .lobby-single-summary {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.09) !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-single-summary .lss-track {
@@ -10758,13 +11062,13 @@ html[data-theme="light"] body.dashboard-page .lobby-single-summary .lss-track {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.18),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.72) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.18) !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-single-summary .lss-fill {
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.30),
+    
     inset 0 -2px 3px rgba(0, 0, 0, 0.20) !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-single-summary .lss-metric {
@@ -10772,8 +11076,8 @@ html[data-theme="light"] body.dashboard-page .lobby-single-summary .lss-metric {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(19, 28, 49, 0.08),
-    inset 0 2px 3px rgba(255, 255, 255, 0.78),
     inset 0 -2px 4px rgba(19, 28, 49, 0.08) !important;
 }
 
@@ -10814,13 +11118,13 @@ html[data-theme="light"] body.dashboard-page .final-subtab-bar .dock-tab-btn {
   min-width: 0 !important;
   width: auto !important;
   border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-right: none !important;
   background: var(--hdr-dark) !important;
   background-image: none !important;
   color: rgba(255, 255, 255, 0.60) !important;
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.16),
-    inset 0 -5px 8px rgba(0, 0, 0, 0.44) !important;
+    
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
   border-radius: 0 !important;
   padding: 0 4px !important;
   white-space: nowrap !important;
@@ -10843,8 +11147,7 @@ html[data-theme="light"] body.dashboard-page .final-subtab-bar .dock-tab-btn.act
   color: #ffffff !important;
   border-radius: 0 !important;
   box-shadow:
-    inset 0 5px 10px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.20) !important;
+    inset 0 5px 10px rgba(0, 0, 0, 0.34) !important;
 }
 /* E / C / A Active Segment Colors ONLY on Bottom 3-Tab Dock (CLASSROOMS | EVALUATION | CLASSMATES) */
 html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom #btn-main-dock-classes.active,
@@ -10871,8 +11174,8 @@ html[data-theme="light"] body.dashboard-page .final-subtab-bar .dock-tab-btn.act
   background: var(--tier-card, #ffffff) !important;
   color: var(--hdr-dark) !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
+    inset 0 -4px 8px rgba(19, 28, 49, 0.14),
+    inset 0 4px 8px rgba(19, 28, 49, 0.04) !important;
 }
 html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn:not(.active) *,
 html[data-theme="light"] body.dashboard-page #classroom-subtab-bar .dock-tab-btn:not(.active) .tab-label-text,
@@ -10968,14 +11271,16 @@ html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-
   overflow: hidden !important;
 }
 html[data-theme="light"] body.dashboard-page #unified-class-action-bar .next-test-primary-name {
-  display: inline-block !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
   align-self: center !important;
   font-size: 12px !important;
   font-weight: var(--fw-title, 800) !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: clip !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: 100% !important;
@@ -11057,7 +11362,7 @@ html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab
   color: var(--hdr-dark) !important;
   border-radius: 0 !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    
     inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab-bar .dock-tab-btn.active .tab-label-text {
@@ -11133,8 +11438,8 @@ html[data-theme="light"] body.dashboard-page .dock-tab-btn:active {
   transform: none !important;
   filter: brightness(0.98) !important;
   box-shadow:
-    inset 0 4px 7px rgba(0, 0, 0, 0.30),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.16) !important;
+    
+    inset 0 4px 7px rgba(0, 0, 0, 0.30) !important;
 }
 html[data-theme="light"] body.dashboard-page .classmate-card:active,
 html[data-theme="light"] body.dashboard-page .lobby-schedule-row:active,
@@ -11195,8 +11500,8 @@ html[data-theme="light"] body.dashboard-page #student-cert-score-body .report-ca
   overflow-y: auto !important;
   overflow-x: hidden !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #student-cert-score-body table {
@@ -11298,7 +11603,7 @@ html[data-theme="light"] body.dashboard-page #student-fe-report-body .fe-pillar-
   background: var(--pillar-clr, var(--grade-a)) !important;
   border: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.22),
+    
     inset 0 -2px 4px rgba(0, 0, 0, 0.24) !important;
   box-sizing: border-box !important;
 }
@@ -11336,7 +11641,7 @@ html[data-theme="light"] body.dashboard-page #student-fe-report-body .fe-total-b
   border: none !important;
   border-radius: 0 0 10px 10px !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.24),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.26) !important;
   box-sizing: border-box !important;
 }
@@ -11382,6 +11687,15 @@ html[data-theme="light"] body.dashboard-page #student-fe-report-body .fe-total-b
   border-left-color: rgba(20, 20, 20, 0.35) !important;
 }
 
+/* CLASSMATES: Separate content card (top) and ACTIVE/INACTIVE bar (bottom) with 10px gap (matches EVALUATION) */
+html[data-theme="light"] body.dashboard-page #bottom-dock-section:has(#dock-pane-classmates:not(.hidden)),
+html[data-theme="light"] body.dashboard-page #bottom-dock-section:has(#dock-pane-classes:not(.hidden)) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
 /* CLASSROOM DETAIL: Separate content card (top) and RANK/TESTS/ATTEND bar (bottom) with 10px gap (matches EVALUATION) */
 html[data-theme="light"] body.dashboard-page #bottom-dock-section:has(#classroom-subtab-bar:not(.hidden)) {
   background: transparent !important;
@@ -11409,8 +11723,8 @@ html[data-theme="light"] body.dashboard-page #classes-lobby-detail-view:not(.hid
   overflow: hidden !important;
   box-sizing: border-box !important;
   box-shadow:
+    
     0 10px 22px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.dashboard-page #classroom-subtab-bar:not(.hidden) {
@@ -11427,9 +11741,9 @@ html[data-theme="light"] body.dashboard-page #classroom-subtab-bar:not(.hidden) 
   overflow: hidden !important;
   box-sizing: border-box !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.40) !important;
+    
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
 }
 
 /* EVALUATION: Separate content card (top) and 3-tab bar (bottom) with 10px gap (matches Lobby dock) */
@@ -11461,8 +11775,8 @@ html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab
   overflow: hidden !important;
   box-sizing: border-box !important;
   box-shadow:
+    
     0 10px 22px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
     inset 0 -3px 6px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab-bar,
@@ -11481,9 +11795,9 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #dock-pane-
   overflow: hidden !important;
   box-sizing: border-box !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.40) !important;
+    
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab-bar .dock-tab-btn.active {
   background: var(--tier-card, #ffffff) !important;
@@ -11491,8 +11805,8 @@ html[data-theme="light"] body.dashboard-page #dock-pane-final-exam .final-subtab
   border-radius: 0 !important;
   color: var(--hdr-dark) !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
+    inset 0 -4px 8px rgba(19, 28, 49, 0.14),
+    inset 0 4px 8px rgba(19, 28, 49, 0.04) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-fines,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-fines {
@@ -11509,8 +11823,8 @@ html[data-theme="light"] body.dashboard-page #unified-class-action-bar {
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.22),
     inset 0 -3px 6px rgba(0, 0, 0, 0.28) !important;
 }
 html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-go-btn,
@@ -11523,8 +11837,8 @@ html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-
   border: none !important;
   border-radius: 50% !important;
   box-shadow:
+    
     0 5px 12px rgba(0, 0, 0, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -4px 7px rgba(0, 0, 0, 0.18) !important;
   transition: transform 0.22s ease-in-out, box-shadow 0.22s ease-in-out !important;
 }
@@ -11534,8 +11848,8 @@ html[data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-b
 html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play:active {
   transform: scale(0.92) !important;
   box-shadow:
-    inset 0 3px 6px rgba(19, 28, 49, 0.22),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.72) !important;
+    
+    inset 0 3px 6px rgba(19, 28, 49, 0.22) !important;
 }
 /* White background TESTS rows -> colored round clay play button with WHITE triangle icon */
 html[data-theme="light"] body.dashboard-page #completed-Tests-container .completed-retry-btn,
@@ -11544,8 +11858,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container button:n
   border: none !important;
   border-radius: 50% !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.34),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
   transition: transform 0.22s ease-in-out, box-shadow 0.22s ease-in-out !important;
 }
@@ -11557,8 +11871,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container .complet
 html[data-theme="light"] body.dashboard-page #completed-Tests-container button:not([data-project-step]):active {
   transform: scale(0.92) !important;
   box-shadow:
-    inset 0 3px 5px rgba(0, 0, 0, 0.28),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.22) !important;
+    
+    inset 0 3px 5px rgba(0, 0, 0, 0.28) !important;
 }
 
 /* Hide duplicate in-bar exit button (bottom-left #logout-btn now handles Exit Class & Logout) */
@@ -11574,8 +11888,8 @@ html[data-theme="light"] body.dashboard-page .student-attend-card {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.09) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-fines .student-fine-kpi-row {
@@ -11583,8 +11897,8 @@ html[data-theme="light"] body.dashboard-page #dock-pane-fines .student-fine-kpi-
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.12),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.72) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.12) !important;
 }
 
 /* 7. Detail View Table Headers (RANK / TESTS) */
@@ -11594,7 +11908,7 @@ html[data-theme="light"] body.dashboard-page .completed-table-header {
   background-image: none !important;
   border: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
 }
 
@@ -11628,13 +11942,13 @@ html[data-theme="light"] body.dashboard-page #classmate-profile-modal .classmate
   margin: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  background: var(--tier-inset, #ececec) !important;
+  background: transparent !important;
   border: none !important;
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 20px 44px rgba(0, 0, 0, 0.40),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
     inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #classmate-profile-modal .profile-modal-header {
@@ -11646,6 +11960,7 @@ html[data-theme="light"] body.dashboard-page #classmate-profile-modal .profile-m
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  border-radius: 10px 10px 0 0 !important;
 }
 html[data-theme="light"] body.dashboard-page #classmate-profile-modal .classmate-modal-body {
   padding: 10px !important;
@@ -11673,8 +11988,8 @@ html[data-theme="light"] body.dashboard-page #classmate-profile-modal .classmate
   overflow: hidden !important;
   background: var(--tier-card, #ffffff) !important;
   box-shadow:
-    0 8px 18px rgba(19, 28, 49, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55) !important;
+    
+    0 8px 18px rgba(19, 28, 49, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #classmate-profile-modal .classmate-modal-photo {
   width: 100% !important;
@@ -11696,8 +12011,8 @@ html[data-theme="light"] body.dashboard-page #classmate-profile-modal .classmate
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #classmate-profile-modal .cm-detail-row {
@@ -11757,14 +12072,15 @@ html[data-theme="light"] body.dashboard-page .modal-box {
   overflow: hidden !important;
   background: var(--tier-inset, #ececec) !important;
   box-shadow:
+    
     0 20px 44px rgba(0, 0, 0, 0.38),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
     inset 0 -3px 6px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-modal-box {
   width: 100% !important;
   max-width: 360px !important;
   padding: 0 !important;
+  background: transparent !important;
 }
 html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-modal-header {
   height: 40px !important;
@@ -11772,6 +12088,7 @@ html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-modal
   max-height: 40px !important;
   padding: 0 10px !important;
   margin: 0 !important;
+  border-radius: 10px 10px 0 0 !important;
 }
 html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-modal-header h3 {
   color: #ffffff !important;
@@ -11790,8 +12107,8 @@ html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-input
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #change-pin-modal .change-pin-label {
   color: #475569 !important;
@@ -11824,7 +12141,7 @@ html[data-theme="light"] body.dashboard-page .change-pin-modal-header {
   background-image: none !important;
   border: none !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
 }
 html[data-theme="light"] body.dashboard-page .modal-footer,
@@ -11841,8 +12158,8 @@ html[data-theme="light"] body.dashboard-page .component-choice-card {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .btn-modal-close-left,
@@ -11854,8 +12171,8 @@ html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(185, 28, 46, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .classes-selector-btn-confirm,
@@ -11870,15 +12187,15 @@ html[data-theme="light"] body.dashboard-page #btn-confirm-photo-setup:not(:disab
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(14, 138, 77, 0.28),
-    inset 0 2px 2px rgba(255, 255, 255, 0.24),
     inset 0 -3px 5px rgba(0, 0, 0, 0.22) !important;
 }
 
 html[data-theme="light"] body.dashboard-page #unified-class-action-bar {
   box-shadow:
+    
     0 6px 14px rgba(0, 0, 0, 0.28),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
     inset 0 -4px 8px rgba(0, 0, 0, 0.24) !important;
   border: none !important;
   border-radius: 10px !important;
@@ -12011,14 +12328,11 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #classes-sc
 html[data-theme="light"] body.dashboard-page #classes-schedule-home:not(.hidden),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #classes-schedule-home:not(.hidden),
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page #classes-schedule-home:not(.hidden) {
-  background: var(--tier-card, #ffffff) !important;
+  background: transparent !important;
   border: none !important;
-  border-radius: 10px !important;
-  box-shadow:
-    0 6px 14px rgba(19, 28, 49, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
-  padding: 10px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
   margin: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -12026,7 +12340,7 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #classes-sc
   min-height: 0 !important;
   gap: 10px !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
+  overflow: visible !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list {
   display: flex !important;
@@ -12035,11 +12349,13 @@ html[data-theme="light"] body.dashboard-page #lobby-schedule-list {
   flex: 1 1 0% !important;
   min-height: 0 !important;
   gap: 10px !important;
-  padding: 0 !important;
+  padding: 10px !important;
   margin: 0 !important;
-  background: transparent !important;
+  background: var(--tier-card, #ffffff) !important;
   border: none !important;
-  box-shadow: none !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-hdr {
   display: grid !important;
@@ -12055,8 +12371,8 @@ html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedul
   border-radius: 10px !important;
   background: var(--tier-inset, #f1f5f9) !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.08),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.08) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title, 800) !important;
   letter-spacing: 0.03em !important;
@@ -12180,7 +12496,7 @@ html[data-theme="light"] body.dashboard-page .person-bento-avatar::after {
   border-radius: 10px !important;
   pointer-events: none !important;
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.42),
+    
     inset 0 -4px 8px rgba(0, 0, 0, 0.28) !important;
 }
 html[data-theme="light"] body.dashboard-page .lobby-schedule-header {
@@ -12189,16 +12505,16 @@ html[data-theme="light"] body.dashboard-page .lobby-schedule-header {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.20),
-    inset 0 2px 3px rgba(255, 255, 255, 0.14),
     inset 0 -3px 6px rgba(0, 0, 0, 0.36) !important;
 }
 html[data-theme="light"] body.dashboard-page .classmate-bday-pill {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 8px rgba(0, 0, 0, 0.24),
-    inset 0 2px 2px rgba(255, 255, 255, 0.32),
     inset 0 -2px 4px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-attendance {
@@ -12220,8 +12536,8 @@ html[data-theme="light"] body.dashboard-page .att-matrix-box {
   border: none !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 3px 6px rgba(19, 28, 49, 0.12),
-    inset 0 2px 2px rgba(255, 255, 255, 0.36),
     inset 0 -2px 4px rgba(0, 0, 0, 0.16) !important;
 }
 html[data-theme="light"] body.dashboard-page .attendance-matrix-legend {
@@ -12238,8 +12554,8 @@ html[data-theme="light"] body.dashboard-page #classes-selector-modal .class-sele
   border-radius: 10px !important;
   background: var(--tier-card, #ffffff) !important;
   box-shadow:
+    
     0 4px 10px rgba(19, 28, 49, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .profile-security-icon,
@@ -12248,8 +12564,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal .profile-pin-box {
   border-radius: 10px !important;
   background: var(--tier-inset, #ececec) !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.80) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .btn-open-pin-modal {
   border: none !important;
@@ -12257,8 +12573,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal .btn-open-pin-modal 
   background: var(--hdr-dark) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.18),
     inset 0 -3px 6px rgba(0, 0, 0, 0.34) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card,
@@ -12268,8 +12584,8 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal .verification-ca
   background: var(--tier-card, #ffffff) !important;
   color: #141414 !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .gender-square-card .gender-card-label {
@@ -12413,8 +12729,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picke
   cursor: pointer !important;
   text-align: center !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.1),
-    inset 0 2px 4px rgba(255, 255, 255, 0.9),
     inset 0 -2px 4px rgba(0, 0, 0, 0.06) !important;
   transition: transform 0.14s ease, box-shadow 0.14s ease !important;
 }
@@ -12459,8 +12775,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picke
   display: grid !important;
   gap: 10px !important;
   box-shadow:
+    
     0 12px 28px rgba(0, 0, 0, 0.24),
-    inset 0 2px 4px rgba(255, 255, 255, 0.9),
     inset 0 -3px 6px rgba(0, 0, 0, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picker-popover.hidden {
@@ -12508,8 +12824,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picke
   align-items: center !important;
   justify-content: center !important;
   box-shadow:
+    
     0 3px 6px rgba(0, 0, 0, 0.1),
-    inset 0 2px 3px rgba(255, 255, 255, 0.9),
     inset 0 -2px 3px rgba(0, 0, 0, 0.06) !important;
   transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease !important;
 }
@@ -12520,8 +12836,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-picke
   background: var(--grade-a) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.22),
-    inset 0 2px 4px rgba(255, 255, 255, 0.26),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-input,
@@ -12648,8 +12964,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm
   font-size: 14px !important;
   font-weight: var(--fw-strong) !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 2px 4px rgba(255, 255, 255, 0.26),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #introduce-setup-modal #btn-confirm-introduce:disabled {
@@ -12722,8 +13038,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal .profile-photo-slot-
   border-radius: 10px !important;
   cursor: pointer !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-frame {
@@ -12754,8 +13070,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-inp
   box-sizing: border-box !important;
   outline: none !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.12),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.12) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .profile-modal-footer {
   justify-content: space-between !important;
@@ -12814,8 +13130,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal #btn-save-profile-mo
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 2px 4px rgba(255, 255, 255, 0.26),
     inset 0 -3px 6px rgba(0, 0, 0, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .profile-slot-frame .profile-avatar-3x4,
@@ -12872,8 +13188,8 @@ html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-fie
   justify-content: center !important;
   text-align: center !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.10),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.10) !important;
 }
 html[data-theme="light"] body.dashboard-page #profile-modal .profile-unified-addr {
   white-space: pre-line !important;
@@ -12901,8 +13217,8 @@ html[data-theme="light"] body.dashboard-page #introduce-setup-modal .intro-selec
   background: var(--tier-card, #ffffff) !important;
   color: #141414 !important;
   box-shadow:
-    inset 0 2px 4px rgba(19, 28, 49, 0.14),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85) !important;
+    
+    inset 0 2px 4px rgba(19, 28, 49, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .photo-modal-header {
   height: 40px !important;
@@ -12941,8 +13257,8 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal #photo-crop-rese
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   box-shadow:
+    
     0 3px 6px rgba(0, 0, 0, 0.12),
-    inset 0 2px 3px rgba(255, 255, 255, 0.9),
     inset 0 -2px 3px rgba(0, 0, 0, 0.06) !important;
 }
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .verification-card-label {
@@ -12980,8 +13296,8 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal .webcam-viewport
   border-radius: 10px !important;
   overflow: hidden !important;
   box-shadow:
-    0 8px 18px rgba(19, 28, 49, 0.22),
-    inset 0 2px 4px rgba(255, 255, 255, 0.30) !important;
+    
+    0 8px 18px rgba(19, 28, 49, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .camera-square-btn {
   border: none !important;
@@ -12989,8 +13305,8 @@ html[data-theme="light"] body.dashboard-page #photo-setup-modal .camera-square-b
   background: var(--hdr-dark, #111111) !important;
   color: #ffffff !important;
   box-shadow:
+    
     0 5px 12px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #photo-setup-modal .camera-square-btn svg {
@@ -13001,7 +13317,13 @@ html[data-theme="light"] body.dashboard-page #component-selector-modal .componen
   border: none !important;
   border-radius: 10px !important;
   overflow: hidden !important;
-  background: var(--tier-inset, #ececec) !important;
+  background: transparent !important;
+}
+html[data-theme="light"] body.dashboard-page #component-selector-modal .component-selector-modal-header {
+  border-radius: 10px 10px 0 0 !important;
+}
+html[data-theme="light"] body.dashboard-page #component-selector-modal .component-selector-modal-footer {
+  border-radius: 0 0 10px 10px !important;
 }
 
 html[data-theme="light"] body.dashboard-page #classmates-grid-container:has(.topscore-loading-center),
@@ -13010,8 +13332,9 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container:has(.top
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  height: 100% !important;
-  min-height: 100% !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
   overflow-y: hidden !important;
 }
 html[data-theme="light"] body.dashboard-page #classmates-grid-container .topscore-loading-center,
@@ -13065,8 +13388,8 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #completed-
   border-left: 4px solid var(--row-clr, var(--grade-a)) !important;
   border-radius: 10px !important;
   box-shadow:
+    
     0 6px 14px rgba(19, 28, 49, 0.13),
-    inset 0 2px 3px rgba(255, 255, 255, 0.96),
     inset 0 -3px 6px rgba(19, 28, 49, 0.09) !important;
   transition: transform 0.22s ease-in-out, box-shadow 0.22s ease-in-out !important;
   box-sizing: border-box !important;
@@ -13083,7 +13406,7 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container .complet
   border-right: none !important;
   border-radius: 10px 0 0 10px !important;
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #completed-Tests-container .completed-row.is-exam-row .completed-col-num * {
@@ -13206,8 +13529,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container .complet
   align-items: center !important;
   justify-content: center !important;
   box-shadow:
+    
     0 4px 10px rgba(0, 0, 0, 0.22),
-    inset 0 2px 3px rgba(255, 255, 255, 0.34),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #completed-Tests-container .completed-col-grade .grade-circle-c,
@@ -13291,8 +13614,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container:has(> .s
   text-align: left;
   cursor: pointer;
   box-shadow:
+    
     0 4px 10px rgba(15, 23, 42, 0.08),
-    inset 0 2px 3px rgba(255, 255, 255, 0.92),
     inset 0 -2px 4px rgba(15, 23, 42, 0.05);
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
@@ -13301,8 +13624,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container:has(> .s
   border-left: 4px solid var(--grade-a, #0369a1);
   background: var(--tier-card, #ffffff);
   box-shadow:
+    
     0 6px 14px rgba(15, 23, 42, 0.12),
-    inset 0 2px 4px rgba(255, 255, 255, 0.96),
     inset 0 -2px 5px rgba(3, 105, 161, 0.08);
 }
 
@@ -13327,8 +13650,8 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container:has(> .s
   background: var(--tier-surface, #f1f5f9);
   color: #64748b;
   box-shadow:
-    inset 0 2px 4px rgba(15, 23, 42, 0.05),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.72);
+    
+    inset 0 2px 4px rgba(15, 23, 42, 0.05);
   cursor: not-allowed;
   opacity: 0.82;
 }
@@ -13431,14 +13754,20 @@ html[data-theme="light"] body.dashboard-page #completed-Tests-container:has(> .s
   color: #64748b;
 }
 
-/* Class Panel Height Bounds (flex 50px–150px, zero scroll, 10px gaps) & Lobby ENTER CLASSROOM CTA */
+/* Class Panel Height Bounds (flex 50px–150px, zero scroll, 10px gaps) & Detached Lobby ENTER CLASSROOM CTA (zero white lines) */
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list {
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important;
   flex: 1 1 0 !important;
   min-height: 0 !important;
-  overflow: visible !important;
+  overflow: hidden !important;
+  padding: 10px !important;
+  background: var(--tier-card, #ffffff) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24) !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule {
   flex: 1 1 0 !important;
@@ -13456,7 +13785,7 @@ html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedul
   background-image: none !important;
   border-color: var(--card-grade-bg, var(--grade-a)) !important;
   border-left: 4px solid rgba(255, 255, 255, 0.55) !important;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22) !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-class,
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-time-start,
@@ -13469,7 +13798,7 @@ html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedul
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-selected .ls-grade-chip {
   background: rgba(255, 255, 255, 0.22) !important;
   color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border: none !important;
 }
 html[data-theme="light"] body.dashboard-page #lobby-schedule-list .lobby-schedule-row.lobby-schedule-row--capsule.is-non-cbt {
   opacity: 0.72 !important;
@@ -13495,13 +13824,16 @@ html[data-theme="light"] body.dashboard-page #btn-lobby-enter-classroom {
   text-transform: uppercase !important;
   cursor: pointer !important;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.24),
-    inset 0 2px 3px rgba(255, 255, 255, 0.16),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.32) !important;
+    
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.42) !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
 }
 html[data-theme="light"] body.dashboard-page #btn-lobby-enter-classroom:not(:disabled):active {
   transform: scale(0.975) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 5px 10px rgba(0, 0, 0, 0.46) !important;
 }
 html[data-theme="light"] body.dashboard-page #btn-lobby-enter-classroom:disabled {
   opacity: 0.5 !important;

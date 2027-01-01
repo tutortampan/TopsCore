@@ -106,18 +106,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261231_v734" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261231_v734" />
-  <link rel="stylesheet" href="css/components/avatars.min.css?v=20261231_v734" />
+  <link rel="stylesheet" href="css/style.min.css?v=20270101_v735" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20270101_v735" />
+  <link rel="stylesheet" href="css/components/avatars.min.css?v=20270101_v735" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261231_v734" />
-  <link rel="modulepreload" href="./js/api.js?v=20261231_v734" />
-  <link rel="modulepreload" href="./js/app.js?v=20261231_v734" />
-  <link rel="modulepreload" href="./js/session.js?v=20261231_v734" />
-  <link rel="modulepreload" href="./js/svg-icons.js?v=20261231_v734" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20270101_v735" />
+  <link rel="modulepreload" href="./js/api.js?v=20270101_v735" />
+  <link rel="modulepreload" href="./js/app.js?v=20270101_v735" />
+  <link rel="modulepreload" href="./js/session.js?v=20270101_v735" />
+  <link rel="modulepreload" href="./js/svg-icons.js?v=20270101_v735" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch test room while student browses dashboard) -->
   <link rel="prefetch" href="test.html" />
-  <link rel="prefetch" href="css/test.min.css?v=20261231_v734" />
+  <link rel="prefetch" href="css/test.min.css?v=20270101_v735" />
   <link rel="prefetch" href="js/test.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -325,13 +325,23 @@
         </div>
       </div>
 
-      <!-- BLOCK 2: CLASSMATES (4-Column Alphabetical Photo Grid: Photo + Name + Age) -->
+      <!-- BLOCK 2: CLASSMATES (Alphabetical Photo Grid + ACTIVE / INACTIVE 2-Tab Bar) -->
       <div id="dock-pane-classmates" class="main-dock-pane hidden" role="tabpanel">
         <div id="classmates-grid-container" class="classmates-grid-container">
           <div class="topscore-loading-center">
             <div class="spinner"></div>
             <p>Loading Classmates...</p>
           </div>
+        </div>
+        <div class="standings-card-header dock-tab-header dock-tab-header--bottom class-subtab-bar class-subtab-bar--bottom classmates-subtab-bar" role="tablist" aria-label="Classmates Status">
+          <button type="button" class="dock-tab-btn active" id="btn-classmates-tab-active" role="tab" aria-selected="true" aria-controls="classmates-grid-container">
+            <span class="tab-label-text">ACTIVE</span>
+            <span id="classmates-active-count" class="count-badge">0</span>
+          </button>
+          <button type="button" class="dock-tab-btn" id="btn-classmates-tab-inactive" role="tab" aria-selected="false" aria-controls="classmates-grid-container">
+            <span class="tab-label-text">INACTIVE</span>
+            <span id="classmates-inactive-count" class="count-badge">0</span>
+          </button>
         </div>
       </div>
 
@@ -921,10 +931,10 @@
 
 
 
-  <script type="module" src="./js/svg-icons.js?v=20261231_v734"></script>
-  <script type="module" src="./js/dashboard.js?v=20261231_v734"></script>
+  <script type="module" src="./js/svg-icons.js?v=20270101_v735"></script>
+  <script type="module" src="./js/dashboard.js?v=20270101_v735"></script>
   <!-- PWA Service Worker & Install Handler -->
-  <script type="module" src="./js/pwa.js?v=20261231_v734"></script>
+  <script type="module" src="./js/pwa.js?v=20270101_v735"></script>
 
 
   <div id="bottom-app-banner" class="topscore-locked-banner">

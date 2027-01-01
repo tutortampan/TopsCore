@@ -33,13 +33,13 @@ import {
   getServerTimeWita,
   resetStudentTestAlarms,
   clearAdminCache
-} from '../api.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261231_v734';
-import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261231_v734';
-import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
-import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js?v=20261231_v734';
+} from '../api.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20270101_v735';
+import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20270101_v735';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
+import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js?v=20270101_v735';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ef4444)', bgRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 239, 68, 68), 0.35)' },
@@ -978,7 +978,7 @@ export async function renderClassTestSessions(container, context = {}) {
     if (cid && (!window._roomCrossDeviceSyncHandle || window._roomCrossDeviceSyncClassId !== cid)) {
       window._roomCrossDeviceSyncHandle?.close?.();
       window._roomCrossDeviceSyncClassId = cid;
-      Promise.all([getSupabase(), import('../waiting-pool-desk.js?v=20261231_v734')]).then(([sb, mod]) => {
+      Promise.all([getSupabase(), import('../waiting-pool-desk.js?v=20270101_v735')]).then(([sb, mod]) => {
         if (!sb || !mod?.connectExamSessionBroadcast || window._roomCrossDeviceSyncClassId !== cid) return;
         window._roomCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
           sb,
@@ -1066,7 +1066,7 @@ export async function renderClassTestSessions(container, context = {}) {
       <div style="display:flex; flex-direction:column; gap:10px; height:100%; min-height:0; overflow-y:auto;">
         <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
           ${exams.map(ex => `
-            <div class="panel-card" style="background:var(--admin-bg-card, #141414); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; box-sizing:border-box;">
+            <div class="panel-card" style="background:var(--admin-bg-card, #141414); border:none; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; box-sizing:border-box;">
               <div style="font-size: 12px; font-weight:800; color:#ffffff;">${esc(ex.title)}</div>
               <div style="font-size:12px; color:#cbd5e1;">${esc(ex.mode)}</div>
               <div style="font-size: 12px; color:#94a3b8;">${esc(ex.store)}</div>
@@ -1355,7 +1355,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 1: Open Test Session (Normal / Remedial) — Standardized Slim Floating Window (Phase 610 Mobile-Ready) -->
     <div id="modal-theme-open-session" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px;">
-      <div class="modal-box" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
+      <div class="modal-box" style="background:var(--admin-bg-card, #111111); border:none; border-radius:10px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
 
         <!-- 1. Header (Standardized 40px Dark Banner, Single-Line ALL CAPS) -->
         <div class="modal-header title-area" style="height:40px; min-height:40px; max-height:40px; padding:0 10px; border-bottom:none; display:flex; justify-content:flex-start; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0; margin:0 !important; overflow:hidden;">
@@ -1402,7 +1402,7 @@ export async function renderClassTestSessions(container, context = {}) {
               </div>
 
               <!-- Enrolled Students Counter Badge -->
-              <div style="height:30px; padding:0 10px; background:var(--admin-bg-card, #111111); border:1px solid rgba(255,255,255,0.16); border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-sizing:border-box; white-space:nowrap;">
+              <div style="height:30px; padding:0 10px; background:var(--admin-bg-card, #111111); border:none; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-sizing:border-box; white-space:nowrap;">
                 <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;">Enrolled</span>
                 <span id="open-modal-student-count" style="color:var(--primary-tactical); font-weight:var(--fw-strong); font-size:12px; white-space:nowrap;">0 / 0 selected</span>
               </div>
@@ -1507,7 +1507,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 2: Add Late Arrival Students to Live Session (Window L3) -->
     <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:none; border-radius:10px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
@@ -1595,7 +1595,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
     <!-- Modal 3: Live Test Session Monitor & Student Controller (Window L2) -->
     <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
-      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:1.5px solid rgba(255,255,255,0.18); border-radius:10px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <div class="modal-box card" style="background:var(--admin-bg-card, #111111); border:none; border-radius:10px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #111111); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
@@ -2113,7 +2113,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
 function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}) {
   if (!theme) {
     return `
-      <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #111111); border: 1px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
+      <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #111111); border: none; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
         <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em;">No Active Theme Exam</span>
         <span style="font-size: 12px; color: #64748b; margin-top: 4px;">This class does not have thematic exam milestones configured.</span>
       </div>
@@ -3748,7 +3748,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     if (isBasicModal && !basicEx1SheetMap && batchStudents.length > 0) {
       basicEx1SheetMap = {};
       try {
-        const { syncToSheets } = await import('../sheets-sync.js?v=20261231_v734');
+        const { syncToSheets } = await import('../sheets-sync.js?v=20270101_v735');
         const bObj = (context.allBatches || []).find(b => b.id === curBatchId);
         const s0 = batchStudents[0];
         const bName = String(bObj?.name || s0?.batch_name || '').replace(/^Batch\s+/i, '').trim();

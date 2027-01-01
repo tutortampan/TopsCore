@@ -1,9 +1,9 @@
-import { adminFetchAll } from '../api.js?v=20261231_v734';
-import { escHtml, showToast, calcAge } from '../app.js?v=20261231_v734';
-import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261231_v734';
-import { getSupabase } from '../supabase.js?v=20261231_v734';
-import { notifySsotSync } from '../data-ssot.js?v=20261231_v734';
-import { getSvgIcon } from '../svg-icons.js?v=20261231_v734';
+import { adminFetchAll } from '../api.js?v=20270101_v735';
+import { escHtml, showToast, calcAge } from '../app.js?v=20270101_v735';
+import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20270101_v735';
+import { getSupabase } from '../supabase.js?v=20270101_v735';
+import { notifySsotSync } from '../data-ssot.js?v=20270101_v735';
+import { getSvgIcon } from '../svg-icons.js?v=20270101_v735';
 
 // ═══════════════════════════════════════════════════════════════
 // TOPSCORE ADMIN — EXECUTIVE MASTER DASHBOARD
@@ -201,7 +201,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       address: 'Gunungsari, Gunungsari, Kab. Lombok Barat, West Nusa Tenggara',
       specialty: 'Corporate Training & Hospitality Director',
       institution_name: 'TOP ENGLISH CLASS (TOP)',
-      assigned_classes: ['EVNK-VOCAB', 'SHRT-VOCAB']
+      assigned_classes: ['EVNK-VOCAB', 'EVNK-CONVR', 'EVNK-SPEAK', 'SHRT-VOCAB', 'SHRT-SPEAK']
     },
     {
       id: 'tutor-top-sq',
@@ -329,7 +329,10 @@ const DEFAULT_CLASS_MODE_MAP = {
   'CAMP-3SPEAK': 'System',
   'CAMP-3GRMMR': 'Manual',
   'EVNK-VOCAB':  'System',
+  'EVNK-SPEAK':  'System',
+  'EVNK-CONVR':  'System',
   'SHRT-VOCAB':  'System',
+  'SHRT-SPEAK':  'System',
   'TPTC-VOCAB':  'System',
 };
 
@@ -404,7 +407,10 @@ const DEFAULT_CLASS_TUTOR_MAP = {
 
   // TOP Corporate Programs — Synced with live Supabase site_settings.deck_class_tutor_map
   'EVNK-VOCAB':  'tutor-top-taufan',
+  'EVNK-SPEAK':  'tutor-top-taufan',
+  'EVNK-CONVR':  'tutor-top-taufan',
   'SHRT-VOCAB':  'tutor-top-taufan',
+  'SHRT-SPEAK':  'tutor-top-taufan',
   'TPTC-VOCAB':  'tutor-top-taufan',
 
   // Backward compatibility aliases
@@ -774,7 +780,10 @@ const DEFAULT_CLASS_SCHEDULE_MAP = {
   'CAMP-3GRMMR': { room: 'R-03', start: '16:00', end: '17:00', duration: 60, day: 'Mon–Fri' },
   // TOP Classes — Synced with live Supabase site_settings.deck_class_schedule_map
   'EVNK-VOCAB':  { room: 'EVNIKOM',        start: '13:30', end: '15:00', duration: 90,  day: 'Mon/Wed/Fri' },
+  'EVNK-SPEAK':  { room: 'EVNIKOM',        start: '10:30', end: '12:00', duration: 90,  day: 'Mon–Fri' },
+  'EVNK-CONVR':  { room: 'EVNIKOM',        start: '10:30', end: '12:00', duration: 90,  day: 'Mon–Fri' },
   'SHRT-VOCAB':  { room: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
+  'SHRT-SPEAK':  { room: 'SHERATON',       start: '13:30', end: '15:00', duration: 90,  day: 'Tue/Thu' },
   'TPTC-VOCAB':  { room: 'TAMATA PERSADA', start: '09:00', end: '11:30', duration: 150, day: 'Mon–Sat' },
   // Backward compatibility aliases
   'CMP-1VOCAB': { room: 'R-01', start: '06:00', end: '07:00', duration: 60, day: 'Mon–Fri' },
@@ -1082,11 +1091,11 @@ window._openEditTutorModal = (tutorId) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--tier-card, #ffffff);border:none;border-radius:10px;padding:0;overflow:hidden;width:100%;max-width:410px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.22), inset 0 -3px 6px rgba(0,0,0,0.18);font-family:'Inter',sans-serif;color:#141414;">
-        <div style="height:40px;padding:0 10px;background:var(--hdr-dark, #111111);display:flex;align-items:center;justify-content:center;">
+      <div style="background:transparent;border:none;border-radius:10px;padding:0;overflow:hidden;width:100%;max-width:410px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.18);font-family:'Inter',sans-serif;color:#141414;">
+        <div style="height:40px;padding:0 10px;background:var(--hdr-dark, #111111);border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;">
           <h4 style="margin:0;font-size:14px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;">EDIT PERSONAL INFO · ${escHtml(tutor.nickname)}</h4>
         </div>
-        <form id="form-edit-tutor" onsubmit="event.preventDefault(); window._saveTutorEdit('${escHtml(tutor.id)}');">
+        <form id="form-edit-tutor" style="background:var(--tier-card, #ffffff);border-radius:0 0 10px 10px;" onsubmit="event.preventDefault(); window._saveTutorEdit('${escHtml(tutor.id)}');">
           <div style="padding:10px;">
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
@@ -1218,7 +1227,7 @@ window._openAddTutorModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-surface-card);border:none;border-radius:10px;padding:10px;width:100%;max-width:390px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
+      <div style="background:var(--admin-surface-card);border:none;border-radius:10px;padding:10px;width:100%;max-width:390px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--admin-border-subtle);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main);">ADD NEW TUTOR (${tab})</h4>
         </div>
@@ -1371,7 +1380,7 @@ window._openEditRoomModal = (roomCode) => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">EDIT ROOM · ${escHtml(room.code)}</h4>
         </div>
@@ -1450,7 +1459,7 @@ window._openAddRoomModal = () => {
 
   const modalHtml = `
     <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter: none;">
-      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 2px 4px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
+      <div style="background:var(--admin-bg-card, #111111);border:none;border-radius:10px;padding:10px;width:100%;max-width:360px;box-shadow:0 14px 30px rgba(0,0,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.28);font-family:'Inter',sans-serif;color:var(--admin-text-main, #f8fafc);">
         <div style="display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
           <h4 style="margin:0;font-size:16px;font-weight:var(--fw-strong);letter-spacing:0.04em;text-transform:uppercase;color:var(--admin-text-main, #f8fafc);">ADD NEW ROOM (${tab})</h4>
         </div>
@@ -1802,9 +1811,12 @@ export async function renderDashboard(container) {
   const topClassesRaw = classes.filter(c => topProgramIds.has(c.program_id) || c.code?.includes('EVN') || c.code?.includes('SHR') || c.code?.includes('TMT'));
 
   const topClasses = [
-    { code: 'EVNK-VOCAB', legacyCode: 'EVN-VOCAB', name: 'Evnikom Vocabulary', program: 'Evnikom' },
-    { code: 'SHRT-VOCAB', legacyCode: 'SHR-VOCAB', name: 'Sheraton Vocabulary', program: 'Sheraton Hotel' },
-    { code: 'TPTC-VOCAB', legacyCode: 'TMT-VOCAB', name: 'Tamata Vocabulary', program: 'Tamata' },
+    { code: 'EVNK-VOCAB', legacyCode: 'EVN-VOCAB', name: 'Evnikom Vocabulary',  program: 'Evnikom',        modality: 'VOCABULARY' },
+    { code: 'EVNK-CONVR', legacyCode: 'EVN-CONVR', name: 'Evnikom Conversation', program: 'Evnikom',        modality: 'STORYTELLING' },
+    { code: 'EVNK-SPEAK', legacyCode: 'EVN-SPEAK', name: 'Evnikom Speaking',     program: 'Evnikom',        modality: 'SPEAKING' },
+    { code: 'SHRT-VOCAB', legacyCode: 'SHR-VOCAB', name: 'Sheraton Vocabulary', program: 'Sheraton Hotel', modality: 'VOCABULARY' },
+    { code: 'SHRT-SPEAK', legacyCode: 'SHR-SPEAK', name: 'Sheraton Speaking',   program: 'Sheraton Hotel', modality: 'SPEAKING' },
+    { code: 'TPTC-VOCAB', legacyCode: 'TMT-VOCAB', name: 'Tamata Vocabulary',   program: 'Tamata',         modality: 'VOCABULARY' },
   ].map(def => {
     const dbClass = topClassesRaw.find(c => {
       const cCode = (c.code || '').toUpperCase();
@@ -1821,7 +1833,7 @@ export async function renderDashboard(container) {
         name: dbClass.name || def.name,
         program: def.program,
         level: 0,
-        modality: 'VOCABULARY',
+        modality: def.modality || 'VOCABULARY',
         studentCount,
         attendanceRate: perf.attendanceRate,
         passRate: perf.passRate,
